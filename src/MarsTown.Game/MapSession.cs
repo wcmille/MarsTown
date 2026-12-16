@@ -159,6 +159,24 @@ public sealed class MapSession
 
     private Camera Limited(Camera camera) => Scene.BoardBounds is Bounds board ? camera.Limit(board, Scene.MapArea) : camera;
 
+    /// <summary>
+    /// The scene as drawn with the mouse at <paramref name="mouse"/> (screen pixels): the label of the object under it and
+    /// its tooltip chip, if any (US9); nothing while dragging, over the ticker, outside the window or with the desk open (D3).
+    /// </summary>
+    public Scene.Scene SceneAt(Point2 mouse)
+    {
+        if (IsDragging || DeskOpen || !Scene.MapArea.Contains(mouse))
+        {
+            return Scene;
+        }
+
+        var world = Camera.ToWorld(mouse);
+        var hovered = Scene.WithHover(Hover.ObjectAt(Scene, world));
+        return Hover.Chip(Scene, View, world) is string chip
+            ? hovered with { Primitives = [.. hovered.Primitives, .. Tooltip.Primitives(chip, mouse)] }
+            : hovered;
+    }
+
     /// <summary>The full name under a screen point, for the tooltip.</summary>
     public string? HoverAt(Point2 screen) => Hover.At(Scene, View, Camera.ToWorld(screen));
 }

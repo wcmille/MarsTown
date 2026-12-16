@@ -79,6 +79,9 @@ internal sealed class Shapes(string objectId, string kind)
     public void Top(string part, Tile tile, int size, int lift, BoxColors colors, Fill fill, bool dashed = false) =>
         Polygon(part, Diamond(tile, size, lift), fill, colors.Top, colors.Edge, dashed);
 
+    /// <summary>True for the parts <see cref="Label"/> draws.</summary>
+    public static bool IsLabelPart(string part) => part is "label" or "label_box";
+
     /// <summary>
     /// A name label, drawn only on hover (FR-020): a dark box with a colored border and text, centered on
     /// <paramref name="centerX"/>, its bottom at <paramref name="bottomY"/>. It goes into <see cref="Labels"/>; this is

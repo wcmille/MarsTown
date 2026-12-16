@@ -127,12 +127,7 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
 
         var mouse = Mouse.GetState();
         var point = new Point2(mouse.X, mouse.Y);
-        var scene = session.Scene;
-        if (session.HoverAt(point) is string name)
-        {
-            scene = scene with { Primitives = [.. scene.Primitives, .. Tooltip.Primitives(name, point)] };
-        }
-
+        var scene = IsActive ? session.SceneAt(point) : session.Scene;
         GraphicsDevice.Clear(Color.Black);
         PrimitiveRenderer.Draw(GraphicsDevice, scene, session.Camera);
         base.Draw(gameTime);

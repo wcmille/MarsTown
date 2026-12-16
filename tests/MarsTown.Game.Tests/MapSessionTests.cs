@@ -187,6 +187,40 @@ public sealed class MapSessionTests : IDisposable
         Assert.Equal(Camera.Default, session.Camera);
     }
 
+    [Fact]
+    public void Us9_sc2_the_scene_under_the_mouse_has_that_objects_label_only()
+    {
+        var session = NewSession();
+        session.Update(TimeSpan.Zero, focused: false);
+        session.Key(Direction.Left);
+        var tile = Layout.BuildingTile(0);
+        var mouse = session.Camera.ToScreen(Layout.Project(tile.X + 1, tile.Y + 1));
+
+        var scene = session.SceneAt(mouse);
+
+        Assert.Equal(session.Scene.WithHover("building:001-alpha").Primitives, scene.Primitives);
+        Assert.Contains(scene.Primitives.OfType<TextPrimitive>(), t => t.Part == "label" && t.Text.StartsWith("001 Alpha", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void D3_no_label_while_dragging_over_the_ticker_outside_the_window_or_with_the_desk_open()
+    {
+        var session = NewSession();
+        session.Update(TimeSpan.Zero, focused: false);
+        var tile = Layout.BuildingTile(0);
+        var mouse = Layout.Project(tile.X + 1, tile.Y + 1);
+
+        Assert.Equal(session.Scene, session.SceneAt(new Point2(640, SceneBuilder.Height - 10)));
+        Assert.Equal(session.Scene, session.SceneAt(new Point2(-5, mouse.Y)));
+        session.BeginDrag(MouseButton.Middle, mouse);
+        Assert.Equal(session.Scene, session.SceneAt(mouse));
+        session.EndDrag();
+        session.DeskOpen = true;
+        Assert.Equal(session.Scene, session.SceneAt(mouse));
+        session.DeskOpen = false;
+        Assert.NotEqual(session.Scene, session.SceneAt(mouse));
+    }
+
     private MapSession NewSession() => new(() =>
     {
         reads++;

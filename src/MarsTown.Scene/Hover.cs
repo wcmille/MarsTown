@@ -8,11 +8,56 @@ public static class Hover
     {
         ArgumentNullException.ThrowIfNull(scene);
         ArgumentNullException.ThrowIfNull(view);
-        var hit = scene.Primitives.Reverse()
+        var hit = Hit(scene, view, point);
+        return hit is null ? null : Name(view, hit.ObjectId);
+    }
+
+    private static PolygonPrimitive? Hit(Scene scene, ColonyView view, Point2 point) =>
+        scene.Primitives.Reverse()
             .OfType<PolygonPrimitive>()
             .FirstOrDefault(p => (p.Kind is "building" or "house" or "alien" or "workplace" || (p.Kind == "agent" && FarmFigure(view, p.ObjectId) is not null))
+                && !Shapes.IsLabelPart(p.Part)
                 && Contains(p.Points, point));
-        return hit is null ? null : Name(view, hit.ObjectId);
+
+    /// <summary>
+    /// The id of the topmost object whose body is under <paramref name="point"/> (map pixels), in painter's order; labels
+    /// and other hover parts are never targets (US9 sc.4, sc.5, research R12). Null over ground or empty space.
+    /// </summary>
+    public static string? ObjectAt(Scene scene, Point2 point)
+    {
+        ArgumentNullException.ThrowIfNull(scene);
+        var hoverParts = scene.Labels.ToHashSet();
+        return scene.Primitives.Reverse()
+            .OfType<PolygonPrimitive>()
+            .FirstOrDefault(p => Targets.Contains(p.Kind) && !Shapes.IsLabelPart(p.Part) && !hoverParts.Contains(p) && Contains(p.Points, point))
+            ?.ObjectId;
+    }
+
+    /// <summary>The kinds whose bodies are hover targets (data-model.md, amendment).</summary>
+    private static readonly HashSet<string> Targets = new(StringComparer.Ordinal) { "building", "house", "agent", "data-core", "colony-center", "farm", "workplace", "alien" };
+
+    /// <summary>
+    /// The tooltip chip under <paramref name="point"/>: only detail beyond the object's label, never the label again
+    /// (FR-023, D1); null when there is none.
+    /// </summary>
+    public static string? Chip(Scene scene, ColonyView view, Point2 point)
+    {
+        ArgumentNullException.ThrowIfNull(scene);
+        ArgumentNullException.ThrowIfNull(view);
+        var hit = Hit(scene, view, point);
+        if (hit is null || Name(view, hit.ObjectId) is not string text)
+        {
+            return null;
+        }
+
+        var label = scene.Labels.OfType<TextPrimitive>().FirstOrDefault(t => t.ObjectId == hit.ObjectId && t.Part == "label")?.Text;
+        if (label is null || !text.StartsWith(label, StringComparison.Ordinal))
+        {
+            return text;
+        }
+
+        var rest = text[label.Length..].TrimStart(' ', '·');
+        return rest.Length == 0 ? null : rest;
     }
 
     /// <summary>A figure at the farm (014 T039): "Wright · branch · worktree"; null for any other figure.</summary>
