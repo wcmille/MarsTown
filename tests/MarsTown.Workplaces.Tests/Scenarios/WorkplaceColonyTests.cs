@@ -77,7 +77,7 @@ public sealed partial class WorkplaceColonyTests : IDisposable
 
         JsonAssert.Equal(
             $$"""
-            {"kind":"xavier-suggestion","place":"data-core","label":"Xavier: 2","count":2,"items":[
+            {"kind":"xavier-suggestion","place":"review-office","label":"Xavier: 2","count":2,"items":[
               {"ref":"S-1","subject":"Cache the notes","raised_by":"Xavier","raised_at":"{{one.At}}","deferred":false,"text":"Cache the notes","note":null},
               {"ref":"S-2","subject":"Share one brief","raised_by":"Xavier","raised_at":"{{two.At}}","deferred":false,"text":"Share one brief","note":null}]}
             """,
@@ -97,7 +97,7 @@ public sealed partial class WorkplaceColonyTests : IDisposable
     }
 
     [Fact]
-    public void US2_3_a_finding_without_decision_is_listed_at_the_audit_office_and_gives_no_beacon()
+    public void US2_3_a_finding_without_decision_is_listed_at_the_audit_office_and_counts_in_the_Scrooge_beacon()
     {
         Report(Reports.Finding("F-1", "Spec 007 is Draft with ticked tasks"));
 
@@ -106,13 +106,13 @@ public sealed partial class WorkplaceColonyTests : IDisposable
         JsonAssert.Equal(
             """{"id":"audit-office","type":"audit-office","findings":[{"id":"F-1","title":"Spec 007 is Draft with ticked tasks","needs_decision":false,"feature":null}]}""",
             Place(colony, "audit-office"));
-        Assert.Null(Beacon(colony, "scrooge-finding"));
+        Assert.Equal(("audit-office", 1), ((string?)Beacon(colony, "scrooge-finding")?["place"], (int?)Beacon(colony, "scrooge-finding")?["count"]));
     }
 
     [Fact]
-    public void US2_4_a_finding_needing_a_decision_is_listed_and_gives_one_labeled_Scrooge_beacon()
+    public void US2_4_a_finding_needing_a_decision_is_listed_and_marked_in_the_one_Scrooge_beacon()
     {
-        Report(Reports.Finding("F-1", "plain"));
+        var plain = Report(Reports.Finding("F-1", "plain"));
         var decide = Report(Reports.Finding("F-2", "Roadmap order differs from the table", needsDecision: true));
 
         var colony = Colony();
@@ -122,14 +122,15 @@ public sealed partial class WorkplaceColonyTests : IDisposable
             Place(colony, "audit-office")["findings"]);
         JsonAssert.Equal(
             $$"""
-            {"kind":"scrooge-finding","place":"data-core","label":"Scrooge: Roadmap order differs from the table","count":1,"items":[
-              {"ref":"F-2","subject":"Roadmap order differs from the table","raised_by":"Scrooge","raised_at":"{{decide.At}}","deferred":false,"text":"Roadmap order differs from the table","note":null}]}
+            {"kind":"scrooge-finding","place":"audit-office","label":"Scrooge: 2","count":2,"items":[
+              {"ref":"F-1","subject":"plain","raised_by":"Scrooge","raised_at":"{{plain.At}}","deferred":false,"text":"plain","note":null},
+              {"ref":"F-2","subject":"Roadmap order differs from the table","raised_by":"Scrooge","raised_at":"{{decide.At}}","deferred":false,"text":"Roadmap order differs from the table","note":"needs a decision"}]}
             """,
             Beacon(colony, "scrooge-finding"));
     }
 
     [Fact]
-    public void Resolving_a_decision_finding_clears_the_list_entry_and_the_beacon()
+    public void Resolving_a_decision_finding_clears_its_list_entry_and_its_beacon_item()
     {
         Report(Reports.Finding("F-1", "plain"));
         Report(Reports.Finding("F-2", "decide", needsDecision: true));
@@ -138,7 +139,7 @@ public sealed partial class WorkplaceColonyTests : IDisposable
         var colony = Colony();
 
         Assert.Equal(["F-1"], (Place(colony, "audit-office")["findings"] as JsonArray ?? []).Select(f => (string)f!["id"]!));
-        Assert.Null(Beacon(colony, "scrooge-finding"));
+        Assert.Equal(["F-1"], (Beacon(colony, "scrooge-finding")?["items"] as JsonArray ?? []).Select(f => (string)f!["ref"]!));
     }
 
     [Fact]

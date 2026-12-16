@@ -85,13 +85,19 @@ public sealed class WorkplaceDeskTests : IDisposable
     }
 
     [Fact]
-    public void The_games_colony_lists_the_findings_at_the_features_building()
+    public void The_games_colony_lists_the_findings_at_the_audit_office_whatever_feature_they_name()
     {
         Report("Scrooge", "finding", new JsonObject { ["id"] = "F-1", ["title"] = "Tasks ticked in a Draft spec" }, feature: "004");
+        Report("Scrooge", "started", new JsonObject());
+        Directory.CreateDirectory(Path.Combine(repo.MainPath, ".claude", "agents"));
+        File.WriteAllText(Path.Combine(repo.MainPath, ".claude", "agents", "scrooge.md"), "---\nname: scrooge\n---\n");
+        Directory.CreateDirectory(Path.Combine(repo.MainPath, "docs"));
+        File.WriteAllText(Path.Combine(repo.MainPath, "docs", "Agent_Workplaces.md"), "# Agent workplaces\n\n- scrooge: audit-office\n");
 
         var colony = JsonNode.Parse(new FolderSource(repo.MainPath, clock, null).Colony().Colony)!;
 
-        var place = colony["places"]!.AsArray().Single(p => (string)p!["id"]! == "construction-site:004-map-ui-shell")!;
-        Assert.Equal("F-1", (string?)place["findings"]?[0]?["id"]);
+        var office = colony["places"]!.AsArray().Single(p => (string)p!["id"]! == "audit-office")!;
+        var building = colony["places"]!.AsArray().Single(p => (string)p!["id"]! == "construction-site:004-map-ui-shell")!;
+        Assert.Equal(("F-1", "004", false), ((string?)office["findings"]?[0]?["id"], (string?)office["findings"]?[0]?["feature"], building.AsObject().ContainsKey("findings")));
     }
 }
