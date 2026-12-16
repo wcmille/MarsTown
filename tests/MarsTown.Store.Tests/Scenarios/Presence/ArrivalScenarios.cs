@@ -1,4 +1,5 @@
 using MarsTown.Presence;
+using MarsTown.Store.Tests.Harness;
 
 namespace MarsTown.Store.Tests.Scenarios.Presence;
 
@@ -121,6 +122,41 @@ public sealed class ArrivalScenarios
         Assert.Equal("construction-site:004-map-ui-shell", (string?)row["place"]);
         Assert.True((bool)row["inside_building"]!);
         Assert.Equal("2026-12-16T10:02:00.000Z", (string?)row["since"]);
+    }
+
+    [Fact]
+    public void US1_5_when_the_developer_answers_the_question_Hodor_returns_to_working()
+    {
+        using var s = new PresenceScenario("W1") { Agents = new(FakeAgentDirectory.Hodor) };
+        s.Report("W1", "Hodor", feature: F004);
+        s.Clock.Advance(TimeSpan.FromMinutes(2));
+        var question = s.Script.Report("W1", Reports.Make(agent: "Hodor", kind: "question", feature: F004, message: "Which layout?"));
+        s.Clock.Advance(TimeSpan.FromMinutes(3));
+        var answer = s.Script.Report(
+            "main",
+            Reports.Make(agent: "Commander", actor: "commander", kind: "answer", version: 2, message: "The grid.", detailJson: $$"""{"question_id":{{(long)question["event_id"]!}}}"""));
+        Assert.Equal("stored", (string?)answer["status"]);
+        s.Clock.Advance(TimeSpan.FromMinutes(1));
+
+        var row = s.Row("Hodor");
+        Assert.Equal("working", (string?)row["state"]);
+        Assert.Equal("construction-site:004-map-ui-shell", (string?)row["place"]);
+        Assert.Equal("2026-12-16T10:05:00.000Z", (string?)row["since"]);
+    }
+
+    [Fact]
+    public void US1_5_an_answer_to_another_question_leaves_Hodor_waiting()
+    {
+        using var s = new PresenceScenario("W1") { Agents = new(FakeAgentDirectory.Hodor) };
+        var other = s.Script.Report("W1", Reports.Make(agent: "Wright", kind: "question", placeType: "farm"));
+        s.Report("W1", "Hodor", feature: F004);
+        s.Report("W1", "Hodor", kind: "question", feature: F004);
+        s.Script.Report(
+            "main",
+            Reports.Make(agent: "Commander", actor: "commander", kind: "answer", version: 2, detailJson: $$"""{"question_id":{{(long)other["event_id"]!}}}"""));
+        s.Clock.Advance(TimeSpan.FromMinutes(1));
+
+        Assert.Equal("waiting_for_decision", (string?)s.Row("Hodor")["state"]);
     }
 
     [Fact]
