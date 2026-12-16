@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amended 2026-12-16 (US7 pan with the middle mouse, US8 zoom about the mouse, US9 labels only on hover, US10 the colony center on the map, US11 resize and full screen), new tasks owed (T044 to T082; T081 and T082 are the 2026-12-16 layout move); the hover board awaits the developer's approval (T052)
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amendment (US7 to US11, FR-017 to FR-028, the layout move T081) built 2026-12-16; owed: the developer's walk in the window (T051, T067, T074) and acceptance (T069, T076), the candidates in tests/MarsTown.Game.Tests/Golden/candidates/ (*.firstrow.png, hover-*, size-*), T064 and T065 (notes to other style-guide pages and specs)
 
 **Depends on**: 003 Colony model (required); 002 Colony store (through the model); 001 Documentation trees (the style guide, once written, defines the final look)
 
@@ -215,6 +215,8 @@ The developer can resize the window, maximize it, and toggle full screen (F11, s
 - The folder changes while the game is open: the map follows the model's next update; it never keeps its own copy of state.
 
 ## History
+
+- 2026-12-16: Amendment built (T044 to T063, T068, T070 to T075, T081, T082, T084 to T086): middle-drag pan with the 96 px limit, zoom about the mouse, labels and full bars on hover only, the colony center at (0, 2) with Picard inside, offices at (4, 2) and (8, 2), the first building row at ty 8, resizable window with F11, `--hover` and `--size`. One candidate set in Golden/candidates/ (*.firstrow.png, hover-*, size-*); approved goldens unchanged, their tests skipped by name. Owed: the developer's walk and acceptance, T064, T065.
 
 - 2026-12-16: Amended after the developer's words "anything at 100% shouldn't show its health bar (green) unless there is a mouse over": FR-028 and US9 sc.10; a full (green) progress bar and its percent are drawn only on hover, a bar below 100 percent stays at rest. Tasks T084 to T086; the images it changes are in the same `.hover.png` candidates (D6). The rule is in docs/style-guide/map.md.
 - 2026-12-16: Amended after the developer's words: "I want to be able to pan with press and drag with the middle mouse. You cannot pan so far that you can no longer see the 'board' anywhere"; "I want zoom's focal point to be wherever the mouse is. It can be the center if the mouse isn't over the game board"; "I only want to show the white over black text when hovering over the object (agent, building, whatever). For the farm, this would be the white text. I also want this behavior for future things, and it'll need to be in the style guide". Added US7 to US11 (US11 after "I also would like to be able to maximize the screen so that it will fit any screen aspect ratio or size"; US10 after the developer's "The colony center can be next to Watney"), FR-017 to FR-027, SC-007, edge cases. FR-002 and FR-012 and SC-004 now read with labels on hover. The rule is in docs/style-guide/map.md; the board is docs/mockups/2026-12-16/Hover.dc.html. 004 stays Done; new tasks T044 to T080 (plan, tasks Phase 12). Nine or more approved golden images change when labels leave the rest state: new candidates only (plan, "Images that change"). Awaiting the developer: D1 to D4 (plan) and the board (T052).
