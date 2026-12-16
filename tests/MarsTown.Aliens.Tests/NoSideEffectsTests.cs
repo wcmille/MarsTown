@@ -48,6 +48,17 @@ public sealed partial class NoSideEffectsTests
     }
 
     [Fact]
+    public void Only_the_main_history_port_runs_git_and_only_read_only_verbs()
+    {
+        // 009 US6 (T066): GitMainHistory asks whether fix commits are on main; nothing else in the library runs git.
+        var runners = Source().Where(f => File.ReadAllText(f).Contains("GitReader.Run", StringComparison.Ordinal)).Select(Path.GetFileName);
+        var verbs = GitVerb().Matches(File.ReadAllText(RepoPath(Path.Combine("src", "MarsTown.Aliens", "GitMainHistory.cs")))).Select(m => m.Groups[1].Value);
+
+        Assert.Equal(["GitMainHistory.cs"], runners);
+        Assert.Equal(["rev-parse", "merge-base"], verbs);
+    }
+
+    [Fact]
     public void Only_the_lost_alien_closer_writes_to_the_store()
     {
         var writers = Source().Where(f => StoreWrite().IsMatch(File.ReadAllText(f))).Select(Path.GetFileName);
@@ -76,6 +87,9 @@ public sealed partial class NoSideEffectsTests
 
     [GeneratedRegex(@"ProcessStartInfo|Process\.Start|\bgit\b|HttpClient|System\.Net|Socket|GetEnvironmentVariable|File\.(Write|Delete|Move|Copy)|Directory\.(Delete|Move)", RegexOptions.IgnoreCase)]
     private static partial Regex Forbidden();
+
+    [GeneratedRegex(@"GitReader\.Run\(\s*Folder\s*,\s*""([a-z-]+)""")]
+    private static partial Regex GitVerb();
 
     [GeneratedRegex(@"\.Report\(")]
     private static partial Regex StoreWrite();

@@ -40,6 +40,54 @@ public sealed class FolderAlienTests : IDisposable
         },
     };
 
+    private sealed class FakeMain(params string[] landed) : Aliens.IMainHistory
+    {
+        public IReadOnlySet<string>? OnMain(IReadOnlyCollection<string> commits) => commits.Intersect(landed).ToHashSet();
+    }
+
+    private static JsonObject Result(string test, string color, string? commit = null)
+    {
+        var result = new JsonObject { ["test"] = test, ["result"] = color };
+        if (commit is not null)
+        {
+            result["commit"] = commit;
+        }
+
+        return new JsonObject
+        {
+            ["template_version"] = 2,
+            ["actor"] = "agent",
+            ["agent"] = "Floyd",
+            ["kind"] = "test_result",
+            ["detail"] = new JsonObject { ["source"] = "agent", ["outcome"] = "ok", ["results"] = new JsonArray(result) },
+        };
+    }
+
+    private static Scene.Scene SceneOf(FolderSource source) => Scene.SceneBuilder.Build(Scene.ColonyReader.Read(source.Colony().Colony), []);
+
+    private static int Count(Scene.Scene scene, string part) => scene.Primitives.Count(p => p.Kind == "alien" && p.Part == part);
+
+    [Fact]
+    public void Us6_the_dead_body_whose_fix_is_on_main_is_not_drawn_and_the_label_is_the_open_count()
+    {
+        // 009 T068, SC-007: two dead aliens, fixes aaa1111 (on main) and bbb2222 (not), and one open alien.
+        var bugs = BugFound(3);
+        bugs["detail"]!["bugs"]![0]!["test"] = "N.C.A";
+        bugs["detail"]!["bugs"]![1]!["test"] = "N.C.B";
+        Report(bugs);
+        Report(Result("N.C.A", "red"));
+        Report(Result("N.C.B", "red"));
+        Report(Result("N.C.A", "green", "aaa1111"));
+        Report(Result("N.C.B", "green", "bbb2222"));
+
+        var hidden = SceneOf(new FolderSource(repo.MainPath, clock, new FakeMain("aaa1111")));
+        var all = SceneOf(new FolderSource(repo.MainPath, clock, null));
+
+        Assert.Equal((1, 1), (Count(hidden, "alien_dead"), Count(hidden, "alien_open")));
+        Assert.Equal("1", hidden.Primitives.OfType<Scene.TextPrimitive>().Single(t => t.Part == "alien_count").Text);
+        Assert.Equal(2, Count(all, "alien_dead"));
+    }
+
     [Fact]
     public void Floyds_report_of_3_bugs_puts_the_aliens_section_in_the_folders_colony_and_the_site_in_the_view()
     {

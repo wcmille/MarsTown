@@ -23,7 +23,14 @@ public sealed class FolderSource
     private readonly AlienContributor? aliens;
     private readonly IClock clock;
 
+    /// <summary>The folder's colony; a dead alien's body leaves when its fix is on the folder's main (009 US6).</summary>
     public FolderSource(string folder, IClock clock)
+        : this(folder, clock, new GitMainHistory(folder))
+    {
+    }
+
+    /// <summary>As above with the given main history (009 US6); null hides no body.</summary>
+    public FolderSource(string folder, IClock clock, IMainHistory? main)
     {
         ArgumentNullException.ThrowIfNull(clock);
         this.folder = folder;
@@ -32,7 +39,7 @@ public sealed class FolderSource
         {
             store = new ColonyStore(RepositoryLocator.Locate(folder), clock);
             presence = new PresenceContributor(store, clock);
-            aliens = new AlienContributor(store);
+            aliens = new AlienContributor(store, main);
         }
         catch (RepositoryNotFoundException)
         {

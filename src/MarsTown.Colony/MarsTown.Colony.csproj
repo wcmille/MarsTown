@@ -7,6 +7,8 @@
   <ItemGroup>
     <!-- Feature 010 runs its read-only git calls through GitReader.Run. -->
     <InternalsVisibleTo Include="MarsTown.Carol" />
+    <!-- Feature 009 asks whether fix commits are on main through GitReader.Run (US6). -->
+    <InternalsVisibleTo Include="MarsTown.Aliens" />
   </ItemGroup>
 
   <ItemGroup>
