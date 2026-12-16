@@ -13,6 +13,7 @@ public class DeskPanelGoldenTests
         ["desk-beacons"] = (DeskPanelTests.Waiting, new DeskPanelState()),
         ["desk-open-list"] = (DeskPanelTests.Waiting, new DeskPanelState(OpenKind: "merge")),
         ["desk-empty"] = (DeskPanelTests.Empty, new DeskPanelState()),
+        ["desk-selected"] = (DeskPanelTests.Waiting, new DeskPanelState(OpenKind: "merge", SelectedRef: "9")),
         ["desk-confirmation"] = (DeskPanelTests.Waiting, new DeskPanelState(Confirmation: "mark 004-map-ui-shell Planned? Its status line changes to Planned; Picard commits it.")),
     };
 
@@ -33,6 +34,9 @@ public class DeskPanelGoldenTests
 
     [Fact]
     public void The_confirmation_dialog_matches_the_approved_golden() => GoldenTests.CompareWithGolden("desk-confirmation", Render("desk-confirmation"));
+
+    [Fact(Skip = "awaiting developer approval of the candidate image in Golden/candidates/desk-selected.png")]
+    public void A_selected_item_with_its_action_buttons_matches_the_approved_golden() => GoldenTests.CompareWithGolden("desk-selected", Render("desk-selected"));
 
     [Fact]
     public void The_desk_panel_renders_identically_twice()

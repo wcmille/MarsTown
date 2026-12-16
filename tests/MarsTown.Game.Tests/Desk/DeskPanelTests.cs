@@ -80,6 +80,26 @@ public class DeskPanelTests
         Assert.All(full, l => Assert.True(BitmapFont.Measure(l, 1).Width <= DeskPanel.ListWidth));
     }
 
+    [Theory]
+    [InlineData("draft-spec", "004-map-ui-shell", "Mark Planned")]
+    [InlineData("merge", "9", "Approve,Reject,Defer")]
+    public void A_selected_item_shows_its_action_buttons(string kind, string itemRef, string buttons)
+    {
+        var scene = Build(Waiting, new DeskPanelState(OpenKind: kind, SelectedRef: itemRef));
+
+        var shown = scene.Primitives.OfType<TextPrimitive>().Where(t => t.Part == "item_button").Select(t => t.Text);
+        Assert.Equal(buttons.Split(','), shown);
+        Assert.DoesNotContain(Build(Waiting, new DeskPanelState(OpenKind: kind)).Primitives, p => p.Part == "item_button");
+    }
+
+    [Fact]
+    public void A_selected_question_says_how_to_answer_it()
+    {
+        var texts = Texts(Build(Waiting, new DeskPanelState(OpenKind: "question", SelectedRef: "7")));
+
+        Assert.Contains("Answer with: marstown act answer-question", texts);
+    }
+
     [Fact]
     public void The_empty_desk_says_nothing_is_waiting_and_draws_no_beacon()
     {

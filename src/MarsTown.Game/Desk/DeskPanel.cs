@@ -32,6 +32,8 @@ public static class DeskPanel
     private const int BeaconPitch = 130;
     private const int LeftCenter = 320;
     private const int DeskTop = 290;
+    private const int ButtonRow = 30;
+    private const string AnswerHint = "Answer with: marstown act answer-question";
 
     private static readonly Dictionary<string, string> ShortLabels = new(StringComparer.Ordinal)
     {
@@ -138,12 +140,15 @@ public static class DeskPanel
         var header = $"{Str(beacon, "label")} ({(int?)beacon["count"] ?? 0})";
         draw.Text("list", "list_header", header, new Point2(ListLeft, ListTop), 2, Palette.LabelText);
         var y = ListTop + 30;
+        var kind = Str(beacon, "kind") ?? string.Empty;
         var items = beacon["items"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
         for (var i = 0; i < items.Count; i++)
         {
             var item = items[i];
-            var lines = ItemLines(item, Str(item, "ref") == selected);
-            var height = (lines.Count * LineHeight) + (2 * Pad);
+            var isSelected = Str(item, "ref") == selected;
+            var lines = ItemLines(item, isSelected, kind);
+            var buttons = isSelected ? Buttons(kind) : [];
+            var height = (lines.Count * LineHeight) + (2 * Pad) + (buttons.Count > 0 ? ButtonRow : 0);
             if (y + height > ListBottom)
             {
                 draw.Text("list", "list_more", $"... and {items.Count - i} more", new Point2(ListLeft, y), 1, Palette.LabelText);
@@ -160,11 +165,29 @@ public static class DeskPanel
                 ty += LineHeight;
             }
 
+            var bx = ListLeft;
+            foreach (var (verb, label) in buttons)
+            {
+                var width = BitmapFont.Measure(label, 1).Width + 20;
+                var buttonId = $"action:{verb}:{Str(item, "ref")}";
+                draw.Rect(buttonId, "item_button_box", bx, ty + 4, width, 22, Fill.Solid, Palette.Background, Palette.InProgress);
+                draw.TextCentered(buttonId, "item_button", label, bx + (width / 2), ty + 11, 1, Palette.LabelText);
+                bx += width + Pad;
+            }
+
             y += height + Pad;
         }
     }
 
-    private static List<(string Part, string Text, Rgba Color)> ItemLines(JsonObject item, bool selected)
+    /// <summary>The commander's actions on a selected item of <paramref name="kind"/>: verb (for the click) and label.</summary>
+    private static List<(string Verb, string Label)> Buttons(string kind) => kind switch
+    {
+        "draft-spec" => [("mark-planned", "Mark Planned")],
+        "merge" => [("approve", "Approve"), ("reject", "Reject"), ("defer", "Defer")],
+        _ => [],
+    };
+
+    private static List<(string Part, string Text, Rgba Color)> ItemLines(JsonObject item, bool selected, string kind)
     {
         var raisedAt = Time(Str(item, "raised_at"));
         var meta = $"raised by {Str(item, "raised_by")}" + (raisedAt is null ? string.Empty : $" - {raisedAt}");
@@ -186,6 +209,10 @@ public static class DeskPanel
         if (selected)
         {
             lines.AddRange(Wrap(Str(item, "text") ?? string.Empty, ListWidth).Select(l => ("item_full_text", l, Palette.Caption)));
+            if (kind == "question")
+            {
+                lines.Add(("item_hint", AnswerHint, Palette.LabelText));
+            }
         }
 
         return lines;
@@ -204,14 +231,14 @@ public static class DeskPanel
             y += LineHeight;
         }
 
-        Button(draw, "Confirm", 680, top + height - 40, Palette.InProgress);
-        Button(draw, "Cancel", 820, top + height - 40, Palette.LabelBorder);
+        Button(draw, "dialog:confirm", "Confirm", 680, top + height - 40, Palette.InProgress);
+        Button(draw, "dialog:cancel", "Cancel", 820, top + height - 40, Palette.LabelBorder);
     }
 
-    private static void Button(Draw draw, string text, int left, int top, Rgba border)
+    private static void Button(Draw draw, string id, string text, int left, int top, Rgba border)
     {
-        draw.Rect("dialog", "dialog_button_box", left, top, 100, 26, Fill.Solid, Palette.LabelBox, border);
-        draw.TextCentered("dialog", "dialog_button", text, left + 50, top + 9, 1, Palette.LabelText);
+        draw.Rect(id, "dialog_button_box", left, top, 100, 26, Fill.Solid, Palette.LabelBox, border);
+        draw.TextCentered(id, "dialog_button", text, left + 50, top + 9, 1, Palette.LabelText);
     }
 
     /// <summary>"2026-12-16T09:00:00.000Z" as "2026-12-16 09:00"; null stays null.</summary>
