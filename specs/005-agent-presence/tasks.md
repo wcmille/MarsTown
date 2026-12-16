@@ -103,7 +103,7 @@ The developer's decisions of 2026-12-16 (FR-017 to FR-023, SC-007, research R11 
 - [ ] T046 [US7] Developer approval of each new and regenerated candidate (T045); then move each approved one to `Golden/` and remove the skip from its test. Blocks nothing else.
 - [x] T047 [US7] Docs: `docs/style-guide/agents.md` (asleep is inside, the roof cut away, one figure per house, hover texts; the image `sleeping.png`; the approved date once approved), `docs/mockups/README.md` (the approval line), regenerate the HTML mirror with `dotnet run --project src/MarsTown.Docs.Cli -- generate`; the quickstart step is in place.
 - [ ] T048 [US7] Walk it in the game window: `marstown-game` on a fixture repo: one Hodor asleep (inside, roof open), a report puts him at a building (roof back on the house, the building opens), `done` (he walks to the door, then inside), two worktrees of Hodor with one working (D2), the house hover text. Note the result in the History line.
-- [ ] T049 [US7] Run `tools/check.ps1`, `tools/tdd_check.ps1` (every `feat:` commit has a `Red:` line) and `py tools/complexity.py src/MarsTown.Presence src/MarsTown.Scene`; confirm every US7 scenario ran as a scene test or scenario test (SC-007); update the spec Status and History and the `specs/README.md` row.
+- [x] T049 [US7] Run `tools/check.ps1`, `tools/tdd_check.ps1` (every `feat:` commit has a `Red:` line) and `py tools/complexity.py src/MarsTown.Presence src/MarsTown.Scene`; confirm every US7 scenario ran as a scene test or scenario test (SC-007); update the spec Status and History and the `specs/README.md` row.
 
 ### Which built tests and goldens change (US7)
 
