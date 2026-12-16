@@ -207,4 +207,4 @@ The store holds a copy of each spec's status (Draft or Planned) as recorded by a
 ## History
 
 - 2026-12-16: Planned at the developer's instruction.
-- 2026-12-16: Built test-first (T001-T036) and converged in two rounds (T037-T038, documentation). 216 fast tests; no slow tests. Found and fixed while building: INSERT OR REPLACE could overwrite an event, a reader could open the store before its schema existed, a failed open kept the file open, and Windows PowerShell 5.1 pipes a byte-order mark.
+- 2026-12-16: Built test-first (T001-T036) and converged in two rounds (T036a-T036b, documentation). 216 fast tests; no slow tests. Found and fixed while building: INSERT OR REPLACE could overwrite an event, a reader could open the store before its schema existed, a failed open kept the file open, and Windows PowerShell 5.1 pipes a byte-order mark.

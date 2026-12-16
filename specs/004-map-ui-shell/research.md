@@ -8,6 +8,8 @@ Each item: decision, rationale, alternatives. Items marked PROPOSAL need the dev
 
 **Rationale**: The spec says MonoGame can render without a window; it needs verifying on this machine before any other UI work.
 
+**Result (T003, 2026-12-16)**: works. A `Game` subclass run with `RunOneFrame()` (never `Run()`) creates its SDL window hidden and keeps it hidden; the test reads `SDL_GetWindowFlags` and fails if the window was shown (checked by showing it on purpose). Drawing goes to a `RenderTarget2D` and `GetData` returns rows top first. One game per process at a time, so `OffscreenRenderer` serializes calls with a lock and disposes the game after each render. No software path or own rasterizer is needed; proposal P1 is not adopted. A 256 x 128 render takes about 0.5 s including game start.
+
 **Alternatives / fallback (PROPOSAL P1)**: If DesktopGL cannot give a context without a visible window (for example on a machine with no GPU or in a service session), use the SDL software renderer path via the `SDL_VIDEODRIVER=dummy` and `LIBGL_ALWAYS_SOFTWARE`; if that also fails, render the primitive list with a small own software rasterizer in `MarsTown.Scene` for golden tests and keep MonoGame for the window only. Recommendation: try hidden window first; adopt the own rasterizer only if T001 fails; this needs no new package.
 
 ## R2. Test seam: a primitive list
@@ -47,6 +49,8 @@ Each item: decision, rationale, alternatives. Items marked PROPOSAL need the dev
 **Decision**: Compare PNG pixels exactly on the same machine; store goldens under `tests/MarsTown.Game.Tests/Golden/`. On mismatch write `<name>.actual.png` and `<name>.diff.png` beside the test output and fail. Approving means the developer copies actual over golden. Recommendation: exact compare first; if T001 shows GPU or driver variance, switch to a per-pixel channel tolerance of at most 2 and a limit of 0.1 percent of pixels, and record it here.
 
 **Rationale**: SC-001 needs identical images for repeated rendering; cross-machine variance is a risk that T001 measures.
+
+**Result (T003, 2026-12-16)**: exact byte comparison is stable on this machine: two renders in one process give identical PNGs, and three separate test processes gave the same SHA-256 of the PNG. No tolerance is adopted. Cross-machine variance is not measured (one machine).
 
 ## R7. Moved-to-plan items (checklist notes)
 

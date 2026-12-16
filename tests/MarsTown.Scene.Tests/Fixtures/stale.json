@@ -1,0 +1,17 @@
+{
+  "model_version": 1,
+  "features": [
+    { "id": "001-documentation-trees", "number": 1, "name": "Documentation trees", "status": "Built", "status_synced": true, "stage": "solid",
+      "tasks_done": 12, "tasks_remaining": 0, "placeholder_height": false, "progress": 1 },
+    { "id": "002-colony-store", "number": 2, "name": "Colony store", "status": "Planned", "status_synced": false, "stage": "solid",
+      "tasks_done": 22, "tasks_remaining": 14, "placeholder_height": false, "progress": 0.6111 }
+  ],
+  "agents": [
+    { "name": "Hodor", "known": true, "house": "house:hodor", "workplace_types": ["construction-site"], "place": null, "last_report": null },
+    { "name": "Floyd", "known": true, "house": "house:floyd", "workplace_types": [], "place": null, "last_report": null }
+  ],
+  "warnings": [
+    { "code": "store-missing", "subject": "store", "message": "No colony store yet." },
+    { "code": "agent-name-missing", "subject": ".claude/agents/broken.md", "message": "The agent file has no name." }
+  ]
+}

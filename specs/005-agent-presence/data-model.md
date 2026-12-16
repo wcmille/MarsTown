@@ -10,7 +10,7 @@ Nothing new is stored. Everything below is derived at read time.
 
 | Latest report kind | Live (age < expiry) | Expired, age < expiry + walk | Older |
 |---|---|---|---|
-| started, progress, bug_found, narration, spec_status, suggestion, finding, decision_request, and `decision` (any actor) | Working | Walking | Sleeping |
+| started, progress, bug_found, suggestion, finding, decision_request, and `decision` (any actor) | Working | Walking | Sleeping |
 | question without `detail.request`, not yet answered | WaitingForDecision | Walking | Sleeping |
 | question with `detail.request` (a typed request) | Working | Walking | Sleeping |
 | answer, decision_acted, test_result, alien_closed, resolved | no effect (not presence kinds) | | |
