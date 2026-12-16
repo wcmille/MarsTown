@@ -5,11 +5,17 @@ Colony JSON is stable and ordered (feature 003 FR-018). Key names follow [003 co
 ## Places
 
 ```json
-{ "id": "audit-office", "type": "audit-office",
+{ "id": "construction-site:004-map-ui-shell", "type": "construction-site",
   "findings": [ { "id": "F-12", "title": "...", "needs_decision": true } ] }
+{ "id": "audit-office", "type": "audit-office",
+  "findings": [ { "id": "F-15", "title": "...", "needs_decision": false } ] }
 ```
 
-`review-office`, `farm` and the other places have no `findings` key. `findings` lists open findings only, ordered by event id; the key is absent when the store is missing or no finding is open. The label and shape of a place are the scene's, not in the JSON.
+A finding is listed at the place of the feature in its own report when that feature has a building (`construction-site:<feature id>`), and at `audit-office` when the report names no feature or one with no building (FR-013). `review-office`, `farm` and every place with no open finding have no `findings` key. `findings` lists open findings only, ordered by event id; the key is absent when the store is missing or no finding is open. The entry has no `feature` key: the place says it.
+
+## Scrooge's place (003 core and 005 presence)
+
+`agents[].place` and the presence row's `place` for Scrooge are `construction-site:<feature id>` when his report's `feature` names a spec, else `audit-office`. A feature naming no spec adds `{"code":"place-feature-missing","subject":"Scrooge",...}` (003's code, as for Hodor; the message says the agent is at the audit office) and the presence row `note` "no building for <feature>". Xavier is unchanged. The label and shape of a place are the scene's, not in the JSON.
 
 ## Beacons (feature 006's structure, `desk.beacons[]`)
 
@@ -24,7 +30,7 @@ The item fields are 006's `BeaconItem` (`Ref`, `Subject`, `RaisedBy`, `RaisedAt`
 
 ## Presence of several Wrights (feature 005's rows, unchanged)
 
-One `agents[].presence` row per Wright worktree, each with `worktree_path`, `branch`, `place` `farm` and a label `Wright (<branch>)` when there is more than one. The scene derives each Wright's square from these rows (apron slot by ordinal order of `worktree_path`, research R13); no key is added.
+One `agents[].presence` row per Wright worktree, each with `worktree_path`, `branch`, `place` `farm` and a label `Wright (<branch>)` when there is more than one. The scene derives each Wright's tile from these rows (farm tile by ordinal order of `worktree_path`, research R13); no key is added.
 
 ## Warnings (003's codes and shape `{code, subject, message}`)
 
