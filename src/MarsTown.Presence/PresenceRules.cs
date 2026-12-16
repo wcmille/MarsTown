@@ -83,22 +83,53 @@ internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory p
         return null;
     }
 
-    /// <summary>A live report: working, or waiting for a decision after a developer question.</summary>
+    /// <summary>The latest report is not <c>done</c>: walking in from the house, working or waiting, then walking home at expiry.</summary>
     private PresenceRow Present(AgentDefinition agent, IReadOnlyList<StoredReport> reports)
     {
         var latest = reports[^1];
         var placement = Place(agent, latest);
-        var arrived = StintStart(reports).At + (placement.Place is null ? TimeSpan.Zero : settings.Walk);
-        var runStart = RunStart(reports).At;
+        if (now - latest.At >= settings.Expiry)
+        {
+            return Expired(agent, latest, placement.Place);
+        }
+
+        var stint = StintStart(reports);
+        var arrives = stint.At + settings.Walk;
+        var arrival = IsArrival(reports, stint) && placement.Place is not null;
+        if (arrival && now < arrives)
+        {
+            var walk = new Walk(agent.House, placement.Place!.Id, stint.At, arrives);
+            return Make(agent, latest, AgentState.Walking, placement.Place, walk, stint.At, live: true, placement.Note) with { AtHouse = false };
+        }
+
+        var arrived = arrival ? arrives : stint.At;
+        var runStart = RunStart(reports, stint).At;
         var state = latest.IsDeveloperQuestion ? AgentState.WaitingForDecision : AgentState.Working;
         return Make(agent, latest, state, placement.Place, null, runStart > arrived ? runStart : arrived, live: true, placement.Note);
     }
 
-    /// <summary>The first report since the agent last finished.</summary>
-    private static StoredReport StintStart(IReadOnlyList<StoredReport> reports)
+    /// <summary>Silent for the expiry time: the walk home from the place, then sleep (FR-005).</summary>
+    private PresenceRow Expired(AgentDefinition agent, StoredReport latest, PlaceRef? from)
+    {
+        var expiredAt = latest.At + settings.Expiry;
+        var walkEnds = expiredAt + settings.Walk;
+        if (from is not null && now < walkEnds)
+        {
+            var walk = new Walk(from.Id, agent.House, expiredAt, walkEnds);
+            return Make(agent, latest, AgentState.Walking, null, walk, expiredAt, live: false, note: null);
+        }
+
+        return Make(agent, latest, AgentState.Sleeping, null, null, from is null ? expiredAt : walkEnds, live: false, note: null);
+    }
+
+    /// <summary>
+    /// The first report of the current stint: reports follow each other within the expiry time with no
+    /// <c>done</c> between them.
+    /// </summary>
+    private StoredReport StintStart(IReadOnlyList<StoredReport> reports)
     {
         var start = reports.Count - 1;
-        while (start > 0 && reports[start - 1].Kind != StoredReport.Done)
+        while (start > 0 && Continues(reports[start - 1], reports[start]))
         {
             start--;
         }
@@ -106,12 +137,29 @@ internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory p
         return reports[start];
     }
 
-    /// <summary>The first of the latest reports that all give the same state (working, or waiting).</summary>
-    private static StoredReport RunStart(IReadOnlyList<StoredReport> reports)
+    private bool Continues(StoredReport previous, StoredReport next) =>
+        previous.Kind != StoredReport.Done && next.At - previous.At < settings.Expiry;
+
+    /// <summary>
+    /// The start of the reports read: twice the expiry plus the walk before now (research R3, widened by one
+    /// expiry so that a stint start within expiry plus walk is known to be an arrival).
+    /// </summary>
+    public DateTimeOffset ReadFrom => now - settings.Expiry - settings.Expiry - settings.Walk;
+
+    /// <summary>
+    /// True when the stint started with the agent at its house. A stint that starts with the oldest report read
+    /// more than expiry plus walk ago may continue an unread earlier report, so it is not known to be an arrival;
+    /// it started long before any walk could still show, so this only keeps the walk out of <c>since</c>.
+    /// </summary>
+    private bool IsArrival(IReadOnlyList<StoredReport> reports, StoredReport stint) =>
+        !ReferenceEquals(stint, reports[0]) || stint.At >= ReadFrom + settings.Expiry;
+
+    /// <summary>The first of the latest reports of the stint that all give the same state (working, or waiting).</summary>
+    private static StoredReport RunStart(IReadOnlyList<StoredReport> reports, StoredReport stint)
     {
         var waiting = reports[^1].IsDeveloperQuestion;
         var start = reports.Count - 1;
-        while (start > 0 && reports[start - 1].Kind != StoredReport.Done && reports[start - 1].IsDeveloperQuestion == waiting)
+        while (!ReferenceEquals(reports[start], stint) && reports[start - 1].IsDeveloperQuestion == waiting)
         {
             start--;
         }
