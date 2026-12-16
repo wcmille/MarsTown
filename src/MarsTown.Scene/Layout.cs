@@ -26,7 +26,12 @@ public static class Layout
 
     private const string Ellipsis = "...";
 
+    public const int FarmSize = 4;
+
     public static Tile DataCoreTile => new(0, 0);
+
+    /// <summary>The farm's top tile (feature 8): in front of the data core, left of the first building column.</summary>
+    public static Tile FarmTile => new(-2, 3);
 
     /// <summary>The screen point of a tile's top corner.</summary>
     public static Point2 Project(int tx, int ty) =>
