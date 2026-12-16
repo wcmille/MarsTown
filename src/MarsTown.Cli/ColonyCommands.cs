@@ -5,6 +5,7 @@ using MarsTown.Colony;
 using MarsTown.Colony.Permissions;
 using MarsTown.Colony.Sources;
 using MarsTown.Colony.Tools;
+using MarsTown.Desk;
 using MarsTown.Store;
 
 namespace MarsTown.Cli;
@@ -41,10 +42,14 @@ internal static class ColonyCommands
         var input = options.Value("--json") ?? stdin.ReadToEnd().TrimStart('﻿');
         var request = RequestOf(input);
         var store = new ColonyStore(RepositoryLocator.Locate(root), clock);
-        var service = new ActionService(PermissionTable.Default, root, new StoreReader(store), new StoreWriter(store), clock);
+        var table = Table();
+        var service = new ActionService(table, root, new StoreReader(store), new StoreWriter(store), clock)
+        {
+            Handlers = DeskActHandlers.For(new DeskActions(root, store, table, clock)),
+        };
         var result = service.Act(request);
         Write(stdout, result.ToJson(), options.Has("--pretty"));
-        return result.Status == ActionResult.Refused ? MarsTownCommand.Rejected : MarsTownCommand.Ok;
+        return result.Status is ActionResult.Refused or DeskResult.Rejected ? MarsTownCommand.Rejected : MarsTownCommand.Ok;
     }
 
     public static int SyncStatus(IEnumerable<string> args, TextWriter stdout, string currentDirectory, IClock clock)
@@ -99,8 +104,12 @@ internal static class ColonyCommands
             Text("action") ?? throw new ActionInputException("act input needs 'action'"),
             Text("actor") ?? throw new ActionInputException("act input needs 'actor'"),
             Text("feature"),
-            Text("text"));
+            Text("text"),
+            json);
     }
+
+    /// <summary>003's table with the desk's rows (feature 6), as <c>act</c> and the help use it.</summary>
+    public static PermissionTable Table() => DeskPermissions.Register(PermissionTable.Default);
 
     private static void Write(TextWriter stdout, JsonNode json, bool pretty) =>
         stdout.WriteLine(json.ToJsonString(pretty ? Pretty : Compact).Replace("\r\n", "\n", StringComparison.Ordinal));
