@@ -9,7 +9,8 @@ public static partial class SceneBuilder
 
     /// <summary>
     /// Solid and outline floors (FR-003): one floor per task up to the cap; above it the solid part is
-    /// cap x done / total, rounded down (docs/mockups/README.md). A feature without tasks has neither.
+    /// cap x done / total, rounded down, at least 1 once a task is done and at most 29 until all are (docs/mockups/README.md,
+    /// 012 US2). A feature without tasks has neither.
     /// </summary>
     public static (int Solid, int Outline) Floors(int done, int remaining)
     {

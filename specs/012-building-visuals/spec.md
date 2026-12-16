@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Planned (2026-12-16)
+**Status**: In progress (2026-12-16)
 
 **Input**: Vision feature 12, "Building visuals" (`docs/MarsTown_Vision.md`). Approved concept mockup (sample data): https://claude.ai/artifact/DkUBT8DPP9PqUoTWC9ccbs and the boards in [docs/mockups/](../../docs/mockups/README.md) (boards in `2026-12-16/`) (`stages.png` is this feature's board; `agents.png` shows the roof cut away).
 
@@ -189,14 +189,17 @@ Each line says whether it is built. "Built" requirements stay as regression cove
 - DECIDED: a finished building shows a flag on the roof (and lit windows), so done looks different from in progress.
 - DECIDED: the blueprint is flat (the mockup and the style guide win over 004 FR-002's "low placeholder height" for a spec-only feature); 004's one assertion for it is updated (plan, Complexity Tracking).
 - DECIDED: the faint floor lines follow what 004 built and the developer approved: a line at each boundary between floors on both walls, so n floors have n - 1 lines per wall.
-- QUESTION: how to treat the approved golden images that the new drawing changes (most of them, because their fixtures have Planned or finished features). Recommendation: do not edit any file in `Golden/`; for each affected golden test, render the new scene to `Golden/candidates/<name>.png`, mark that test as awaiting approval (as 004 did for `tentative` and 008 for `farm`), and let the developer approve each image individually by moving it up. The alternative, rewriting the fixtures so nothing changes, is not possible for the finished and blueprint fixtures.
-- QUESTION: does a status of In progress count as cleared for construction? 003 reads Draft, Planned, In progress, Built and Done, and the project's own specs move from Planned to In progress while they are built, which would drop the stakes too early. Recommendation: stakes while the status is Planned or In progress and the last task is not done; never for Draft, Built or Done.
-- QUESTION: the real roof cutaway for a solid building has no mockup (`agents.png` shows only an unfinished building with an open top). Recommendation: this feature fixes the rule now (US4 sc.1, sc.2) and keeps 004's dashed placeholder as the cutaway; the real drawing (US4 sc.3) waits for a new mockup that the developer approves.
+- DECIDED (2026-12-16, developer's standing rule): how to treat the approved golden images that the new drawing changes (most of them, because their fixtures have Planned or finished features). Decision: do not edit any file in `Golden/`; for each affected golden test, render the new scene to `Golden/candidates/<name>.png`, mark that test as awaiting approval (as 004 did for `tentative` and 008 for `farm`), and let the developer approve each image individually by moving it up. The alternative, rewriting the fixtures so nothing changes, is not possible for the finished and blueprint fixtures.
+- DECIDED (2026-12-16, developer's standing rule): does a status of In progress count as cleared for construction? 003 reads Draft, Planned, In progress, Built and Done, and the project's own specs move from Planned to In progress while they are built, which would drop the stakes too early. Decision: stakes while the status is Planned or In progress and the last task is not done; never for Draft, Built or Done.
+- DECIDED (2026-12-16, developer's standing rule): the real roof cutaway for a solid building has no mockup (`agents.png` shows only an unfinished building with an open top). Decision: this feature fixes the rule now (US4 sc.1, sc.2) and keeps 004's dashed placeholder as the cutaway; the real drawing (US4 sc.3, T018-T021) waits for a new mockup that the developer approves.
+- DECIDED (2026-12-16, developer's standing rule): task tags are T1 and T2 only, on the lowest two floors, as the mockup shows (research R11).
 
 ## History
 
 - 2026-12-16: Created (Draft).
 - 2026-12-16: Re-scope (below).
+- 2026-12-16: Four open questions DECIDED by the developer's standing rule (golden candidates, In progress is cleared, placeholder cutaway until a mockup, tags T1 and T2 only). In progress.
+- 2026-12-16: Built T001-T017 and T022-T032 (Hodor, branch `hodor/012-building-visuals`): at least one solid floor above 30 tasks; flat blueprint, hologram box, task tags, lit windows and roof flag; stakes and the blueprint grid from the status line; no cutaway on a blueprint or hologram; sprite sets (`MarsTown.Scene/Sprites`, `--sprites <folder>`). 004 tests changed: `Us1ColonyTests` sc.1 (blueprint flat) and `Us2ProgressTests` sc.2 (`floor_hologram`); 005's `FolderPresenceTests` welding test gives its feature a task so the building has a roof. Approved goldens whose render changed, each now a candidate in `tests/MarsTown.Game.Tests/Golden/candidates/` with its test skipped: three-specs, tentative, progress, cutaway, stale, ticker, sample-sheet, presence; 008's waiting farm candidate re-rendered. New candidates: stages, height, sprites. Unchanged: empty and desk-*. No `Golden/*.png` edited. Owed: T018-T021 (real cutaway, needs a mockup), T033 (the developer approves each candidate).
 
 ### Re-scope (2026-12-16)
 

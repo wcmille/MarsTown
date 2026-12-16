@@ -87,9 +87,9 @@ description: "Task list for Building Visuals (feature 012), re-scoped 2026-12-16
 
 ## Phase 8: Polish
 
-- [ ] T034 [P] Run `tools/check.ps1` (build, format, fast suite) and `py tools/complexity.py src/MarsTown.Scene src/MarsTown.Game`; fix anything over the limits (split a partial file rather than raise a limit).
-- [ ] T035 [P] Run `node tools/check-md-links.mjs specs/012-building-visuals` and fix dead links in this folder (the status in `specs/README.md` is the developer's and is not changed by a task); add the changed-golden list and the 004 test changes to spec.md History.
-- [ ] T036 [P] Run `quickstart.md` end to end and list the owed items (T018 mockup, T033 approvals).
+- [x] T034 [P] Run `tools/check.ps1` (build, format, fast suite) and `py tools/complexity.py src/MarsTown.Scene src/MarsTown.Game`; fix anything over the limits (split a partial file rather than raise a limit).
+- [x] T035 [P] Run `node tools/check-md-links.mjs specs/012-building-visuals` and fix dead links in this folder (the status in `specs/README.md` is the developer's and is not changed by a task); add the changed-golden list and the 004 test changes to spec.md History.
+- [x] T036 [P] Run `quickstart.md` end to end and list the owed items (T018 mockup, T033 approvals).
 
 ## Dependencies
 
