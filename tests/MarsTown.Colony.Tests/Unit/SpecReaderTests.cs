@@ -11,6 +11,12 @@ public sealed class SpecReaderTests
     [InlineData("**Status**: Planned (2026-12-16)", "Planned", "Planned (2026-12-16)", null)]
     [InlineData("**Status**: In progress (2026-12-16)", "Planned", "In progress (2026-12-16)", null)]
     [InlineData("**Status**: Done", "Planned", "Done", null)]
+    [InlineData("**Status**: Done (2026-12-16): template v1 and template v2 built", "Planned", "Done (2026-12-16): template v1 and template v2 built", null)]
+    [InlineData("**Status**: Built (2026-12-16); owed: developer acceptance", "Planned", "Built (2026-12-16); owed: developer acceptance", null)]
+    [InlineData("**Status**: built", "Planned", "built", null)]
+    [InlineData("**Status**: in progress (2026-12-16); built T001-T002", "Planned", "in progress (2026-12-16); built T001-T002", null)]
+    [InlineData("**Status**: draft", "Draft", "draft", null)]
+    [InlineData("**Status**: Builder notes", "Draft", "Builder notes", "status-unrecognized")]
     [InlineData("**Status**: Shelved", "Draft", "Shelved", "status-unrecognized")]
     [InlineData("**Status**:", "Draft", "", "status-unrecognized")]
     public void Status_comes_from_the_first_status_line(string line, string status, string? text, string? warning)
