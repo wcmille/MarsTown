@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Draft
+**Status**: Planned (2026-12-16)
 
 **Input**: User description: "Colony model (MarsTown feature 3): the headless model derived from specs, agent files, worktrees, branches and the database; place registry; map-object kinds; Watney's tools; actors and permissions; opening any project folder; the scenario harness."
 
