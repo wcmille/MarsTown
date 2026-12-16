@@ -6,7 +6,7 @@ Common results:
 
 - Done: `{"status":"done","action":"build-house","message":"Built house Ada"}`
 - Refused: `{"status":"refused","action":"...","actor":"agent","reason":"..."}`. For a non-developer actor the reason is the permission refusal and the display is Watney declining (feature 3). Nothing changes.
-- Confirm (demolish only, without `confirm`): `{"status":"confirm","action":"demolish-house","agent":"Ada","text":"...","items":[{"kind":"definition","path":".claude/agents/ada.md","effect":"kept"},{"kind":"table_row","path":"docs/Characters.md","effect":"kept"},{"kind":"notes","path":"docs/..._Notes_Ada.md","effect":"kept"}],"working":false,"can_proceed":true}`. The text names the agent, says the house will be destroyed and hidden, lists the kept files, says nothing is deleted and that building it again restores the house. If the notes file does not exist the item is omitted and the text says so.
+- Needs confirmation (demolish only, without `confirmed`): `{"status":"needs_confirmation","action":"demolish-house","agent":"Ada","text":"...","items":[{"kind":"definition","path":".claude/agents/ada.md","effect":"kept"},{"kind":"table_row","path":"docs/Characters.md","effect":"kept"},{"kind":"notes","path":"docs/..._Notes_Ada.md","effect":"kept"}],"working":false,"can_proceed":true}`. The text names the agent, says the house will be destroyed and hidden, lists the kept files, says nothing is deleted and that building it again restores the house. If the notes file does not exist the item is omitted and the text says so.
 
 ## build-house
 
@@ -18,7 +18,7 @@ Refused when: actor is not commander; name empty, invalid, or in use by a house 
 
 ## demolish-house
 
-Input: `{"actor":"commander","name":"Ada","confirm":false}`. With `confirm` false (or absent) it returns `confirm` or `refused` and changes and records nothing. With `confirm` true it recomputes the plan and records a house `destroyed` event; no file is touched.
+Input: `{"actor":"commander","name":"Ada","confirmed":false}`. With `confirmed` false (or absent) it returns `needs_confirmation` or `refused` and changes and records nothing. With `confirmed` true it recomputes the plan and records a house `destroyed` event; no file is touched.
 
 Refused when: actor is not commander; no such house, or it is already destroyed (Watney is named in the reason: not a named agent); the agent is Picard (always at the colony center); the agent is working (also stated in the confirmation, with `can_proceed` false).
 
@@ -28,7 +28,7 @@ Input: `{"actor":"commander"}`. Creates what is missing among `research/README.m
 
 ## demolish-facility
 
-Input: `{"actor":"commander","confirm":false}`. Same two-call shape as demolish-house; the confirmation names the facility and says `research/` and Belle's files are kept. Confirm records a facility `destroyed` event. Refused when: not commander; the facility is locked; Belle's house stands (reason: her house must be demolished first).
+Input: `{"actor":"commander","confirmed":false}`. Same two-call shape as demolish-house; the confirmation names the facility and says `research/` and Belle's files are kept. Confirm records a facility `destroyed` event. Refused when: not commander; the facility is locked; Belle's house stands (reason: her house must be demolished first).
 
 ## approve-download
 

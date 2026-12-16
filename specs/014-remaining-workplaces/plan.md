@@ -6,7 +6,7 @@
 
 ## Summary
 
-Add three workplace types to the place registry (feature 3): `audit_office` (Scrooge), `review_office` (Xavier) and `architecture_office` (Wright's work beyond the farm). Presence, expiry, the mismatch and unknown-type fallbacks and the beacon mechanism are the rules of features 5 and 6; this feature supplies the new places, their layout slots, their labeled shapes, and two beacon sources: open Xavier suggestions (always a beacon) and open Scrooge findings (shown at his place always, a beacon only when `needs_decision`). Suggestions and findings are events in the colony store, which needs three new report kinds (template v2, proposal P1 in research.md). Everything is Red-Green: scenario-harness tests and fixture agent definitions first.
+Add three workplace types to the place registry (feature 3): `audit-office` (Scrooge), `review-office` (Xavier) and `architecture-place` (Wright's work beyond the farm). Presence, expiry, the mismatch and unknown-type fallbacks and the beacon mechanism are the rules of features 5 and 6; this feature supplies the new places, their layout slots, their labeled shapes, and two beacon sources: open Xavier suggestions (always a beacon) and open Scrooge findings (shown at his place always, a beacon only when `needs_decision`). Suggestions and findings are events in the colony store, which needs three new report kinds (template v2, proposal P1 in research.md). Everything is Red-Green: scenario-harness tests and fixture agent definitions first.
 
 ## Technical Context
 
@@ -14,7 +14,7 @@ Add three workplace types to the place registry (feature 3): `audit_office` (Scr
 
 **Primary Dependencies**: none new. Library code uses what features 2 and 3 use (`Microsoft.Data.Sqlite`, `System.Text.Json`). UI code uses MonoGame.Framework.DesktopGL 3.8.6.1 (approved, cached) through feature 4's drawing layer.
 
-**Storage**: the colony store of feature 2 (events only). No new tables. Template v2 adds three kinds (P1).
+**Storage**: the colony store of feature 2 (events only). No new tables. Template v2 (consolidated in 002's `contracts/template-v2.md`, built by 002) adds the three kinds.
 
 **Testing**: xUnit; feature 3's scenario harness (fixture repo, event script, expected colony JSON, test clock); feature 4's golden-image check for the scene (SC-005). Fast tests only; golden images are not `Slow` unless 4 marks them so.
 
@@ -57,7 +57,7 @@ Features 3 to 6 and 8 are Draft and have no plans yet. Names below are the ones 
 Every task list for this feature MUST put the test task before its code task, with a "run, see red for the right reason" step between them. A test that passes at once because feature 5 or 6 already does the work is strengthened until it can fail (break the rule on purpose, see red, revert). Phases:
 
 1. **Reconcile and fixtures**: confirm interface names; fixture agent definitions for Scrooge, Xavier, Wright (two types) and a made-up type.
-2. **Store kinds (template v2)**: tests for `suggestion`, `finding`, `resolved` (valid, invalid, direct insert), red, then validator, constraints, doc.
+2. **Store kinds (template v2)**: built by 002 (T037 to T057). This feature waits for it and adds scenario tests through the real store.
 3. **US1 places and presence**: registry tests and scenarios 1-5, red, then registry entries and layout slots, green. Then the golden-image check for scenario 6.
 4. **US2 beacons**: scenarios for Xavier counts and dealing with, Scrooge findings with and without decision, red, then the two beacon sources and the place findings list.
 5. **US3 unknown type**: scenarios, then labels check (SC-004).
@@ -87,8 +87,8 @@ src/
 ├── MarsTown.Colony/
 │   ├── Places/WorkplaceTypes.cs        # three registry entries and layout slots
 │   ├── Places/PlaceFindings.cs         # open findings of a place, from events
-│   └── Beacons/WorkplaceBeacons.cs     # xavier_suggestion, scrooge_finding kinds
-└── MarsTown.App/
+│   └── Beacons/WorkplaceBeacons.cs     # xavier-suggestion, scrooge-finding kinds
+└── MarsTown.Game/
     └── Drawing/WorkplaceShapes.cs      # labeled shapes for places and beacons
 tests/
 ├── MarsTown.Store.Tests/Constraints/WorkplaceKindsTests.cs
@@ -102,12 +102,12 @@ docs/colony-report-template.md          # kinds documented (edited)
 
 ## Decisions made in planning (details in research.md)
 
-- **D1** Place type names: `audit_office`, `review_office`, `architecture_office`; separate buildings (spec assumption).
+- **D1** Place type names: `audit-office`, `review-office`, `architecture-place`; separate buildings (spec assumption).
 - **D2** Layout: the three offices sit in a "workplace row" of 4's map layout; the architecture office is beside the farm.
 - **D3** Suggestions, findings and their ending are events of three new kinds (template v2); proposal P1 for the developer.
 - **D4** The "dealt with" lifecycle (moved to plan): a `resolved` event ends a suggestion or finding at once; its beacon goes and it leaves the place list in the same derivation. Resolved items stay in store history only. Proposal P2.
 - **D5** Two agents at one place: this feature adds no rule; 005's decided overlap rule applies.
-- **D6** Mismatch and unknown types are warnings in the colony JSON (`workplace_not_listed`, `unknown_workplace_type`), produced by 005's presence code; this feature tests them.
+- **D6** Mismatch and unknown types are warnings in the colony JSON with 003's codes `place-type-not-listed` and `workplace-unknown-type` (shape `{code, subject, message}`); this feature tests them.
 
 ## Complexity Tracking
 

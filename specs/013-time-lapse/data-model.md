@@ -15,7 +15,7 @@ Nothing here is stored. All of it is derived in memory from the snapshot files; 
 Rules:
 - `Missing`: a number between the lowest and highest sol found that has no file.
 - `Unreadable`: the file cannot be read or parsed, has no envelope fields, has a `date` that is not a date, or its `sol` differs from its file name.
-- `NewerVersion`: the envelope parses and `snapshot_version` is greater than the supported version (1).
+- `NewerVersion`: the envelope parses and `snapshot_version` is greater than the supported version (1), or its `model_version` is greater than the colony model version the renderer supports.
 - `Available`: everything else.
 
 ## Timeline
