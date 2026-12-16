@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Built (2026-12-16); awaiting developer acceptance
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16
 
 **Input**: User description: "Feature 9, Floyd and aliens: Floyd leaves his house and wanders the town looking for bugs, reports N bugs, N aliens attack him; an alien is wounded at red and dies at green; failing tests also show as aliens."
 
