@@ -38,6 +38,9 @@ public sealed class ActionService(PermissionTable table, string folder, IStoreRe
 {
     public PermissionTable Table { get; } = table;
 
+    /// <summary>Asked before the table; it can refuse but never allow what the table refuses.</summary>
+    public IActionGate? Gate { get; init; }
+
     /// <exception cref="ActionInputException">Unknown action or actor, or missing input.</exception>
     public ActionResult Act(ActionRequest request)
     {
@@ -45,6 +48,11 @@ public sealed class ActionService(PermissionTable table, string folder, IStoreRe
             ?? throw new ActionInputException($"unknown action '{request.Action}'; known actions: {string.Join(", ", Table.Actions.Select(a => a.Name))}");
         var actor = Actors.Parse(request.Actor)
             ?? throw new ActionInputException($"unknown actor '{request.Actor}'; known actors: {string.Join(", ", Actors.All.Select(a => a.Name()))}");
+        if (Gate?.Check(action.Name, actor, request.Feature) is { } gateReason)
+        {
+            return Refuse(action.Name, actor, request.Feature, gateReason);
+        }
+
         if (!action.Allows(actor))
         {
             return Refuse(action.Name, actor, request.Feature, action.RefusalReason);
