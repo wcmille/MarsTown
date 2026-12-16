@@ -7,6 +7,7 @@ public sealed class RestingScenarios
     public void US3_1_with_no_reports_every_agent_sleeps_in_its_house_and_Picard_is_at_the_colony_center()
     {
         using var s = new PresenceScenario();
+        s.Report("main", "Watney", kind: "narration", message: "A quiet sol.");
 
         s.Expect(
             """

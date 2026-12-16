@@ -1,4 +1,5 @@
 using MarsTown.Store;
+using Microsoft.Data.Sqlite;
 
 namespace MarsTown.Presence;
 
@@ -11,6 +12,9 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
     /// <summary>The warning for a reporting name with no definition file, followed by the name.</summary>
     public const string AgentUnknown = "agent-unknown: ";
 
+    /// <summary>The warning when the database is missing or unreadable (spec Edge Cases).</summary>
+    public const string PresenceDataMissing = "presence data missing";
+
     /// <summary>The names the game uses for itself and the developer: never agents, never warned about (002 template-v2.md 5).</summary>
     public static readonly IReadOnlySet<string> ReservedNames =
         new HashSet<string>(["Commander", "Watney", "StatusSync", "MarsTown"], StringComparer.OrdinalIgnoreCase);
@@ -22,9 +26,24 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
     public PresenceSnapshot Snapshot()
     {
         var now = clock.UtcNow;
-        var rules = new PresenceRules(PresenceSettings.Read(store), places, now);
-        var reports = StoredReport.ReadAll(store, new HistoryFilter { Since = rules.ReadFrom })
-            .ToLookup(r => agents.Find(r.Agent)?.Name);
+        if (!File.Exists(store.Repository.DatabasePath))
+        {
+            return Missing(now);
+        }
+
+        PresenceRules rules;
+        ILookup<string?, StoredReport> reports;
+        try
+        {
+            rules = new PresenceRules(PresenceSettings.Read(store), places, now);
+            reports = StoredReport.ReadAll(store, new HistoryFilter { Since = rules.ReadFrom })
+                .ToLookup(r => agents.Find(r.Agent)?.Name);
+        }
+        catch (SqliteException)
+        {
+            return Missing(now);
+        }
+
         var rows = new List<PresenceRow>();
         foreach (var agent in agents.All())
         {
@@ -56,6 +75,14 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
             .Order(StringComparer.Ordinal)
             .Select(name => AgentUnknown + name),
     ];
+
+    /// <summary>No database, or one that cannot be read: everyone asleep, Picard at the center, and a warning.</summary>
+    private PresenceSnapshot Missing(DateTimeOffset now)
+    {
+        var rules = new PresenceRules(new PresenceSettings(PresenceSettings.DefaultExpiry, PresenceSettings.DefaultWalk), places, now);
+        var rows = agents.All().Select(agent => PresenceRules.IsCenterOnly(agent) ? rules.AtCenter(agent, []) : Asleep(agent, null));
+        return new PresenceSnapshot(now, Labeled([.. rows]), [PresenceDataMissing]);
+    }
 
     /// <summary>Who is on the feature or in the worktree <paramref name="value"/>, from live reports only (FR-008).</summary>
     /// <remarks>
