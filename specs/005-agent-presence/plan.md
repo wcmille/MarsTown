@@ -113,7 +113,7 @@ The developer's decisions: "I would like agents to sleep inside their houses ins
 | `src/MarsTown.Presence/PresenceSettings.cs` | reads `sleep_minutes` (60 when absent) |
 | `src/MarsTown.Presence/PresenceRules.cs`, `PresenceCalculator.cs` | the read window grows by the sleeper window; sleeping rows of worktrees that went home within the window are kept while a sibling is awake or walking (D2); labels by branch as today |
 | `src/MarsTown.Scene/AgentDrawing.cs` | `Houses` takes the set of houses with a sleeper; an occupied house draws no roof triangles but the `cutaway` outline and a `house_floor` polygon; unreadable houses ignore the set |
-| `src/MarsTown.Scene/Presence/PresenceDrawing.cs` | `Sleeping` draws the lying figure inside the house on a slot (up to 3, path order), the `state_tag` zZZ above the opening and `zZZ xN` for N above 1; a new `Sleepers(view, housed)` gives the occupied houses; `Figures` skips sleepers beyond 3; walking, working and waiting figures are as before |
+| `src/MarsTown.Scene/Presence/PresenceDrawing.cs` | `Sleeping` draws one lying figure inside the house (the first sleeping row in path order) and the `state_tag` zZZ above the opening; a new `Sleepers(view, housed)` gives the occupied houses and the drawn row; `Figures` skips the other sleeping rows (one figure per house, developer 2026-12-16); walking, working and waiting figures are as before |
 | `src/MarsTown.Scene/SceneBuilder.cs` | passes the occupied houses to `AgentDrawing.Houses` (as it passes occupied buildings to `BuildingDrawing.Buildings`) |
 | `src/MarsTown.Scene/Hover.cs` | sleepers hit-test as figures; house and sleeper texts (FR-022); the farm figure text is generalised to any figure with a worktree path |
 | Docs | `docs/style-guide/agents.md` (asleep is inside, board, awaiting approval); the README row; `docs/mockups/README.md` |
@@ -144,7 +144,7 @@ No new colony JSON field, no store change, no new project. The sprite path is no
 
 - **Approved files in `tests/MarsTown.Game.Tests/Golden/`**: the only one that draws a sleeping agent is `presence.png`, and its test is skipped (waiting for the candidate); the file stays as it is. Every other approved image has no sleeper, and its test must stay green with no edit: `alien-*` (Floyd is working), `empty.png`, `desk-*.png`. (`cutaway.png` and `stale.png` draw agents with no presence rows: unchanged unless D3 is yes.) Check: `git diff --stat -- tests/MarsTown.Game.Tests/Golden` lists only `Golden/candidates/` paths.
 - **Candidates regenerated (they show a sleeping agent)**: `Golden/candidates/presence.png`; `workplaces-idle.png` (Scrooge and Xavier asleep); `workplaces-fallback.png` (Xavier asleep); `workplaces-findings.png` (Xavier asleep). The skipped tests that name them stay skipped until the developer approves. (If D3 is yes: also `cutaway.png`, `stale.png` and `sample-sheet.png`.)
-- **New candidates**: `sleeping-one.png` (one sleeper beside an empty house), `sleeping-several.png` (1, 2, 3 and 5 sleepers in four houses), `sleeping-arrival-walking.png` (a figure at the door, roof on) and `sleeping-arrival-inside.png` (the same agent asleep, roof cut away), each with a skipped golden test in a new `tests/MarsTown.Game.Tests/SleepingGoldenTests.cs` until approved. Mockup: `docs/mockups/2026-12-16/sleeping.png` approves the concept and layout, not the golden images.
+- **New candidates**: `sleeping-one.png` (one sleeper beside an empty house), `sleeping-arrival-walking.png` (a figure at the door, roof on) and `sleeping-arrival-inside.png` (the same agent asleep, roof cut away), each with a skipped golden test in a new `tests/MarsTown.Game.Tests/SleepingGoldenTests.cs` until approved. Mockup: `docs/mockups/2026-12-16/sleeping.png` approves the concept and layout, not the golden images.
 
 ### Constitution check (amendment)
 
@@ -153,5 +153,5 @@ Red-Green holds (task pairs, stubs first, deliberate-break pins); Markdown stays
 ### Risks
 
 - The D2 rule makes the read window longer (60 minutes more of events); it stays bounded.
-- Houses are 1 by 1 tiles: three lying figures fill the opening, hence the cap (G4).
+- Superseded 2026-12-16: the developer said "There's only ever one agent in a sleeping.": one figure per house, no cap and no count tag.
 - Hover and tag wording depend on the 004 amendment made at the same time; if it names the tags otherwise, 004's style guide wins.
