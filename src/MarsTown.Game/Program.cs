@@ -6,7 +6,7 @@ namespace MarsTown.Game;
 /// <summary>The marstown-game command (contracts/game-command.md).</summary>
 public static class Program
 {
-    private const string Usage = "marstown-game: usage: marstown-game --render <colony.json> [--events <events.json>] <out.png> | --render-sheet <out.png> | <folder>";
+    private const string Usage = "marstown-game: usage: marstown-game --render <colony.json> [--events <events.json>] [--sprites <folder>] <out.png> | --render-sheet <out.png> | <folder>";
 
     public static int Main(string[] args) => Run(args, Console.Error);
 
@@ -16,15 +16,17 @@ public static class Program
         ArgumentNullException.ThrowIfNull(error);
         return args switch
         {
-            ["--render", var colony, var output] => Render(colony, null, output, error),
-            ["--render", var colony, "--events", var events, var output] => Render(colony, events, output, error),
+            ["--render", var colony, var output] => Render(colony, null, null, output, error),
+            ["--render", var colony, "--events", var events, var output] => Render(colony, events, null, output, error),
+            ["--render", var colony, "--sprites", var sprites, var output] => Render(colony, null, sprites, output, error),
+            ["--render", var colony, "--events", var events, "--sprites", var sprites, var output] => Render(colony, events, sprites, output, error),
             ["--render-sheet", var output] => RenderSheet(output),
             [var folder] when !folder.StartsWith("--", StringComparison.Ordinal) => Open(folder),
             _ => Fail(error, Usage),
         };
     }
 
-    private static int Render(string colonyFile, string? eventsFile, string output, TextWriter error)
+    private static int Render(string colonyFile, string? eventsFile, string? spriteFolder, string output, TextWriter error)
     {
         if (!TryRead(colonyFile, error, out var colony))
         {
@@ -37,8 +39,15 @@ public static class Program
             return 2;
         }
 
+        if (spriteFolder is not null && !Directory.Exists(spriteFolder))
+        {
+            error.WriteLine($"marstown-game: cannot read sprite folder {spriteFolder}");
+            return 2;
+        }
+
         var view = ColonyReader.Read(colony);
-        var scene = SceneBuilder.Build(view, Ticker.Compose(view, Ticker.Read(events)));
+        Scene.Sprites.ISpriteSet sprites = spriteFolder is null ? Scene.Sprites.EmptySpriteSet.Instance : new Scene.Sprites.FolderSpriteSet(spriteFolder);
+        var scene = SceneBuilder.Build(view, Ticker.Compose(view, Ticker.Read(events)), null, sprites);
         File.WriteAllBytes(output, SceneImage.Png(scene));
         return 0;
     }

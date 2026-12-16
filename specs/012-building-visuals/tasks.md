@@ -74,9 +74,9 @@ description: "Task list for Building Visuals (feature 012), re-scoped 2026-12-16
 - [x] T024 [US5] Run T022 and T023; confirm red (compile-only stubs for `SpriteKey`, `ISpriteSet`, `EmptySpriteSet`, `FolderSpriteSet`, `SpritePrimitive` and the `Build` overload that return wrong values come first, so red is an assertion).
 - [x] T025 [US5] Implement `src/MarsTown.Scene/Sprites/` (`SpriteKey`, `ISpriteSet`, `EmptySpriteSet`, `FolderSpriteSet`), `SpritePrimitive` in `Primitives.cs` and the `Build` overload; T023 green; handle the new primitive type in any switch over primitives (`NotByColorAloneTests` signatures, the scene serialization used by `Us1ColonyTests`).
 - [x] T026 [US5] Implement sprite substitution per part in the new partial files and `SceneBuilder.Buildings.cs`; T022 green; all earlier tests green.
-- [ ] T027 [US5] Write failing tests in `tests/MarsTown.Game.Tests/SpriteRenderTests.cs`: a scene with one `SpritePrimitive` pointing at a PNG generated in a temporary folder draws those pixels at its bounds; an undecodable file draws nothing and does not throw; `--render <colony.json> --sprites <folder> <out.png>` uses the folder and reports a missing folder with exit 2 as 004's other options do; `PolishTests` (no asset files in the projects) stays green because the test PNG is generated at run time.
-- [ ] T028 [US5] Run T027; confirm red for the right reason.
-- [ ] T029 [US5] Implement sprite drawing in `src/MarsTown.Game/PrimitiveRenderer.cs` and the `--sprites` option in `src/MarsTown.Game/Program.cs`; T027 green.
+- [x] T027 [US5] Write failing tests in `tests/MarsTown.Game.Tests/SpriteRenderTests.cs`: a scene with one `SpritePrimitive` pointing at a PNG generated in a temporary folder draws those pixels at its bounds; an undecodable file draws nothing and does not throw; `--render <colony.json> --sprites <folder> <out.png>` uses the folder and reports a missing folder with exit 2 as 004's other options do; `PolishTests` (no asset files in the projects) stays green because the test PNG is generated at run time.
+- [x] T028 [US5] Run T027; confirm red for the right reason.
+- [x] T029 [US5] Implement sprite drawing in `src/MarsTown.Game/PrimitiveRenderer.cs` and the `--sprites` option in `src/MarsTown.Game/Program.cs`; T027 green.
 
 ## Phase 7: Golden candidates (never edit an approved image)
 

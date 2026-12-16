@@ -27,6 +27,7 @@ public static class PrimitiveRenderer
             Projection = Matrix.CreateOrthographicOffCenter(0, scene.Width, scene.Height, 0, 0, 1),
         };
         var batch = new Batch(device, effect);
+        using var sprites = new SpriteDrawer(device);
         foreach (var primitive in scene.Primitives)
         {
             var view = primitive.Kind is "background" or "banner" or "ticker" or "tooltip" ? Camera.Default : camera;
@@ -45,6 +46,10 @@ public static class PrimitiveRenderer
                         batch.Triangles([.. corners.Select(view.ToScreen)], t.Color);
                     }
 
+                    break;
+                case SpritePrimitive s:
+                    batch.Flush();
+                    sprites.Draw(s, view);
                     break;
                 default:
                     throw new NotSupportedException($"cannot draw {primitive.GetType().Name}");
