@@ -12,6 +12,12 @@ public static partial class AgentFileReader
     private const string NameKey = "name:";
     private const string WorkplaceKey = "Workplace:";
 
+    public const string WorkplacesFile = "docs/Agent_Workplaces.md";
+
+    /// <summary>
+    /// Reads every agent file. An agent whose file has no <c>Workplace:</c> line takes its types from its entry in
+    /// <see cref="WorkplacesFile"/> (by file name), when there is one (spec FR-005, developer decision 2026-12-16).
+    /// </summary>
     public static IReadOnlyList<AgentDefinition> ReadAll(string folder)
     {
         var dir = Path.Combine(folder, ".claude", "agents");
@@ -20,12 +26,40 @@ public static partial class AgentFileReader
             return [];
         }
 
+        var listed = ReadWorkplaces(folder);
         return
         [
             .. Directory.EnumerateFiles(dir, "*.md")
                 .Order(StringComparer.Ordinal)
-                .Select(file => Parse($"{AgentFolder}/{Path.GetFileName(file)}", File.ReadAllText(file))),
+                .Select(file =>
+                {
+                    var definition = Parse($"{AgentFolder}/{Path.GetFileName(file)}", File.ReadAllText(file));
+                    return definition.WorkplaceTypes is null && listed.TryGetValue(Path.GetFileNameWithoutExtension(file).ToLowerInvariant(), out var types)
+                        ? definition with { WorkplaceTypes = types }
+                        : definition;
+                }),
         ];
+    }
+
+    /// <summary>The entries of <see cref="WorkplacesFile"/>: <c>- &lt;agent&gt;: &lt;place&gt;[, &lt;place&gt;...]</c>, by agent file name.</summary>
+    public static IReadOnlyDictionary<string, IReadOnlyList<string>> ReadWorkplaces(string folder)
+    {
+        var path = Path.Combine(folder, "docs", "Agent_Workplaces.md");
+        var entries = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+        if (!File.Exists(path))
+        {
+            return entries;
+        }
+
+        foreach (var match in File.ReadAllLines(path).Select(l => WorkplaceEntry().Match(l.Trim())).Where(m => m.Success))
+        {
+            if (TypesOf(match.Groups[2].Value) is { } types)
+            {
+                entries.TryAdd(match.Groups[1].Value, types);
+            }
+        }
+
+        return entries;
     }
 
     /// <summary>
@@ -70,13 +104,22 @@ public static partial class AgentFileReader
             return null;
         }
 
-        var types = WorkplaceSeparator().Split(line[WorkplaceKey.Length..])
+        return TypesOf(line[WorkplaceKey.Length..]);
+    }
+
+    /// <summary>A workplace list: split on commas and the word "and", normalized, no repeats; null when empty.</summary>
+    private static IReadOnlyList<string>? TypesOf(string value)
+    {
+        var types = WorkplaceSeparator().Split(value)
             .Select(PlaceTypes.Normalize)
             .Where(t => t.Length > 0)
             .Distinct(StringComparer.Ordinal)
             .ToList();
         return types.Count == 0 ? null : types;
     }
+
+    [GeneratedRegex(@"^-\s+([a-z0-9][a-z0-9_-]*):\s*(.+)$")]
+    private static partial Regex WorkplaceEntry();
 
     [GeneratedRegex(@",|\band\b", RegexOptions.IgnoreCase)]
     private static partial Regex WorkplaceSeparator();

@@ -134,3 +134,9 @@ Source: `specs/002-colony-store/contracts/template-v2.md` section 9. Plan sectio
 ## Dependencies for Phase 10
 
 T040 to T052 start only after T018. T042 to T045 are independent of T046 to T051. T048 needs the 002 template v2 block for its real-store variant. Existing T001 to T039 keep their numbers.
+
+## Phase 11: Workplaces from docs/Agent_Workplaces.md (developer decision, 2026-12-16)
+
+Agent definition files are not edited; workplaces live in `docs/Agent_Workplaces.md` (one line per agent, `- <agent file name without .md>: <place>[, <place>...]`). A `Workplace:` line in an agent file, if present, takes precedence (spec FR-005 and assumption, amended).
+
+- [x] T053 [US1] Write failing tests in `Unit/AgentWorkplacesTests.cs`, then implement the fallback in `Sources/AgentFileReader.cs`: an agent file with no `Workplace:` line takes its types from the opened folder's `docs/Agent_Workplaces.md` entry for its file name; a `Workplace:` line in the file wins; an entry for an agent with no file is ignored; with no docs file, or no entry, the agent keeps the current behavior (`agent-workplace-missing`, at its house). Values are parsed by the same rule as the `Workplace:` line (005 `WorkplaceLine.cs`: commas, normalized names).
