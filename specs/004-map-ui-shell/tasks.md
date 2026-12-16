@@ -20,13 +20,13 @@ description: "Task list for Map, UI Shell and Watney's Data Core (feature 004)"
 - [x] T001 Write the failing spike test in a new `tests/MarsTown.Game.Tests` (xUnit, net10.0, references `src/MarsTown.Game`): render one known triangle and one text rectangle to a 256 x 128 PNG twice with MonoGame DesktopGL on a hidden window and assert the two byte arrays are identical and the pixel at a known point is the triangle color (research R1, FR-014). Create the empty `src/MarsTown.Game` project (`MonoGame.Framework.DesktopGL` 3.8.6.1 with `MonoGame.Library.SDL` and `MonoGame.Library.OpenAL`, restored from the local cache only) and add both to `MarsTown.sln`.
 - [x] T002 Run T001; confirm it fails because no renderer exists (not a build error).
 - [x] T003 Implement the smallest `src/MarsTown.Game/PngWriter.cs` and hidden-window render-target helper so T001 is green. If no hidden window or software path gives a context, record that in research.md R1 (proposal P1: own rasterizer in `src/MarsTown.Scene`) and stop for Picard. Record whether exact byte comparison is stable (research R6, proposal P5).
-- [ ] T004 [P] Create `src/MarsTown.Scene` (library, no MonoGame) and `tests/MarsTown.Scene.Tests` (xUnit; fixtures folder `Fixtures/`), add to `MarsTown.sln`; confirm `pwsh tools/check.ps1 -Only MarsTown.Scene.Tests` builds clean.
+- [x] T004 [P] Create `src/MarsTown.Scene` (library, no MonoGame) and `tests/MarsTown.Scene.Tests` (xUnit; fixtures folder `Fixtures/`), add to `MarsTown.sln`; confirm `pwsh tools/check.ps1 -Only MarsTown.Scene.Tests` builds clean.
 
 ## Phase 2: Foundational (primitives, reader, layout)
 
-- [ ] T005 Write failing tests: `ColonyReader` reads the JSON in `contracts/colony-input.md` into `ColonyView`; missing fields, no `features`, empty object and invalid JSON give an empty view with no exception (FR-008); unknown fields are ignored. Files `tests/MarsTown.Scene.Tests/ColonyReaderTests.cs` and `Fixtures/*.json` (colony-input.md).
-- [ ] T006 Run T005; confirm red.
-- [ ] T007 Implement `src/MarsTown.Scene/ColonyReader.cs` and `Primitives.cs` (types in data-model.md Scene); T005 green.
+- [x] T005 Write failing tests: `ColonyReader` reads the JSON in `contracts/colony-input.md` into `ColonyView`; missing fields, no `features`, empty object and invalid JSON give an empty view with no exception (FR-008); unknown fields are ignored. Files `tests/MarsTown.Scene.Tests/ColonyReaderTests.cs` and `Fixtures/*.json` (colony-input.md).
+- [x] T006 Run T005; confirm red.
+- [x] T007 Implement `src/MarsTown.Scene/ColonyReader.cs` and `Primitives.cs` (types in data-model.md Scene); T005 green.
 - [ ] T008 Write failing tests for `Layout`: tile 64 x 32 projection, data core at tile (0,0), buildings in colony order 4 per row, houses in a row, with the constants from data-model.md Geometry; same input gives same points; two objects with the same label get " (2)", " (3)" suffixes; a long label is shortened with an ellipsis and keeps its full name (research R8, spec Edge Cases). `tests/MarsTown.Scene.Tests/LayoutTests.cs`.
 - [ ] T009 Run T008; confirm red.
 - [ ] T010 Implement `src/MarsTown.Scene/Layout.cs`; T008 green.

@@ -1,0 +1,30 @@
+{
+  "model_version": 1,
+  "features": [
+    { "id": "004-map-ui-shell", "number": 4, "name": "Map, UI Shell and Watney's Data Core",
+      "status": "Draft", "status_synced": true, "stage": "annotated-hologram",
+      "tasks_done": 4, "tasks_remaining": 6, "placeholder_height": false, "progress": 0.4,
+      "some_future_field": { "nested": [1, 2, 3] } },
+    { "id": "draft-idea", "number": null, "name": "Draft idea",
+      "status": "Draft", "status_synced": false, "stage": "blueprint",
+      "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 }
+  ],
+  "agents": [
+    { "name": "Hodor", "known": true, "house": "house:hodor", "workplace_types": ["construction-site"],
+      "place": "construction-site:004-map-ui-shell",
+      "last_report": { "kind": "progress", "live": true } },
+    { "name": "Floyd", "known": true, "house": "house:floyd", "workplace_types": [],
+      "place": null, "last_report": null },
+    { "name": "Watney", "known": true, "house": "house:watney", "place": null }
+  ],
+  "places": [ { "id": "colony-center", "type": "colony-center" } ],
+  "objects": [
+    { "id": "building:004-map-ui-shell", "kind": "building", "place": "construction-site:004-map-ui-shell", "label": "004" },
+    { "id": "house:hodor", "kind": "house", "place": "house:hodor", "label": "Hodor" },
+    { "id": "house:floyd", "kind": "house", "place": "house:floyd", "label": "Floyd" },
+    { "id": "data-core", "kind": "data-core", "place": "colony-center", "label": "Data core" }
+  ],
+  "messages": [ { "from": "Watney", "text": "...", "recorded_at": "2026-12-16T10:05:00.000Z" } ],
+  "warnings": [ { "code": "store-missing", "subject": "store", "message": "No colony store yet." } ],
+  "desk": { "added_by": "a later feature" }
+}
