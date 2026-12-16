@@ -164,3 +164,4 @@ Cross-feature to merge into ONE store template v2 after 002 is done: 006 (answer
 - 2026-12-16: Hodor 009 final report: all 58 tasks, walked in the game window with two Floyds; check ok, 1894 tests; Built, awaiting developer acceptance. Merged to main at the developer's request. Nothing pushed.
 - 2026-12-16: Developer accepted 009; Status Done. Nothing pushed.
 - 2026-12-16: Developer approved one added line in .claude/agents/floyd.md (Report to the colony: started, progress, done, bug_found and test_result). Edited with that approval. Nothing pushed.
+- 2026-12-16: Goal set: a Floyd finds a total of 20 bugs. Developer amended Floyd's stop rule to 3 to 5 bugs per report (floyd.md edited at the developer's request). Floyd round 1 running. Nothing pushed.
