@@ -135,3 +135,4 @@ Cross-feature to merge into ONE store template v2 after 002 is done: 006 (answer
 - 2026-12-16: Hodor 006 T001-T030 merged (desk, CLI act for desk rows, ticker verbs, window D key); check ok, 1433 tests; 4 desk goldens promoted. Slow test (003 T035) run: passed. Owed: approval of desk-selected.png, developer acceptance of 001-006. Open: should 004 TickerEvent carry the decision choice (larger edit; not MVP).
 - 2026-12-16: Developer approved desk-selected.png and accepted specs 001-006 (MVP). Promoted the image; statuses set to Done in each spec.md and the README. Merged to main for launch. Not pushed.
 - 2026-12-16: Added MarsTown.bat in the root: builds the game in Release and opens it on this folder (or the folder given as its first argument).
+- 2026-12-16: Developer: resume 008 now. Hodor 008 resumed from T017 with its pending decisions accepted, told to merge the orchestrator first and report to the colony.
