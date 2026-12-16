@@ -58,7 +58,7 @@ public static class MarsTownCommand
     private static readonly string[] Selectors = ["--on-feature", "--in-worktree", "--view", "--history"];
 
     private static readonly string[] HistoryFilters =
-        ["--agent", "--worktree", "--branch", "--feature", "--place-type", "--since", "--until"];
+        ["--agent", "--worktree", "--branch", "--feature", "--place-type", "--kind", "--since", "--until"];
 
     private static int Query(IEnumerable<string> args, TextWriter stdout, string currentDirectory, IClock clock)
     {
@@ -84,9 +84,9 @@ public static class MarsTownCommand
             throw new StoreException("'--status' applies only to --view spec-status");
         }
 
-        if (view is not null && !Views.Contains(view))
+        if (view is not null && !Views.ContainsKey(view))
         {
-            throw new StoreException($"unknown view '{view}'; views: {string.Join(", ", Views)}");
+            throw new StoreException($"unknown view '{view}'; views: {string.Join(", ", Views.Keys)}");
         }
 
         var history = selector == "--history" ? HistoryFilterOf(options) : null;
@@ -96,19 +96,25 @@ public static class MarsTownCommand
             "--on-feature" => store.OnFeature(options.Value(selector)!),
             "--in-worktree" => store.InWorktree(options.Value(selector)!),
             "--history" => store.History(history!),
-            _ => view switch
-            {
-                "agents-now" => store.AgentsNow(),
-                "on-feature" => store.OnFeature(null),
-                "in-worktree" => store.InWorktree(null),
-                _ => store.SpecStatus(options.Value("--status")),
-            },
+            _ => Views[view!](store, options),
         };
         Write(stdout, result.ToJson());
         return Ok;
     }
 
-    private static readonly string[] Views = ["agents-now", "on-feature", "in-worktree", "spec-status"];
+    /// <summary>The views of <c>--view</c>, in the order the help and the error message list them.</summary>
+    private static readonly OrderedDictionary<string, Func<ColonyStore, Options, QueryResult>> Views = new()
+    {
+        ["agents-now"] = (store, _) => store.AgentsNow(),
+        ["on-feature"] = (store, _) => store.OnFeature(null),
+        ["in-worktree"] = (store, _) => store.InWorktree(null),
+        ["spec-status"] = (store, options) => store.SpecStatus(options.Value("--status")),
+        ["open-questions"] = (store, _) => store.OpenQuestions(),
+        ["pending-decisions"] = (store, _) => store.PendingDecisions(),
+        ["decisions"] = (store, _) => store.Decisions(),
+        ["pending-actions"] = (store, _) => store.PendingActions(),
+        ["subject-state"] = (store, _) => store.SubjectState(),
+    };
 
     private static HistoryFilter HistoryFilterOf(Options options) => new()
     {
@@ -117,9 +123,15 @@ public static class MarsTownCommand
         Branch = options.Value("--branch"),
         Feature = options.Value("--feature"),
         PlaceType = options.Value("--place-type"),
+        Kind = Kind(options.Value("--kind")),
         Since = Time(options, "--since"),
         Until = Time(options, "--until"),
     };
+
+    private static string? Kind(string? kind) =>
+        kind is null || ReportTemplate.Kinds.Contains(kind)
+            ? kind
+            : throw new StoreException($"unknown kind '{kind}'; allowed kinds: {string.Join(", ", ReportTemplate.Kinds)}");
 
     private static DateTimeOffset? Time(Options options, string name)
     {

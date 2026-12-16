@@ -87,7 +87,7 @@ public sealed class Us5ViewsTests
     }
 
     [Theory]
-    [InlineData("unknown view 'map'; views: agents-now, on-feature, in-worktree, spec-status", "--view", "map")]
+    [InlineData("unknown view 'map'; views: agents-now, on-feature, in-worktree, spec-status, open-questions, pending-decisions, decisions, pending-actions, subject-state", "--view", "map")]
     [InlineData("'--since' is not a valid time: 'yesterday'", "--history", "--since", "yesterday")]
     [InlineData("'--status' applies only to --view spec-status", "--view", "agents-now", "--status", "Planned")]
     public void Bad_view_or_time_arguments_exit_2(string message, params string[] args)

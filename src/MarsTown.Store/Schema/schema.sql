@@ -235,21 +235,26 @@ CREATE INDEX IF NOT EXISTS ix_events_kind ON events (kind);
 -- done takes it off; narration and spec_status do neither. A report is expired when its age is
 -- settings.expiry_minutes or more, measured here at the database's current time; the tools apply the
 -- same rule with their own clock (plan A2).
+-- Kinds that are not "an agent is at a place" (contract section 7) are skipped by every presence view.
 CREATE VIEW IF NOT EXISTS v_latest_per_agent AS
 SELECT e.* FROM events e
- WHERE e.id = (SELECT max(x.id) FROM events x WHERE x.agent = e.agent);
+ WHERE e.id = (SELECT max(x.id) FROM events x
+                WHERE x.agent = e.agent
+                  AND x.kind NOT IN ('answer', 'decision_acted', 'test_result', 'alien_closed', 'resolved'));
 
 CREATE VIEW IF NOT EXISTS v_latest_per_agent_feature AS
 SELECT e.* FROM events e
  WHERE e.id = (SELECT max(x.id) FROM events x
                 WHERE x.agent = e.agent AND x.feature = e.feature
-                  AND x.kind IN ('started', 'progress', 'question', 'bug_found', 'decision', 'done'));
+                  AND x.kind IN ('started', 'progress', 'question', 'bug_found', 'decision', 'done',
+                                 'suggestion', 'finding', 'decision_request'));
 
 CREATE VIEW IF NOT EXISTS v_latest_per_agent_worktree AS
 SELECT e.* FROM events e
  WHERE e.id = (SELECT max(x.id) FROM events x
                 WHERE x.agent = e.agent AND x.worktree_path = e.worktree_path
-                  AND x.kind IN ('started', 'progress', 'question', 'bug_found', 'decision', 'done'));
+                  AND x.kind IN ('started', 'progress', 'question', 'bug_found', 'decision', 'done',
+                                 'suggestion', 'finding', 'decision_request'));
 
 CREATE VIEW IF NOT EXISTS v_on_feature AS
 SELECT * FROM v_latest_per_agent_feature
@@ -271,5 +276,48 @@ SELECT e.id AS event_id, e.template_version, e.feature,
   FROM events e
  WHERE e.kind = 'spec_status'
    AND e.id = (SELECT max(x.id) FROM events x WHERE x.kind = 'spec_status' AND x.feature = e.feature);
+
+-- Version 2 views (contract section 7). A decision has shape 2 (a developer choice) when its detail has "choice"
+-- and no "refused", and shape 5 (a state event) when it has "state" and none of refused, choice, type, approval.
+CREATE VIEW IF NOT EXISTS v_open_questions AS
+SELECT q.* FROM events q
+ WHERE q.kind = 'question' AND json_type(q.detail, '$.request') IS NULL
+   AND NOT EXISTS (SELECT 1 FROM events a WHERE a.kind = 'answer' AND json_extract(a.detail, '$.question_id') = q.id);
+
+CREATE VIEW IF NOT EXISTS v_decisions AS
+SELECT d.*,
+       json_extract(d.detail, '$.choice') AS choice,
+       json_extract(d.detail, '$.request_id') AS request_id,
+       json_extract(d.detail, '$.choice') IN ('approve', 'reject') AS actionable,
+       EXISTS (SELECT 1 FROM events a WHERE a.kind = 'decision_acted' AND json_extract(a.detail, '$.decision_id') = d.id) AS acted_on
+  FROM events d
+ WHERE d.kind = 'decision' AND d.template_version >= 2
+   AND json_type(d.detail, '$.refused') IS NULL AND json_type(d.detail, '$.choice') IS NOT NULL;
+
+CREATE VIEW IF NOT EXISTS v_pending_actions AS
+SELECT * FROM v_decisions WHERE actionable AND NOT acted_on;
+
+CREATE VIEW IF NOT EXISTS v_pending_decisions AS
+SELECT r.*,
+       coalesce((SELECT d.choice = 'defer' FROM v_decisions d WHERE d.request_id = r.id ORDER BY d.id DESC LIMIT 1), 0) AS deferred
+  FROM events r
+ WHERE r.kind = 'decision_request'
+   AND NOT EXISTS (SELECT 1 FROM v_decisions d WHERE d.request_id = r.id AND d.actionable);
+
+CREATE VIEW IF NOT EXISTS v_state_events AS
+SELECT s.*,
+       json_extract(s.detail, '$.subject') AS subject,
+       json_extract(s.detail, '$.agent') AS subject_agent,
+       json_extract(s.detail, '$.state') AS state
+  FROM events s
+ WHERE s.kind = 'decision' AND s.template_version >= 2
+   AND json_type(s.detail, '$.refused') IS NULL AND json_type(s.detail, '$.choice') IS NULL
+   AND json_type(s.detail, '$.type') IS NULL AND json_type(s.detail, '$.approval') IS NULL
+   AND json_type(s.detail, '$.state') IS NOT NULL;
+
+-- The latest state per (subject, agent): a house or the facility whose latest state is destroyed is hidden by readers.
+CREATE VIEW IF NOT EXISTS v_subject_state AS
+SELECT s.* FROM v_state_events s
+ WHERE s.id = (SELECT max(x.id) FROM v_state_events x WHERE x.subject = s.subject AND x.subject_agent IS s.subject_agent);
 
 PRAGMA user_version = 2;

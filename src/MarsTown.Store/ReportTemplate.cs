@@ -36,7 +36,11 @@ public static class ReportTemplate
     public static readonly IReadOnlyList<string> Kinds = [.. Version1Kinds, .. Version2Kinds];
 
     /// <summary>Kinds that put an agent on a feature or in a worktree; <c>done</c> takes it off (data-model.md, plan A8).</summary>
-    public static readonly IReadOnlyList<string> PresenceKinds = ["started", "progress", "question", "bug_found", "decision"];
+    public static readonly IReadOnlyList<string> PresenceKinds =
+        ["started", "progress", "question", "bug_found", "decision", "suggestion", "finding", "decision_request"];
+
+    /// <summary>Kinds that are not "an agent is at a place": every presence view skips them (contract section 7).</summary>
+    public static readonly IReadOnlyList<string> NonPresenceKinds = ["answer", "decision_acted", "test_result", "alien_closed", "resolved"];
 
     public static readonly IReadOnlyList<string> SpecStatuses = ["Draft", "Planned"];
 }

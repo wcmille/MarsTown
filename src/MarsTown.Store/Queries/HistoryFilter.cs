@@ -13,6 +13,8 @@ public sealed record HistoryFilter
 
     public string? PlaceType { get; init; }
 
+    public string? Kind { get; init; }
+
     /// <summary>Events recorded at or after this time.</summary>
     public DateTimeOffset? Since { get; init; }
 
