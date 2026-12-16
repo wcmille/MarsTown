@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>docs-mirror</AssemblyName>
+    <RootNamespace>MarsTown.Docs.Cli</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MarsTown.Docs\MarsTown.Docs.csproj" />
+  </ItemGroup>
+
+</Project>

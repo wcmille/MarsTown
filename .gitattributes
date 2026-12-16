@@ -1,0 +1,2 @@
+# Generated mirror pages are written with LF; keep them byte-for-byte in every checkout (spec 001, FR-006).
+docs/html/** text eol=lf

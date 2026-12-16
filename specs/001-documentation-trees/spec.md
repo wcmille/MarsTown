@@ -4,7 +4,9 @@
 
 **Created**: 2026-12-16
 
-**Status**: Planned
+**Status**: Built (2026-12-16); owed: merge by Picard, developer acceptance
+
+**History**: Planned 2026-12-16 by the developer. Built 2026-12-16 by Hodor on branch `hodor/001-documentation-trees`: all 36 tasks done, `tools/check.ps1` passes. Plan-level correction during the build: the trees are fixed to `wiki` and `style-guide` (FR-001), so other folders under `docs/` such as `docs/lessons` are not mirrored (contracts/cli.md, data-model.md).
 
 **Input**: User description: "Documentation trees (MarsTown feature 1): a wiki and a style guide as multi-file Markdown trees under `docs/`, each starting as a skeleton; a generator that mirrors each tree as HTML; a check that fails when a Markdown file has no matching HTML page or the HTML is older; a constitution line that the Markdown is definitive."
 

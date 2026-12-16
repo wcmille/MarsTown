@@ -7,7 +7,7 @@ docs-mirror generate [--docs <folder>]
 docs-mirror check    [--docs <folder>]
 ```
 
-- `--docs`: folder holding the tree folders; default `docs`. Each subfolder except `html` is a tree.
+- `--docs`: folder holding the tree folders; default `docs`. The trees are the subfolders `wiki` and `style-guide` (FR-001); other subfolders, such as `docs/lessons`, are not mirrored. A missing tree folder is an empty tree.
 - `generate`: writes HTML for every Markdown page that is missing or stale, deletes orphaned mirror pages, prints one line per page written and one per broken-link warning. Exit 0 (a broken link is a warning only).
 - `check`: prints nothing and exits 0 on pass. On failure prints one line per problem and exits 1:
 
