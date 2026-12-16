@@ -1,0 +1,27 @@
+{
+  "description": "Research R5: with neither main nor master there is no branch trash and a warning; a worktree whose folder is gone is still trash.",
+  "fixture": {
+    "files": {
+      "specs/001-a/spec.md": ["# Feature Specification: A", "", "**Status**: Draft"]
+    }
+  },
+  "script": [
+    { "step": "rename-branch", "from": "main", "to": "trunk" },
+    { "step": "add-worktree", "name": "done-work", "branch": "done-b" },
+    { "step": "write-file", "worktree": "done-work", "path": "done.txt", "text": "done\n" },
+    { "step": "commit", "worktree": "done-work", "message": "done work" },
+    { "step": "remove-worktree", "name": "done-work" },
+    { "step": "merge", "branch": "done-b" },
+    { "step": "add-worktree", "name": "gone", "branch": "gone-b" },
+    { "step": "delete-worktree-folder", "name": "gone" }
+  ],
+  "expected": {
+    "trash": [
+      { "kind": "worktree", "name": "gone", "reason": "path-missing" }
+    ],
+    "warnings": [
+      { "code": "default-branch-missing", "subject": "git", "message": "no main or master branch; branches are not judged as trash" },
+      { "code": "store-missing", "subject": "store", "message": "no colony store found; store-backed parts are empty" }
+    ]
+  }
+}

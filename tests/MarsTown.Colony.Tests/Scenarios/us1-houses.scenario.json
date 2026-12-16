@@ -1,0 +1,54 @@
+{
+  "description": "US1 sc.3 and the agent-file edge case: one house per agent file naming its agent and workplace types; a missing name or Workplace: line is reported and the agent stays at its house.",
+  "fixture": {
+    "files": {
+      "specs/001-a/spec.md": ["# Feature Specification: A", "", "**Status**: Draft"],
+      ".claude/agents/hodor.md": ["---", "name: hodor", "description: Builds features.", "---", "", "Workplace: construction site"],
+      ".claude/agents/picard.md": ["---", "name: picard", "workplace: colony center", "---", "", "You are Picard."],
+      ".claude/agents/nameless.md": ["---", "description: Has no name.", "---", "", "Workplace: farm"],
+      ".claude/agents/idle.md": ["---", "name: idle", "---", "", "No workplace line."]
+    }
+  },
+  "expected": {
+    "model_version": 1,
+    "features": [
+      { "id": "001-a", "number": 1, "name": "A", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 }
+    ],
+    "agents": [
+      { "name": "Hodor", "known": true, "house": "house:hodor", "workplace_types": ["construction-site"], "place": "house:hodor", "last_report": null },
+      { "name": "Idle", "known": true, "house": "house:idle", "workplace_types": [], "place": "house:idle", "last_report": null },
+      { "name": "Nameless", "known": true, "house": "house:nameless", "workplace_types": ["farm"], "place": "house:nameless", "last_report": null },
+      { "name": "Picard", "known": true, "house": "house:picard", "workplace_types": ["colony-center"], "place": "house:picard", "last_report": null }
+    ],
+    "places": [
+      { "id": "colony-center", "type": "colony-center" },
+      { "id": "construction-site:001-a", "type": "construction-site" },
+      { "id": "data-core", "type": "data-core" },
+      { "id": "house:hodor", "type": "house" },
+      { "id": "house:idle", "type": "house" },
+      { "id": "house:nameless", "type": "house" },
+      { "id": "house:picard", "type": "house" }
+    ],
+    "objects": [
+      { "id": "agent:hodor", "kind": "agent", "place": "house:hodor", "label": "Hodor" },
+      { "id": "agent:idle", "kind": "agent", "place": "house:idle", "label": "Idle" },
+      { "id": "agent:nameless", "kind": "agent", "place": "house:nameless", "label": "Nameless" },
+      { "id": "agent:picard", "kind": "agent", "place": "house:picard", "label": "Picard" },
+      { "id": "building:001-a", "kind": "building", "place": "construction-site:001-a", "label": "001" },
+      { "id": "colony-center", "kind": "colony-center", "place": "colony-center", "label": "Colony Center" },
+      { "id": "data-core", "kind": "data-core", "place": "data-core", "label": "Data Core" },
+      { "id": "house:hodor", "kind": "house", "place": "house:hodor", "label": "Hodor" },
+      { "id": "house:idle", "kind": "house", "place": "house:idle", "label": "Idle" },
+      { "id": "house:nameless", "kind": "house", "place": "house:nameless", "label": "Nameless" },
+      { "id": "house:picard", "kind": "house", "place": "house:picard", "label": "Picard" }
+    ],
+    "trash": [],
+    "messages": [],
+    "review_flags": [],
+    "warnings": [
+      { "code": "agent-name-missing", "subject": ".claude/agents/nameless.md", "message": "no name: in the front matter; named from the file name" },
+      { "code": "agent-workplace-missing", "subject": ".claude/agents/idle.md", "message": "no Workplace: line; the agent stays at its house" },
+      { "code": "store-missing", "subject": "store", "message": "no colony store found; store-backed parts are empty" }
+    ]
+  }
+}

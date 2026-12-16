@@ -1,0 +1,20 @@
+{
+  "model_version": 1,
+  "features": [
+    { "id": "001-alpha", "number": 1, "name": "Alpha", "status": "Draft", "status_synced": true, "stage": "blueprint",
+      "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
+    { "id": "002-beta", "number": 2, "name": "Beta", "status": "Draft", "status_synced": true, "stage": "blueprint",
+      "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
+    { "id": "003-gamma", "number": 3, "name": "Gamma", "status": "Draft", "status_synced": true, "stage": "blueprint",
+      "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 }
+  ],
+  "agents": [],
+  "places": [ { "id": "colony-center", "type": "colony-center" } ],
+  "objects": [
+    { "id": "building:001-alpha", "kind": "building", "place": "construction-site:001-alpha", "label": "001" },
+    { "id": "building:002-beta", "kind": "building", "place": "construction-site:002-beta", "label": "002" },
+    { "id": "building:003-gamma", "kind": "building", "place": "construction-site:003-gamma", "label": "003" },
+    { "id": "data-core", "kind": "data-core", "place": "colony-center", "label": "Data core" }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,35 @@
+{
+  "description": "US1 sc.1: 001 Draft and 002 Planned give two buildings in number order.",
+  "fixture": {
+    "files": {
+      "specs/002-b/spec.md": ["# Feature Specification: B", "", "**Status**: Planned (2026-12-16)"],
+      "specs/001-a/spec.md": ["# Feature Specification: A", "", "**Status**: Draft"]
+    }
+  },
+  "expected": {
+    "model_version": 1,
+    "features": [
+      { "id": "001-a", "number": 1, "name": "A", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
+      { "id": "002-b", "number": 2, "name": "B", "status": "Planned", "status_text": "Planned (2026-12-16)", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 }
+    ],
+    "agents": [],
+    "places": [
+      { "id": "colony-center", "type": "colony-center" },
+      { "id": "construction-site:001-a", "type": "construction-site" },
+      { "id": "construction-site:002-b", "type": "construction-site" },
+      { "id": "data-core", "type": "data-core" }
+    ],
+    "objects": [
+      { "id": "building:001-a", "kind": "building", "place": "construction-site:001-a", "label": "001" },
+      { "id": "building:002-b", "kind": "building", "place": "construction-site:002-b", "label": "002" },
+      { "id": "colony-center", "kind": "colony-center", "place": "colony-center", "label": "Colony Center" },
+      { "id": "data-core", "kind": "data-core", "place": "data-core", "label": "Data Core" }
+    ],
+    "trash": [],
+    "messages": [],
+    "review_flags": [],
+    "warnings": [
+      { "code": "store-missing", "subject": "store", "message": "no colony store found; store-backed parts are empty" }
+    ]
+  }
+}

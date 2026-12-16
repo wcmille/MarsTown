@@ -1,15 +1,15 @@
 # MarsTown specs
 
-All specs are Draft until the developer marks one Planned. Build order is in [roadmap.md](roadmap.md). The shared description is [docs/MarsTown_Vision.md](../docs/MarsTown_Vision.md).
+Only the developer moves a spec from Draft to Planned. Build order is in [roadmap.md](roadmap.md). The shared description is [docs/MarsTown_Vision.md](../docs/MarsTown_Vision.md).
 
 | # | Spec | Status | Depends on |
 |---|---|---|---|
 | 001 | [Documentation trees](001-documentation-trees/spec.md) | Built (2026-12-16); owed: developer acceptance | none |
 | 002 | [Colony store](002-colony-store/spec.md) | Done (2026-12-16), templates v1 and v2; owed: merge into the orchestrator branch | none |
-| 003 | [Colony model](003-colony-model/spec.md) | Planned (2026-12-16) | 002 |
-| 004 | [Map, UI shell and Watney's data core](004-map-ui-shell/spec.md) | Planned (2026-12-16) | 003 |
-| 005 | [Agent presence](005-agent-presence/spec.md) | Planned (2026-12-16) | 003, 004 |
-| 006 | [Colony center desk](006-colony-center-desk/spec.md) | Draft | 003, 005 |
+| 003 | [Colony model](003-colony-model/spec.md) | In progress (2026-12-16); built T001-T018; owed: T019-T052 | 002 |
+| 004 | [Map, UI shell and Watney's data core](004-map-ui-shell/spec.md) | In progress (2026-12-16); built T001-T027 (4 golden-gated); owed: T028-T039 | 002, 003 |
+| 005 | [Agent presence](005-agent-presence/spec.md) | Planned (2026-12-16); T001-T025 built; owed: T016, T026-T030 | 002, 003, 004 |
+| 006 | [Colony center desk](006-colony-center-desk/spec.md) | In progress (2026-12-16); built T001-T002, T008-T009; owed: T003-T007, T010-T027 (need 002 v2 and 003 hooks) | 002 to 005 |
 | 007 | [Watney acts](007-watney-acts/spec.md) | Draft | 002 to 006, 008 |
 | 008 | [Farm and sols](008-farm-and-sols/spec.md) | Draft | 002, 003, 004, 006 (005 soft) |
 | 009 | [Floyd and aliens](009-floyd-and-aliens/spec.md) | Draft | 002 to 005, 008 |
@@ -17,4 +17,4 @@ All specs are Draft until the developer marks one Planned. Build order is in [ro
 | 011 | [Research facility, houses and Belle](011-research-facility-and-belle/spec.md) | Draft | 002 to 006 (010 soft) |
 | 012 | [Building visuals](012-building-visuals/spec.md) | Draft | 003 to 006 (008 soft) |
 | 013 | [Time-lapse](013-time-lapse/spec.md) | Draft | 003, 004, 008, 012 |
-| 014 | [Remaining workplaces](014-remaining-workplaces/spec.md) | Draft | 003 to 006, 008 |
+| 014 | [Remaining workplaces](014-remaining-workplaces/spec.md) | Draft | 002 to 006, 008 |

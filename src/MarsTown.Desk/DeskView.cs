@@ -1,0 +1,69 @@
+using System.Text;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using MarsTown.Desk.Beacons;
+
+namespace MarsTown.Desk;
+
+/// <summary>
+/// Writes the desk JSON section (contracts/desk-actions.md): <c>{"desk":{"nothing_waiting":..,"beacons":[..]}}</c>,
+/// beacons in registration order, kinds with no items omitted, items oldest first (unknown times first, stable).
+/// Until feature 003's colony-JSON contributor hook exists this is a separate document (research R7 fallback).
+/// Compact, LF, one final LF, text written as data (FR-012).
+/// </summary>
+public static class DeskView
+{
+    public static string Write(BeaconRegistry registry, DeskContext context)
+    {
+        ArgumentNullException.ThrowIfNull(registry);
+        var beacons = registry.Kinds
+            .Select(k => (Kind: k, Items: Ordered(k.List(context))))
+            .Where(b => b.Items.Count > 0)
+            .ToList();
+
+        var options = new JsonWriterOptions { NewLine = "\n", Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+        using var buffer = new MemoryStream();
+        using (var w = new Utf8JsonWriter(buffer, options))
+        {
+            w.WriteStartObject();
+            w.WriteStartObject("desk");
+            w.WriteBoolean("nothing_waiting", beacons.Count == 0);
+            w.WriteStartArray("beacons");
+            foreach (var (kind, items) in beacons)
+            {
+                WriteBeacon(w, kind, items);
+            }
+
+            w.WriteEndArray();
+            w.WriteEndObject();
+            w.WriteEndObject();
+        }
+
+        return Encoding.UTF8.GetString(buffer.ToArray()) + "\n";
+    }
+
+    private static List<BeaconItem> Ordered(IReadOnlyList<BeaconItem> items) =>
+        [.. items.OrderBy(i => i.RaisedAt, StringComparer.Ordinal)];
+
+    private static void WriteBeacon(Utf8JsonWriter w, IBeaconKind kind, List<BeaconItem> items)
+    {
+        w.WriteStartObject();
+        w.WriteString("kind", kind.Name);
+        w.WriteString("label", kind.Label);
+        w.WriteNumber("count", items.Count);
+        w.WriteStartArray("items");
+        foreach (var item in items)
+        {
+            w.WriteStartObject();
+            w.WriteString("subject", item.Subject);
+            w.WriteString("raised_by", item.RaisedBy);
+            w.WriteString("raised_at", item.RaisedAt);
+            w.WriteBoolean("deferred", item.Deferred);
+            w.WriteString("text", item.Text);
+            w.WriteEndObject();
+        }
+
+        w.WriteEndArray();
+        w.WriteEndObject();
+    }
+}

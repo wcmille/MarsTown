@@ -1,0 +1,23 @@
+# Agent workplaces
+
+Where each named agent works in the colony. This file is the colony model's source for workplaces, so the agent definition files in `.claude/agents/` are not edited for it. Markdown is definitive.
+
+## Format
+
+- One line per agent: `- <agent file name without .md>: <place>[, <place>...]`
+- The agent name is the file name in `.claude/agents/`, lowercase (`hodor`).
+- Places are registry names, lowercase and hyphenated. The first place is where the agent stands when it works. Order otherwise does not matter.
+- A `Workplace:` line inside an agent definition file, if one ever exists, takes precedence over this file for that agent.
+- An agent with no entry, or a place not in the registry, is shown at its house and the colony model records a warning.
+
+## Workplaces
+
+- picard: colony-center
+- hodor: construction-site
+- wright: farm, architecture-place
+- floyd: alien-attack-site
+- carol: trash-area
+- scrooge: audit-office
+- xavier: review-office
+
+The last two are an assumption from spec 014 and can be changed here.

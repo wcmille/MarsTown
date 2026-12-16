@@ -1,0 +1,135 @@
+namespace MarsTown.Scene;
+
+/// <summary>Builds the scene for one colony state; a pure function of its input (FR-001, FR-014).</summary>
+public static partial class SceneBuilder
+{
+    public const int Width = 1280;
+    public const int Height = 720;
+    public const int FloorHeight = 4;
+    public const int PlaceholderFloors = 1;
+    public const int FloorCap = 30;
+    public const int MaxLabelChars = 24;
+    public const int ProgressBarWidth = 40;
+    public const string EmptyColonyBanner = "The colony is empty.";
+
+    private const int CorePlinthHeight = 8;
+    private const int CoreHeight = 30;
+    private const int LabelGap = 16;
+
+    public static Scene Build(ColonyView view)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        var housed = view.Agents.Where(a => a.House is not null && !NoHouse.Contains(a.Name)).ToList();
+        var places = AgentPlaces(view, housed);
+        var agentsStale = Staleness.AgentsStale(view);
+        var objects = new List<MapObject> { DataCore() };
+        objects.AddRange(Houses(housed, agentsStale));
+        objects.AddRange(UnreadableHouses(Staleness.UnreadableAgentFiles(view), housed.Count));
+        objects.AddRange(Buildings(view, places.Select(p => p.Building).OfType<int>().ToHashSet()));
+        objects.AddRange(places.Select(p => AgentFigure(view.Agents[p.AgentIndex], p.AgentIndex, p.Building, p.HouseIndex)));
+
+        var ordered = objects.OrderBy(o => o.Depth).ThenBy(o => o.Tile.X).ThenBy(o => o.Rank).ToList();
+        var banner = view.Refusal ?? (view.IsEmptyColony ? EmptyColonyBanner : null);
+        List<Primitive> primitives =
+        [
+            .. Ground(ordered),
+            .. ordered.SelectMany(o => o.Body.Items),
+            .. ordered.SelectMany(o => o.Overlay.Items),
+            .. Banner(banner),
+        ];
+        return new Scene(Width, Height, [.. primitives], banner);
+    }
+
+    private static MapObject DataCore()
+    {
+        var o = new MapObject("data-core", "data-core", Layout.DataCoreTile, 1);
+        var colors = new BoxColors(Palette.CoreTop, Palette.CoreLeft, Palette.CoreRight, Palette.Edge);
+        o.Body.Walls("plinth", o.Tile, 1, 0, CorePlinthHeight, colors, Fill.Solid);
+        o.Body.Top("plinth", o.Tile, 1, CorePlinthHeight, colors, Fill.Solid);
+
+        var top = Layout.Project(o.Tile.X, o.Tile.Y);
+        var baseCenter = new Point2(top.X, top.Y + (Layout.TileHeight / 2) - CorePlinthHeight);
+        var lidCenter = new Point2(baseCenter.X, baseCenter.Y - CoreHeight);
+        const int rx = 18, ry = 9;
+        var lower = Shapes.Ellipse(baseCenter, rx, ry).Where(p => p.Y >= baseCenter.Y).OrderBy(p => p.X).ToList();
+        Point2[] body = [new(lidCenter.X - rx, lidCenter.Y), .. lower, new(lidCenter.X + rx, lidCenter.Y)];
+        o.Body.Polygon("core", body, Fill.Solid, Palette.CoreBody, Palette.CoreLid);
+        o.Body.Polygon("core_lid", Shapes.Ellipse(lidCenter, rx, ry), Fill.Solid, Palette.CoreLid, Palette.CoreGlow);
+        o.Body.Polygon("core_glow", Shapes.Ellipse(lidCenter, 8, 4), Fill.Solid, Palette.CoreGlow, Palette.CoreGlow);
+        o.Overlay.Label("Watney · data core", top.X, lidCenter.Y - ry - LabelGap + 6, Palette.CoreLid, Palette.CoreLabel);
+        return o;
+    }
+
+    /// <summary>The stale mark: a hatched footprint and the word STALE, so it never relies on color (FR-008, FR-016).</summary>
+    private static void StaleMark(MapObject o, int lift, Point2 textCenter)
+    {
+        o.Body.Polygon("stale_mark", Shapes.Diamond(o.Tile, o.Size, lift), Fill.Hatch, Palette.Stale, Palette.Stale);
+        var (width, _) = BitmapFont.Measure("STALE", 1);
+        o.Overlay.Polygon("stale_box", Rect(textCenter.X - (width / 2) - 2, textCenter.Y - 2, width + 4, 11), Fill.Solid, Palette.LabelBox, Palette.Stale);
+        o.Overlay.Text("stale_text", "STALE", new Point2(textCenter.X - (width / 2), textCenter.Y), 1, Palette.Stale);
+    }
+
+    /// <summary>A line of text across the top of the map for an empty or refused colony.</summary>
+    private static IEnumerable<Primitive> Banner(string? text)
+    {
+        if (text is null)
+        {
+            return [];
+        }
+
+        var s = new Shapes("banner", "banner");
+        var (width, height) = BitmapFont.Measure(text, 2);
+        var left = (Width - width) / 2;
+        s.Polygon("banner_box", Rect(left - 10, 16, width + 20, height + 12), Fill.Solid, Palette.LabelBox, Palette.LabelBorder);
+        s.Text("banner", text, new Point2(left, 22), 2, Palette.LabelText);
+        return s.Items;
+    }
+
+    private static IEnumerable<Primitive> Ground(IReadOnlyList<MapObject> objects)
+    {
+        var minX = Math.Min(-2, objects.Min(o => o.Tile.X) - 1);
+        var minY = Math.Min(-5, objects.Min(o => o.Tile.Y) - 2);
+        var maxX = objects.Max(o => o.Tile.X + o.Size) + 2;
+        var maxY = Math.Max(4, objects.Max(o => o.Tile.Y + o.Size) + 2);
+        var ground = new Shapes("ground", "ground");
+        Point2 P(int x, int y) => Layout.Project(x, y);
+        Point2 Down(Point2 p) => p with { Y = p.Y + 12 };
+        var (t, r, b, l) = (P(minX, minY), P(maxX, minY), P(maxX, maxY), P(minX, maxY));
+        ground.Polygon("ground_edge", [l, b, Down(b), Down(l)], Fill.Solid, Palette.GroundLeft, Palette.Edge);
+        ground.Polygon("ground_edge", [b, r, Down(r), Down(b)], Fill.Solid, Palette.GroundRight, Palette.Edge);
+        ground.Polygon("ground", [t, r, b, l], Fill.Solid, Palette.GroundTop, Palette.Edge);
+        for (var x = minX + 1; x < maxX; x++)
+        {
+            ground.Line("grid", P(x, minY), P(x, maxY), Palette.GroundGrid);
+        }
+
+        for (var y = minY + 1; y < maxY; y++)
+        {
+            ground.Line("grid", P(minX, y), P(maxX, y), Palette.GroundGrid);
+        }
+
+        var background = new Shapes("background", "background");
+        background.Polygon("background", [new(0, 0), new(Width, 0), new(Width, Height), new(0, Height)], Fill.Solid, Palette.Background, Palette.Background);
+        return [.. background.Items, .. ground.Items];
+    }
+
+    private static Point2[] Rect(int left, int top, int width, int height) =>
+        [new(left, top), new(left + width, top), new(left + width, top + height), new(left, top + height)];
+
+    /// <summary>One drawn object: its body is drawn in depth order, its overlay (labels) after every body.</summary>
+    private sealed class MapObject(string id, string kind, Tile tile, int size, int rank = 0)
+    {
+        public Tile Tile { get; } = tile;
+
+        public int Size { get; } = size;
+
+        /// <summary>Among objects on the same footprint, higher ranks are drawn later (an agent inside a building).</summary>
+        public int Rank { get; } = rank;
+
+        public int Depth => Tile.X + Tile.Y + Size;
+
+        public Shapes Body { get; } = new(id, kind);
+
+        public Shapes Overlay { get; } = new(id, kind);
+    }
+}

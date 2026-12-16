@@ -1,0 +1,77 @@
+namespace MarsTown.Scene.Tests;
+
+/// <summary>Task T008: fixed isometric geometry (data-model.md Geometry) and labels (research R8).</summary>
+public class LayoutTests
+{
+    [Fact]
+    public void A_tile_projects_to_a_64_by_32_diamond_from_the_fixed_origin()
+    {
+        Assert.Equal(new Point2(Layout.OriginX, Layout.OriginY), Layout.Project(0, 0));
+        Assert.Equal(new Point2(Layout.OriginX + 32, Layout.OriginY + 16), Layout.Project(1, 0));
+        Assert.Equal(new Point2(Layout.OriginX - 32, Layout.OriginY + 16), Layout.Project(0, 1));
+        Assert.Equal(new Point2(Layout.OriginX, Layout.OriginY + 32), Layout.Project(1, 1));
+    }
+
+    [Fact]
+    public void The_data_core_is_at_tile_zero()
+    {
+        Assert.Equal(new Tile(0, 0), Layout.DataCoreTile);
+    }
+
+    [Theory]
+    [InlineData(0, 3, 0)]
+    [InlineData(1, 6, 0)]
+    [InlineData(3, 12, 0)]
+    [InlineData(4, 3, 3)]
+    [InlineData(9, 6, 6)]
+    public void Buildings_go_in_colony_order_four_per_row_from_tile_three_with_pitch_three(int index, int tx, int ty)
+    {
+        Assert.Equal(new Tile(tx, ty), Layout.BuildingTile(index));
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(1, 2)]
+    [InlineData(5, 10)]
+    public void Houses_stand_in_one_row_at_y_minus_six_with_pitch_two(int index, int tx)
+    {
+        Assert.Equal(new Tile(tx, -6), Layout.HouseTile(index));
+    }
+
+    [Fact]
+    public void Two_objects_with_the_same_label_are_numbered_in_colony_order()
+    {
+        Assert.Equal(
+            ["Hodor", "Floyd", "Hodor (2)", "Hodor (3)", "Floyd (2)"],
+            Layout.UniqueLabels(["Hodor", "Floyd", "Hodor", "Hodor", "Floyd"]));
+    }
+
+    [Fact]
+    public void A_label_that_fits_is_kept_whole()
+    {
+        Assert.Equal(new Label("004 Map", "004 Map"), Layout.Shorten("004 Map", 10));
+    }
+
+    [Fact]
+    public void A_long_label_is_shortened_with_an_ellipsis_and_keeps_its_full_name()
+    {
+        var label = Layout.Shorten("004 Map, UI Shell and Watney's Data Core", 20);
+
+        Assert.Equal("004 Map, UI Shell...", label.Text);
+        Assert.Equal("004 Map, UI Shell and Watney's Data Core", label.FullName);
+    }
+
+    [Fact]
+    public void A_building_tile_projects_to_fixed_pixels()
+    {
+        var tile = Layout.BuildingTile(7);
+
+        Assert.Equal(new Point2(Layout.OriginX + 288, Layout.OriginY + 240), Layout.Project(tile.X, tile.Y));
+    }
+
+    [Fact]
+    public void The_origin_is_a_fixed_constant()
+    {
+        Assert.Equal((400, 160), (Layout.OriginX, Layout.OriginY));
+    }
+}

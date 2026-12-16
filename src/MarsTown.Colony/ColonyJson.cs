@@ -1,0 +1,157 @@
+using System.Text;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using MarsTown.Colony.Model;
+
+namespace MarsTown.Colony;
+
+/// <summary>
+/// Writes the colony as stable, ordered JSON (contracts/colony-json.md, FR-018): properties in a fixed order,
+/// lists ordered by <see cref="ColonyModel.Ordered"/>, nulls written, <c>progress</c> rounded to four decimals,
+/// LF only, one final LF. Compact unless <c>pretty</c>.
+/// </summary>
+public static class ColonyJson
+{
+    public static string Write(ColonyModel colony, bool pretty = false)
+    {
+        var options = new JsonWriterOptions
+        {
+            Indented = pretty,
+            NewLine = "\n",
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        };
+        using var buffer = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(buffer, options))
+        {
+            WriteColony(writer, colony.Ordered());
+        }
+
+        return Encoding.UTF8.GetString(buffer.ToArray()) + "\n";
+    }
+
+    private static void WriteColony(Utf8JsonWriter w, ColonyModel colony)
+    {
+        w.WriteStartObject();
+        w.WriteNumber("model_version", ColonyModel.ModelVersion);
+        WriteList(w, "features", colony.Features, WriteFeature);
+        WriteList(w, "agents", colony.Agents, WriteAgent);
+        WriteList(w, "places", colony.Places, (w, p) =>
+        {
+            w.WriteString("id", p.Id);
+            w.WriteString("type", p.Type);
+        });
+        WriteList(w, "objects", colony.Objects, (w, o) =>
+        {
+            w.WriteString("id", o.Id);
+            w.WriteString("kind", o.Kind);
+            w.WriteString("place", o.Place);
+            w.WriteString("label", o.Label);
+        });
+        WriteList(w, "trash", colony.Trash, (w, t) =>
+        {
+            w.WriteString("kind", t.Kind);
+            w.WriteString("name", t.Name);
+            w.WriteString("reason", t.Reason);
+        });
+        WriteList(w, "messages", colony.Messages, (w, m) =>
+        {
+            w.WriteString("from", m.From);
+            w.WriteString("text", m.Text);
+            w.WriteString("recorded_at", m.RecordedAt);
+        });
+        WriteList(w, "review_flags", colony.ReviewFlags, (w, r) =>
+        {
+            w.WriteString("feature", r.Feature);
+            w.WriteString("from", r.From);
+            w.WriteString("to", r.To);
+            w.WriteString("changed_by", r.ChangedBy);
+        });
+        WriteList(w, "warnings", colony.Warnings, (w, x) =>
+        {
+            w.WriteString("code", x.Code);
+            w.WriteString("subject", x.Subject);
+            w.WriteString("message", x.Message);
+        });
+        w.WriteEndObject();
+    }
+
+    private static void WriteFeature(Utf8JsonWriter w, Feature f)
+    {
+        w.WriteString("id", f.Id);
+        WriteNullable(w, "number", f.Number);
+        w.WriteString("name", f.Name);
+        w.WriteString("status", f.Status);
+        w.WriteString("status_text", f.StatusText);
+        WriteNullable(w, "status_synced", f.StatusSynced);
+        w.WriteString("stage", f.Stage);
+        w.WriteNumber("tasks_done", f.TasksDone);
+        w.WriteNumber("tasks_remaining", f.TasksRemaining);
+        w.WriteBoolean("placeholder_height", f.PlaceholderHeight);
+        w.WriteNumber("progress", Math.Round(f.Progress, 4, MidpointRounding.AwayFromZero));
+    }
+
+    private static void WriteAgent(Utf8JsonWriter w, AgentInfo a)
+    {
+        w.WriteString("name", a.Name);
+        w.WriteBoolean("known", a.Known);
+        w.WriteString("house", a.House);
+        w.WriteStartArray("workplace_types");
+        foreach (var type in a.WorkplaceTypes)
+        {
+            w.WriteStringValue(type);
+        }
+
+        w.WriteEndArray();
+        w.WriteString("place", a.Place);
+        if (a.LastReport is not { } report)
+        {
+            w.WriteNull("last_report");
+            return;
+        }
+
+        w.WriteStartObject("last_report");
+        w.WriteString("kind", report.Kind);
+        w.WriteString("feature", report.Feature);
+        w.WriteString("place_type", report.PlaceType);
+        w.WriteString("recorded_at", report.RecordedAt);
+        w.WriteBoolean("live", report.Live);
+        w.WriteEndObject();
+    }
+
+    private static void WriteList<T>(Utf8JsonWriter w, string name, IReadOnlyList<T> items, Action<Utf8JsonWriter, T> writeItem)
+    {
+        w.WriteStartArray(name);
+        foreach (var item in items)
+        {
+            w.WriteStartObject();
+            writeItem(w, item);
+            w.WriteEndObject();
+        }
+
+        w.WriteEndArray();
+    }
+
+    private static void WriteNullable(Utf8JsonWriter w, string name, int? value)
+    {
+        if (value is { } v)
+        {
+            w.WriteNumber(name, v);
+        }
+        else
+        {
+            w.WriteNull(name);
+        }
+    }
+
+    private static void WriteNullable(Utf8JsonWriter w, string name, bool? value)
+    {
+        if (value is { } v)
+        {
+            w.WriteBoolean(name, v);
+        }
+        else
+        {
+            w.WriteNull(name);
+        }
+    }
+}

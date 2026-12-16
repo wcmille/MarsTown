@@ -1,0 +1,125 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using MarsTown.Colony.Model;
+
+namespace MarsTown.Colony.Sources;
+
+/// <summary>Reads the <c>specs/*/</c> folders of the opened folder and parses what the model needs from them.</summary>
+public static partial class SpecReader
+{
+    public const string StatusMissing = "status-missing";
+    public const string StatusUnrecognized = "status-unrecognized";
+    private const string TitlePrefix = "# Feature Specification:";
+    private const string StatusPrefix = "**Status**:";
+
+    public static IReadOnlyList<SpecFolder> ReadAll(string folder)
+    {
+        var specs = Path.Combine(folder, "specs");
+        return
+        [
+            .. Directory.EnumerateDirectories(specs)
+                .Select(dir => new SpecFolder(
+                    Path.GetFileName(dir),
+                    ReadIfPresent(Path.Combine(dir, "spec.md")),
+                    File.Exists(Path.Combine(dir, "plan.md")),
+                    ReadIfPresent(Path.Combine(dir, "tasks.md"))))
+                .OrderBy(s => s.Id, StringComparer.Ordinal),
+        ];
+    }
+
+    /// <summary>
+    /// Status from the first <c>**Status**:</c> line (research R2): Draft stays Draft; Planned, In progress and Done
+    /// count as Planned; anything else, or no line, is Draft with a warning code.
+    /// </summary>
+    public static StatusLine ParseStatus(string? specText)
+    {
+        var line = LinesOf(specText).FirstOrDefault(l => l.StartsWith(StatusPrefix, StringComparison.Ordinal));
+        if (line is null)
+        {
+            return new StatusLine(FeatureStatus.Draft, null, StatusMissing);
+        }
+
+        var text = line[StatusPrefix.Length..].Trim();
+        if (StartsWithWord(text, "Draft"))
+        {
+            return new StatusLine(FeatureStatus.Draft, text, null);
+        }
+
+        return StartsWithWord(text, "Planned") || StartsWithWord(text, "In progress") || StartsWithWord(text, "Done")
+            ? new StatusLine(FeatureStatus.Planned, text, null)
+            : new StatusLine(FeatureStatus.Draft, text, StatusUnrecognized);
+    }
+
+    /// <summary>Done and remaining task lines, <c>- [ ] T001</c> or <c>- [x] T001</c> (research R3).</summary>
+    public static TaskCounts CountTasks(string? tasksText)
+    {
+        var done = 0;
+        var remaining = 0;
+        foreach (var line in LinesOf(tasksText))
+        {
+            var match = TaskLine().Match(line);
+            if (!match.Success)
+            {
+                continue;
+            }
+
+            if (match.Groups[1].Value == " ")
+            {
+                remaining++;
+            }
+            else
+            {
+                done++;
+            }
+        }
+
+        return new TaskCounts(done, remaining);
+    }
+
+    /// <summary>
+    /// Stage from the files present and the done count (research R3): spec only is blueprint, a plan makes it a
+    /// hologram, a tasks file an annotated hologram, and a done task makes it solid.
+    /// </summary>
+    public static string StageOf(SpecFolder spec)
+    {
+        if (spec.TasksText is not null)
+        {
+            return CountTasks(spec.TasksText).Done > 0 ? Stage.Solid : Stage.AnnotatedHologram;
+        }
+
+        return spec.HasPlan ? Stage.Hologram : Stage.Blueprint;
+    }
+
+    /// <summary>The number prefix of a spec folder name, or null.</summary>
+    public static int? NumberOf(string id)
+    {
+        var dash = id.IndexOf('-', StringComparison.Ordinal);
+        return dash > 0 && int.TryParse(id.AsSpan(0, dash), NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+            ? number
+            : null;
+    }
+
+    /// <summary>The title after <c># Feature Specification:</c>; else the folder name without its number prefix.</summary>
+    public static string NameOf(SpecFolder spec)
+    {
+        var title = LinesOf(spec.SpecText).FirstOrDefault(l => l.StartsWith(TitlePrefix, StringComparison.Ordinal));
+        if (title is not null)
+        {
+            return title[TitlePrefix.Length..].Trim();
+        }
+
+        return NumberOf(spec.Id) is null ? spec.Id : spec.Id[(spec.Id.IndexOf('-', StringComparison.Ordinal) + 1)..];
+    }
+
+    private static IEnumerable<string> LinesOf(string? text) =>
+        (text ?? string.Empty).Split('\n').Select(l => l.TrimEnd('\r'));
+
+    private static bool StartsWithWord(string text, string word) =>
+        text.StartsWith(word, StringComparison.OrdinalIgnoreCase)
+        && (text.Length == word.Length || !char.IsLetter(text[word.Length]));
+
+    private static string? ReadIfPresent(string path) => File.Exists(path) ? File.ReadAllText(path) : null;
+
+    [GeneratedRegex(@"^\s*- \[( |x|X)\] T\d+")]
+    private static partial Regex TaskLine();
+}

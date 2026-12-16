@@ -1,0 +1,15 @@
+{
+  "model_version": 1,
+  "features": [
+    { "id": "001-none-done", "number": 1, "name": "None done", "status": "Planned", "status_synced": true, "stage": "solid",
+      "tasks_done": 0, "tasks_remaining": 10, "placeholder_height": false, "progress": 0 },
+    { "id": "002-some-done", "number": 2, "name": "Some done", "status": "Planned", "status_synced": true, "stage": "solid",
+      "tasks_done": 4, "tasks_remaining": 6, "placeholder_height": false, "progress": 0.4 },
+    { "id": "003-all-done", "number": 3, "name": "All done", "status": "Planned", "status_synced": true, "stage": "solid",
+      "tasks_done": 10, "tasks_remaining": 0, "placeholder_height": false, "progress": 1 },
+    { "id": "004-forty-tasks", "number": 4, "name": "Forty tasks", "status": "Planned", "status_synced": true, "stage": "solid",
+      "tasks_done": 10, "tasks_remaining": 30, "placeholder_height": false, "progress": 0.25 }
+  ],
+  "agents": [],
+  "warnings": []
+}

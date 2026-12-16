@@ -1,0 +1,34 @@
+namespace MarsTown.Presence;
+
+/// <summary>The placeholder animations, drawn by code until the sprite pipeline (feature 012).</summary>
+public enum AnimationId
+{
+    Sleeping,
+    Walking,
+    Welding,
+    StandingWithQuestionMark,
+}
+
+/// <summary>The one mapping from agent state to animation (FR-007, research R7).</summary>
+public sealed class AnimationTable(IReadOnlyDictionary<AgentState, AnimationId> entries)
+{
+    /// <summary>Sleeping sleeps, walking walks, working welds, waiting stands with a question mark (data-model.md).</summary>
+    public static AnimationTable Default { get; } = new(new Dictionary<AgentState, AnimationId>
+    {
+        [AgentState.Sleeping] = AnimationId.Sleeping,
+        [AgentState.Walking] = AnimationId.Walking,
+        [AgentState.Working] = AnimationId.Welding,
+        [AgentState.WaitingForDecision] = AnimationId.StandingWithQuestionMark,
+    });
+
+    public IReadOnlyDictionary<AgentState, AnimationId> Entries { get; } = entries;
+
+    /// <summary>The states that have no entry, in enum order.</summary>
+    public IReadOnlyList<AgentState> MissingStates() => [.. Enum.GetValues<AgentState>().Where(state => !Entries.ContainsKey(state))];
+
+    /// <summary>The animation of <paramref name="state"/>; an error naming the state when the table has none.</summary>
+    public AnimationId For(AgentState state) =>
+        Entries.TryGetValue(state, out var animation)
+            ? animation
+            : throw new KeyNotFoundException($"the animation table has no entry for state {state}");
+}

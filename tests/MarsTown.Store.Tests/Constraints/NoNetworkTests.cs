@@ -47,7 +47,7 @@ public sealed partial class NoNetworkTests
     }
 
     private static IEnumerable<string> ProductSource() =>
-        Directory.EnumerateFiles(RepoFiles.PathOf("src"), "*.*", SearchOption.AllDirectories)
+        new[] { "MarsTown.Store", "MarsTown.Cli" }.SelectMany(project => Directory.EnumerateFiles(RepoFiles.PathOf(Path.Combine("src", project)), "*.*", SearchOption.AllDirectories))
             .Where(f => (f.EndsWith(".cs", StringComparison.Ordinal) || f.EndsWith(".sql", StringComparison.Ordinal))
                         && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal));

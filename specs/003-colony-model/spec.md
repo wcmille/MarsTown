@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Planned (2026-12-16)
+**Status**: In progress (2026-12-16)
 
 **Input**: User description: "Colony model (MarsTown feature 3): the headless model derived from specs, agent files, worktrees, branches and the database; place registry; map-object kinds; Watney's tools; actors and permissions; opening any project folder; the scenario harness."
 
@@ -148,7 +148,7 @@ Every use case in every spec can be written as a scenario: a small fixture repo,
 - **FR-002**: The model MUST derive the colony from the specs in `specs/`, the agent definition files, the repository's worktrees and branches, and the colony store (feature 2), and MUST keep no private state of its own.
 - **FR-003**: For each feature the model MUST give: number, name, status (Draft or Planned), stage (blueprint, hologram, annotated hologram, solid), number of tasks done and remaining, a placeholder height flag when no tasks exist, and an overall progress number (a fraction from 0 to 1 that a progress bar can draw).
 - **FR-004**: The stage MUST follow the artifacts present (spec only; plan; tasks; tasks in progress), and the height MUST come from the task counts, as described in the vision.
-- **FR-005**: For each agent the model MUST give: name, house, workplace types (from its definition file; its `Workplace:` line may list several, for example Wright's farm and architecture place) and current place (from the shared views; home if idle or expired). A report names which place type it is for, and that type MUST be one the agent's file lists. An agent with reports but no definition file MUST be listed as unknown, with no house and no place, and a warning.
+- **FR-005**: For each agent the model MUST give: name, house, workplace types (from its definition file or, when that has no `Workplace:` line, `docs/Agent_Workplaces.md`; its `Workplace:` line may list several, for example Wright's farm and architecture place) and current place (from the shared views; home if idle or expired). A report names which place type it is for, and that type MUST be one the agent's file lists. An agent with reports but no definition file MUST be listed as unknown, with no house and no place, and a warning.
 - **FR-006**: The model MUST include a place registry of the place types (feature construction site, colony center, farm, alien attack site, research facility, architecture place, trash area, house, data core) and a registry of map-object kinds, each with a stable name. The colony center and the data core exist from the start.
 - **FR-007**: Worktrees and branches that are not cleaned up MUST be derived as trash items from the repository's worktree and branch list.
 - **FR-008**: The model MUST provide Watney's tools through the `marstown` command (JSON in, JSON out) and through MCP tool definitions generated from the same definitions: at least `query` for the colony, its features, agents, places and trash, and `act` for actions subject to permissions (feature 6 and 7 add the specific actions).
@@ -192,7 +192,7 @@ Every use case in every spec can be written as a scenario: a small fixture repo,
 
 - DECIDED: the UI is MonoGame, isometric 2D (feature 4); this feature is independent of it.
 - How a spec's stage and counts are read (from the spec, plan and tasks files that speckit writes) follows the project's existing files; the exact parsing is a plan-level choice.
-- Agent definition files are the ones in the repository's agent folder; each names its workplace types in a `Workplace:` line (feature 5 fixes its format; it may list several types). A house is derived from the definition file until Belle's feature needs more.
+- Agent definition files are the ones in the repository's agent folder; its workplace types come from a `Workplace:` line in the file if present, otherwise from `docs/Agent_Workplaces.md` (feature 5 fixes the format; it may list several types). A house is derived from the definition file until Belle's feature needs more.
 - Places for Scrooge, Xavier and Wright's other work are undecided (vision open point, feature 14); those agents stay home for now.
 - DECIDED: building height stops at 30 floors and the label shows the true count (feature 12 owns the rule); the model reports true counts.
 - Decided by the developer: the status line in the spec file is the final authority for Planned. The store replicates it, and the sync tool (run by the game at open and at Start new day, and by Scrooge) keeps the copy in step. When the commander marks a spec Planned through the game, the game edits the status line (left uncommitted) and records the decision with actor "commander". Which worktree's file counts (the orchestrator's branch or the main checkout) is a planning choice.
@@ -200,3 +200,7 @@ Every use case in every spec can be written as a scenario: a small fixture repo,
 - Trash derivation rules (what counts as not cleaned up, such as a merged branch or a missing worktree path) are settled in planning and feature 10.
 - The model reads CodeMetrics only in feature 8; nothing here depends on it.
 - American spelling in all outputs.
+
+## History
+
+- 2026-12-16: Planned by the developer. Build started: the first slice, tasks T001 to T018 (US6 harness, US5 open a folder, US1 features, houses and trash), is built test-first on the in-memory store fake. Owed: T019 to T039 and the template v2 asks T040 to T052; the store-backed tasks (T022, T029, T032's `say`) wait for feature 002's write path.
