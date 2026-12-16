@@ -44,6 +44,13 @@
    "w": 1440,
    "h": 1570,
    "title": "Alien attack site"
+  },
+  "Workplaces.dc.html": {
+   "x": 1560,
+   "y": 2190,
+   "w": 1440,
+   "h": 3310,
+   "title": "Remaining workplaces"
   }
  },
  "order": [
@@ -51,7 +58,8 @@
   "Stages.dc.html",
   "Agents.dc.html",
   "Desk.dc.html",
-  "Aliens.dc.html"
+  "Aliens.dc.html",
+  "Workplaces.dc.html"
  ],
  "notes": {},
  "designSystems": []
