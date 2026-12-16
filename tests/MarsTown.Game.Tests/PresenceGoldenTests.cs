@@ -2,11 +2,11 @@ namespace MarsTown.Game.Tests;
 
 /// <summary>
 /// Spec 005 task T026: the four presence placeholders (welding, walking, sleeping, waiting) and the roof cutaway in one
-/// colony, rendered through the command. The image waits in Golden/candidates/ for the developer's approval.
+/// colony, rendered through the command. The image is approved (2026-12-16).
 /// </summary>
 public class PresenceGoldenTests
 {
-    [Fact(Skip = "awaiting developer approval of the candidate image in Golden/candidates/presence.png")]
+    [Fact]
     public void The_four_presence_placeholders_match_the_approved_golden() => GoldenTests.AssertGolden("presence");
 
     [Fact]
