@@ -49,9 +49,9 @@ description: "Task list for Map, UI Shell and Watney's Data Core (feature 004)"
 
 **Goal**: floors, outline, faint floor lines, progress bar and true count label.
 
-- [ ] T018 [US2] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us2ProgressTests.cs`: sc.1 10 tasks with 4 done gives 4 solid floors, 6 outline floors and bar text "40%"; sc.2 no tasks gives placeholder height and an empty bar; sc.3 all done gives a full bar and no outline; sc.4 40 tasks with 10 done gives 30 floors, label "40 tasks" and "25%"; a test that the bar uses `progress` from the JSON even when it disagrees with the counts (FR-003, FR-004; floors rule and `Scene` size in data-model.md Geometry).
-- [ ] T019 [US2] Run T018; confirm red.
-- [ ] T020 [US2] **[MOCKUP]** Extend `src/MarsTown.Scene/SceneBuilder.cs` with solid and outline floors, faint floor lines and the progress bar; T018 green.
+- [x] T018 [US2] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us2ProgressTests.cs`: sc.1 10 tasks with 4 done gives 4 solid floors, 6 outline floors and bar text "40%"; sc.2 no tasks gives placeholder height and an empty bar; sc.3 all done gives a full bar and no outline; sc.4 40 tasks with 10 done gives 30 floors, label "40 tasks" and "25%"; a test that the bar uses `progress` from the JSON even when it disagrees with the counts (FR-003, FR-004; floors rule and `Scene` size in data-model.md Geometry).
+- [x] T019 [US2] Run T018; confirm red.
+- [x] T020 [US2] **[MOCKUP]** Extend `src/MarsTown.Scene/SceneBuilder.cs` with solid and outline floors, faint floor lines and the progress bar; T018 green.
 - [ ] T021 [US2] Write the failing golden test for a feature at 0, some and all tasks done and the 40-task case, run red, then store approved goldens; green.
 
 ## Phase 5: User Story 3 - See where an agent is working (P2)

@@ -5,7 +5,7 @@ The scene keeps no state between builds (FR-001). All types are immutable record
 ## Scene
 
 - `Scene`: `Width`, `Height` (1280 x 720 for goldens), ordered `Primitive[]` (painter's order, back to front), `Banner` (text for empty or error-like states, else null).
-- `Primitive` (base): `ObjectId` (stable, for example `feature:004`, `house:Hodor`, `datacore`), `Kind` (a map-object kind name from the colony JSON), `Layer`.
+- `Primitive` (base): `ObjectId` (stable: 003's object ids, for example `building:004-map-ui-shell`, `house:hodor`, `data-core`), `Kind` (a map-object kind name, hyphenated as 003 writes it; `ground` and `background` for the scenery), `Part` (which part of the drawing: `floor_solid`, `floor_outline`, `floor_line`, `floor_placeholder`, `roof`, `label_box`, `label`, `progress_bar`, `progress_fill`, `progress_text`, and so on). Painter's order replaces a layer number: scenery, then each object's body by iso depth, then every label on top.
   - `PolygonPrimitive`: points (screen pixels), `Fill` (solid, outline-only, hatch), `Color`, `OutlineColor`, `Dashed`.
   - `LinePrimitive`: two points, `Color`, `Dashed`, `Faint`.
   - `TextPrimitive`: text, position, integer scale, `Color`.
@@ -16,9 +16,9 @@ The kind list is 003's registry (`ObjectKinds`: `building`, `house`, `agent`, `a
 
 ## Geometry constants (Layout)
 
-- Tile: 64 x 32 px (2:1 isometric). Floor height: 12 px. Placeholder height: 1 floor. Floor cap: 30 (FR-003). Building footprint: 2 x 2 tiles; house footprint 1 x 1.
+- Tile: 64 x 32 px (2:1 isometric). Floor height: 4 px (developer decision with the mockup approval, docs/mockups/README.md; the first draft said 12 px). Placeholder height: 1 floor. Floor cap: 30 (FR-003). Building footprint: 2 x 2 tiles; house footprint 1 x 1.
 - Grid placement: data core at tile (0, 0). Buildings in colony order, 4 per row, starting at tile (3, 0), 3-tile pitch. Houses in a row at tile y = -3, pitch 2. Screen origin offsets are fixed constants so the same colony gives the same pixels.
-- Floors: `solidFloors = min(done, 30)`, `outlineFloors = min(done + remaining, 30) - solidFloors`; no tasks gives 0 solid, 0 outline, placeholder height 1. The true task count appears in the label ("004 name - 40 tasks"). The progress bar width is `progress * barWidth`, with the percent text `round(progress * 100)`; the scene never computes progress from counts (FR-004).
+- Floors (docs/mockups/README.md): up to 30 tasks, `solidFloors = done` and `outlineFloors = remaining`; above 30 tasks, `solidFloors = floor(30 x done / total)` (rounded down; rounding not yet confirmed by the developer) and `outlineFloors = 30 - solidFloors`; no tasks gives 0 solid, 0 outline, placeholder height 1. The true task count appears in the label ("004 name - 40 tasks"). The progress bar width is `progress * barWidth`, with the percent text `round(progress * 100)`; the scene never computes progress from counts (FR-004).
 
 ## TickerLine
 

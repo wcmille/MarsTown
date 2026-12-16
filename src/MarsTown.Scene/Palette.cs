@@ -19,6 +19,13 @@ public static class Palette
     public static readonly Rgba BuildingRight = new(0x53, 0x5c, 0x68);
     public static readonly Rgba Hologram = new(0x5c, 0xc8, 0xff);
     public static readonly Rgba Blueprint = new(0x9f, 0xb0, 0xd0);
+    public static readonly Rgba FloorLineSolid = new(0xff, 0xff, 0xff, 0x70);
+    public static readonly Rgba FloorLineOutline = new(0xbf, 0xe9, 0xff, 0xc0);
+
+    public static readonly Rgba BarBorder = new(0xff, 0xff, 0xff, 0x44);
+    public static readonly Rgba InProgress = new(0xff, 0xcf, 0x3d);
+    public static readonly Rgba Done = new(0x5d, 0xd6, 0xa2);
+    public static readonly Rgba PercentText = new(0xff, 0xe9, 0xa6);
 
     public static readonly Rgba CoreTop = new(0x4a, 0x58, 0x70);
     public static readonly Rgba CoreLeft = new(0x35, 0x3d, 0x4c);
