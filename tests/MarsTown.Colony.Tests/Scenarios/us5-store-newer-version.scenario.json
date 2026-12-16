@@ -1,0 +1,32 @@
+{
+  "description": "Edge case: a store from a newer template version is read as unavailable; the model works from files and warns store-unreadable.",
+  "fixture": {
+    "store": "newer-version",
+    "files": {
+      "specs/001-alpha/spec.md": ["# Feature Specification: Alpha", "", "**Status**: Draft"]
+    }
+  },
+  "expected": {
+    "model_version": 1,
+    "features": [
+      { "id": "001-alpha", "number": 1, "name": "Alpha", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 }
+    ],
+    "agents": [],
+    "places": [
+      { "id": "colony-center", "type": "colony-center" },
+      { "id": "construction-site:001-alpha", "type": "construction-site" },
+      { "id": "data-core", "type": "data-core" }
+    ],
+    "objects": [
+      { "id": "building:001-alpha", "kind": "building", "place": "construction-site:001-alpha", "label": "001" },
+      { "id": "colony-center", "kind": "colony-center", "place": "colony-center", "label": "Colony Center" },
+      { "id": "data-core", "kind": "data-core", "place": "data-core", "label": "Data Core" }
+    ],
+    "trash": [],
+    "messages": [],
+    "review_flags": [],
+    "warnings": [
+      { "code": "store-unreadable", "subject": "store", "message": "the colony store is from a newer template version; store-backed parts are empty" }
+    ]
+  }
+}

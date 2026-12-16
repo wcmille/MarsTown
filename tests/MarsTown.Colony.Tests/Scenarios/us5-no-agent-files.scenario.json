@@ -1,0 +1,35 @@
+{
+  "description": "US5 sc.1: a git folder with specs/ and no agent files gives buildings, the colony center and the data core, no houses, no error; no store gives store-missing.",
+  "fixture": {
+    "files": {
+      "specs/001-alpha/spec.md": ["# Feature Specification: Alpha", "", "**Status**: Draft"],
+      "specs/002-beta/spec.md": ["# Feature Specification: Beta", "", "**Status**: Draft"]
+    }
+  },
+  "expected": {
+    "model_version": 1,
+    "features": [
+      { "id": "001-alpha", "number": 1, "name": "Alpha", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
+      { "id": "002-beta", "number": 2, "name": "Beta", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 }
+    ],
+    "agents": [],
+    "places": [
+      { "id": "colony-center", "type": "colony-center" },
+      { "id": "construction-site:001-alpha", "type": "construction-site" },
+      { "id": "construction-site:002-beta", "type": "construction-site" },
+      { "id": "data-core", "type": "data-core" }
+    ],
+    "objects": [
+      { "id": "building:001-alpha", "kind": "building", "place": "construction-site:001-alpha", "label": "001" },
+      { "id": "building:002-beta", "kind": "building", "place": "construction-site:002-beta", "label": "002" },
+      { "id": "colony-center", "kind": "colony-center", "place": "colony-center", "label": "Colony Center" },
+      { "id": "data-core", "kind": "data-core", "place": "data-core", "label": "Data Core" }
+    ],
+    "trash": [],
+    "messages": [],
+    "review_flags": [],
+    "warnings": [
+      { "code": "store-missing", "subject": "store", "message": "no colony store found; store-backed parts are empty" }
+    ]
+  }
+}

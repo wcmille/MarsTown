@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using MarsTown.Colony.Sources;
 using MarsTown.Store.Tests.Harness;
 
 namespace MarsTown.Colony.Tests.Harness;
@@ -53,7 +54,7 @@ public static class ScenarioRunner
     {
         var fixtureSpec = scenario["fixture"]?.AsObject() ?? [];
         using var fixture = new ColonyFixture(git: fixtureSpec["git"]?.GetValue<bool>() ?? true);
-        var context = new ScenarioContext(fixture, new FakeStore(), new TestClock());
+        var context = new ScenarioContext(fixture, new FakeStore { State = StoreStateOf(fixtureSpec) }, new TestClock());
         WriteFixtureFiles(fixture, fixtureSpec);
         foreach (var step in scenario["script"]?.AsArray() ?? [])
         {
@@ -72,6 +73,21 @@ public static class ScenarioRunner
         Assert.True(result.Passed, result.Message);
         return result;
     }
+
+    /// <summary>Runs the scenario through the real model: open the folder, derive, write the colony JSON.</summary>
+    public static ScenarioResult Run(string name) => Run(name, DeriveColony);
+
+    /// <summary>The model's own derivation, as the command and the UI use it.</summary>
+    public static string DeriveColony(ScenarioContext context) =>
+        ColonyJson.Write(ColonyOpener.Open(context.Folder, context.Store));
+
+    private static StoreState StoreStateOf(JsonObject fixtureSpec) => fixtureSpec["store"]?.GetValue<string>() switch
+    {
+        null or "missing" => StoreState.Missing,
+        "empty" => StoreState.Available,
+        "newer-version" => StoreState.Unreadable,
+        var other => throw new InvalidOperationException($"unknown fixture store '{other}'; known: missing, empty, newer-version"),
+    };
 
     private static void WriteFixtureFiles(ColonyFixture fixture, JsonObject fixtureSpec)
     {
