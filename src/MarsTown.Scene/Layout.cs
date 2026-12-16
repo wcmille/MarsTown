@@ -39,8 +39,8 @@ public static class Layout
     /// <summary>The colony center's footprint in tiles along each side (004 US10, D5).</summary>
     public const int ColonyCenterSize = 2;
 
-    /// <summary>The colony center: tile (-2, 0), left of Watney's data core on screen (004 US10, FR-024, D5, research R15).</summary>
-    public static Tile ColonyCenterTile => new(-2, 0);
+    /// <summary>The colony center: tile (0, 2), just below Watney's data core (004 US10, FR-024; developer 2026-12-16, "Colony center should be at 0,2").</summary>
+    public static Tile ColonyCenterTile => new(0, 2);
 
     /// <summary>Watney's data core: tile (0, 0), the origin of Watney coordinates and the first spot of the house row (docs/style-guide/map.md, Growth directions).</summary>
     public static Tile DataCoreTile => new(0, 0);
@@ -79,13 +79,13 @@ public static class Layout
 
     /// <summary>
     /// The top tile of the office of <paramref name="type"/> (014 T055, amended workplaces.png panel 1b, approved 2026-12-16): the audit
-    /// office at (0, 2) and the review office at (4, 2) in Watney coordinates, just below the data core and the first houses; null for a
+    /// office at (4, 2) and the review office at (8, 2) in Watney coordinates (moved along tx for the colony center at (0, 2), developer 2026-12-16), below the first houses; null for a
     /// type with no office.
     /// </summary>
     public static Tile? WorkplaceTile(string type) => type switch
     {
-        "audit-office" => new Tile(0, 2),
-        "review-office" => new Tile(4, 2),
+        "audit-office" => new Tile(4, 2),
+        "review-office" => new Tile(8, 2),
         _ => null,
     };
 

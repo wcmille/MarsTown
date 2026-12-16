@@ -14,9 +14,9 @@ public sealed class Us10ColonyCenterTests
         a.X < b.X + sizeB && b.X < a.X + sizeA && a.Y < b.Y + sizeB && b.Y < a.Y + sizeA;
 
     [Fact]
-    public void Sc1_the_center_stands_at_tile_minus_2_0_two_by_two_and_overlaps_nothing()
+    public void Sc1_the_center_stands_at_tile_0_2_two_by_two_and_overlaps_nothing()
     {
-        Assert.Equal(new Tile(-2, 0), Layout.ColonyCenterTile);
+        Assert.Equal(new Tile(0, 2), Layout.ColonyCenterTile);
         Assert.Equal(2, Layout.ColonyCenterSize);
         var others = new List<(string, Tile, int)> { ("data core", Layout.DataCoreTile, 1), ("farm", Layout.FarmTile, Layout.FarmSize) };
         others.AddRange(new[] { "audit-office", "review-office" }.Select(t => (t, Layout.WorkplaceTile(t)!.Value, Layout.WorkplaceSize)));
