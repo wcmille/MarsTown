@@ -1,43 +1,107 @@
 # Research: Remaining Workplaces
 
-No NEEDS CLARIFICATION remain. Proposals for the developer are marked P.
+Proposals for the developer are marked P; open decisions are D and are collected at the end.
+
+## R0 Audit against what is built (2026-12-16)
+
+Read-only check of `src/` and `tests/` at the merge of 012, plus `docs/Agent_Workplaces.md`, `docs/colony-report-template.md`, `docs/mockups/` and `docs/style-guide/`. Status: BUILT, PARTLY, NOT BUILT.
+
+| 014 asks for | Status | Evidence |
+|---|---|---|
+| Place types `audit-office`, `review-office`, `architecture-place` in the registry | BUILT (003) | `src/MarsTown.Colony/Registry/PlaceTypes.cs` (constants and `All`); `tests/MarsTown.Colony.Tests/Unit/RegistryTests.cs` (names, and `places` JSON lists `audit-office`) |
+| Scrooge, Xavier, Wright workplaces | BUILT (docs) | `docs/Agent_Workplaces.md`: `scrooge: audit-office`, `xavier: review-office`, `wright: farm, architecture-place` (the file says the last two scrooge/xavier lines are an assumption from 014) |
+| `Workplace:` with several types, report names one | BUILT (003, 005) | `AgentFileReaderTests`, `AgentWorkplacesTests`, `WorkplaceLineTests`, `us2-wright.scenario.json`, `ArrivalScenarios` (Wright at `architecture-place`) |
+| Agent stands at the place while the report is current; expiry walk home and sleep | BUILT (005) | `PresenceRules` (`Place`, `Expired`), `ColonyPlaceDirectory.Resolve` (any registry type except `house` is a place with id = type), `ArrivalScenarios`, `TickerLinesTests` |
+| Report naming a type not listed: agent at house, warning | BUILT (003, 005) | `PlaceResolver` warning `place-type-not-listed`; `PresenceRules.NotInWorkplaceList`; `Us2PlacesTests` |
+| Unknown `Workplace:` type: house, no error, listed as data | BUILT (003) | `ColonyDeriver` warning `workplace-unknown-type`; `ColonyPlaceDirectory` returns null outside the registry |
+| Wright at the farm whenever he works (developer decision) | PARTLY (003, 005, 008) | `farm` in the registry; `FarmLayer`, `SceneBuilder.Farm.cs`; no scenario names Wright at `farm` yet; `Agent_Workplaces.md` lists two types, so a report naming none leaves him at his house; the scene draws any agent at `farm` at his house, and gives several Wrights no squares (R13) |
+| Store kinds `suggestion`, `finding`, `resolved` with rules, docs and views behavior | BUILT (002) | `DetailRules.cs`, `ReportTemplate.cs` (`NonPresenceKinds` has `resolved`), `schema.sql` triggers and views, `Harness/V2Cases.cs`, `TemplateV2/RecordKindTests.cs`, `DocumentationV2Tests.cs`, `docs/colony-report-template.md`; 002 tasks T037-T057 all ticked |
+| Open items (suggestion or finding with no later `resolved`) read from events | NOT BUILT | no reader: `IStoreReader` has no such method and no view exists; `DeskActions` reads history through `ColonyStore.History` (the way to read them) |
+| Xavier beacons at the colony center | NOT BUILT | `DeskBeacons.Default()` registers `draft-spec`, `question`, `merge` only; `DeskPanel` draws any other kind as a square with the kind name (`ShortLabels` lacks the new kinds) |
+| Scrooge findings on his place; beacon only when `needs_decision` | NOT BUILT | `ColonyExtensions.SetPlaceField` exists (003 hook) but nothing sets `findings`; scene does not read `places` |
+| Contributor registered in the game | NOT BUILT | `FolderSource` registers `PresenceContributor` and `AlienContributor` only; Carol's is owed (010 T044) |
+| The three places drawn on the map | NOT BUILT | `Layout.cs` has no slot; `SceneBuilder` draws no object for them; `SceneBuilder.Presence.cs` leaves an agent at any non-building place (the farm, the three) at its house |
+| Labels, shapes, golden image | NOT BUILT | no `docs/style-guide` text for them; `trash-area` is likewise not drawn yet (010) |
+| Mockup | NOT BUILT | the approved boards `Main.dc.html` and `colony.png` show Scrooge, Xavier and Wright only as houses and as "Wright away"; no board shows an audit office, a review office, an architecture place, a findings tag or a Xavier or Scrooge beacon; `Desk.dc.html` shows only the diamond, circle and hexagon beacons |
+| Doc test that the kinds are documented (old T006) | BUILT (002) | `DocumentationV2Tests` |
+
+Dropped as work: the whole old Phase 2 (T003 to T006 gate and store tests), the registry entries (T010), the "mismatch and unknown type" code fixes (feature 5 owns them), the old `WorkplaceTypes.cs` and `PlaceFindings.cs` file names in `MarsTown.Colony` and the `MarsTown.Game/Drawing/WorkplaceShapes.cs` path (there is no `Drawing` folder; drawing lives in `MarsTown.Scene`).
 
 ## R1 Place type names and buildings (D1)
-- **Decision**: `audit-office` (Scrooge), `review-office` (Xavier), `architecture-place` (Wright). Three separate buildings, as the spec's assumption says. Names are stable registry keys used in `Workplace:` lines and in reports' `place_type`.
-- **Rationale**: One type per job keeps `Workplace:` lines readable; the farm keeps Wright's code quality work (FR-007).
-- **Alternatives**: Scrooge and Xavier sharing one building (the spec leaves this to the developer; it would need two agents at one place, which 005 already handles). Keep separate.
+- **Decision**: `audit-office` (Scrooge) and `review-office` (Xavier), built in the registry, two separate buildings. `architecture-place` is also built in the registry but, since the developer decided Wright is at the farm whenever he works (2026-12-16), it has no agent that needs it: see D11 and R13.
+- **Alternatives**: Scrooge and Xavier sharing one building (would need 005's same-building rule, which exists). Keep separate unless the developer says otherwise (D1).
 
 ## R2 Map position (D2)
-- **Decision**: A "workplace row" south of the colony center in 4's layout; order west to east: audit office, review office, then farm and architecture office side by side. Exact tile coordinates are written in `WorkplaceTypes.cs` after 4's layout contract exists (T001).
-- **Rationale**: Keeps Wright's two places adjacent; the spec leaves the position to the plan.
-- **Alternatives**: Scatter around the map (no gain).
+- **Decision**: the exact tiles come from the new mockup. Constraints, from the built layout (`Layout.cs`, `docs/style-guide/map.md`): buildings start at tx 3 with pitch 3 and grow down; the house row is at ty -6 from tx 0; the farm is up and left of the buildings (near edge tx -2, ty -2 to 2, growing toward smaller tx); alien sites are at tx 15, ty 5k. The old proposal ("a workplace row south of the colony center, architecture office beside the farm") predates this layout. The tiles for the two offices come from the mockup; a test pins that they overlap nothing and stay clear of the 011 facility spot once 011 names it (D2).
+- **Alternatives**: put the three on the house row; scatter. Decide with the mockup.
 
-## R3 Where suggestions and findings live (D3) - P1, PROPOSAL
-- **Settled (2026-12-16)**: the three kinds are in the consolidated v2, [002 contracts/template-v2.md](../002-colony-store/contracts/template-v2.md) 4.8, built by 002's block "Template v2 (after T036)"; this feature builds no store code. The original proposal text follows. Proposal P1: add three report kinds to the colony store as template v2: `suggestion` and `finding` (detail: `id` string required, `title` string required, finding also `needs_decision` boolean, default false) and `resolved` (detail: `ref` string required, the `id` it ends). Unknown top-level fields stay rejected. Feature 9's alien fields go into the same v2 (whichever feature is built first creates v2; the other adds to it, with a version note in the doc).
-- **Recommendation**: accept. The spec says the game keeps no private state and findings go in the shared database or files; the store already gives validation, history and the direct-insert path, and the kinds are what beacons need.
-- **Alternatives**: (a) Markdown files in the repo (`docs/Agent_Notes_Xavier.md` and the like): no schema, parsing is brittle, and "dealt with" has no marker. (b) Reuse `decision` or `question`: mixes meanings with feature 6's own decisions and questions and would show wrong beacons. (c) A separate table: bypasses 002's rules.
-- **Impact**: none here; 002's appended block carries it.
+## R3 Where suggestions and findings live (was proposal P1)
+- **Settled**: the three kinds are in 002's template v2, built and accepted. This feature builds no store code. The game keeps no private state.
 
-## R4 Lifecycle of "dealt with" (D4) - P2, PROPOSAL
-- **Proposal P2**: an item is open from its `suggestion`/`finding` event until a later `resolved` event with `detail.ref` equal to its `id` (same agent). The `resolved` event can come from any actor (the store enforces no permissions, 002 A5); the usual senders are the developer through 6's actions or the raising agent. On resolve: the beacon item disappears and the item leaves Scrooge's place list in the same derivation. A `resolved` that names no open item is ignored (data, no error). A repeated `id` from one agent is the same item (the first event's title stays).
-- **Recommendation**: accept: simplest, append-only, and testable.
-- **Alternatives**: keep resolved findings on the place as struck-through entries (needs an aging rule; more scope). Resolve only by commander (would need 3's permission table entry; proposal only if the developer wants it).
+## R4 Lifecycle of "dealt with" (D4, proposal P2)
+- **Proposal P2** (unchanged): an item is open from its `suggestion` or `finding` event until a later `resolved` event with `detail.ref` equal to its `id`, same agent. The `resolved` event can come from any actor (the store enforces no permissions, 002 A5). On resolve the beacon item disappears and the item leaves Scrooge's place list in the same derivation. A `resolved` that names no open item is ignored. A repeated `id` from one agent is the same item; the first event's title stays (this is 002's contract text, section 4.8). Resolved items stay in the store history only.
+- **Recommendation**: accept. Simplest, append-only, testable.
+- **Open point D5**: who writes `resolved`. Today only `marstown report` can; a desk "Dismiss" button on a Xavier beacon would be a new action, new permission and new UI (mockup). Not in this feature unless the developer asks.
 
 ## R5 What a finding looks like at Scrooge's place
-- **Decision**: the place lists open findings (count and titles in colony JSON, the drawing shows a count tag "N findings" and a mark per finding with text, not color alone). Findings that need a decision carry `needs_decision: true`, drawn with a "!" mark and the word "decision".
+- **Decision** (unchanged): the place lists open findings (count and titles in the colony JSON; the drawing shows a count tag "N findings" and a mark per finding, with text and not color alone). A finding that needs a decision carries `needs_decision: true`, drawn with a "!" mark and the word "decision". The look is confirmed by the mockup (D3).
 
 ## R6 Beacons
-- **Decision**: register two beacon kinds with 6's registry: `xavier-suggestion` (items = open suggestions; label "Xavier: N") and `scrooge-finding` (items = open findings with `needs_decision`; each labeled "Scrooge: <title>"). Labels are text so the count is told by label and not color (SC-004). Titles are truncated for drawing only; JSON keeps the full text.
+- **Decision**: two `IBeaconKind`s in the new library, registered as 010 registers `CarolBeaconKind` (in the game's desk registry, `DeskController`): `xavier-suggestion` (items = open suggestions; label "Xavier: N") and `scrooge-finding` (items = open findings with `needs_decision`; each labeled "Scrooge: <title>"). Item titles are cut for drawing only; the JSON keeps the full text. The desk panel already draws an unknown kind as a square with a short label; whether they get their own shapes (the three built kinds have diamond, circle and hexagon) is a mockup decision (D3). Registering them in the game changes the desk picture only when an item exists, and then it needs the approved mockup (as 010 T044).
+- **Name**: beacon kind names use hyphens (`draft-spec`, `carol-list`), so `xavier-suggestion` and `scrooge-finding` fit.
 
 ## R7 Presence rules, mismatch and unknown types (D6)
-- **Decision**: no code here. Feature 5 stands the agent at the reported type if listed in its `Workplace:` line and present in the registry; otherwise at house with warning `workplace_not_listed` (type not in the line) or `unknown_workplace_type` (type not in registry). Tests in this feature prove the new types resolve and pin the fallbacks with this feature's fixtures. If 5's plan chooses other warning codes, the fixtures follow 5.
+- **Decision**: no code here. 003 and 005 own them. Their warning codes are hyphenated: `place-type-not-listed` (a report names a type not in the agent's list) and `workplace-unknown-type` (a `Workplace:` type not in the registry). The old research text used underscores (`workplace_not_listed`, `unknown_workplace_type`); those names do not exist. Tests in this feature pin the new fixtures against the real codes.
 
 ## R8 Two agents at one place (D5)
-- **Decision**: no rule here. 5's decided same-building overlap rule applies.
+- **Decision**: no rule here. 005's rule applies.
 
 ## R9 Drawing and golden image
-- **Decision**: labeled shapes by code (FR-008) through 4's drawing layer on MonoGame 3.8.6.1: audit office a rectangle, review office a hexagon, architecture office a trapezoid, each with its text label; distinct outlines mean no reliance on color. The golden image of the scene with all three agents at work is produced by 4's golden tool and must be approved by the developer before it is committed as golden (Hodor's UI rule); the task makes that a gate.
-- **Alternatives**: sprites (style guide, later).
+- **Decision**: extend `MarsTown.Scene` (as 012 and 009 did), not a new drawing layer: a `SceneBuilder.Workplaces.cs` beside `SceneBuilder.Aliens.cs`, a `Layout` slot per place, the colony reader learns `places[].findings` (one more field on the view, as 009 added aliens). Shapes: audit office a rectangle, review office a hexagon, architecture office a trapezoid, each with its text label, as the old plan said; the mockup may change them. The figure of an agent at the place is drawn by extending `PresenceFigure` and the walk ends, as 009 T031 did for the alien site. Golden images are produced by `SceneImage` into `tests/MarsTown.Game.Tests/Golden/candidates/` with the test skipped until the developer approves each image individually (004, 008, 009, 012 rule).
+- **Draw rule (FR-010)**: a place is drawn only when a known agent lists its type in `workplace_types`. Drawing all three always would change every approved golden image of the scene (as moving the data core did, 004). With the rule, only fixtures that already have Wright (`presence.json` has him with `architecture-place`) or Scrooge or Xavier change, and each such image goes to candidates for approval (D8).
+- **Alternatives**: always draw (cleaner map, but redraws and re-approval of about every golden image); sprites (012's sprite path, later).
 
 ## R10 Report text is data
-- **Decision**: titles and messages are rendered as text only, never parsed, evaluated or used as paths.
+- **Decision**: titles and messages are rendered as text only, never parsed, evaluated or used as paths (`BitmapFont` draws characters only; the desk does the same for questions).
+
+## R11 Where the code goes (D7)
+- **Decision**: a new headless library `MarsTown.Workplaces` (`OpenItems`, `WorkplaceContributor`, the two beacon kinds) with `MarsTown.Workplaces.Tests`, referencing `MarsTown.Store`, `MarsTown.Colony` and `MarsTown.Desk` (for `IBeaconKind`), as `MarsTown.Carol` does. Never Scene, Game or Farm. Everything drawn goes into the existing `MarsTown.Scene` and `MarsTown.Game`. No package is added.
+- **Alternatives**: put the open-item reader and the kinds into `MarsTown.Desk` (no new project, but Desk would then own the `places[].findings` contributor, which is not a desk concern), or into `MarsTown.Colony` (Colony would need the store's history API; 003 uses a narrow read port, `IStoreReader`). A new project is cheap here and follows 009 and 010.
+
+## R12 Reading events
+- **Decision**: read through `ColonyStore.History(new HistoryFilter { Kind = ... })`, as `DeskActions` and `AlienContributor` do (check `StoreEventReader` in `MarsTown.Aliens`, T001), and reuse its pattern rather than adding a method to 003's `IStoreReader`. If T001 finds that a port is needed, add the smallest member and report it.
+
+## Decisions for the developer
+
+| ID | Decision | Recommendation |
+|---|---|---|
+| D1 | Scrooge and Xavier in separate buildings (spec assumption) or one shared building | Separate |
+| D2 | Tile slots of the three places (mockup) and the clear gap for 011's facility | Per the mockup; test pins no overlap |
+| D3 | The new mockup: the three places, the findings tag, the beacon shapes (own shapes or the fallback square), Wright and the others at the places | Approve a new board before T021 |
+| D4 | Lifecycle of "dealt with" (R4) | Accept P2 |
+| D5 | Whether the desk gets a "Dismiss" action to write `resolved` | No, later; `marstown report` for now |
+| D6 | Warning codes (R7) | Keep 003's hyphenated codes |
+| D7 | New library `MarsTown.Workplaces` (R11) | Accept |
+| D8 | Draw a place only when an agent lists its type (R9) | Accept; candidates for the few fixtures that change |
+| D9 | Who makes Xavier and Scrooge emit `suggestion` and `finding` (their `.claude/agents/` definitions, which agents may not edit) | The developer edits them, or says to leave it; the data side works without it |
+| D10 | `docs/Agent_Workplaces.md` calls scrooge and xavier lines "an assumption from spec 014" | Confirm the lines, then the sentence is reworded (T036) |
+
+## R13 Wright at the farm, several Wrights on different squares (developer decisions 2026-12-16; D11, D12)
+
+- **Decided by the developer**: Wright is at the farm whenever he is working (refactors and surveys alike). If more than one Wright is working, all are at the farm, each on a different square, told apart by worktree as several Hodors and Floyds are.
+- **How the built code places several agents today**: presence gives one row per agent per worktree path, ordered by agent then worktree path (ordinal), and a label `Wright (<branch>)` when an agent has more than one row (`PresenceCalculator.Snapshot`, `Labeled`). The scene draws one figure per row. Several Hodors at one building all stand on the same spot (`BuildingSpot`) with the row label under each, so they overlap. Each Floyd stands at his own alien site, found by his row's worktree path (`SiteEnd`, 009 T031, T052). The farm has no spot for agents: `FarmObject` draws the plots across the whole 4 x 4 tile square (the plots fill the unit square, `FarmDrawList`), and an agent at the place `farm` is drawn at his house (`SceneBuilder.Presence.cs`, the fallback when a place is neither a building nor a site).
+- **Squares**: a figure placed on the plots would hide plots, so Wrights stand on the apron, the four tiles just outside the farm's near edge: `(Layout.FarmNearEdgeX, FarmTile.Y + k)` for k = 0 to 3, that is tiles (-2, -2), (-2, -1), (-2, 0), (-2, 1). The farm is built at tx -6 to -3 and grows toward smaller tx, so this edge never moves and the apron never overlaps a plot, the house row (ty -6) or a building (tx 3 and up). Slot k is the k-th Wright row at the farm, in ordinal order of worktree path (a row with no worktree path sorts first), so the order is stable between redraws and independent of when each began. A Wright walking to or from the farm walks to or from his slot.
+- **Cap and overflow**: at most 4 Wrights are drawn (one per apron tile). From the fifth on, the fourth slot shows a chip "+N more Wrights" (as the alien site's "+N more sites" chip); they are listed in the tooltip, and the colony JSON still has every row. A test pins the cap.
+- **Who counts**: any presence row of an agent whose name is `Wright`, whose place (or walk end) is `farm` and whose state is working or waiting or walking to or from it. An agent other than Wright whose entry lists `farm` would use the same apron (the rule is "a row at the farm", not a name); today only Wright lists it.
+- **Colony JSON**: nothing new. Each Wright's row already carries `worktree_path`, `branch`, `place` `farm` and the label (005). The slot is derived in the scene from those rows. A scenario with two Wrights in two worktrees pins the rows and their order (T008).
+- **Mockup**: needed, because Wright figures on the farm are new UI. The approved farm board and `farm.png` show the farm without agents; `Main.dc.html` shows only "Wright · away" at his house. The new board must show one Wright, three Wrights and the overflow chip, walking in and out, with labels (D3, D12).
+- **Fixed by the decision**: `docs/Agent_Workplaces.md` has `wright: farm, architecture-place`. A Wright report naming no place type then gives the note "several workplace types; the report names none" and leaves him at his house, so the decision needs `wright: farm` (single type, so a report with no place type puts him at the farm) or a change to the report convention. This is the developer's choice (D11); the file is a doc, not an agent definition.
+- **If `architecture-place` is dropped**: remove it from `PlaceTypes`, the `RegistryTests` and the scenarios that name it (`us2-wright.scenario.json`, `us2-places.scenario.json`, `ReservedNamesTests`, `Us2PlacesTests`, presence `Fakes.cs`, `presence.json`) and 002's contract text; those are built features' files, so it is a separate change the developer approves. If it is kept it stays an unused registry entry, or gets a role the developer names.
+
+## Decisions added by the re-check (2026-12-16)
+
+| ID | Decision | Recommendation |
+|---|---|---|
+| D11 | Is `architecture-place` still needed (nothing in the spec uses it now that Wright works at the farm)? Options: (a) remove it from the registry and from `Workplace` entries; (b) keep it as a registry type that nobody uses yet; (c) give it a job the developer names. And change `docs/Agent_Workplaces.md` to `wright: farm`? | (a) in a separate approved change, and `wright: farm`; until decided nothing here draws or tests it beyond the built tests |
+| D12 | Wrights on the four apron squares along the farm's near edge, ordered by worktree path, cap 4, overflow chip (R13) | Accept; draw it in the new mockup |
+| D13 | Wright figures at the farm: the mockup must show 1, 3 and 5 Wrights | Include in the D3 board |
