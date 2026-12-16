@@ -59,4 +59,4 @@ running --StartAsync--> ignored (already running)
 
 ## Test result event (optional, template v2)
 
-Written by `NewDay` after the fast tests: `source` `game`, `outcome` `ok` or `unreadable` (the run `status` above, `ran` maps to `ok`), `sol`, and `results` limited to tests with an active alien (empty when unreadable). The snapshot keeps the full list; the event carries only the tracked tests.
+Written by `NewDay` after the fast tests: `source` `game`, `outcome` `ok` or `unreadable` (the run `status` above, `ran` maps to `ok`), `sol`, and `results`: every red result plus the green results of tests with an active alien (empty when unreadable; changed by 009 T019, research R13, so a red test with no alien yet becomes one). Names longer than 256 characters are left out, and untracked reds beyond 200 results are dropped with a message, so the event stays under the 64 KiB report limit. The snapshot keeps the full list.

@@ -8,7 +8,7 @@ public sealed class TestResultEventTests : IDisposable
     private readonly NewDayRig rig = new NewDayRig().WithReport();
 
     [Fact]
-    public async Task A_day_records_one_test_result_with_only_the_tracked_tests_after_the_test_run()
+    public async Task A_day_records_one_test_result_with_the_tracked_tests_after_the_test_run()
     {
         rig.WithSnapshots(1, 2, 3);
         rig.Tracked = new FakeTrackedTests("T1", "T3");
@@ -21,6 +21,52 @@ public sealed class TestResultEventTests : IDisposable
         Assert.True(recorded.Readable);
         Assert.Equal([new TestOutcome("T1", TestColor.Red), new TestOutcome("T3", TestColor.Green)], recorded.Results);
         Assert.Equal(["codemetrics", "read", "tests", "event:test_result", "event:new_day_ok"], rig.Log);
+    }
+
+    [Fact]
+    public async Task Every_red_result_is_recorded_and_greens_only_for_tracked_tests()
+    {
+        // 009 research R13, FR-015: a red test with no alien yet must reach the store to become an alien.
+        rig.Tracked = new FakeTrackedTests("Tracked.Green");
+        rig.Tests.Result = TestRunResult.Ran(
+        [
+            new TestOutcome("New.Red", TestColor.Red),
+            new TestOutcome("Other.Green", TestColor.Green),
+            new TestOutcome("Tracked.Green", TestColor.Green),
+        ]);
+
+        await rig.Commander();
+
+        Assert.Equal(
+            [new TestOutcome("New.Red", TestColor.Red), new TestOutcome("Tracked.Green", TestColor.Green)],
+            Assert.Single(rig.Events.TestResults).Results);
+    }
+
+    [Fact]
+    public async Task Red_results_are_capped_so_the_event_fits_the_report_limit_and_the_cap_is_a_message()
+    {
+        rig.Tracked = new FakeTrackedTests("Tracked.Red");
+        var reds = Enumerable.Range(0, 500).Select(i => new TestOutcome($"Ns.Red{i:D3}." + new string('x', 230), TestColor.Red)).ToList();
+        rig.Tests.Result = TestRunResult.Ran([.. reds, new TestOutcome("Tracked.Red", TestColor.Red)]);
+
+        var outcome = await rig.Commander();
+
+        var results = Assert.Single(rig.Events.TestResults).Results;
+        Assert.Equal(NewDay.MaxRecordedResults, results.Count);
+        Assert.Contains(new TestOutcome("Tracked.Red", TestColor.Red), results);
+        Assert.Contains(outcome.Messages, m => m.Contains($"{NewDay.MaxRecordedResults} of 501", StringComparison.Ordinal));
+        Assert.True(NewDay.MaxRecordedResults * (256 + 64) < 65536 - 1024);
+    }
+
+    [Fact]
+    public async Task A_red_test_whose_name_the_store_cannot_hold_is_left_out()
+    {
+        rig.Tracked = new FakeTrackedTests();
+        rig.Tests.Result = TestRunResult.Ran([new TestOutcome(new string('n', 257), TestColor.Red), new TestOutcome("Short.Red", TestColor.Red)]);
+
+        await rig.Commander();
+
+        Assert.Equal([new TestOutcome("Short.Red", TestColor.Red)], Assert.Single(rig.Events.TestResults).Results);
     }
 
     [Fact]
