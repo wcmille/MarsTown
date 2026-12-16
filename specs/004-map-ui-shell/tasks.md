@@ -56,8 +56,8 @@ description: "Task list for Map, UI Shell and Watney's Data Core (feature 004)"
 
 ## Phase 5: User Story 3 - See where an agent is working (P2)
 
-- [ ] T022 [US3] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us3CutawayTests.cs`: sc.1 Hodor at feature 004 gives a cutaway primitive on that building with an agent shape inside and roofs on the others; sc.2 no agent at a building gives every roof and each agent at its house; an agent at a place type other than a feature site stays at its house (colony-input.md rules) (FR-007).
-- [ ] T023 [US3] Run T022; confirm red.
+- [x] T022 [US3] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us3CutawayTests.cs`: sc.1 Hodor at feature 004 gives a cutaway primitive on that building with an agent shape inside and roofs on the others; sc.2 no agent at a building gives every roof and each agent at its house; an agent at a place type other than a feature site stays at its house (colony-input.md rules) (FR-007).
+- [x] T023 [US3] Run T022; confirm red.
 - [ ] T024 [US3] **[MOCKUP]** Implement the roof, the cutaway placeholder and the agent shape in `src/MarsTown.Scene/SceneBuilder.cs`; T022 green; add and approve the golden image.
 
 ## Phase 6: User Story 4 - Missing and stale data are not errors (P2)

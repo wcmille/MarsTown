@@ -17,6 +17,9 @@ public class GoldenTests
     [Fact(Skip = AwaitingApproval + "progress.png")]
     public void Progress_at_none_some_all_and_forty_tasks_matches_the_approved_golden() => AssertGolden("progress");
 
+    [Fact(Skip = AwaitingApproval + "cutaway.png")]
+    public void An_agent_inside_a_building_with_its_cutaway_matches_the_approved_golden() => AssertGolden("cutaway");
+
     [Fact]
     public void Rendering_the_same_colony_twice_through_the_command_gives_identical_pngs()
     {
