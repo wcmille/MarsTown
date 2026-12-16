@@ -1,3 +1,4 @@
+using MarsTown.Farm.Days;
 using MarsTown.Farm.Plots;
 using MarsTown.Scene;
 
@@ -50,5 +51,31 @@ public sealed class FarmLayersTests
         Assert.Equal("stale", layer.Label);
         Assert.Contains(layer.Marks, m => m.Kind == FarmMarkKind.Label && m.Text == "A.cs");
         Assert.DoesNotContain(layer.Marks, m => m.Text == "stale");
+    }
+
+    [Fact]
+    public void T044_a_stale_farm_layer_is_marked_stale_and_a_fresh_one_is_not()
+    {
+        // 008 T044, D5: the map shades the whole footprint of a stale farm.
+        Assert.True(FarmLayers.From(Farm(FarmState.Stale)).Stale);
+        Assert.False(FarmLayers.From(Farm()).Stale);
+    }
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(10)]
+    public void T044_an_empty_farm_is_one_gray_fallow_slab_over_the_whole_area_labeled_no_data_at_the_top(int depth)
+    {
+        // 008 T044, US5 sc.6, D5.
+        var area = FarmNow.AreaFor(4, depth);
+        var layer = FarmLayers.From(FarmDeriver.Derive(null, FarmState.Empty, area));
+
+        var slab = Assert.Single(layer.Marks, m => m.Kind == FarmMarkKind.Pane);
+        Assert.Equal([new UnitPoint(0, 0), new UnitPoint(1, 0), new UnitPoint(1, 1), new UnitPoint(0, 1)], slab.Points);
+        Assert.True(slab.Color.R == slab.Color.G && slab.Color.G == slab.Color.B, $"{slab.Color} is not gray");
+        var label = Assert.Single(layer.Marks, m => m.Kind == FarmMarkKind.Label);
+        Assert.Equal(FarmDeriver.NoDataLabel, label.Text);
+        Assert.Equal(new UnitPoint(4.0 / area.Width, 4.0 / area.Height), label.Points[0]);
+        Assert.Equal(FarmDeriver.NoDataLabel, layer.Label);
     }
 }

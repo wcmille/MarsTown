@@ -34,8 +34,6 @@ public static class Layout
 
     private const string Ellipsis = "...";
 
-    public const int FarmSize = 4;
-
     /// <summary>Watney's data core: tile (0, 0), the origin of Watney coordinates and the first spot of the house row (docs/style-guide/map.md, Growth directions).</summary>
     public static Tile DataCoreTile => new(0, 0);
 
@@ -45,7 +43,24 @@ public static class Layout
     /// left; it spans ty 4 to 8, clear of the house row (<see cref="HouseRowY"/> and the agents' tiles below it) and of
     /// the buildings (tx <see cref="BuildingFirstX"/> and up). It takes no bearing from the data core.
     /// </summary>
-    public static Tile FarmTile => new(FarmNearEdgeX - FarmSize, FarmTopY);
+    public static Tile FarmTile => new(FarmNearEdgeX - FarmWidth, FarmTopY);
+
+    /// <summary>The farm's width in tiles along tx (008 FR-018): fixed.</summary>
+    public const int FarmWidth = 4;
+
+    /// <summary>The farm's depth with one row of buildings or none: the 4 by 4 farm.</summary>
+    public const int FarmMinDepth = 4;
+
+    /// <summary>
+    /// The farm's depth in tiles along ty (008 FR-018, plan "Farm depth"): its near edge is level with the far edge of the
+    /// last building row, and it is never under <see cref="FarmMinDepth"/>. The last row counts in full (decision D2); no cap (D1).
+    /// </summary>
+    public static int FarmDepth(int buildingCount)
+    {
+        var rows = (Math.Max(0, buildingCount) + BuildingsPerRow - 1) / BuildingsPerRow;
+        var farEdge = BuildingFirstY + (BuildingPitch * (rows - 1)) + BuildingSize;
+        return rows == 0 ? FarmMinDepth : Math.Max(FarmMinDepth, farEdge - FarmTopY);
+    }
 
     private const int FarmNearEdgeX = -2;
 
@@ -84,13 +99,20 @@ public static class Layout
     };
 
     /// <summary>
-    /// The farm tile the k-th figure at the farm stands on (014 research R13): ty ascending, then tx descending, from the
-    /// near corner (<see cref="FarmTile"/>.X + <see cref="FarmSize"/> - 1, <see cref="FarmTile"/>.Y); wraps after every tile.
+    /// The farm tile the k-th figure at the 4 by 4 farm stands on (014 research R13); see <see cref="FarmFigureTile(int, int)"/>.
     /// </summary>
-    public static Tile FarmFigureTile(int k)
+    public static Tile FarmFigureTile(int k) => FarmFigureTile(k, FarmMinDepth);
+
+    /// <summary>
+    /// The farm tile the k-th figure stands on when the farm is <paramref name="depth"/> tiles deep (014 research R13, 008 FR-021):
+    /// ty ascending, then tx descending, from the near corner (<see cref="FarmTile"/>.X + <see cref="FarmWidth"/> - 1,
+    /// <see cref="FarmTile"/>.Y); wraps after every tile. The first 16 tiles do not depend on the depth.
+    /// </summary>
+    public static Tile FarmFigureTile(int k, int depth)
     {
-        var slot = ((k % (FarmSize * FarmSize)) + (FarmSize * FarmSize)) % (FarmSize * FarmSize);
-        return new Tile(FarmTile.X + FarmSize - 1 - (slot % FarmSize), FarmTile.Y + (slot / FarmSize));
+        var tiles = FarmWidth * Math.Max(FarmMinDepth, depth);
+        var slot = ((k % tiles) + tiles) % tiles;
+        return new Tile(FarmTile.X + FarmWidth - 1 - (slot % FarmWidth), FarmTile.Y + (slot / FarmWidth));
     }
 
     /// <summary>The screen point of a tile's top corner.</summary>
