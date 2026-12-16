@@ -15,8 +15,8 @@ description: "Task list for Colony Store (feature 002)"
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `MarsTown.sln` (this feature owns it; feature 001 adds its projects) and the projects `src/MarsTown.Store` (library), `src/MarsTown.Cli` (console, assembly `marstown`) and `tests/MarsTown.Store.Tests` (xUnit), all net10.0, with `Microsoft.Data.Sqlite` in the library (plan A1).
-- [ ] T002 [P] Confirm `pwsh tools/check.ps1 -Only MarsTown.Store.Tests` builds clean (warnings as errors, format check) on the empty projects.
+- [x] T001 Create `MarsTown.sln` (this feature owns it; feature 001 adds its projects) and the projects `src/MarsTown.Store` (library), `src/MarsTown.Cli` (console, assembly `marstown`) and `tests/MarsTown.Store.Tests` (xUnit), all net10.0, with `Microsoft.Data.Sqlite` in the library (plan A1).
+- [x] T002 [P] Confirm `pwsh tools/check.ps1 -Only MarsTown.Store.Tests` builds clean (warnings as errors, format check) on the empty projects.
 
 ## Phase 2: Foundational (test harness first)
 

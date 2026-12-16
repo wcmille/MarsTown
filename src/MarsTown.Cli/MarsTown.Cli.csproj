@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>marstown</AssemblyName>
+    <RootNamespace>MarsTown.Cli</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MarsTown.Store\MarsTown.Store.csproj" />
+  </ItemGroup>
+
+</Project>

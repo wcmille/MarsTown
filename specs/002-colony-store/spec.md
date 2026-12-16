@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Planned
+**Status**: In progress (2026-12-16)
 
 **Input**: User description: "Colony store (MarsTown feature 2): the shared database keyed by worktree, the JSON report template with constraints, and the write and query tools, including 'is anyone already on this?'."
 
