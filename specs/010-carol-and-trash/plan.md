@@ -74,8 +74,8 @@ specs/010-carol-and-trash/
 
 ```text
 src/
-└── MarsTown.Carol/                 # headless library (references MarsTown.Store)
-    ├── Git/GitReader.cs            # read-only git: worktrees, branches, status, log, fingerprint
+└── MarsTown.Carol/                 # headless library (references MarsTown.Store and MarsTown.Colony)
+    ├── Git/GitFacts.cs             # read-only git on top of 003's GitReader: heads, locks, status, log, fingerprint
     ├── TrashDeriver.cs             # items from worktree and branch list
     ├── ItemSafety.cs               # merged, dirty, locked, in use -> remove, keep or ask with reason
     ├── CarolEvents.cs              # reads list, approval, sweep events from the store
@@ -85,14 +85,14 @@ src/
     ├── TrashSection.cs             # builds the JSON section, beacon, ticker lines
     └── PileSizer.cs                # cap 12
 tests/
-└── MarsTown.Carol.Tests/           # xUnit; references MarsTown.Carol and MarsTown.Store.Tests (harness)
+└── MarsTown.Carol.Tests/           # xUnit; references MarsTown.Carol; links feature 2's harness files (003 R13)
     ├── Doubles/CarolDouble.cs      # runs the sweep on the fixture repo and reports it
     └── Scenarios/                  # US1..US5, Drawing, Cross-cutting
 ```
 
 The drawing slice (`TrashScene`, `CarolBeaconShape`) goes in feature 4's UI project under `Trash/`, and its golden images beside the other golden images there. The `trash` section and the beacon are registered with feature 3's colony model through the contribution point that feature defines; this plan names the section and its JSON (contracts/trash-colony-json.md) and leaves the registration call to the task that follows feature 3's plan.
 
-**Structure Decision**: a separate library keeps feature 10 buildable and testable before feature 3's model project exists, and 003 can absorb it later without changing the JSON. The test project reuses feature 2's harness through a project reference.
+**Structure Decision**: a separate library keeps feature 10 buildable and testable while feature 3's hooks are unbuilt, and 003 can absorb it later without changing the JSON. It builds on 003's `GitReader` and `GitState` (worktrees, branches, merged set) and its place registry rather than reading them again; its item rule (research R2) refines 003's `TrashRules` (003 R5), and 003's `trash` follows it when the section is registered (T033). The test project links feature 2's harness files, as 003's does (003 research R13).
 
 ## Decisions made here (details in research.md)
 
