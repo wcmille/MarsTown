@@ -140,3 +140,5 @@ Cross-feature to merge into ONE store template v2 after 002 is done: 006 (answer
 - 2026-12-16: Hodor 003 T055 (tasks_tentative_done) merged; check ok, 1449 tests. Hodor 004 resumed for T043 (tentative floors).
 - 2026-12-16: Hodor 004 T043 (tentative floors) merged to main; check ok, 1458 tests. Owed: approval of Golden/candidates/tentative.png. Decisions taken: bracket shows the reported done count; dashed floor lines kept.
 - 2026-12-16: Developer approved tentative.png; promoted to Golden/, test runs (Game 66 pass).
+- 2026-12-16: Developer: continue on 010. Hodor 010 resumed from T009.
+- 2026-12-16: Hodor 008 T001-T030, T032-T036 merged to main; check ok. Owed: approval of farm.png (T016), T031 desk button needs a mockup, 3 plan deviations accepted, T037 waits for 009.
