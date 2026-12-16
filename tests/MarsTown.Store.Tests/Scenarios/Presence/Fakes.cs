@@ -69,6 +69,8 @@ public sealed class PresenceScenario : IDisposable
         Assert.True((string?)result["status"] == "stored", result.ToJsonString());
     }
 
+    public string PathOf(string worktree) => Script.Repo.PathOf(worktree);
+
     public PresenceCalculator Calculator(string worktree = "main") => new(Script.Store(worktree), Agents, Places, Clock);
 
     public JsonObject Snapshot() => Calculator().Snapshot().ToJson();

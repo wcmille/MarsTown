@@ -31,8 +31,12 @@ internal sealed record StoredReport(
             .Select(From),
     ];
 
+    /// <summary>A time in the store's format (UTC, ISO 8601).</summary>
+    public static DateTimeOffset ParseTime(string time) =>
+        DateTimeOffset.Parse(time, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal);
+
     private static StoredReport From(JsonObject row) => new(
-        DateTimeOffset.Parse((string)row["recorded_at"]!, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal),
+        ParseTime((string)row["recorded_at"]!),
         (string)row["worktree_path"]!,
         (string)row["branch"]!,
         (string)row["agent"]!,

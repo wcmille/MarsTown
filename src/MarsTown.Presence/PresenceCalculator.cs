@@ -39,6 +39,40 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
         return new PresenceSnapshot(now, Labeled(rows), []);
     }
 
+    /// <summary>Who is on the feature or in the worktree <paramref name="value"/>, from live reports only (FR-008).</summary>
+    /// <remarks>
+    /// Who is on it is 002's <c>on-feature</c> or <c>in-worktree</c> answer; this adds <c>since</c>: the latest
+    /// <c>started</c> report since the last <c>done</c>, otherwise the first report since then (research P3), read
+    /// from the same window as the snapshot.
+    /// </remarks>
+    public PresenceAnswer Ask(OnWhat what, string value)
+    {
+        var who = what == OnWhat.Feature ? store.OnFeature(value) : store.InWorktree(value);
+        var readFrom = new PresenceRules(PresenceSettings.Read(store), places, clock.UtcNow).ReadFrom;
+        var rows = who.Rows.Select(row =>
+        {
+            var agent = (string)row["agent"]!;
+            var worktree = (string)row["worktree_path"]!;
+            var filter = new HistoryFilter
+            {
+                Agent = agent,
+                Worktree = worktree,
+                Feature = what == OnWhat.Feature ? value : null,
+                Since = readFrom,
+            };
+            var lastReportAt = StoredReport.ParseTime((string)row["last_report_at"]!);
+            return new PresenceAnswerRow(agent, worktree, (string)row["branch"]!, Since(StoredReport.ReadAll(store, filter)) ?? lastReportAt, lastReportAt);
+        });
+        return new PresenceAnswer(who.Answer ?? PresenceAnswer.Nobody, [.. rows]);
+    }
+
+    private static DateTimeOffset? Since(IReadOnlyList<StoredReport> reports)
+    {
+        var lastDone = reports.Select((r, i) => r.Kind == StoredReport.Done ? i : -1).DefaultIfEmpty(-1).Max();
+        var stint = reports.Skip(lastDone + 1).ToList();
+        return (stint.LastOrDefault(r => r.Kind == "started") ?? stint.FirstOrDefault())?.At;
+    }
+
     /// <summary>Asleep in the house (FR-004).</summary>
     private static PresenceRow Asleep(AgentDefinition agent, DateTimeOffset? since) =>
         new(agent.Name, null, null, AgentState.Sleeping, null, AtHouse: true, InsideBuilding: false, null, since, Live: false, null, agent.Name);
