@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="marstown-source-sha256" content="83c0bdbae6338c7d6b786a07360e17176528c7b6af85b77e9994e6f3ed3fe1ce">
+<meta name="marstown-source-sha256" content="2618efd2211af76d31cb1b8746e5a00f0a76da3009852c408388f1895cc27ea7">
 <title>Buildings</title>
 <style>
 body { font-family: "Segoe UI", sans-serif; max-width: 48em; margin: 2em auto; padding: 0 1em; line-height: 1.5; color: #222; }
@@ -13,5 +13,16 @@ pre { padding: 0.5em; overflow-x: auto; }
 <body>
 <h1>Buildings</h1>
 <p>How features look as buildings, from blueprint to finished building. To be filled in by later features.</p>
+<h2>Approved mockup (2026-12-16)</h2>
+<p>Concept mockup the developer approved on 2026-12-16, with sample data. The top row shows the stages; the bottom row shows the height rule.</p>
+<p>!<a href="../mockups/2026-12-16/stages.png">Building stages from blueprint to done, and the height rule with its 30-floor cap</a></p>
+<p>Rules shown:</p>
+<ul>
+<li>Draft is a dashed blueprint. Planned is a blueprint with survey stakes, kept until the last task is done.</li>
+<li>A plan is a low hologram; tasks add a hologram with one line per task.</li>
+<li>In progress draws solid floors for done tasks and an outline for the rest.</li>
+<li>Done has lit windows and a roof flag, with no stakes.</li>
+<li>Floor height is fixed at 4 px per task. Height caps at 30 floors, and the label shows the true task count. Above 30 tasks the solid part is 30 x done / total, rounded down, at least 1 once any task is done and at most 29 until every task is done.</li>
+</ul>
 </body>
 </html>

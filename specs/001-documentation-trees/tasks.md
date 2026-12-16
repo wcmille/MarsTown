@@ -104,3 +104,10 @@ description: "Task list for Documentation Trees (feature 001)"
 ## Implementation strategy
 
 MVP: Phases 1 to 5 (generate plus a correct check). Then the command line, the skeleton trees, and the constitution test.
+
+## Phase 7: Images in pages (amendment 2026-12-16, FR-017)
+
+- [ ] T037 Write the failing scenario tests: a page with `![alt](../other/pic.png)` renders as an `<img>` with the alt text; its `src` is rewritten so it reaches the same file from the mirror page (one more `../` because the mirror sits under `docs/html/`); the image file is not copied; a missing image file gives a warning and not a failure; a page with no image is unchanged byte for byte.
+- [ ] T038 Run T037; confirm it fails because the converter renders the image as an exclamation mark and a link (the current output is `!<a href=...>`).
+- [ ] T039 Implement image rendering and path rewriting in the Markdown converter and the link rewriter; T037 green.
+- [ ] T040 Run `tools/check.ps1`; regenerate `docs/html` with the generator and confirm `check` passes and the style guide pages show the embedded mockups (`docs/style-guide/map.md`, `buildings.md`, `agents.md` already reference `../mockups/2026-12-16/*.png`).
