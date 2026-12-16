@@ -32,4 +32,12 @@ public sealed class RepositoryColonyTests
             a => Assert.Equal(listed[a.Name.ToLowerInvariant()], a.WorkplaceTypes));
         Assert.Equal(["construction-site"], colony.Agents.Single(a => a.Name == "Hodor").WorkplaceTypes);
     }
+
+    [Fact]
+    public void Every_status_line_in_this_repository_is_recognized()
+    {
+        var colony = ColonyOpener.Open(RepositoryRoot(), store: null);
+
+        Assert.DoesNotContain(colony.Warnings, w => w.Code is "status-unrecognized" or "status-missing");
+    }
 }

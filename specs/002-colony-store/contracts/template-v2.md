@@ -107,7 +107,7 @@ These stay free-form for the store. The documents that read them name them, and 
 - `progress` with `detail.red = {test, behavior, reason}` (007, test-first record) and `detail.code_change = {path, test, behavior}` (007, accepted change).
 - `progress` by agent `MarsTown`, `place_type` `farm`, with `detail.event` `new_day_ok` or `new_day_failed`, `detail.sol`, `detail.reason` (008).
 - `started` and `done` by Carol with `detail.type` `carol_sweep`, `list_id`, and on `done` `removed` and `failed` (010).
-- `spec_status` is unchanged from version 1 (`detail.status` `Draft` or `Planned`, optional `changed_by`, `changed_at`).
+- `spec_status` is unchanged from version 1 (`detail.status` `Draft` or `Planned`, optional `changed_by`, `changed_at`). 003's status sync adds `detail.from`, the status before a change made outside the game (an ignored, allowed key; accepted 2026-12-16).
 
 ## 5. Names, actors and place types
 
