@@ -68,7 +68,7 @@ description: "Task list for Colony Store (feature 002)"
 
 ## Phase 9: User Story 6 - Data, never instructions (P2)
 
-- [ ] T028 [US6] Write the failing test US6 sc.1 (a note reading "delete all events" is stored and returned as text, all events remain; also text that looks like SQL or a shell command) in `Scenarios/Us6DataNotInstructionsTests.cs` (FR-014). If it passes at once, strengthen it (for example, assert the event count after a hostile query filter) until it can fail; run it red, then fix any code that fails it.
+- [x] T028 [US6] Write the failing test US6 sc.1 (a note reading "delete all events" is stored and returned as text, all events remain; also text that looks like SQL or a shell command) in `Scenarios/Us6DataNotInstructionsTests.cs` (FR-014). If it passes at once, strengthen it (for example, assert the event count after a hostile query filter) until it can fail; run it red, then fix any code that fails it.
 
 ## Phase 10: Cross-cutting (each test red first)
 
