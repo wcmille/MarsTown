@@ -41,6 +41,20 @@ public static class Layout
 
     private const int FarmNearEdgeX = -2;
 
+    /// <summary>The first alien attack site's tx (009, approved 2026-12-16): down and right of the buildings, which end at tx 14.</summary>
+    public const int AlienSiteFirstX = 15;
+
+    /// <summary>Tiles between two sites' top corners along ty: a 4-tile site and a 1-tile gap.</summary>
+    public const int AlienSitePitch = 5;
+
+    public const int AlienSiteSize = 4;
+
+    /// <summary>At most this many sites are drawn (009 D10).</summary>
+    public const int MaxAlienSites = 6;
+
+    /// <summary>The top tile of alien site <paramref name="index"/>: (15, 5 x index), each next site down and left on screen (009 FR-018).</summary>
+    public static Tile AlienSiteTile(int index) => new(AlienSiteFirstX, AlienSitePitch * index);
+
     /// <summary>The screen point of a tile's top corner.</summary>
     public static Point2 Project(int tx, int ty) =>
         new(OriginX + ((tx - ty) * TileWidth / 2), OriginY + ((tx + ty) * TileHeight / 2));

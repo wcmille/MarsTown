@@ -12,6 +12,45 @@ public class LayoutTests
         Assert.Equal(new Point2(Layout.OriginX, Layout.OriginY + 32), Layout.Project(1, 1));
     }
 
+    [Theory]
+    [InlineData(0, 15, 0)]
+    [InlineData(1, 15, 5)]
+    [InlineData(2, 15, 10)]
+    [InlineData(5, 15, 25)]
+    public void Alien_site_k_stands_at_tile_15_5k(int index, int tx, int ty)
+    {
+        // 009 T050, FR-018; first tile (15, 0) and pitch 5 approved by the developer 2026-12-16.
+        Assert.Equal(new Tile(tx, ty), Layout.AlienSiteTile(index));
+        Assert.Equal((15, 5, 4, 6), (Layout.AlienSiteFirstX, Layout.AlienSitePitch, Layout.AlienSiteSize, Layout.MaxAlienSites));
+    }
+
+    [Fact]
+    public void Each_next_alien_site_is_160_px_left_and_80_px_down_of_the_one_before()
+    {
+        var one = Layout.AlienSiteTile(0);
+        var two = Layout.AlienSiteTile(1);
+
+        var a = Layout.Project(one.X, one.Y);
+        var b = Layout.Project(two.X, two.Y);
+
+        Assert.Equal((-160, 80), (b.X - a.X, b.Y - a.Y));
+    }
+
+    [Fact]
+    public void No_alien_site_touches_a_building_the_farm_the_house_row_or_another_site()
+    {
+        static IEnumerable<Tile> Cells(Tile top, int size) =>
+            Enumerable.Range(0, size).SelectMany(dx => Enumerable.Range(0, size).Select(dy => new Tile(top.X + dx, top.Y + dy)));
+
+        var taken = new HashSet<Tile>(Enumerable.Range(0, 40).SelectMany(i => Cells(Layout.BuildingTile(i), 3)));
+        taken.UnionWith(Cells(Layout.FarmTile, Layout.FarmSize));
+        taken.UnionWith(Enumerable.Range(0, 20).Select(Layout.HouseTile).Append(Layout.DataCoreTile));
+        var sites = Enumerable.Range(0, Layout.MaxAlienSites).Select(i => Cells(Layout.AlienSiteTile(i), Layout.AlienSiteSize).ToList()).ToList();
+
+        Assert.All(sites, cells => Assert.DoesNotContain(cells, taken.Contains));
+        Assert.Equal(sites.Sum(c => c.Count), sites.SelectMany(c => c).Distinct().Count());
+    }
+
     [Fact]
     public void The_data_core_stands_in_the_first_spot_of_the_house_row()
     {
