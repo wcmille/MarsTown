@@ -153,7 +153,7 @@ public static class ColonyDeriver
             colony.Objects.Add(new MapObject($"{ObjectKinds.Agent}:{key}", ObjectKinds.Agent, place, name));
         }
 
-        foreach (var report in latest.Where(e => !known.Contains(e.Agent)))
+        foreach (var report in latest.Where(e => !known.Contains(e.Agent) && !ReservedNames.IsReserved(e.Agent)))
         {
             colony.Agents.Add(new AgentInfo(report.Agent, false, null, [], null, LastReportOf(report)));
             colony.Warnings.Add(new Warning("agent-unknown", report.Agent, "reports from an agent with no definition file; no house and no place"));
