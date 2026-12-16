@@ -65,7 +65,7 @@ public class GoldenTests
     }
 
     [Fact]
-    public void The_sample_sheet_matches_the_approved_golden()
+    public void Us6_sc3_the_sample_sheet_matches_the_approved_golden()
     {
         var output = Path.Combine(Path.GetTempPath(), $"marstown-{Guid.NewGuid():N}.png");
         try
