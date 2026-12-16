@@ -28,8 +28,20 @@ public static partial class MirrorPage
     /// <summary>The text of the first level-one heading, else <paramref name="fallback"/>.</summary>
     public static string TitleOf(string markdown, string fallback)
     {
-        var match = FirstHeading().Match(markdown.Replace("\r\n", "\n"));
-        return match.Success ? match.Groups[1].Value.Trim() : fallback;
+        var inFence = false;
+        foreach (var line in markdown.Replace("\r\n", "\n").Split('\n'))
+        {
+            if (BlockWriter.IsFence(line))
+            {
+                inFence = !inFence;
+            }
+            else if (!inFence && FirstHeading().Match(line) is { Success: true } match)
+            {
+                return match.Groups[1].Value.Trim();
+            }
+        }
+
+        return fallback;
     }
 
     [GeneratedRegex(@"^#[ \t]+(.+)$", RegexOptions.Multiline)]
