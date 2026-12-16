@@ -20,17 +20,17 @@ description: "Task list for Colony Store (feature 002)"
 
 ## Phase 2: Foundational (test harness first)
 
-- [ ] T003 Write the failing harness smoke test: `FixtureRepo` (real `git init` and `git worktree add` in a temp folder), `ScenarioScript` (steps: report from worktree X, query from Y, set clock, direct SQL insert; expected JSON compared structurally) and an `IClock` test double, in `tests/MarsTown.Store.Tests/Harness/` and `Scenarios/HarnessSmokeTests.cs` (research R9).
-- [ ] T004 Run T003; confirm it fails because no store exists.
-- [ ] T005 Implement `Harness/FixtureRepo.cs`, `Harness/ScenarioScript.cs`, `IClock` and a system clock in `src/MarsTown.Store/`; T003 green.
+- [x] T003 Write the failing harness smoke test: `FixtureRepo` (real `git init` and `git worktree add` in a temp folder), `ScenarioScript` (steps: report from worktree X, query from Y, set clock, direct SQL insert; expected JSON compared structurally) and an `IClock` test double, in `tests/MarsTown.Store.Tests/Harness/` and `Scenarios/HarnessSmokeTests.cs` (research R9).
+- [x] T004 Run T003; confirm it fails because no store exists. (Red: the system clock test failed on the stub clock; the store's own red is T007.)
+- [x] T005 Implement `Harness/FixtureRepo.cs`, `Harness/ScenarioScript.cs`, `IClock` and a system clock in `src/MarsTown.Store/`; T003 green. (`ScenarioScript` drives the store, so it landed with T006.)
 
 ## Phase 3: User Story 1 - An agent reports (P1)
 
 **Goal**: a valid report is appended as an event with worktree, branch, time and template version.
 
-- [ ] T006 [US1] Write failing scenario tests US1 sc.1 to sc.3 (one event keyed by worktree and branch with content and timestamp; second report leaves the first unchanged; template version stored; sc.4 place type kept and returned; sc.5 agent with no definition file and feature with no spec accepted) and the `report` output JSON `status: stored` with `event_id` in `tests/MarsTown.Store.Tests/Scenarios/Us1ReportTests.cs` (FR-001, FR-002, FR-004, FR-007, FR-009, FR-021).
-- [ ] T007 [US1] Run T006; confirm red.
-- [ ] T008 [US1] Implement `Schema/schema.sql` (the `place_type` column included and indexes on `agent`, `feature`, `worktree_path`, `recorded_at`; tables `events`, `template_versions`, `settings`; WAL, busy timeout; data-model.md `Event`, `settings`) and the `ColonyStore.Report` write path in `src/MarsTown.Store/ColonyStore.cs`; T006 green.
+- [x] T006 [US1] Write failing scenario tests US1 sc.1 to sc.3 (one event keyed by worktree and branch with content and timestamp; second report leaves the first unchanged; template version stored; sc.4 place type kept and returned; sc.5 agent with no definition file and feature with no spec accepted) and the `report` output JSON `status: stored` with `event_id` in `tests/MarsTown.Store.Tests/Scenarios/Us1ReportTests.cs` (FR-001, FR-002, FR-004, FR-007, FR-009, FR-021).
+- [x] T007 [US1] Run T006; confirm red.
+- [x] T008 [US1] Implement `Schema/schema.sql` (the `place_type` column included and indexes on `agent`, `feature`, `worktree_path`, `recorded_at`; tables `events`, `template_versions`, `settings`; WAL, busy timeout; data-model.md `Event`, `settings`) and the `ColonyStore.Report` write path in `src/MarsTown.Store/ColonyStore.cs`; T006 green.
 - [ ] T009 [US1] Write the failing CLI test for `marstown report` (`--json`, stdin; exit 0 stored) in `tests/MarsTown.Store.Tests/CliReportTests.cs`, run it red, then implement `report` in `src/MarsTown.Cli/Program.cs` (contracts/marstown-cli.md).
 
 ## Phase 4: User Story 2 - Malformed reports rejected (P1)
