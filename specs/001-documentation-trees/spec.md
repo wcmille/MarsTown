@@ -131,7 +131,7 @@ The constitution states that the Markdown trees are definitive and that the HTML
 - **FR-014**: The generator and check MUST work on a docs folder given to them, so tests can run against a small fixture folder instead of the real `docs/`.
 - **FR-015**: All text in the skeletons MUST use American spelling.
 - **FR-016**: The generator and the check MUST be built Red-Green TDD, with the acceptance scenarios above written as scenario-harness tests (fixture docs folder, a script of steps such as add, edit, generate and check, and the expected check output).
-- **FR-017** (added 2026-12-16, developer request to embed the approved mockups in the style guide): The generator MUST render a Markdown image reference (`![alt text](relative/path.png)`) as an image in the HTML page, with the alt text kept. The path is relative to the Markdown file and MUST be rewritten so it still reaches the same file from the page in the mirror tree. The image file is not copied and not checked, and a missing file is a warning, not a failure.
+- **FR-017** (added 2026-12-16, developer request to embed the approved mockups in the style guide): The generator MUST render a Markdown image reference (`![alt text](relative/path.png)`) as an image in the HTML page, with the alt text kept. The path is relative to the Markdown file and MUST be rewritten so it still reaches the same file from the page in the mirror tree. The image file is not copied; the generator checks that it exists, and a missing file is a warning, not a failure.
 
 ### Key Entities
 
