@@ -108,7 +108,7 @@ public static partial class SceneBuilder
         var text = site.OpenWounded.ToString(CultureInfo.InvariantCulture);
         var top = Layout.Project(o.Tile.X, o.Tile.Y);
         var (width, height) = BitmapFont.Measure(text, 2);
-        o.Overlay.Polygon("alien_count_box", Rect(top.X - (width / 2) - 8, top.Y - height - 18, width + 16, height + 10), Fill.Solid, Palette.LabelBox, Palette.Cutaway);
+        o.Overlay.Polygon("alien_count_box", Shapes.Rect(top.X - (width / 2) - 8, top.Y - height - 18, width + 16, height + 10), Fill.Solid, Palette.LabelBox, Palette.Cutaway);
         o.Overlay.Text("alien_count", text, new Point2(top.X - (width / 2), top.Y - height - 13), 2, Palette.LabelText);
     }
 
@@ -119,7 +119,7 @@ public static partial class SceneBuilder
         var text = string.Create(CultureInfo.InvariantCulture, $"+{alien.HiddenSites} more {sites} ({alien.HiddenOpenWounded} aliens)");
         var bottom = Layout.Project(o.Tile.X + o.Size, o.Tile.Y + o.Size);
         var (width, height) = BitmapFont.Measure(text, 1);
-        o.Overlay.Polygon("alien_more_box", Rect(bottom.X - (width / 2) - 6, bottom.Y + 8, width + 12, height + 8), Fill.Solid, Palette.LabelBox, Palette.Cutaway);
+        o.Overlay.Polygon("alien_more_box", Shapes.Rect(bottom.X - (width / 2) - 6, bottom.Y + 8, width + 12, height + 8), Fill.Solid, Palette.LabelBox, Palette.Cutaway);
         o.Overlay.Text("alien_more", text, new Point2(bottom.X - (width / 2), bottom.Y + 12), 1, Palette.LabelText);
     }
 
@@ -180,8 +180,8 @@ public static partial class SceneBuilder
     private static void Cross(Shapes s, Point2 center)
     {
         s.Polygon("alien_cross", Shapes.Ellipse(center, 6, 6), Fill.Solid, AlienHit, Palette.LabelText);
-        s.Polygon("alien_cross", Rect(center.X - 1, center.Y - 4, 3, 9), Fill.Solid, Palette.LabelText, Palette.LabelText);
-        s.Polygon("alien_cross", Rect(center.X - 4, center.Y - 1, 9, 3), Fill.Solid, Palette.LabelText, Palette.LabelText);
+        s.Polygon("alien_cross", Shapes.Rect(center.X - 1, center.Y - 4, 3, 9), Fill.Solid, Palette.LabelText, Palette.LabelText);
+        s.Polygon("alien_cross", Shapes.Rect(center.X - 4, center.Y - 1, 9, 3), Fill.Solid, Palette.LabelText, Palette.LabelText);
     }
 
     /// <summary>The stale mark: the body hatched over, while the game's latest run is unreadable (FR-014).</summary>

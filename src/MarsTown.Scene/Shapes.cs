@@ -6,10 +6,21 @@ internal readonly record struct BoxColors(Rgba Top, Rgba Left, Rgba Right, Rgba 
 /// <summary>Builds the primitives of one map object; every point is a whole pixel.</summary>
 internal sealed class Shapes(string objectId, string kind)
 {
+    /// <summary>Pixels between the top of an object and the bottom of its label.</summary>
+    public const int LabelGap = 16;
+
     private const int LabelPadX = 4;
     private const int LabelPadY = 3;
 
     public List<Primitive> Items { get; } = [];
+
+    /// <summary>The four corners of a screen rectangle, clockwise from the top left.</summary>
+    public static Point2[] Rect(int left, int top, int width, int height) =>
+        [new(left, top), new(left + width, top), new(left + width, top + height), new(left, top + height)];
+
+    /// <summary>The point <paramref name="num"/>/<paramref name="den"/> of the way from <paramref name="a"/> to <paramref name="b"/>, raised by <paramref name="up"/> pixels.</summary>
+    public static Point2 OnWall(Point2 a, Point2 b, int num, int den, int up) =>
+        new(a.X + ((b.X - a.X) * num / den), a.Y + ((b.Y - a.Y) * num / den) - up);
 
     /// <summary>The four screen corners of a footprint of <paramref name="size"/> tiles, raised by <paramref name="lift"/> pixels: top, right, bottom, left.</summary>
     public static Point2[] Diamond(Tile tile, int size, int lift)

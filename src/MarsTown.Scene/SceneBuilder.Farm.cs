@@ -30,7 +30,7 @@ public static partial class SceneBuilder
 
         var title = farm.Label is null ? FarmTitle : $"{FarmTitle} · {farm.Label}";
         var top = FarmPoint(new UnitPoint(0, 0));
-        o.Overlay.Label(title, top.X, top.Y - LabelGap + 6, Palette.LabelBorder, Palette.LabelText);
+        o.Overlay.Label(title, top.X, top.Y - Shapes.LabelGap + 6, Palette.LabelBorder, Palette.LabelText);
         return o;
     }
 

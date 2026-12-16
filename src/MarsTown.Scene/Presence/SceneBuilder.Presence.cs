@@ -63,7 +63,7 @@ public static partial class SceneBuilder
         {
             "sleeping" => house is { } h ? (h.Item1, h.Item2, 1) : null,
             "walking" => WalkSpot(view, row, houseIndex, features),
-            _ => BuildingOf(row.Place, features) is int b ? (Layout.BuildingTile(b), BuildingSpot(b), BuildingSize)
+            _ => BuildingOf(row.Place, features) is int b ? (Layout.BuildingTile(b), BuildingSpot(b), Layout.BuildingSize)
                 : SiteEnd(view, row, row.Place) is { } site ? (site.Tile, site.Feet, site.Size)
                 : house is { } h2 ? (h2.Item1, h2.Item2, 1) : null,
         };
@@ -88,7 +88,7 @@ public static partial class SceneBuilder
                 o.Body.Polygon("wait_ring", Shapes.Ellipse(s.Feet, 11, 4), Fill.Outline, Palette.Cutaway, Palette.Cutaway, dashed: true);
                 Standing(o, s.Feet, color, agent.Name);
                 var (width, height) = BitmapFont.Measure(WaitingTag, 1);
-                o.Body.Polygon("bubble", Rect(s.Feet.X - (width / 2) - 3, s.Feet.Y - 40, width + 6, height + 6), Fill.Solid, Palette.LabelBox, Palette.LabelText);
+                o.Body.Polygon("bubble", Shapes.Rect(s.Feet.X - (width / 2) - 3, s.Feet.Y - 40, width + 6, height + 6), Fill.Solid, Palette.LabelBox, Palette.LabelText);
                 Tag(o, WaitingTag, s.Feet);
                 break;
             default:
@@ -106,7 +106,7 @@ public static partial class SceneBuilder
     private static void Standing(MapObject o, Point2 feet, Rgba color, string name)
     {
         o.Body.Polygon("agent_shadow", Shapes.Ellipse(feet, 8, 3), Fill.Solid, Palette.Shadow, Palette.Shadow);
-        o.Body.Polygon("agent", Rect(feet.X - 6, feet.Y - 15, 12, 13), Fill.Solid, color, Palette.Edge);
+        o.Body.Polygon("agent", Shapes.Rect(feet.X - 6, feet.Y - 15, 12, 13), Fill.Solid, color, Palette.Edge);
         o.Body.Polygon("agent_head", Shapes.Ellipse(new Point2(feet.X, feet.Y - 20), 6, 6), Fill.Solid, Palette.Helmet, Palette.Edge);
         o.Body.Polygon("agent_visor", Shapes.Ellipse(new Point2(feet.X + 1, feet.Y - 20), 4, 3), Fill.Solid, Palette.Visor, Palette.Visor);
         o.Body.Text("agent_initial", name[..1].ToUpperInvariant(), new Point2(feet.X - 2, feet.Y - 12), 1, Palette.Visor);
@@ -116,7 +116,7 @@ public static partial class SceneBuilder
     private static void Sleeping(MapObject o, Point2 feet, Rgba color, string name)
     {
         o.Body.Polygon("agent_shadow", Shapes.Ellipse(feet with { Y = feet.Y - 1 }, 12, 3), Fill.Solid, Palette.Shadow, Palette.Shadow);
-        o.Body.Polygon("agent_lying", Rect(feet.X - 8, feet.Y - 7, 16, 6), Fill.Solid, color, Palette.Edge);
+        o.Body.Polygon("agent_lying", Shapes.Rect(feet.X - 8, feet.Y - 7, 16, 6), Fill.Solid, color, Palette.Edge);
         o.Body.Polygon("agent_head", Shapes.Ellipse(new Point2(feet.X + 12, feet.Y - 4), 4, 4), Fill.Solid, Palette.Helmet, Palette.Edge);
         o.Body.Text("agent_initial", name[..1].ToUpperInvariant(), new Point2(feet.X - 2, feet.Y - 7), 1, Palette.Visor);
         var (width, _) = BitmapFont.Measure(SleepingTag, 1);
@@ -183,7 +183,7 @@ public static partial class SceneBuilder
     private static (End From, End To)? WalkEnds(ColonyView view, PresenceView row, int houseIndex, Dictionary<string, int> features)
     {
         End? house = houseIndex >= 0 ? new End(HouseSpot(houseIndex).Tile, HouseSpot(houseIndex).Feet, 1) : null;
-        End? At(string? place) => BuildingOf(place, features) is int b ? new End(Layout.BuildingTile(b), BuildingSpot(b), BuildingSize) : SiteEnd(view, row, place) ?? house;
+        End? At(string? place) => BuildingOf(place, features) is int b ? new End(Layout.BuildingTile(b), BuildingSpot(b), Layout.BuildingSize) : SiteEnd(view, row, place) ?? house;
         return At(row.Walk?.From) is { } from && At(row.Walk?.To ?? row.Place) is { } to ? (from, to) : null;
     }
 

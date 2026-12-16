@@ -43,7 +43,7 @@ public static partial class SceneBuilder
         Point2 feet;
         if (buildingIndex is int b)
         {
-            o = new MapObject(id, "agent", Layout.BuildingTile(b), BuildingSize, rank: 1);
+            o = new MapObject(id, "agent", Layout.BuildingTile(b), Layout.BuildingSize, rank: 1);
             feet = Layout.Project(o.Tile.X + 1, o.Tile.Y + 1);
         }
         else
@@ -55,7 +55,7 @@ public static partial class SceneBuilder
 
         var color = Palette.Agent(agent.Name, agentIndex);
         o.Body.Polygon("agent_shadow", Shapes.Ellipse(feet, 8, 3), Fill.Solid, Palette.Shadow, Palette.Shadow);
-        o.Body.Polygon("agent", Rect(feet.X - 6, feet.Y - 15, 12, 13), Fill.Solid, color, Palette.Edge);
+        o.Body.Polygon("agent", Shapes.Rect(feet.X - 6, feet.Y - 15, 12, 13), Fill.Solid, color, Palette.Edge);
         o.Body.Polygon("agent_head", Shapes.Ellipse(new Point2(feet.X, feet.Y - 20), 6, 6), Fill.Solid, Palette.Helmet, Palette.Edge);
         o.Body.Polygon("agent_visor", Shapes.Ellipse(new Point2(feet.X + 1, feet.Y - 20), 4, 3), Fill.Solid, Palette.Visor, Palette.Visor);
         o.Body.Text("agent_initial", agent.Name[..1].ToUpperInvariant(), new Point2(feet.X - 2, feet.Y - 12), 1, Palette.Visor);
@@ -94,7 +94,7 @@ public static partial class SceneBuilder
         o.Overlay.Label(label, apex.X, apex.Y - 4, color, Palette.LabelText);
         if (stale)
         {
-            StaleMark(o, HouseWallHeight, new Point2(apex.X, eaves[2].Y - 10));
+            o.StaleMark(HouseWallHeight, new Point2(apex.X, eaves[2].Y - 10));
         }
 
         return o;

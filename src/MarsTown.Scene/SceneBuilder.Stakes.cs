@@ -18,11 +18,11 @@ public static partial class SceneBuilder
     /// <summary>The grid on a cleared flat blueprint: faint lines splitting the footprint into 3 by 3 cells.</summary>
     private static void BlueprintGrid(MapObject o)
     {
-        var d = Shapes.Diamond(o.Tile, BuildingSize, 0);
+        var d = Shapes.Diamond(o.Tile, Layout.BuildingSize, 0);
         for (var k = 1; k < GridCells; k++)
         {
-            o.Body.Line("blueprint_grid", OnWall(d[0], d[1], k, GridCells, 0), OnWall(d[3], d[2], k, GridCells, 0), Palette.BlueprintGrid, faint: true);
-            o.Body.Line("blueprint_grid", OnWall(d[0], d[3], k, GridCells, 0), OnWall(d[1], d[2], k, GridCells, 0), Palette.BlueprintGrid, faint: true);
+            o.Body.Line("blueprint_grid", Shapes.OnWall(d[0], d[1], k, GridCells, 0), Shapes.OnWall(d[3], d[2], k, GridCells, 0), Palette.BlueprintGrid, faint: true);
+            o.Body.Line("blueprint_grid", Shapes.OnWall(d[0], d[3], k, GridCells, 0), Shapes.OnWall(d[1], d[2], k, GridCells, 0), Palette.BlueprintGrid, faint: true);
         }
     }
 
@@ -32,7 +32,7 @@ public static partial class SceneBuilder
     /// </summary>
     private static void Stakes(MapObject o, bool front)
     {
-        var corners = Shapes.Diamond(o.Tile, BuildingSize, 0);
+        var corners = Shapes.Diamond(o.Tile, Layout.BuildingSize, 0);
         foreach (var foot in front ? corners[1..] : corners[..1])
         {
             var tip = foot with { Y = foot.Y - StakeHeight };

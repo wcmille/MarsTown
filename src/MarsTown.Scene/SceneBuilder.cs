@@ -5,7 +5,7 @@ public static partial class SceneBuilder
 {
     public const int Width = 1280;
     public const int Height = 720;
-    public const int FloorHeight = 4;
+    public const int FloorHeight = Layout.FloorHeight;
     public const int PlaceholderFloors = 1;
     public const int FloorCap = 30;
     public const int MaxLabelChars = 24;
@@ -14,7 +14,6 @@ public static partial class SceneBuilder
 
     private const int CorePlinthHeight = 8;
     private const int CoreHeight = 30;
-    private const int LabelGap = 16;
     private const int TickerVisibleLines = 4;
     private const int TickerLineHeight = 14;
 
@@ -77,17 +76,8 @@ public static partial class SceneBuilder
         o.Body.Polygon("core", body, Fill.Solid, Palette.CoreBody, Palette.CoreLid);
         o.Body.Polygon("core_lid", Shapes.Ellipse(lidCenter, rx, ry), Fill.Solid, Palette.CoreLid, Palette.CoreGlow);
         o.Body.Polygon("core_glow", Shapes.Ellipse(lidCenter, 8, 4), Fill.Solid, Palette.CoreGlow, Palette.CoreGlow);
-        o.Overlay.Label("Watney · data core", top.X, lidCenter.Y - ry - LabelGap + 6, Palette.CoreLid, Palette.CoreLabel);
+        o.Overlay.Label("Watney · data core", top.X, lidCenter.Y - ry - Shapes.LabelGap + 6, Palette.CoreLid, Palette.CoreLabel);
         return o;
-    }
-
-    /// <summary>The stale mark: a hatched footprint and the word STALE, so it never relies on color (FR-008, FR-016).</summary>
-    private static void StaleMark(MapObject o, int lift, Point2 textCenter)
-    {
-        o.Body.Polygon("stale_mark", Shapes.Diamond(o.Tile, o.Size, lift), Fill.Hatch, Palette.Stale, Palette.Stale);
-        var (width, _) = BitmapFont.Measure("STALE", 1);
-        o.Overlay.Polygon("stale_box", Rect(textCenter.X - (width / 2) - 2, textCenter.Y - 2, width + 4, 11), Fill.Solid, Palette.LabelBox, Palette.Stale);
-        o.Overlay.Text("stale_text", "STALE", new Point2(textCenter.X - (width / 2), textCenter.Y), 1, Palette.Stale);
     }
 
     /// <summary>A line of text across the top of the map for an empty or refused colony.</summary>
@@ -101,7 +91,7 @@ public static partial class SceneBuilder
         var s = new Shapes("banner", "banner");
         var (width, height) = BitmapFont.Measure(text, 2);
         var left = (Width - width) / 2;
-        s.Polygon("banner_box", Rect(left - 10, 16, width + 20, height + 12), Fill.Solid, Palette.LabelBox, Palette.LabelBorder);
+        s.Polygon("banner_box", Shapes.Rect(left - 10, 16, width + 20, height + 12), Fill.Solid, Palette.LabelBox, Palette.LabelBorder);
         s.Text("banner", text, new Point2(left, 22), 2, Palette.LabelText);
         return s.Items;
     }
@@ -117,7 +107,7 @@ public static partial class SceneBuilder
         var s = new Shapes("ticker", "ticker");
         var shown = lines.TakeLast(TickerVisibleLines).ToList();
         var top = Height - (TickerLineHeight * TickerVisibleLines) - 12;
-        s.Polygon("ticker_strip", Rect(0, top, Width, Height - top), Fill.Solid, Palette.TickerStrip, Palette.LabelBorder);
+        s.Polygon("ticker_strip", Shapes.Rect(0, top, Width, Height - top), Fill.Solid, Palette.TickerStrip, Palette.LabelBorder);
         for (var i = 0; i < shown.Count; i++)
         {
             var y = top + 8 + (i * TickerLineHeight);
@@ -155,25 +145,5 @@ public static partial class SceneBuilder
         var background = new Shapes("background", "background");
         background.Polygon("background", [new(0, 0), new(Width, 0), new(Width, Height), new(0, Height)], Fill.Solid, Palette.Background, Palette.Background);
         return [.. background.Items, .. ground.Items];
-    }
-
-    private static Point2[] Rect(int left, int top, int width, int height) =>
-        [new(left, top), new(left + width, top), new(left + width, top + height), new(left, top + height)];
-
-    /// <summary>One drawn object: its body is drawn in depth order, its overlay (labels) after every body.</summary>
-    private sealed class MapObject(string id, string kind, Tile tile, int size, int rank = 0)
-    {
-        public Tile Tile { get; } = tile;
-
-        public int Size { get; } = size;
-
-        /// <summary>Among objects on the same footprint, higher ranks are drawn later (an agent inside a building).</summary>
-        public int Rank { get; } = rank;
-
-        public int Depth => Tile.X + Tile.Y + Size;
-
-        public Shapes Body { get; } = new(id, kind);
-
-        public Shapes Overlay { get; } = new(id, kind);
     }
 }
