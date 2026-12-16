@@ -78,20 +78,20 @@ public class Us1ColonyTests
     }
 
     [Fact]
-    public void A_long_feature_name_is_shortened_on_its_label()
+    public void A_long_feature_name_is_shown_in_full_on_its_hover_label()
     {
         var feature = new FeatureView("004-map-ui-shell", 4, "Map, UI Shell and Watney's Data Core", "Draft", true, "solid", 0, 0, true, 0);
         var view = ColonyView.Empty with { Features = [feature] };
 
         var label = Assert.Single(Labels(SceneBuilder.Build(view), "building"));
-        Assert.Equal("004 Map, UI Shell and...", label);
+        Assert.Equal("004 Map, UI Shell and Watney's Data Core", label);
     }
 
     [Fact]
     public void Labels_are_drawn_after_every_body_so_they_stay_on_top()
     {
         var scene = SceneBuilder.Build(ColonyReader.Read(Fixture.Text("contract-example.json")));
-        var parts = scene.Primitives.Select(p => p.Part).ToList();
+        var parts = scene.WithHover(scene.Labels[0].ObjectId).Primitives.Select(p => p.Part).ToList();
 
         Assert.True(parts.LastIndexOf("roof") < parts.IndexOf("label_box"), "a roof is drawn after a label");
     }
@@ -99,8 +99,12 @@ public class Us1ColonyTests
     internal static List<string> ObjectIds(Scene scene, string kind) =>
         scene.Primitives.Where(p => p.Kind == kind).Select(p => p.ObjectId).Distinct().ToList();
 
-    internal static List<string> Labels(Scene scene, string kind) =>
-        scene.Primitives.OfType<TextPrimitive>().Where(t => t.Kind == kind && t.Part == "label").Select(t => t.Text).ToList();
+    /// <summary>The hover labels of every object of <paramref name="kind"/>; asserts none is drawn at rest (FR-020).</summary>
+    internal static List<string> Labels(Scene scene, string kind)
+    {
+        Assert.DoesNotContain(scene.Primitives, p => p.Kind == kind && p.Part is "label" or "label_box");
+        return [.. scene.Labels.OfType<TextPrimitive>().Where(t => t.Kind == kind && t.Part == "label").Select(t => t.Text)];
+    }
 
     internal static PolygonPrimitive Part(Scene scene, string objectId, string part) =>
         scene.Primitives.OfType<PolygonPrimitive>().Single(p => p.ObjectId == objectId && p.Part == part);

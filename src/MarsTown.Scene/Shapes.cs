@@ -6,13 +6,22 @@ internal readonly record struct BoxColors(Rgba Top, Rgba Left, Rgba Right, Rgba 
 /// <summary>Builds the primitives of one map object; every point is a whole pixel.</summary>
 internal sealed class Shapes(string objectId, string kind)
 {
+    private Shapes(string objectId, string kind, List<Primitive> items)
+        : this(objectId, kind) => Items = items;
+
     /// <summary>Pixels between the top of an object and the bottom of its label.</summary>
     public const int LabelGap = 16;
 
     private const int LabelPadX = 4;
     private const int LabelPadY = 3;
 
-    public List<Primitive> Items { get; } = [];
+    public List<Primitive> Items { get; private init; } = [];
+
+    /// <summary>What is drawn only on hover (FR-020, FR-028): the label and a full progress bar; never in <see cref="Items"/>.</summary>
+    public List<Primitive> Labels { get; } = [];
+
+    /// <summary>Shapes that write into <see cref="Labels"/>, for a part drawn only on hover.</summary>
+    public Shapes HoverOnly => new(objectId, kind, Labels);
 
     /// <summary>The four corners of a screen rectangle, clockwise from the top left.</summary>
     public static Point2[] Rect(int left, int top, int width, int height) =>
@@ -70,14 +79,19 @@ internal sealed class Shapes(string objectId, string kind)
     public void Top(string part, Tile tile, int size, int lift, BoxColors colors, Fill fill, bool dashed = false) =>
         Polygon(part, Diamond(tile, size, lift), fill, colors.Top, colors.Edge, dashed);
 
-    /// <summary>A label: a dark box with a colored border and text, centered on <paramref name="centerX"/>, its bottom at <paramref name="bottomY"/>.</summary>
+    /// <summary>
+    /// A name label, drawn only on hover (FR-020): a dark box with a colored border and text, centered on
+    /// <paramref name="centerX"/>, its bottom at <paramref name="bottomY"/>. It goes into <see cref="Labels"/>; this is
+    /// the one path a label is drawn by (FR-022).
+    /// </summary>
     public void Label(string text, int centerX, int bottomY, Rgba border, Rgba textColor)
     {
         var (width, height) = BitmapFont.Measure(text, 1);
         var left = centerX - (width / 2) - LabelPadX;
         var top = bottomY - height - (2 * LabelPadY);
         var right = left + width + (2 * LabelPadX);
-        Polygon("label_box", [new(left, top), new(right, top), new(right, bottomY), new(left, bottomY)], Fill.Solid, Palette.LabelBox, border);
-        Text("label", text, new Point2(left + LabelPadX, top + LabelPadY), 1, textColor);
+        var hover = HoverOnly;
+        hover.Polygon("label_box", [new(left, top), new(right, top), new(right, bottomY), new(left, bottomY)], Fill.Solid, Palette.LabelBox, border);
+        hover.Text("label", text, new Point2(left + LabelPadX, top + LabelPadY), 1, textColor);
     }
 }

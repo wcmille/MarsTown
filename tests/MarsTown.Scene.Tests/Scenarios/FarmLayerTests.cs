@@ -93,15 +93,15 @@ public class FarmLayerTests
     [Fact]
     public void The_farm_is_titled_with_its_state_label()
     {
-        Assert.Contains(FarmItems(Build(Farm())), p => p is TextPrimitive { Text: "Farm" });
-        Assert.Contains(FarmItems(Build(Farm("stale"))), p => p is TextPrimitive { Text: "Farm · stale" });
+        Assert.Contains(FarmItems(Build(Farm()).WithHover("farm")), p => p is TextPrimitive { Text: "Farm" });
+        Assert.Contains(FarmItems(Build(Farm("stale")).WithHover("farm")), p => p is TextPrimitive { Text: "Farm · stale" });
     }
 
     [Fact]
     public void The_farm_lies_on_the_ground_and_under_every_label()
     {
         var scene = Build(Farm());
-        var list = scene.Primitives.ToList();
+        var list = scene.WithHover("farm").Primitives.ToList();
         var ground = list.FindIndex(p => p.Part == "ground");
         var pane = list.FindIndex(p => p.Part == "farm_pane");
         var firstLabel = list.FindIndex(p => p.Part == "label_box");

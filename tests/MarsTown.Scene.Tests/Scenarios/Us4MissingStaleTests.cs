@@ -95,7 +95,7 @@ public sealed class Us4MissingStaleTests : IDisposable
         Assert.NotEmpty(walls);
         Assert.All(walls, w => Assert.True(w.Dashed && w.Fill == Fill.Outline));
         Assert.Contains(scene.Primitives.OfType<TextPrimitive>(), t => t.ObjectId == id && t.Text == "?");
-        Assert.Contains(scene.Primitives.OfType<TextPrimitive>(), t => t.ObjectId == id && t.Part == "label" && t.Text == "unreadable");
+        Assert.Contains(scene.WithHover(id).Primitives.OfType<TextPrimitive>(), t => t.ObjectId == id && t.Part == "label" && t.Text == "unreadable");
         Assert.DoesNotContain(scene.Primitives.OfType<PolygonPrimitive>(), p => p.ObjectId == "house:hodor" && p.Dashed);
     }
 

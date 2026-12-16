@@ -52,6 +52,11 @@ public class SceneOutputPinTests
             {
                 hashes[$"{name}/{kind.Key}"] = Hash(SceneText.Serialize(scene with { Primitives = [.. kind] }));
             }
+
+            foreach (var kind in scene.Labels.GroupBy(p => p.Kind))
+            {
+                hashes[$"{name}/{kind.Key}+hover"] = Hash(SceneText.Serialize(scene with { Primitives = [.. kind] }));
+            }
         }
 
         return hashes;
@@ -59,7 +64,7 @@ public class SceneOutputPinTests
 
     private static string Hash(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..16].ToLowerInvariant();
 
-    private static IEnumerable<(string Name, Scene Scene)> Scenes()
+    internal static IEnumerable<(string Name, Scene Scene)> Scenes()
     {
         string[] fixtures = ["agents", "contract-example", "cutaway", "empty", "height", "presence", "presence-none", "progress", "stages", "stale", "tentative", "three-specs"];
         foreach (var f in fixtures)

@@ -51,7 +51,7 @@ public sealed class ColonyContractTests : IDisposable
 
         var houses = scene.Primitives.Where(p => p.Kind == "house").Select(p => p.ObjectId).Distinct().ToList();
         var house = Assert.Single(houses);
-        Assert.Contains(scene.Primitives.OfType<TextPrimitive>(), t => t.ObjectId == house && t.Part == "label" && t.Text == "unreadable");
+        Assert.Contains(scene.WithHover(house).Primitives.OfType<TextPrimitive>(), t => t.ObjectId == house && t.Part == "label" && t.Text == "unreadable");
     }
 
     private void Write(string relative, string text)

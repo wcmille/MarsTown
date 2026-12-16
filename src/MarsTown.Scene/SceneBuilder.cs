@@ -55,6 +55,7 @@ public static class SceneBuilder
         objects.AddRange(places.Select(p => AgentDrawing.AgentFigure(view.Agents[p.AgentIndex], p.AgentIndex, p.Building, p.HouseIndex)));
         objects.AddRange(PresenceDrawing.Figures(view, housed, features));
 
+        FigureLabels.Add(objects, view);
         var ordered = objects.OrderBy(o => o.Depth).ThenBy(o => o.Tile.X).ThenBy(o => o.Rank).ToList();
         var banner = view.Refusal ?? (view.IsEmptyColony ? EmptyColonyBanner : null);
         var field = farm is null ? null : FarmDrawing.Field(farm);
@@ -68,7 +69,8 @@ public static class SceneBuilder
             .. Banner(banner),
             .. TickerStrip(ticker),
         ];
-        return new Scene(Width, Height, [.. primitives], banner);
+        List<MapObject> all = field is null ? ordered : [.. ordered, field];
+        return new Scene(Width, Height, [.. primitives], banner) { Labels = [.. all.SelectMany(o => o.Body.Labels.Concat(o.Overlay.Labels))] };
     }
 
     /// <summary>

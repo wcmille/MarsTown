@@ -54,6 +54,7 @@ public class Us2ProgressTests
         Assert.Equal(Fill.Solid, Assert.Single(Parts(scene, "roof")).Fill);
         Assert.Equal(SceneBuilder.ProgressBarWidth, FillWidth(scene));
         Assert.Equal("100%", Text(scene, "progress_text"));
+        Assert.DoesNotContain(scene.Primitives, p => p.Part is "progress_bar" or "progress_fill" or "progress_text");
     }
 
     [Fact]
@@ -63,7 +64,7 @@ public class Us2ProgressTests
 
         var tile = Layout.BuildingTile(0);
         Assert.Equal(Layout.Project(tile.X, tile.Y).Y - (30 * SceneBuilder.FloorHeight), Assert.Single(Parts(scene, "roof")).Points.Min(p => p.Y));
-        Assert.Equal("004 Map, UI Shell and... · 40 tasks", Text(scene, "label"));
+        Assert.Equal("004 Map, UI Shell and Watney's Data Core · 40 tasks", Text(scene, "label"));
         Assert.Equal("25%", Text(scene, "progress_text"));
     }
 
@@ -97,8 +98,9 @@ public class Us2ProgressTests
             Features = [new FeatureView("004-map-ui-shell", 4, "Map, UI Shell and Watney's Data Core", "Draft", true, "solid", done, remaining, placeholder, progress)],
         });
 
+    /// <summary>The building's parts as drawn with the mouse over it: a full bar and the label show only then (FR-020, FR-028).</summary>
     private static List<PolygonPrimitive> Parts(Scene scene, string part) =>
-        scene.Primitives.OfType<PolygonPrimitive>().Where(p => p.ObjectId == Id && p.Part == part).ToList();
+        scene.WithHover(Id).Primitives.OfType<PolygonPrimitive>().Where(p => p.ObjectId == Id && p.Part == part).ToList();
 
     /// <summary>The height of a part's first polygon, its left wall: lower left corner minus upper left corner.</summary>
     private static int WallHeight(Scene scene, string part)
@@ -114,5 +116,5 @@ public class Us2ProgressTests
     }
 
     private static string Text(Scene scene, string part) =>
-        Assert.Single(scene.Primitives.OfType<TextPrimitive>(), t => t.ObjectId == Id && t.Part == part).Text;
+        Assert.Single(scene.WithHover(Id).Primitives.OfType<TextPrimitive>(), t => t.ObjectId == Id && t.Part == part).Text;
 }

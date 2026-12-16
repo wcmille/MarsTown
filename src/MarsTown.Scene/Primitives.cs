@@ -60,6 +60,16 @@ public sealed record SpritePrimitive(
 /// <summary>What is drawn for one colony state: primitives in painter's order, back to front.</summary>
 public sealed record Scene(int Width, int Height, EquatableArray<Primitive> Primitives, string? Banner)
 {
+    /// <summary>
+    /// What is drawn only while the mouse is over an object (FR-020, FR-028): every object's name label and a full
+    /// progress bar, tagged with the object's id. <see cref="Primitives"/> never holds them.
+    /// </summary>
+    public EquatableArray<Primitive> Labels { get; init; } = [];
+
+    /// <summary>The scene as drawn with the mouse over <paramref name="objectId"/>: that object's hover parts drawn last, above everything.</summary>
+    public Scene WithHover(string? objectId) =>
+        objectId is null ? this : this with { Primitives = [.. Primitives, .. Labels.Where(p => p.ObjectId == objectId)] };
+
     /// <summary>The bounding box of the ground (the board), in map pixels; null for a scene with no ground (FR-018).</summary>
     public Bounds? BoardBounds
     {

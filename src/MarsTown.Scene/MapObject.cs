@@ -3,6 +3,10 @@ namespace MarsTown.Scene;
 /// <summary>One drawn object: its body is drawn in depth order, its overlay (labels) after every body.</summary>
 internal sealed class MapObject(string id, string kind, Tile tile, int size, int rank = 0)
 {
+    public string Id { get; } = id;
+
+    public string Kind { get; } = kind;
+
     public Tile Tile { get; } = tile;
 
     public int Size { get; } = size;

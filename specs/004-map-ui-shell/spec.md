@@ -203,7 +203,7 @@ The developer can resize the window, maximize it, and toggle full screen (F11, s
 
 ### Edge Cases
 
-- A spec name too long for its label: the label is shortened.
+- A spec name too long for its label: the label is shortened (amended 2026-12-16: the label is shown only on hover, with the full name, US9 sc.7).
 - A feature with more than 30 tasks is drawn 30 floors high and its label shows the true task count (see FR-003).
 - Two buildings or houses with the same label: both are shown and told apart (for example by number).
 - An agent definition file that is malformed: the house is shown as unreadable and the ticker says so; the other houses are not affected.

@@ -47,7 +47,7 @@ public class AlienFloydTests
         Assert.Equal(SceneBuilder.AlienFloydSpot(1), Feet(scene, "agent:floyd:1"));
         Assert.Equal(
             ["Floyd (fix-a)", "Floyd (fix-b)"],
-            scene.Primitives.OfType<TextPrimitive>().Where(t => t.ObjectId.StartsWith("agent:floyd", StringComparison.Ordinal) && t.Part == "label").Select(t => t.Text));
+            scene.Labels.OfType<TextPrimitive>().Where(t => t.ObjectId.StartsWith("agent:floyd", StringComparison.Ordinal) && t.Part == "label").Select(t => t.Text));
     }
 
     [Fact]

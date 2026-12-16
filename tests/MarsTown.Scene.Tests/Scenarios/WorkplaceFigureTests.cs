@@ -90,7 +90,7 @@ public sealed class WorkplaceFigureTests
         var scene = Build(Agent("Xavier", ["review-office"], Working("review-office", "C:/a", "Xavier (a)"), Working("review-office", "C:/b", "Xavier (b)")));
 
         Assert.Equal([OfficeFeet("review-office"), OfficeFeet("review-office")], new[] { "agent:xavier:0", "agent:xavier:1" }.Select(id => Feet(scene, id)));
-        Assert.Equal(2, scene.Primitives.OfType<TextPrimitive>().Count(t => t.Text is "Xavier (a)" or "Xavier (b)"));
+        Assert.Equal(2, scene.Labels.OfType<TextPrimitive>().Count(t => t.Text is "Xavier (a)" or "Xavier (b)"));
     }
 
     [Fact]
@@ -143,7 +143,7 @@ public sealed class WorkplaceFigureTests
 
         var feet = Enumerable.Range(0, 5).Select(i => Feet(scene, $"agent:wright:{i}")).ToList();
         Assert.Equal(Enumerable.Range(0, 5).Select(FarmFeet), feet);
-        Assert.Equal(5, scene.Primitives.OfType<TextPrimitive>().Count(t => t.Text.StartsWith("Wright (b", StringComparison.Ordinal)));
+        Assert.Equal(5, scene.Labels.OfType<TextPrimitive>().Count(t => t.Text.StartsWith("Wright (b", StringComparison.Ordinal)));
         Assert.DoesNotContain(scene.Primitives.OfType<TextPrimitive>(), t => t.Text.StartsWith('+'));
     }
 
@@ -154,7 +154,7 @@ public sealed class WorkplaceFigureTests
         var scene = Build(Agent("Wright", ["farm"], rows));
 
         Assert.Equal(FarmFeet(0), Feet(scene, "agent:wright:16"));
-        Assert.Equal(17, scene.Primitives.OfType<TextPrimitive>().Count(t => t.Text.StartsWith("Wright (b", StringComparison.Ordinal)));
+        Assert.Equal(17, scene.Labels.OfType<TextPrimitive>().Count(t => t.Text.StartsWith("Wright (b", StringComparison.Ordinal)));
     }
 
     [Fact]

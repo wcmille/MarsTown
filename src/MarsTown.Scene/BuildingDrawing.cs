@@ -85,7 +85,7 @@ internal static class BuildingDrawing
     internal static IEnumerable<MapObject> Buildings(ColonyView view, HashSet<int> occupied, Sprites.ISpriteSet sprites)
     {
         var features = view.Features;
-        var names = features.Select(f => Layout.Shorten(BuildingName(f), MaxLabelChars).Text).ToList();
+        var names = features.Select(BuildingName).ToList();
         var labels = Layout.UniqueLabels(names);
         for (var i = 0; i < features.Count; i++)
         {
@@ -242,10 +242,15 @@ internal static class BuildingDrawing
         o.Body.Top("roof", o.Tile, Layout.BuildingSize, height, colors, fill, dashed);
     }
 
-    /// <summary>The progress bar draws the model's progress as given (FR-004), with the percent as text.</summary>
+    /// <summary>The progress bar draws the model's progress as given (FR-004), with the percent as text; a full bar is drawn only on hover (FR-028).</summary>
     private static void ProgressBar(Shapes s, double progress, int centerX, int top)
     {
         progress = double.IsNaN(progress) ? 0 : Math.Clamp(progress, 0, 1);
+        if (progress >= 1)
+        {
+            s = s.HoverOnly;
+        }
+
         var left = centerX - (ProgressBarWidth / 2);
         s.Polygon("progress_bar", Shapes.Rect(left - 1, top - 1, ProgressBarWidth + 2, 6), Fill.Solid, Palette.LabelBox, Palette.BarBorder);
         var width = (int)Math.Round(progress * ProgressBarWidth, MidpointRounding.AwayFromZero);

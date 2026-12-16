@@ -110,5 +110,5 @@ public class Us1TentativeFloorsTests
     private static int Bottom(Scene scene, string part) => Parts(scene, part)[0].Points[0].Y;
 
     private static string Label(Scene scene) =>
-        Assert.Single(scene.Primitives.OfType<TextPrimitive>(), t => t.ObjectId == Id && t.Part == "label").Text;
+        Assert.Single(scene.WithHover(Id).Primitives.OfType<TextPrimitive>(), t => t.ObjectId == Id && t.Part == "label").Text;
 }

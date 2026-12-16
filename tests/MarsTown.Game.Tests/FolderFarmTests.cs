@@ -91,7 +91,7 @@ public sealed class FolderFarmTests : IDisposable
     }
 
     private static List<string> FarmTexts(MapSession session) =>
-        [.. session.Scene.Primitives.OfType<TextPrimitive>().Where(t => t.ObjectId == "farm").Select(t => t.Text)];
+        [.. session.Scene.WithHover("farm").Primitives.OfType<TextPrimitive>().Where(t => t.ObjectId == "farm").Select(t => t.Text)];
 
     [Fact]
     public void With_no_report_the_farm_is_empty_and_says_no_data()

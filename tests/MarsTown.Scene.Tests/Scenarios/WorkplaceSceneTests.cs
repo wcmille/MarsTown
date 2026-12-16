@@ -14,7 +14,8 @@ public sealed class WorkplaceSceneTests
     private static Scene Build(params AgentView[] agents) =>
         SceneBuilder.Build(ColonyView.Empty with { Features = [A], Agents = agents });
 
-    private static List<Primitive> Of(Scene scene, string objectId) => [.. scene.Primitives.Where(p => p.ObjectId == objectId)];
+    /// <summary>The object's primitives as drawn with the mouse over it, so its hover label is among them (FR-020).</summary>
+    private static List<Primitive> Of(Scene scene, string objectId) => [.. scene.WithHover(objectId).Primitives.Where(p => p.ObjectId == objectId)];
 
     [Fact]
     public void With_no_agent_listing_the_office_types_nothing_of_them_is_drawn()

@@ -67,7 +67,7 @@ public sealed class WorkplaceFindingsTests
 
         var building = "building:004-map-ui-shell";
         Assert.Equal(plain.Primitives.Where(p => p.ObjectId == building), tagged.Primitives.Where(p => p.ObjectId == building));
-        var labelTop = tagged.Primitives.Where(p => p.ObjectId == building).OfType<PolygonPrimitive>().Single(p => p.Part == "label_box").Points.Min(p => p.Y);
+        var labelTop = tagged.Labels.Where(p => p.ObjectId == building).OfType<PolygonPrimitive>().Single(p => p.Part == "label_box").Points.Min(p => p.Y);
         var tag = tagged.Primitives.Where(p => p.ObjectId == "findings:" + Site).OfType<PolygonPrimitive>().ToList();
         Assert.True(tag.Max(p => p.Points.Max(q => q.Y)) < labelTop, "the tag is above the label");
     }

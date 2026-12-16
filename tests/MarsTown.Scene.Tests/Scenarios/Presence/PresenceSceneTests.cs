@@ -164,8 +164,8 @@ public class PresenceSceneTests
 
         Assert.Equal(BuildingFeet(0), Feet(scene, "agent:hodor:0"));
         Assert.Equal(BuildingFeet(1), Feet(scene, "agent:hodor:1"));
-        Assert.Contains(Of(scene, "agent:hodor:0"), p => p is TextPrimitive { Part: "label", Text: "Hodor (b1)" });
-        Assert.Contains(Of(scene, "agent:hodor:1"), p => p is TextPrimitive { Part: "label", Text: "Hodor (b2)" });
+        Assert.Contains(scene.WithHover("agent:hodor:0").Primitives, p => p is TextPrimitive { ObjectId: "agent:hodor:0", Part: "label", Text: "Hodor (b1)" });
+        Assert.Contains(scene.WithHover("agent:hodor:1").Primitives, p => p is TextPrimitive { ObjectId: "agent:hodor:1", Part: "label", Text: "Hodor (b2)" });
     }
 
     [Fact]

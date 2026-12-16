@@ -14,6 +14,9 @@ public class GoldenTests
 
     private const string AwaitingApproval = "awaiting developer approval of the candidate image in Golden/candidates/";
 
+    /// <summary>Why a golden test is skipped while its image is redrawn with labels on hover only and the colony center drawn (004 amendment 2026-12-16, D6).</summary>
+    internal const string HoverLabels = "labels show on hover only and the colony center is drawn (004 FR-020, FR-024, FR-028); the old approved image is kept and the new render awaits approval in Golden/candidates/";
+
     [Fact(Skip = AwaitingApproval + "three-specs.png")]
     public void Three_specs_match_the_approved_golden() => AssertGolden("three-specs");
 
@@ -26,7 +29,7 @@ public class GoldenTests
     [Fact(Skip = AwaitingApproval + "cutaway.png")]
     public void An_agent_inside_a_building_with_its_cutaway_matches_the_approved_golden() => AssertGolden("cutaway");
 
-    [Fact]
+    [Fact(Skip = HoverLabels + "empty.hover.png")]
     public void An_empty_colony_matches_the_approved_golden() => AssertGolden("empty");
 
     [Fact(Skip = AwaitingApproval + "stale.png")]

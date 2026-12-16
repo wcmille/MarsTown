@@ -15,6 +15,6 @@ public static class Tooltip
             : mouse.X + Gap + (width / 2) + 4;
         var shapes = new Shapes("tooltip", "tooltip");
         shapes.Label(text, center, mouse.Y + Gap + 13, Palette.CoreLid, Palette.LabelText);
-        return shapes.Items;
+        return shapes.Labels;
     }
 }
