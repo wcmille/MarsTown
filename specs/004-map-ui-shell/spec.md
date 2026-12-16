@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: In progress (2026-12-16)
+**Status**: Built (2026-12-16)
 
 **Depends on**: 003 Colony model (required); 002 Colony store (through the model); 001 Documentation trees (the style guide, once written, defines the final look)
 
@@ -123,6 +123,7 @@ The developer can show a sample sheet: every map-object kind (feature building a
 ## History
 
 - 2026-12-16: Planned.
+- 2026-12-16: Built. T040 (window reads the model over 003's StoreReader and the ticker from the store's history, read-only; end-to-end scenarios), T041 (no assets, a test per scenario, not by color alone) and T042 (quickstart run) done. Owed: developer acceptance.
 - 2026-12-16: the developer approved the seven golden images (three-specs, progress, cutaway, empty, stale, ticker, sample-sheet); they are in tests/MarsTown.Game.Tests/Golden/ and their tests run. T017, T021, T024, T027, T031 and T035 done.
 - 2026-12-16: T039 done with the developer's decisions: no stale houses outside a git repository; a nameless agent file marks that agent's own house unreadable.
 - 2026-12-16: T028-T038 built: ticker, ticker strip and --events, sample sheet and --render-sheet, camera, hover, window loop (marstown-game <folder>). T039 re-check against 003's output found two differences for decision.

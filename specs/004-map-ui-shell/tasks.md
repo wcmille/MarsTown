@@ -94,7 +94,7 @@ description: "Task list for Map, UI Shell and Watney's Data Core (feature 004)"
 ## Phase 11: Polish
 
 - [x] T041 [P] Add a failing-first test that no asset files are used (FR-013): the game and scene projects contain no content, font, image or audio files and no `Content.Load` calls. Then run the whole fast suite and `dotnet format --verify-no-changes`; check every acceptance scenario in spec.md has a test (SC-005) and every state that differs by color also differs by shape or text (SC-006) with one test that scans primitives for fill-only distinctions.
-- [ ] T042 [P] Run `quickstart.md` end to end; list owed slow tests (golden tests if they exceed the fast-test budget).
+- [x] T042 [P] Run `quickstart.md` end to end; list owed slow tests (golden tests if they exceed the fast-test budget).
 
 ## Dependencies
 
