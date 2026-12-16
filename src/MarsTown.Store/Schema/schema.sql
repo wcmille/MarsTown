@@ -166,6 +166,45 @@ BEGIN
      WHERE json_extract(NEW.report, '$.template_version') >= 2 AND json_extract(NEW.report, '$.kind') = 'narration'
        AND json_type(NEW.report, '$.detail.replaces_event_id') = 'integer'
        AND NOT EXISTS (SELECT 1 FROM events WHERE id = json_extract(NEW.report, '$.detail.replaces_event_id'));
+
+    -- First recorded wins: an answer needs an open desk question (no detail.request, no answer yet).
+    SELECT RAISE(ABORT, 'detail.question_id: ''detail.question_id'' already handled: no open question '
+                        || json_extract(NEW.report, '$.detail.question_id'))
+     WHERE json_extract(NEW.report, '$.template_version') >= 2 AND json_extract(NEW.report, '$.kind') = 'answer'
+       AND json_type(NEW.report, '$.detail.question_id') = 'integer'
+       AND NOT EXISTS (
+           SELECT 1 FROM events q
+            WHERE q.id = json_extract(NEW.report, '$.detail.question_id') AND q.kind = 'question'
+              AND json_type(q.detail, '$.request') IS NULL
+              AND NOT EXISTS (SELECT 1 FROM events a
+                               WHERE a.kind = 'answer' AND json_extract(a.detail, '$.question_id') = q.id));
+
+    -- First recorded wins: an approve or reject (decision shape 2) needs a decision request with no approve or reject yet.
+    SELECT RAISE(ABORT, 'detail.request_id: ''detail.request_id'' already handled: no open decision request '
+                        || json_extract(NEW.report, '$.detail.request_id'))
+     WHERE json_extract(NEW.report, '$.template_version') >= 2 AND json_extract(NEW.report, '$.kind') = 'decision'
+       AND json_type(NEW.report, '$.detail.refused') IS NULL
+       AND json_extract(NEW.report, '$.detail.choice') IN ('approve', 'reject')
+       AND json_type(NEW.report, '$.detail.request_id') = 'integer'
+       AND NOT EXISTS (
+           SELECT 1 FROM events r
+            WHERE r.id = json_extract(NEW.report, '$.detail.request_id') AND r.kind = 'decision_request'
+              AND NOT EXISTS (SELECT 1 FROM events d
+                               WHERE d.kind = 'decision' AND d.template_version >= 2 AND json_type(d.detail, '$.refused') IS NULL
+                                 AND json_extract(d.detail, '$.choice') IN ('approve', 'reject')
+                                 AND json_extract(d.detail, '$.request_id') = r.id));
+
+    -- First recorded wins: decision_acted needs an approve or reject decision not acted on yet.
+    SELECT RAISE(ABORT, 'detail.decision_id: ''detail.decision_id'' already handled: no open approve or reject decision '
+                        || json_extract(NEW.report, '$.detail.decision_id'))
+     WHERE json_extract(NEW.report, '$.template_version') >= 2 AND json_extract(NEW.report, '$.kind') = 'decision_acted'
+       AND json_type(NEW.report, '$.detail.decision_id') = 'integer'
+       AND NOT EXISTS (
+           SELECT 1 FROM events d
+            WHERE d.id = json_extract(NEW.report, '$.detail.decision_id') AND d.kind = 'decision' AND d.template_version >= 2
+              AND json_type(d.detail, '$.refused') IS NULL AND json_extract(d.detail, '$.choice') IN ('approve', 'reject')
+              AND NOT EXISTS (SELECT 1 FROM events a
+                               WHERE a.kind = 'decision_acted' AND json_extract(a.detail, '$.decision_id') = d.id));
 END;
 
 -- Ids keep the recorded order: an explicit id must be above every stored one.
@@ -190,6 +229,7 @@ CREATE INDEX IF NOT EXISTS ix_events_agent ON events (agent);
 CREATE INDEX IF NOT EXISTS ix_events_feature ON events (feature);
 CREATE INDEX IF NOT EXISTS ix_events_worktree_path ON events (worktree_path);
 CREATE INDEX IF NOT EXISTS ix_events_recorded_at ON events (recorded_at);
+CREATE INDEX IF NOT EXISTS ix_events_kind ON events (kind);
 
 -- The current picture (data-model.md, views). Presence kinds put an agent on a feature or in a worktree,
 -- done takes it off; narration and spec_status do neither. A report is expired when its age is

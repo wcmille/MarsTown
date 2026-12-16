@@ -61,10 +61,40 @@ internal sealed class DetailRules
 
     private void Build()
     {
-        DetailRequired("bug_found");
+        DetailRequired("bug_found", "answer", "decision_request", "decision_acted");
         BugFound();
         Text(Top("question", "request"), required: false, max: 64);
         Whole(Top("narration", "replaces_event_id"), required: false, min: 1);
+        Conversation();
+    }
+
+    /// <summary>
+    /// The shape of a version 2 <c>decision</c>: the first of <c>refused</c>, <c>choice</c>, <c>type</c>,
+    /// <c>approval</c>, <c>state</c> present in its detail (contract 4.10); 0 when none is.
+    /// </summary>
+    private string Shape =>
+        $"CASE WHEN json_type({report}, '$.detail.refused') IS NOT NULL THEN 1 "
+        + $"WHEN json_type({report}, '$.detail.choice') IS NOT NULL THEN 2 "
+        + $"WHEN json_type({report}, '$.detail.type') IS NOT NULL THEN 3 "
+        + $"WHEN json_type({report}, '$.detail.approval') IS NOT NULL THEN 4 "
+        + $"WHEN json_type({report}, '$.detail.state') IS NOT NULL THEN 5 ELSE 0 END";
+
+    private string DecisionShape(int shape) => $"{Of("decision")} AND {Shape} = {shape}";
+
+    /// <summary>Contract 4.5 to 4.7 and decision shape 2 (the first-wins rules are in the trigger).</summary>
+    private void Conversation()
+    {
+        Whole(Top("answer", "question_id"), required: true, min: 1);
+        Enum(Top("decision_request", "subject_kind"), required: true, "merge");
+        Text(Top("decision_request", "subject"), required: true, max: 256);
+        Whole(Top("decision_acted", "decision_id"), required: true, min: 1);
+
+        var choiceGate = DecisionShape(2);
+        var choice = $"json_extract({report}, '$.detail.choice')";
+        var forChoice = $"'choice ''' || {choice} || ''''";
+        Enum(TopIn(choiceGate, "choice"), required: false, "approve", "reject", "defer", "back_to_draft");
+        Whole(TopIn($"{choiceGate} AND {choice} IN ('approve', 'reject', 'defer')", "request_id"), required: true, min: 1, forChoice);
+        Text(TopIn($"{choiceGate} AND {choice} = 'back_to_draft'", "subject"), required: true, max: 128, missingFor: forChoice);
     }
 
     private void BugFound()
@@ -156,6 +186,22 @@ internal sealed class DetailRules
 
         var text = min == 0 ? "must be a whole number of 0 or more" : $"must be a whole number greater than {min - 1}";
         Rule($"{key.Gate} AND {key.Type} IS NOT NULL AND ({key.Type} <> 'integer' OR {key.Value} < {min})", key.Field, Must(key, text), key.From, key.Sub);
+    }
+
+    private void Enum(Key key, bool required, params string[] values)
+    {
+        if (required)
+        {
+            Required(key, null);
+        }
+
+        Rule($"{key.Gate} AND {key.Type} <> 'text'", key.Field, Must(key, "must be a string"), key.From, key.Sub);
+        Rule(
+            $"{key.Gate} AND {key.Type} = 'text' AND {key.Value} NOT IN ({Quoted(values)})",
+            key.Field,
+            $"'unknown value ''' || {key.Value} || ''' for ''' || {key.Field} || '''; allowed: {string.Join(", ", values)}'",
+            key.From,
+            key.Sub);
     }
 
     private void IsArray(Key key, bool required, string? missingFor = null)

@@ -45,6 +45,42 @@ public static class V2Cases
         { "replaces as text", Make("narration", """{"replaces_event_id":"1"}"""), "detail.replaces_event_id", "'detail.replaces_event_id' must be a whole number greater than 0" },
     };
 
+    private static string Choice(string detail) => Make("decision", detail, agent: "Commander", actor: "commander");
+
+    /// <summary>Contract 4.5 to 4.7 and decision shape 2: the shape rules of the conversation kinds.</summary>
+    public static TheoryData<string, string, string, string> ConversationRejected => new()
+    {
+        { "answer without detail", Make("answer", null, agent: "Commander", actor: "commander"), "detail", "required field 'detail' is missing for kind 'answer'" },
+        { "answer without question", Make("answer", "{}"), "detail.question_id", "required field 'detail.question_id' is missing for kind 'answer'" },
+        { "answer question zero", Make("answer", """{"question_id":0}"""), "detail.question_id", "'detail.question_id' must be a whole number greater than 0" },
+        { "answer question as text", Make("answer", """{"question_id":"2"}"""), "detail.question_id", "'detail.question_id' must be a whole number greater than 0" },
+        { "request without subject kind", Make("decision_request", """{"subject":"b1"}"""), "detail.subject_kind", "required field 'detail.subject_kind' is missing for kind 'decision_request'" },
+        { "request subject kind unknown", Make("decision_request", """{"subject_kind":"deploy","subject":"b1"}"""), "detail.subject_kind", "unknown value 'deploy' for 'detail.subject_kind'; allowed: merge" },
+        { "request subject kind not text", Make("decision_request", """{"subject_kind":1,"subject":"b1"}"""), "detail.subject_kind", "'detail.subject_kind' must be a string" },
+        { "request without subject", Make("decision_request", """{"subject_kind":"merge"}"""), "detail.subject", "required field 'detail.subject' is missing for kind 'decision_request'" },
+        { "request subject blank", Make("decision_request", """{"subject_kind":"merge","subject":" "}"""), "detail.subject", "'detail.subject' must not be blank" },
+        { "request subject too long", Make("decision_request", $$"""{"subject_kind":"merge","subject":"{{Pad('s', 257)}}"}"""), "detail.subject", "'detail.subject' must be at most 256 characters" },
+        { "acted without decision", Make("decision_acted", "{}"), "detail.decision_id", "required field 'detail.decision_id' is missing for kind 'decision_acted'" },
+        { "acted decision negative", Make("decision_acted", """{"decision_id":-1}"""), "detail.decision_id", "'detail.decision_id' must be a whole number greater than 0" },
+        { "choice unknown", Choice("""{"choice":"maybe"}"""), "detail.choice", "unknown value 'maybe' for 'detail.choice'; allowed: approve, reject, defer, back_to_draft" },
+        { "choice not text", Choice("""{"choice":5}"""), "detail.choice", "'detail.choice' must be a string" },
+        { "approve without request", Choice("""{"choice":"approve"}"""), "detail.request_id", "required field 'detail.request_id' is missing for choice 'approve'" },
+        { "reject without request", Choice("""{"choice":"reject"}"""), "detail.request_id", "required field 'detail.request_id' is missing for choice 'reject'" },
+        { "defer without request", Choice("""{"choice":"defer"}"""), "detail.request_id", "required field 'detail.request_id' is missing for choice 'defer'" },
+        { "approve request zero", Choice("""{"choice":"approve","request_id":0}"""), "detail.request_id", "'detail.request_id' must be a whole number greater than 0" },
+        { "back to draft without subject", Choice("""{"choice":"back_to_draft"}"""), "detail.subject", "required field 'detail.subject' is missing for choice 'back_to_draft'" },
+        { "back to draft subject too long", Choice($$"""{"choice":"back_to_draft","subject":"{{Pad('s', 129)}}"}"""), "detail.subject", "'detail.subject' must be at most 128 characters" },
+    };
+
+    public static TheoryData<string, string> ConversationAccepted => new()
+    {
+        { "merge request", Make("decision_request", """{"subject_kind":"merge","subject":"hodor/002-colony-store"}""", agent: "Picard") },
+        { "back to draft", Choice("""{"choice":"back_to_draft","subject":"003-colony-model"}""") },
+        { "defer names any event", Choice("""{"choice":"defer","request_id":1}""") },
+        { "decision without a shape", Make("decision", """{"note":"free"}""") },
+        { "version 1 decision keeps free detail", Make("decision", """{"choice":"maybe"}""", version: 1) },
+    };
+
     public static TheoryData<string, string> DetailOfVersion1KindsAccepted => new()
     {
         { "no bugs", Bugs(0, "[]") },
