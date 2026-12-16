@@ -82,5 +82,11 @@ public sealed class DeskFixture : IDisposable
 
     public PermissionTable Table() => DeskPermissions.Register(PermissionTable.Default);
 
+    /// <summary>The desk's actions on this fixture, with a fresh table holding the desk's rows.</summary>
+    public DeskActions Actions() => new(Folder, Store, Table(), Clock);
+
+    /// <summary>The colony JSON as the model derives it read-only from the files and the store.</summary>
+    public string ColonyJson() => MarsTown.Colony.ColonyJson.Write(MarsTown.Colony.ColonyOpener.Open(Folder, Reader));
+
     public void Dispose() => Repo.Dispose();
 }

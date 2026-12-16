@@ -43,8 +43,8 @@ description: "Task list for Colony Center Desk (feature 006)"
 
 Before the actions exist, so none runs without its guard. **Independent test**: agent, Watney and file-edit attempts leave colony JSON and repo unchanged and the ticker shows Watney declining.
 
-- [ ] T014 [US3] Write failing scenario tests in `tests/MarsTown.Desk.Tests/Scenarios/Us3RefusalTests.cs`: US3 sc.1 (Hodor attempts MarkPlanned: stays Draft, repo unchanged, result `refused`, ticker names action and actor), sc.2 (Watney), sc.3 (agent edits the status line through the game's file editing: refused by the 003 guard), sc.4 (permission table lists the commander as the only allowed actor for each commander-only row); refusal for every desk action, not only MarkPlanned; permission is checked before confirmation (research R5).
-- [ ] T015 [US3] Run T014; confirm red. Implement `src/MarsTown.Desk/Actions/DeskActions.cs` as the single entry that checks the permission table first and returns `refused` with the Watney-declining ticker text and records the refusal event through 003; wire the status-line path of the 003 file-edit guard if 003 left it for 006; T014 green.
+- [x] T014 [US3] Write failing scenario tests in `tests/MarsTown.Desk.Tests/Scenarios/Us3RefusalTests.cs`: US3 sc.1 (Hodor attempts MarkPlanned: stays Draft, repo unchanged, result `refused`, ticker names action and actor), sc.2 (Watney), sc.3 (agent edits the status line through the game's file editing: refused by the 003 guard), sc.4 (permission table lists the commander as the only allowed actor for each commander-only row); refusal for every desk action, not only MarkPlanned; permission is checked before confirmation (research R5).
+- [x] T015 [US3] Run T014; confirm red. Implement `src/MarsTown.Desk/Actions/DeskActions.cs` as the single entry that checks the permission table first and returns `refused` with the Watney-declining ticker text and records the refusal event through 003; wire the status-line path of the 003 file-edit guard if 003 left it for 006; T014 green.
 
 ## Phase 5: User Story 2 - Mark a spec Planned (P1)
 
