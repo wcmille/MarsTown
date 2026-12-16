@@ -136,3 +136,21 @@ public sealed class FakeTrackedTests(params string[] tests) : ITrackedTests
 {
     public IReadOnlySet<string> TrackedTests() => new HashSet<string>(tests, StringComparer.Ordinal);
 }
+
+/// <summary>A lost alien closer that counts its calls, logs them, and can throw.</summary>
+public sealed class FakeLostAlienCloser(List<string> log) : ILostAlienCloser
+{
+    public int Calls { get; private set; }
+
+    public Exception? Throws { get; set; }
+
+    public void Close()
+    {
+        Calls++;
+        log.Add("close");
+        if (Throws is not null)
+        {
+            throw Throws;
+        }
+    }
+}

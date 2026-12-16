@@ -89,6 +89,7 @@ public sealed class NewDay(string repoRoot, NewDayPorts ports, PlotRect farmArea
 
         var sol = SolCounter.Next(repoRoot);
         RecordTestResult(sol, tests);
+        CloseLostAliens(messages);
         var today = DateOnly.FromDateTime(ports.Clock.UtcNow.UtcDateTime);
         var farm = FarmDeriver.Derive(report, FarmDeriver.FarmStateOf(report, today), farmArea, exists);
         try
@@ -117,6 +118,19 @@ public sealed class NewDay(string repoRoot, NewDayPorts ports, PlotRect farmArea
         var tracked = ports.Tracked.TrackedTests();
         var results = tests.Readable ? tests.Tests.Where(t => tracked.Contains(t.Name)).ToList() : [];
         ports.Events.RecordTestResult(new TestResultEvent(sol, tests.Readable, results));
+    }
+
+    /// <summary>The optional step after the test result (Phase 10): feature 009 closes lost aliens; a failure is only a message.</summary>
+    private void CloseLostAliens(List<string> messages)
+    {
+        try
+        {
+            ports.Closer?.Close();
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            messages.Add($"Closing lost aliens failed: {e.Message}");
+        }
     }
 
     private NewDayOutcome Fail(NewDayResult result, string line, string reason, List<string>? earlier = null)
