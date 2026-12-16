@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: In progress (2026-12-16); built T001-T020 and T047-T052; owed: T021 mockup approval, then T022-T046, T053-T054
+**Status**: In progress (2026-12-16); built T001-T040, T045-T054; owed: T043 approval of each golden candidate, T041 manual run, T042, T044
 
 **Input**: User description: "Places for Scrooge, Xavier and Wright's other work."
 
@@ -167,3 +167,4 @@ The status sync is owned by features 2 and 3; Scrooge may run it as part of his 
 - 2026-12-16: written Draft. Re-scoped the same day against 002 to 006, 008 to 010 and 012 (research R0); status set to Planned on the instruction of the developer's session; Wright-at-the-farm decision folded in. The old "T003 gate" (014 waits for 002 T037-T054) is satisfied: all of 002 T037-T057 are built and 002 is Done.
 - 2026-12-16: In progress. Built T001-T020: characterization scenarios for Scrooge, Xavier, Wright and several Wrights (no gap found), the library `MarsTown.Workplaces` (open items, `places[].findings`, the `xavier-suggestion` and `scrooge-finding` beacon kinds, not yet registered in the game) and the report lines in `docs/Agent_Project.md`. 006's `IBeaconKind` gained `LabelFor` (default: the fixed label). New decision D14 (findings while Scrooge is home). Stopped at the T021 mockup gate.
 - 2026-12-16: Built T047-T052: Scrooge's place is the building of the feature his report names, else the audit office (small edits in 003 `PlaceResolver` and 005 `ColonyPlaceDirectory`, `PresenceRules` note "no building for <feature>"); `OpenItem.Feature`; findings listed at the building of their feature, else the audit office. The findings-while-home decision is now D18, still pinned. Stopped at the T021 mockup gate.
+- 2026-12-16: mockup `workplaces.png` approved. Built T022-T040 and T053-T054: offices at (8, -4) and (12, -4) drawn when a known agent lists their type, agents standing in them (roof cut away), Scrooge at a feature's building, Wrights on farm tiles in worktree-path order, the findings tag on the place that lists them, the triangle and pentagon desk beacons, hover text, grayscale checks; 9 golden candidates await the developer (T043). Not built from the board's guesses: the Xavier suggestions tag on the review office (G6, no data key), side labels with leader lines for Wrights (G9), a "0 findings" tag (G4).
