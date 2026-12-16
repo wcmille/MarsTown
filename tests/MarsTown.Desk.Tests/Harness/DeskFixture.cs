@@ -88,5 +88,15 @@ public sealed class DeskFixture : IDisposable
     /// <summary>The colony JSON as the model derives it read-only from the files and the store.</summary>
     public string ColonyJson() => MarsTown.Colony.ColonyJson.Write(MarsTown.Colony.ColonyOpener.Open(Folder, Reader));
 
+    /// <summary>Runs git in the fixture's main worktree and returns its trimmed output.</summary>
+    public string Git(params string[] args) => FixtureRepo.Git(Folder, args);
+
+    /// <summary>Commits everything in the main worktree.</summary>
+    public void Commit(string message)
+    {
+        Git("add", "-A");
+        Git("-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "commit", "-q", "-m", message);
+    }
+
     public void Dispose() => Repo.Dispose();
 }

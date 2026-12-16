@@ -1,4 +1,7 @@
 using System.Globalization;
+using System.Text.Json.Nodes;
+using MarsTown.Colony;
+using MarsTown.Colony.Model;
 using MarsTown.Colony.Permissions;
 using MarsTown.Colony.Sources;
 using MarsTown.Store;
@@ -15,11 +18,86 @@ public sealed class DeskActions(string folder, ColonyStore store, PermissionTabl
 {
     public IActionGate? Gate { get; init; }
 
-    public DeskResult MarkPlanned(DeskActor actor, string feature, bool confirmed) =>
-        Guard(DeskPermissions.MarkPlanned, actor, feature, feature) ?? throw Owed("T018");
+    /// <summary>
+    /// Marks a Draft spec Planned (FR-003): permission, then the spec and its status line must exist, then confirmation;
+    /// 003's <see cref="ActionService"/> edits the line (left uncommitted) and stores the <c>spec_status</c> event.
+    /// </summary>
+    public DeskResult MarkPlanned(DeskActor actor, string feature, bool confirmed)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+        if (Guard(DeskPermissions.MarkPlanned, actor, feature, feature) is { } refused)
+        {
+            return refused;
+        }
 
-    public DeskResult BackToDraft(DeskActor actor, string feature, bool confirmed) =>
-        Guard(DeskPermissions.BackToDraft, actor, feature, feature) ?? throw Owed("T018");
+        if (SpecCheck(actor, feature) is { } invalid)
+        {
+            return invalid;
+        }
+
+        var (id, status) = Spec(feature)!.Value;
+
+        if (status == FeatureStatus.Planned)
+        {
+            return new DeskResult(DeskResult.Unchanged, $"{id} is already Planned", actor.Name, $"{id} was already Planned");
+        }
+
+        if (!confirmed)
+        {
+            return Confirm(actor, $"mark {id} Planned? Its status line changes to Planned; Picard commits it.");
+        }
+
+        var marked = Service().Act(new ActionRequest(DeskPermissions.MarkPlanned, actor.Kind.Name(), id));
+        if (marked.Status != Colony.Permissions.ActionResult.Done)
+        {
+            throw new InvalidOperationException($"003 did not mark {id} Planned: {marked.Status} {marked.Reason}");
+        }
+        return new DeskResult(DeskResult.Done, null, actor.Name, $"{actor.Name} marked {id} Planned");
+    }
+
+    /// <summary>
+    /// Moves a Planned spec back to Draft (FR-013): as Mark Planned, then the line reads Draft (left uncommitted), a
+    /// <c>spec_status</c> event keeps the store in step and a <c>decision</c> with choice <c>back_to_draft</c> records it.
+    /// The file is edited first; when the edit fails nothing is stored (research R4).
+    /// </summary>
+    public DeskResult BackToDraft(DeskActor actor, string feature, bool confirmed)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+        if (Guard(DeskPermissions.BackToDraft, actor, feature, feature) is { } refused)
+        {
+            return refused;
+        }
+
+        if (SpecCheck(actor, feature) is { } invalid)
+        {
+            return invalid;
+        }
+
+        var (id, status) = Spec(feature)!.Value;
+
+        if (status == FeatureStatus.Draft)
+        {
+            return new DeskResult(DeskResult.Unchanged, $"{id} is already Draft", actor.Name, $"{id} was already Draft");
+        }
+
+        if (!confirmed)
+        {
+            return Confirm(actor, $"move {id} back to Draft? Its status line changes to Draft; Picard commits it.");
+        }
+
+        SpecStatusEditor.SetStatus(folder, id, actor.Kind, FeatureStatus.Draft);
+        Store(new JsonObject
+        {
+            ["template_version"] = 1,
+            ["actor"] = "commander",
+            ["agent"] = "Commander",
+            ["kind"] = "spec_status",
+            ["feature"] = id,
+            ["detail"] = new JsonObject { ["status"] = FeatureStatus.Draft, ["changed_by"] = "commander", ["changed_at"] = ColonyStore.FormatTime(clock.UtcNow) },
+        });
+        Store(Choice(id, new JsonObject { ["choice"] = "back_to_draft", ["subject"] = id }, null));
+        return new DeskResult(DeskResult.Done, null, actor.Name, $"{actor.Name} moved {id} back to Draft");
+    }
 
     public DeskResult AskQuestion(DeskActor actor, string text, string? feature = null) =>
         Guard(DeskPermissions.AskQuestion, actor, feature, null) ?? throw Owed("T020");
@@ -35,6 +113,66 @@ public sealed class DeskActions(string folder, ColonyStore store, PermissionTabl
 
     public DeskResult DeferMerge(DeskActor actor, long requestId, string? reason, bool confirmed) =>
         Guard(DeskPermissions.DeferMerge, actor, null, Request(requestId)) ?? throw Owed("T022");
+
+    /// <summary>
+    /// The spec folder named by <paramref name="feature"/> and its status (Draft or Planned as the model reads it);
+    /// the status is null when the spec has no status line; the whole answer is null when there is no such spec.
+    /// </summary>
+    private (string Id, string? Status)? Spec(string feature)
+    {
+        var id = SpecReader.FindFolder(folder, feature);
+        if (id is null)
+        {
+            return null;
+        }
+
+        var path = Path.Combine(folder, "specs", id, "spec.md");
+        var line = SpecReader.ParseStatus(File.Exists(path) ? File.ReadAllText(path) : null);
+        return (id, line.WarningCode == SpecReader.StatusMissing ? null : line.Status);
+    }
+
+    /// <summary>The rejection for a spec that does not exist or has no status line; null when it can be edited.</summary>
+    private DeskResult? SpecCheck(DeskActor actor, string feature) => Spec(feature) switch
+    {
+        null => Rejected(actor, $"spec {feature} does not exist"),
+        (var id, null) => Rejected(actor, $"specs/{id}/spec.md has no **Status**: line"),
+        _ => null,
+    };
+
+    /// <summary>A commander's choice (template v2 <c>decision</c> shape 2); <paramref name="reason"/> is the message.</summary>
+    private static JsonObject Choice(string? feature, JsonObject detail, string? reason)
+    {
+        var report = new JsonObject { ["template_version"] = 2, ["actor"] = "commander", ["agent"] = "Commander", ["kind"] = "decision" };
+        if (feature is not null)
+        {
+            report["feature"] = feature;
+        }
+
+        if (!string.IsNullOrWhiteSpace(reason))
+        {
+            report["message"] = reason;
+        }
+
+        report["detail"] = detail;
+        return report;
+    }
+
+    /// <summary>Stores one report through the store's report path; returns its event id, or the store's reasons.</summary>
+    private (long? Id, string? Rejected) TryStore(JsonObject report) => store.Report(report.ToJsonString()) switch
+    {
+        ReportStored stored => (stored.EventId, null),
+        ReportRejected rejected => (null, string.Join("; ", rejected.Reasons.Select(r => r.Message))),
+        var other => (null, other.ToJson().ToJsonString()),
+    };
+
+    private long Store(JsonObject report) =>
+        TryStore(report) is (long id, _) ? id : throw new InvalidOperationException($"the store rejected the desk's {report["kind"]} report");
+
+    private static DeskResult Rejected(DeskActor actor, string reason) => new(DeskResult.Rejected, reason, actor.Name, $"{actor.Name} could not act: {reason}");
+
+    private static DeskResult Confirm(DeskActor actor, string question) => new(DeskResult.NeedsConfirmation, question, actor.Name, string.Empty);
+
+    private ActionService Service() => new(table, folder, new StoreReader(store), new StoreWriter(store), clock) { Gate = Gate };
 
     private static string Question(long id) => $"question {id.ToString(CultureInfo.InvariantCulture)}";
 
@@ -52,8 +190,7 @@ public sealed class DeskActions(string folder, ColonyStore store, PermissionTabl
             return null;
         }
 
-        var service = new ActionService(table, folder, new StoreReader(store), new StoreWriter(store), clock) { Gate = Gate };
-        var refused = service.Act(new ActionRequest(action, actor.Kind.Name(), feature));
+        var refused = Service().Act(new ActionRequest(action, actor.Kind.Name(), feature));
         var reason = refused.Reason ?? row.RefusalReason;
         return new DeskResult(DeskResult.Refused, reason, DeskTicker.Watney, DeskTicker.Declined(actor, action, item, reason));
     }
