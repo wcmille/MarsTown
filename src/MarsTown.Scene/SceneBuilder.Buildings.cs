@@ -85,7 +85,7 @@ public static partial class SceneBuilder
         for (var i = 0; i < features.Count; i++)
         {
             var building = Building(features[i], labels[i], i, occupied.Contains(i), Staleness.IsFeatureStale(view, features[i]));
-            ApplySprites(building, sprites, BuildingFloors(features[i]));
+            Sprites.SpriteDrawing.Apply(building, sprites, BuildingFloors(features[i]));
             yield return building;
         }
     }
