@@ -70,7 +70,7 @@ Before the actions exist, so none runs without its guard. **Independent test**: 
 
 ## Phase 8: Ticker (FR-011)
 
-- [ ] T023 Write a failing test in `tests/MarsTown.Desk.Tests/TickerTests.cs`: every desk action and every refusal gives one ticker line with source commander, Watney or the named agent, from templates, with no Claude session (004 US5). Run red, then add the templates in `src/MarsTown.Desk` registered with the 004 ticker registry; green. Partly built (2026-12-16): `TickerTests.cs` checks one line per desk action and refusal with its source (`DeskResult.Ticker`, templates in `DeskTicker` and `DeskActions`), and that 004's `Ticker` names the source of every desk event. OPEN: 004 has no ticker registry, so its game ticker shows the desk's kinds with generic lines ("commander reported answer", "commander recorded a decision", "Picard reported decision_request") and back to Draft gives two lines; registering desk templates needs a registry in 004 (decision needed).
+- [x] T023 Write a failing test in `tests/MarsTown.Desk.Tests/TickerTests.cs`: every desk action and every refusal gives one ticker line with source commander, Watney or the named agent, from templates, with no Claude session (004 US5). Run red, then add the templates in `src/MarsTown.Desk` registered with the 004 ticker registry; green. Partly built (2026-12-16): `TickerTests.cs` checks one line per desk action and refusal with its source (`DeskResult.Ticker`, templates in `DeskTicker` and `DeskActions`), and that 004's `Ticker` names the source of every desk event. OPEN: 004 has no ticker registry, so its game ticker shows the desk's kinds with generic lines ("commander reported answer", "commander recorded a decision", "Picard reported decision_request") and back to Draft gives two lines; registering desk templates needs a registry in 004 (decision needed). Done by T030 (2026-12-16): the desk verbs are in 004's `Ticker` table; a commander's choice still reads "recorded a decision" because 004's `TickerEvent` carries no choice.
 
 ## Phase 9: Panel (BLOCKED until the developer approves a desk mockup)
 
@@ -88,7 +88,7 @@ Do not start these tasks until the developer has approved the colony desk mockup
 
 - [ ] T028 Open the desk panel in the live window: a click on the colony center or a beacon opens `DeskPanel`, the list and selection follow clicks, the dialog's Confirm and Cancel go through `DeskPanelSession`; the hit-testing and state changes live in a tested class, and the edit in 004's `MapWindow` stays the smallest that calls it (failing test first; any new image goes to `Golden/candidates/` with its test skipped).
 - [x] T029 `marstown act` reaches the desk actions for the commander and agents: 003's `ActionService` asks a registered handler for rows owned by a later feature (smallest edit in 003, `Unit/ActionHandlerTests.cs`; Colony does not depend on Desk); `DeskActHandlers` maps the act input (`agent`, `question_id`, `request_id`, `reason`, `confirmed`) to `DeskActions`; the CLI registers the desk rows and handlers and lists them in its help; a refused or rejected action exits 1 (`Scenarios/CliActTests.cs`).
-- [ ] T030 Game ticker lines for the desk kinds: add the desk's verbs to 004's `Ticker` table directly (smallest edit in 004's project), test first; completes T023.
+- [x] T030 Game ticker lines for the desk kinds: add the desk's verbs to 004's `Ticker` table directly (smallest edit in 004's project), test first; completes T023.
 
 ## Dependencies
 
