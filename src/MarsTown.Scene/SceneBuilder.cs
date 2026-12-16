@@ -32,12 +32,20 @@ public static class SceneBuilder
     /// <summary>The scene with the given ticker lines in the strip at the bottom.</summary>
     public static Scene Build(ColonyView view, IReadOnlyList<TickerLine> ticker) => Build(view, ticker, null);
 
+    /// <summary>The scene at <paramref name="size"/>: the world as at the default size, the background, banner and ticker strip fitted to the edges (US11).</summary>
+    public static Scene Build(ColonyView view, IReadOnlyList<TickerLine> ticker, SceneSize size) =>
+        Build(view, ticker, null, Sprites.EmptySpriteSet.Instance, size);
+
     /// <summary>The scene with the ticker lines and, when given, feature 8's farm on its tiles (<see cref="Layout.FarmTile"/>).</summary>
     public static Scene Build(ColonyView view, IReadOnlyList<TickerLine> ticker, FarmLayer? farm) =>
         Build(view, ticker, farm, Sprites.EmptySpriteSet.Instance);
 
     /// <summary>The scene with the given sprites in place of the parts they cover (012 US5); a part without a sprite stays shapes.</summary>
-    public static Scene Build(ColonyView view, IReadOnlyList<TickerLine> ticker, FarmLayer? farm, Sprites.ISpriteSet sprites)
+    public static Scene Build(ColonyView view, IReadOnlyList<TickerLine> ticker, FarmLayer? farm, Sprites.ISpriteSet sprites) =>
+        Build(view, ticker, farm, sprites, SceneSize.Default);
+
+    /// <summary>The scene at <paramref name="size"/>, with the farm and sprites as given (US11).</summary>
+    public static Scene Build(ColonyView view, IReadOnlyList<TickerLine> ticker, FarmLayer? farm, Sprites.ISpriteSet sprites, SceneSize size)
     {
         ArgumentNullException.ThrowIfNull(sprites);
         ArgumentNullException.ThrowIfNull(view);
@@ -61,16 +69,17 @@ public static class SceneBuilder
         var field = farm is null ? null : FarmDrawing.Field(farm);
         List<Primitive> primitives =
         [
+            .. Background(size),
             .. Ground(field is null ? ordered : [.. ordered, field]),
             .. field?.Body.Items ?? [],
             .. ordered.SelectMany(o => o.Body.Items),
             .. ordered.SelectMany(o => o.Overlay.Items),
             .. field?.Overlay.Items ?? [],
-            .. Banner(banner),
-            .. TickerStrip(ticker),
+            .. Banner(banner, size.Width),
+            .. TickerStrip(ticker, size),
         ];
         List<MapObject> all = field is null ? ordered : [.. ordered, field];
-        return new Scene(Width, Height, [.. primitives], banner) { Labels = [.. all.SelectMany(o => o.Body.Labels.Concat(o.Overlay.Labels))] };
+        return new Scene(size.Width, size.Height, [.. primitives], banner) { Labels = [.. all.SelectMany(o => o.Body.Labels.Concat(o.Overlay.Labels))] };
     }
 
     /// <summary>
@@ -110,7 +119,7 @@ public static class SceneBuilder
     }
 
     /// <summary>A line of text across the top of the map for an empty or refused colony.</summary>
-    private static IEnumerable<Primitive> Banner(string? text)
+    private static IEnumerable<Primitive> Banner(string? text, int sceneWidth)
     {
         if (text is null)
         {
@@ -119,14 +128,14 @@ public static class SceneBuilder
 
         var s = new Shapes("banner", "banner");
         var (width, height) = BitmapFont.Measure(text, 2);
-        var left = (Width - width) / 2;
+        var left = (sceneWidth - width) / 2;
         s.Polygon("banner_box", Shapes.Rect(left - 10, 16, width + 20, height + 12), Fill.Solid, Palette.LabelBox, Palette.LabelBorder);
         s.Text("banner", text, new Point2(left, 22), 2, Palette.LabelText);
         return s.Items;
     }
 
     /// <summary>The newest ticker lines along the bottom, oldest first; the source is drawn as a word (FR-011, FR-016).</summary>
-    private static IEnumerable<Primitive> TickerStrip(IReadOnlyList<TickerLine> lines)
+    private static IEnumerable<Primitive> TickerStrip(IReadOnlyList<TickerLine> lines, SceneSize size)
     {
         if (lines.Count == 0)
         {
@@ -135,14 +144,15 @@ public static class SceneBuilder
 
         var s = new Shapes("ticker", "ticker");
         var shown = lines.TakeLast(TickerVisibleLines).ToList();
-        var top = Height - (TickerLineHeight * TickerVisibleLines) - 12;
-        s.Polygon("ticker_strip", Shapes.Rect(0, top, Width, Height - top), Fill.Solid, Palette.TickerStrip, Palette.LabelBorder);
+        var top = size.Height - TickerStripHeight;
+        s.Polygon("ticker_strip", Shapes.Rect(0, top, size.Width, size.Height - top), Fill.Solid, Palette.TickerStrip, Palette.LabelBorder);
         for (var i = 0; i < shown.Count; i++)
         {
             var y = top + 8 + (i * TickerLineHeight);
             var source = shown[i].Source.ToUpperInvariant();
             s.Text("ticker_source", source, new Point2(16, y), 1, shown[i].FromWatney || shown[i].Source == Ticker.Watney ? Palette.CoreLid : Palette.PercentText);
-            s.Text("ticker_text", shown[i].Text, new Point2(16 + BitmapFont.Measure(source, 1).Width + 12, y), 1, Palette.LabelText);
+            var x = 16 + BitmapFont.Measure(source, 1).Width + 12;
+            s.Text("ticker_text", Fit(shown[i].Text, size.Width - x - 4), new Point2(x, y), 1, Palette.LabelText);
         }
 
         return s.Items;
@@ -171,8 +181,17 @@ public static class SceneBuilder
             ground.Line("grid", P(minX, y), P(maxX, y), Palette.GroundGrid);
         }
 
-        var background = new Shapes("background", "background");
-        background.Polygon("background", [new(0, 0), new(Width, 0), new(Width, Height), new(0, Height)], Fill.Solid, Palette.Background, Palette.Background);
-        return [.. background.Items, .. ground.Items];
+        return ground.Items;
     }
+
+    private static IEnumerable<Primitive> Background(SceneSize size)
+    {
+        var background = new Shapes("background", "background");
+        background.Polygon("background", [new(0, 0), new(size.Width, 0), new(size.Width, size.Height), new(0, size.Height)], Fill.Solid, Palette.Background, Palette.Background);
+        return background.Items;
+    }
+
+    /// <summary>A ticker line cut to <paramref name="width"/> pixels, ending in "..." when it is longer; it never wraps (US11).</summary>
+    private static string Fit(string text, int width) =>
+        BitmapFont.Measure(text, 1).Width <= width ? text : Layout.Shorten(text, Math.Max(3, (width + 1) / BitmapFont.Advance)).Text;
 }

@@ -80,6 +80,13 @@ public sealed record Camera(int OffsetX, int OffsetY, double Scale)
         return scene.Primitives.OfType<PolygonPrimitive>().Any(p => p.Kind is not ("background" or "banner" or "ticker" or "tooltip" or "sheet") && Hover.Contains(p.Points, world));
     }
 
+    /// <summary>The window's map area changed from <paramref name="oldArea"/> to <paramref name="newArea"/>: the world point at its center stays at its center (US11 sc.3).</summary>
+    public Camera Resize(Bounds oldArea, Bounds newArea) => this with
+    {
+        OffsetX = OffsetX + ((newArea.Left + newArea.Right) / 2) - ((oldArea.Left + oldArea.Right) / 2),
+        OffsetY = OffsetY + ((newArea.Top + newArea.Bottom) / 2) - ((oldArea.Top + oldArea.Bottom) / 2),
+    };
+
     /// <summary>The view moved the least so that <see cref="MinVisible"/> px of <paramref name="board"/> stay inside <paramref name="area"/> on each axis (FR-018).</summary>
     public Camera Limit(Bounds board, Bounds area)
     {

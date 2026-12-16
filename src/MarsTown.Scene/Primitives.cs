@@ -84,6 +84,13 @@ public sealed record Scene(int Width, int Height, EquatableArray<Primitive> Prim
     public Bounds MapArea => new(0, 0, Width, Height - SceneBuilder.TickerStripHeight);
 }
 
+/// <summary>The size of a scene in pixels: the window's back buffer, or the image of a headless render (004 US11).</summary>
+public readonly record struct SceneSize(int Width, int Height)
+{
+    /// <summary>The default and golden-image size, 1280 by 720 (FR-027).</summary>
+    public static SceneSize Default => new(SceneBuilder.Width, SceneBuilder.Height);
+}
+
 /// <summary>A rectangle in whole pixels; <see cref="Right"/> and <see cref="Bottom"/> are the far edges.</summary>
 public readonly record struct Bounds(int Left, int Top, int Right, int Bottom)
 {
