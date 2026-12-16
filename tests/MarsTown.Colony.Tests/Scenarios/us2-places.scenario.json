@@ -26,7 +26,7 @@
         "name: wright",
         "---",
         "",
-        "Workplace: farm and architecture place"
+        "Workplace: farm"
       ],
       ".claude/agents/scrooge.md": [
         "---",
@@ -210,8 +210,7 @@
         "known": true,
         "house": "house:wright",
         "workplace_types": [
-          "farm",
-          "architecture-place"
+          "farm"
         ],
         "place": "farm",
         "last_report": {

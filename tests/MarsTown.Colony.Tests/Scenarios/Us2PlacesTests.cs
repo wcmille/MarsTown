@@ -11,7 +11,7 @@ public sealed class Us2PlacesTests
         ScenarioRunner.Run("us2-places", ScenarioRunner.DeriveParts("agents", "places", "objects", "warnings"));
 
     [Fact]
-    public void Wright_goes_to_the_architecture_place_when_his_report_names_it() =>
+    public void Wright_goes_to_the_farm_when_his_report_names_it() =>
         ScenarioRunner.Run("us2-wright", ScenarioRunner.DeriveParts("agents", "warnings"));
 
     [Fact]
@@ -21,7 +21,7 @@ public sealed class Us2PlacesTests
         scenario["script"]!.AsArray().Add(JsonNode.Parse(
             """{"step":"report","report":{"actor":"agent","agent":"Wright","kind":"progress","place_type":"research facility"}}"""));
         scenario["expected"] = JsonNode.Parse("""
-            {"agents":[{"name":"Wright","known":true,"house":"house:wright","workplace_types":["farm","architecture-place"],"place":"house:wright",
+            {"agents":[{"name":"Wright","known":true,"house":"house:wright","workplace_types":["farm"],"place":"house:wright",
               "last_report":{"kind":"progress","feature":null,"place_type":"research facility","recorded_at":"2026-12-16T10:00:00.000Z","live":true}}],
              "warnings":[{"code":"place-type-not-listed","subject":"Wright","message":"report names place type 'research-facility', which is not in the agent's Workplace: list; the agent stays at its house"}]}
             """);

@@ -19,7 +19,7 @@ public sealed class WorkplaceSceneTests
     [Fact]
     public void With_no_agent_listing_the_office_types_nothing_of_them_is_drawn()
     {
-        var scene = Build(Agent("Hodor", "construction-site"), Agent("Wright", "farm", "architecture-place"));
+        var scene = Build(Agent("Hodor", "construction-site"), Agent("Wright", "farm"));
 
         Assert.DoesNotContain(scene.Primitives, p => p.Kind == "workplace");
         Assert.DoesNotContain(scene.Primitives.OfType<TextPrimitive>(), t => t.Text.EndsWith(" OFFICE", StringComparison.Ordinal));
