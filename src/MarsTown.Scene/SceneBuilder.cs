@@ -6,10 +6,10 @@ public static partial class SceneBuilder
     public const int Width = 1280;
     public const int Height = 720;
     public const int FloorHeight = Layout.FloorHeight;
-    public const int PlaceholderFloors = 1;
-    public const int FloorCap = 30;
-    public const int MaxLabelChars = 24;
-    public const int ProgressBarWidth = 40;
+    public const int PlaceholderFloors = BuildingDrawing.PlaceholderFloors;
+    public const int FloorCap = BuildingDrawing.FloorCap;
+    public const int MaxLabelChars = BuildingDrawing.MaxLabelChars;
+    public const int ProgressBarWidth = BuildingDrawing.ProgressBarWidth;
     public const string EmptyColonyBanner = "The colony is empty.";
 
     private const int CorePlinthHeight = 8;
@@ -39,7 +39,7 @@ public static partial class SceneBuilder
         var agentsStale = Staleness.AgentsStale(view);
         var objects = new List<MapObject> { DataCore() };
         objects.AddRange(Houses(housed, agentsStale, Staleness.UnreadableHouses(view)));
-        objects.AddRange(Buildings(view, [.. places.Select(p => p.Building).OfType<int>(), .. PresenceOccupied(view, features)], sprites));
+        objects.AddRange(BuildingDrawing.Buildings(view, [.. places.Select(p => p.Building).OfType<int>(), .. PresenceOccupied(view, features)], sprites));
         objects.AddRange(AlienSites(view));
         objects.AddRange(places.Select(p => AgentFigure(view.Agents[p.AgentIndex], p.AgentIndex, p.Building, p.HouseIndex)));
         objects.AddRange(PresenceFigures(view, housed, features));
@@ -59,6 +59,16 @@ public static partial class SceneBuilder
         ];
         return new Scene(Width, Height, [.. primitives], banner);
     }
+
+    /// <summary>
+    /// Solid and outline floors (FR-003): one floor per task up to the cap; above it the solid part is
+    /// cap x done / total, rounded down, at least 1 once a task is done and at most 29 until all are (docs/mockups/README.md,
+    /// 012 US2). A feature without tasks has neither.
+    /// </summary>
+    public static (int Solid, int Outline) Floors(int done, int remaining) => BuildingDrawing.Floors(done, remaining);
+
+    /// <summary>A building's label without shortening, as the hover tooltip shows it.</summary>
+    public static string FullLabel(FeatureView feature) => BuildingDrawing.FullLabel(feature);
 
     private static MapObject DataCore()
     {

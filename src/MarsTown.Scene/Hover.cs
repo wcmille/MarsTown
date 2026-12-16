@@ -25,7 +25,7 @@ public static class Hover
         if (objectId.StartsWith(building, StringComparison.Ordinal))
         {
             var feature = view.Features.FirstOrDefault(f => f.Id == objectId[building.Length..]);
-            return feature is null ? null : SceneBuilder.FullLabel(feature);
+            return feature is null ? null : BuildingDrawing.FullLabel(feature);
         }
 
         return view.Agents.FirstOrDefault(a => a.House == objectId)?.Name;

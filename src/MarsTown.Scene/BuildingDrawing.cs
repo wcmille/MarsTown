@@ -3,14 +3,19 @@ using System.Globalization;
 namespace MarsTown.Scene;
 
 /// <summary>Feature buildings: floors, roof or cutaway, label, progress bar and stale mark.</summary>
-public static partial class SceneBuilder
+internal static class BuildingDrawing
 {
+    internal const int PlaceholderFloors = 1;
+    internal const int FloorCap = 30;
+    internal const int MaxLabelChars = 24;
+    internal const int ProgressBarWidth = 40;
+
     /// <summary>
     /// Solid and outline floors (FR-003): one floor per task up to the cap; above it the solid part is
     /// cap x done / total, rounded down, at least 1 once a task is done and at most 29 until all are (docs/mockups/README.md,
     /// 012 US2). A feature without tasks has neither.
     /// </summary>
-    public static (int Solid, int Outline) Floors(int done, int remaining)
+    internal static (int Solid, int Outline) Floors(int done, int remaining)
     {
         done = Math.Max(0, done);
         var total = done + Math.Max(0, remaining);
@@ -77,7 +82,7 @@ public static partial class SceneBuilder
             ? Math.Min(t, Math.Max(0, f.TasksDone) + Math.Max(0, f.TasksRemaining))
             : null;
 
-    private static IEnumerable<MapObject> Buildings(ColonyView view, HashSet<int> occupied, Sprites.ISpriteSet sprites)
+    internal static IEnumerable<MapObject> Buildings(ColonyView view, HashSet<int> occupied, Sprites.ISpriteSet sprites)
     {
         var features = view.Features;
         var names = features.Select(f => Layout.Shorten(BuildingName(f), MaxLabelChars).Text).ToList();
@@ -91,7 +96,7 @@ public static partial class SceneBuilder
     }
 
     /// <summary>A building's label without shortening, as the hover tooltip shows it.</summary>
-    public static string FullLabel(FeatureView feature)
+    internal static string FullLabel(FeatureView feature)
     {
         ArgumentNullException.ThrowIfNull(feature);
         return BuildingName(feature) + TaskCount(feature);
@@ -119,7 +124,7 @@ public static partial class SceneBuilder
         var o = new MapObject(id, "building", Layout.BuildingTile(index), Layout.BuildingSize);
         var (solid, tentative, outline) = BuildingFloors(feature);
         var floors = solid + tentative + outline;
-        var height = StageDrawing.IsFlat(feature) ? 0 : Math.Max(floors, PlaceholderFloors) * FloorHeight;
+        var height = StageDrawing.IsFlat(feature) ? 0 : Math.Max(floors, PlaceholderFloors) * Layout.FloorHeight;
         var stakes = StageDrawing.HasStakes(feature);
         if (stakes)
         {
@@ -177,8 +182,8 @@ public static partial class SceneBuilder
         var (solid, tentative, outline) = floors;
         var solidColors = new BoxColors(Palette.BuildingTop, Palette.BuildingLeft, Palette.BuildingRight, Palette.Edge);
         var holoColors = new BoxColors(Palette.Hologram, Palette.Hologram, Palette.Hologram, Palette.Hologram);
-        var solidHeight = solid * FloorHeight;
-        var total = (solid + tentative + outline) * FloorHeight;
+        var solidHeight = solid * Layout.FloorHeight;
+        var total = (solid + tentative + outline) * Layout.FloorHeight;
         if (solid > 0)
         {
             o.Body.Walls("floor_solid", o.Tile, Layout.BuildingSize, 0, solidHeight, solidColors, Fill.Solid);
@@ -191,17 +196,17 @@ public static partial class SceneBuilder
         if (tentative > 0)
         {
             // Reported by an agent, not yet merged: a dashed outline with no fill, never color alone (SC-006).
-            o.Body.Walls("floor_tentative", o.Tile, Layout.BuildingSize, solidHeight, tentative * FloorHeight, holoColors, Fill.Outline, dashed: true);
+            o.Body.Walls("floor_tentative", o.Tile, Layout.BuildingSize, solidHeight, tentative * Layout.FloorHeight, holoColors, Fill.Outline, dashed: true);
         }
 
         if (outline > 0)
         {
-            o.Body.Walls("floor_outline", o.Tile, Layout.BuildingSize, solidHeight + (tentative * FloorHeight), outline * FloorHeight, holoColors, Fill.Outline);
+            o.Body.Walls("floor_outline", o.Tile, Layout.BuildingSize, solidHeight + (tentative * Layout.FloorHeight), outline * Layout.FloorHeight, holoColors, Fill.Outline);
         }
 
         for (var floor = 1; floor < solid + tentative + outline; floor++)
         {
-            var at = Shapes.Diamond(o.Tile, Layout.BuildingSize, floor * FloorHeight);
+            var at = Shapes.Diamond(o.Tile, Layout.BuildingSize, floor * Layout.FloorHeight);
             var color = floor < solid ? Palette.FloorLineSolid : Palette.FloorLineOutline;
             var tentativeFloor = floor > solid && floor <= solid + tentative;
             o.Body.Line("floor_line", at[3], at[2], color, dashed: tentativeFloor, faint: true);
