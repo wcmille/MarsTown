@@ -81,6 +81,22 @@ public sealed class CliTests
     }
 
     [Fact]
+    public void An_io_error_while_generating_prints_one_line_on_standard_error_and_exits_2()
+    {
+        using var folder = Wiki();
+        folder.Write("html/wiki/index.html", "hand edit");
+
+        using (new FileStream(folder.FullPath("html/wiki/index.html"), FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            var (exit, output, error) = Run("generate", "--docs", folder.Root);
+
+            Assert.Equal((2, string.Empty), (exit, output));
+            Assert.StartsWith("docs-mirror: ", error);
+            Assert.Single(error.Split('\n', StringSplitOptions.RemoveEmptyEntries));
+        }
+    }
+
+    [Fact]
     public void Without_docs_the_folder_is_docs_under_the_current_directory()
     {
         using var folder = new FixtureFolder(new Dictionary<string, string> { ["docs/wiki/index.md"] = "# Wiki\n" });
