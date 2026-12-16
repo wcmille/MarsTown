@@ -1,0 +1,19 @@
+{
+  "model_version": 1,
+  "features": [
+    { "id": "001-blueprint", "number": 1, "name": "Blueprint", "status": "Draft", "status_synced": true, "stage": "blueprint",
+      "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
+    { "id": "002-planned", "number": 2, "name": "Planned", "status": "Planned", "status_synced": true, "stage": "blueprint",
+      "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
+    { "id": "003-plan", "number": 3, "name": "Plan", "status": "Planned", "status_synced": true, "stage": "hologram",
+      "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
+    { "id": "004-tasks", "number": 4, "name": "Tasks", "status": "Planned", "status_synced": true, "stage": "annotated-hologram",
+      "tasks_done": 0, "tasks_remaining": 8, "placeholder_height": false, "progress": 0 },
+    { "id": "005-in-progress", "number": 5, "name": "In progress", "status": "In progress", "status_synced": true, "stage": "solid",
+      "tasks_done": 5, "tasks_remaining": 5, "placeholder_height": false, "progress": 0.5 },
+    { "id": "006-done", "number": 6, "name": "Done", "status": "Planned", "status_synced": true, "stage": "solid",
+      "tasks_done": 10, "tasks_remaining": 0, "placeholder_height": false, "progress": 1 }
+  ],
+  "agents": [],
+  "warnings": []
+}
