@@ -19,7 +19,34 @@ public sealed class BeaconRegistryTests : IDisposable
         public IReadOnlyList<BeaconItem> List(DeskContext context) => items;
     }
 
+    /// <summary>A kind of a later feature that adds its own fields after the items (010's Carol list).</summary>
+    private sealed class KindWithFields(params BeaconItem[] items) : IBeaconKind
+    {
+        public string Name => "with-fields";
+
+        public string Label => "With fields";
+
+        public IReadOnlyList<BeaconItem> List(DeskContext context) => items;
+
+        public IReadOnlyList<KeyValuePair<string, JsonNode?>> Fields(DeskContext context) =>
+            [new("state", "awaiting_approval"), new("remove_count", 1), new("waiting_for", new JsonArray("Hodor"))];
+    }
+
     public void Dispose() => fixture.Dispose();
+
+    [Fact]
+    public void A_kind_may_add_its_own_fields_after_the_items_and_other_kinds_add_none()
+    {
+        var registry = new BeaconRegistry();
+        registry.Register(new KindWithFields(new BeaconItem("1", "one", "Carol", null, false, "first")));
+        registry.Register(new FakeKind("plain", "Plain", new BeaconItem("2", "two", "Hodor", null, false, "second")));
+
+        var beacons = Desk(registry)["beacons"]!.AsArray();
+
+        Assert.Equal(["kind", "label", "count", "items", "state", "remove_count", "waiting_for"], beacons[0]!.AsObject().Select(p => p.Key));
+        JsonAssert.Equal("""["Hodor"]""", beacons[0]!["waiting_for"]);
+        Assert.Equal(["kind", "label", "count", "items"], beacons[1]!.AsObject().Select(p => p.Key));
+    }
 
     private JsonNode Desk(BeaconRegistry registry) =>
         JsonNode.Parse(DeskView.Write(registry, DeskContext.Open(fixture.Folder, fixture.Store)))!["desk"]!;

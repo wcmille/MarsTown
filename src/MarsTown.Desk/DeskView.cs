@@ -40,7 +40,7 @@ public static class DeskView
             w.WriteStartArray("beacons");
             foreach (var (kind, items) in beacons)
             {
-                WriteBeacon(w, kind, items);
+                WriteBeacon(w, kind, items, kind.Fields(context));
             }
 
             w.WriteEndArray();
@@ -69,7 +69,7 @@ public static class DeskView
     private static List<BeaconItem> Ordered(IReadOnlyList<BeaconItem> items) =>
         [.. items.OrderBy(i => i.RaisedAt, StringComparer.Ordinal)];
 
-    private static void WriteBeacon(Utf8JsonWriter w, IBeaconKind kind, List<BeaconItem> items)
+    private static void WriteBeacon(Utf8JsonWriter w, IBeaconKind kind, List<BeaconItem> items, IReadOnlyList<KeyValuePair<string, JsonNode?>> fields)
     {
         w.WriteStartObject();
         w.WriteString("kind", kind.Name);
@@ -90,6 +90,19 @@ public static class DeskView
         }
 
         w.WriteEndArray();
+        foreach (var (name, value) in fields)
+        {
+            w.WritePropertyName(name);
+            if (value is null)
+            {
+                w.WriteNullValue();
+            }
+            else
+            {
+                value.WriteTo(w);
+            }
+        }
+
         w.WriteEndObject();
     }
 }
