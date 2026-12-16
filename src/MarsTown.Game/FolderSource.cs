@@ -1,6 +1,9 @@
 using System.Text.Json.Nodes;
 using MarsTown.Colony;
 using MarsTown.Colony.Sources;
+using MarsTown.Farm.Days;
+using MarsTown.Farm.Plots;
+using MarsTown.Farm.Report;
 using MarsTown.Presence;
 using MarsTown.Store;
 
@@ -15,11 +18,13 @@ public sealed class FolderSource
     private readonly string folder;
     private readonly ColonyStore? store;
     private readonly PresenceContributor? presence;
+    private readonly IClock clock;
 
     public FolderSource(string folder, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
         this.folder = folder;
+        this.clock = clock;
         try
         {
             store = new ColonyStore(RepositoryLocator.Locate(folder), clock);
@@ -41,11 +46,25 @@ public sealed class FolderSource
             var colony = store is null
                 ? ColonyOpener.Open(folder, store: null)
                 : ColonyOpener.Open(folder, new StoreReader(store), [presence!]);
-            return new ColonySnapshot(ColonyJson.Write(colony), HistoryJson());
+            return new ColonySnapshot(ColonyJson.Write(colony), HistoryJson()) { Farm = Farm() };
         }
         catch (NoSpecsException)
         {
             return new ColonySnapshot("", "");
+        }
+    }
+
+    /// <summary>Feature 8's farm from the folder's CodeMetrics report, stale after a failed Start new day; it only reads.</summary>
+    private Scene.FarmLayer Farm()
+    {
+        var events = store is null ? null : new StoreGameEvents(store);
+        try
+        {
+            return FarmLayers.From(FarmNow.Read(folder, new ReportReader(), events, clock, FarmNow.MapArea));
+        }
+        catch (StoreException)
+        {
+            return FarmLayers.From(FarmNow.Read(folder, new ReportReader(), null, clock, FarmNow.MapArea));
         }
     }
 

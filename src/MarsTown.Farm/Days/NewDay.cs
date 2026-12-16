@@ -38,13 +38,7 @@ public sealed class NewDay(string repoRoot, NewDayPorts ports, PlotRect farmArea
     /// The farm as it stands: the current report, stale when it is flagged or old or the last Start new day failed,
     /// empty when there is no report. Never throws for a missing report (FR-009).
     /// </summary>
-    public FarmView CurrentFarm()
-    {
-        var report = ports.Reader.Read(ReportFolder(repoRoot));
-        var today = DateOnly.FromDateTime(ports.Clock.UtcNow.UtcDateTime);
-        var lastDayFailed = ports.Events.LatestNewDay()?.Event == GameEvent.NewDayFailed;
-        return FarmDeriver.Derive(report, FarmDeriver.FarmStateOf(report, today, lastDayFailed), farmArea, exists);
-    }
+    public FarmView CurrentFarm() => FarmNow.Read(repoRoot, ports.Reader, ports.Events, ports.Clock, farmArea, exists);
 
     public async Task<NewDayOutcome> StartAsync(string actor, CancellationToken ct)
     {
