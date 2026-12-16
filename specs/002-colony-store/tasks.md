@@ -73,7 +73,7 @@ description: "Task list for Colony Store (feature 002)"
 ## Phase 10: Cross-cutting (each test red first)
 
 - [x] T029 [P] Write failing tests in `tests/MarsTown.Store.Tests/Constraints/AppendOnlyTests.cs`: UPDATE and DELETE abort, earlier events byte-for-byte unchanged after any scripted sequence, old events stay when a worktree is deleted (SC-005, FR-007, Edge Cases); run red, then add the BEFORE UPDATE and BEFORE DELETE triggers in `Schema/schema.sql`.
-- [ ] T030 [P] Write failing tests in `Constraints/ConcurrencyTests.cs`: several writers at once, none lost; run red, then adjust the busy timeout and WAL settings in `ColonyStore.cs`.
+- [x] T030 [P] Write failing tests in `Constraints/ConcurrencyTests.cs`: several writers at once, none lost; run red, then adjust the busy timeout and WAL settings in `ColonyStore.cs`.
 - [ ] T031 [P] Write a failing test in `Constraints/NoNetworkTests.cs` that the library and command reference no network, API-key or git write (commit, merge, push) calls (FR-006, FR-015, FR-016; no call to Claude or any AI), and a test that a missing or locked database gives a clear error with reads never corrupting data (Edge Cases); run red, then fix.
 - [ ] T032 Write failing tests that each actor value is stored with its event (FR-019) and that a Watney `narration` report is stored and queryable (spec DECIDED assumption); run red, then fix.
 

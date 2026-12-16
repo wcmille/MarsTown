@@ -35,9 +35,26 @@ internal static class ColonyDatabase
         return connection;
     }
 
-    /// <summary>Opens read-only; null when there is no database yet (plan A9: queries never create it).</summary>
-    public static SqliteConnection? OpenForRead(string path, TimeSpan busyTimeout) =>
-        File.Exists(path) ? Open(path, SqliteOpenMode.ReadOnly, busyTimeout) : null;
+    /// <summary>
+    /// Opens read-only; null when there is no database yet (plan A9: queries never create it), including a file
+    /// whose first writer has not committed the schema yet.
+    /// </summary>
+    public static SqliteConnection? OpenForRead(string path, TimeSpan busyTimeout)
+    {
+        if (!File.Exists(path))
+        {
+            return null;
+        }
+
+        var connection = Open(path, SqliteOpenMode.ReadOnly, busyTimeout);
+        if (UserVersion(connection) >= SchemaVersion)
+        {
+            return connection;
+        }
+
+        connection.Dispose();
+        return null;
+    }
 
     private static SqliteConnection Open(string path, SqliteOpenMode mode, TimeSpan busyTimeout)
     {
