@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using MarsTown.Colony.Sources;
 
 namespace MarsTown.Carol.Git;
@@ -51,6 +53,13 @@ public static class GitFacts
     /// <summary>True when the default branch contains <paramref name="head"/>.</summary>
     public static bool IsInDefault(string folder, string defaultBranch, string head) =>
         ReadOnlyGit.Run(folder, "merge-base", "--is-ancestor", head, defaultBranch).ExitCode == 0;
+
+    /// <summary>The fingerprint of research R4: SHA-256 hex of the sorted <c>kind|name|head</c> lines of the trash.</summary>
+    public static string Fingerprint(IEnumerable<TrashEntry> items)
+    {
+        var lines = items.Select(i => $"{i.Kind}|{i.Name}|{i.Head}").Order(StringComparer.Ordinal);
+        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', lines))));
+    }
 
     /// <summary>The path of a status line: what follows the one- or two-letter status.</summary>
     private static string PathOf(string statusLine)
