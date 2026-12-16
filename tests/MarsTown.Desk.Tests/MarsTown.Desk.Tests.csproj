@@ -20,6 +20,7 @@
     <ProjectReference Include="..\..\src\MarsTown.Desk\MarsTown.Desk.csproj" />
     <ProjectReference Include="..\..\src\MarsTown.Colony\MarsTown.Colony.csproj" />
     <ProjectReference Include="..\..\src\MarsTown.Store\MarsTown.Store.csproj" />
+    <ProjectReference Include="..\..\src\MarsTown.Presence\MarsTown.Presence.csproj" />
   </ItemGroup>
 
   <!-- Feature 002's harness, linked rather than referenced: a test project does not reference another (002 research R13). -->

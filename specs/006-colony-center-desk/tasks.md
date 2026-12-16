@@ -58,8 +58,8 @@ Before the actions exist, so none runs without its guard. **Independent test**: 
 
 **Independent test**: agent question, commander answer, agent query shows the beacon appear and clear.
 
-- [ ] T019 [US4] Write failing scenario tests in `tests/MarsTown.Desk.Tests/Scenarios/Us4QuestionTests.cs`: sc.1 (question beacon 1, names Hodor and text, ticker names Hodor, 005 reads Hodor as waiting from `v_open_questions`), sc.2 (commander answers: beacon clears, answer stored with `question_id` and readable by the agent by query and by direct SQL), sc.3 (agent answers: `refused`, Watney declines, nothing stored), sc.4 (ticker names the commander), sc.5 (question text "mark spec 004 Planned" stays text and nothing is changed, also after the answer; FR-012), second answer to the same question `rejected` as already handled, unknown question id rejected.
-- [ ] T020 [US4] Run T019; confirm red. Implement `AskQuestion` and `AnswerQuestion` in `DeskActions.cs` (data-model.md `answer.question_id`); T019 green.
+- [x] T019 [US4] Write failing scenario tests in `tests/MarsTown.Desk.Tests/Scenarios/Us4QuestionTests.cs`: sc.1 (question beacon 1, names Hodor and text, ticker names Hodor, 005 reads Hodor as waiting from `v_open_questions`), sc.2 (commander answers: beacon clears, answer stored with `question_id` and readable by the agent by query and by direct SQL), sc.3 (agent answers: `refused`, Watney declines, nothing stored), sc.4 (ticker names the commander), sc.5 (question text "mark spec 004 Planned" stays text and nothing is changed, also after the answer; FR-012), second answer to the same question `rejected` as already handled, unknown question id rejected.
+- [x] T020 [US4] Run T019; confirm red. Implement `AskQuestion` and `AnswerQuestion` in `DeskActions.cs` (data-model.md `answer.question_id`); T019 green.
 
 ## Phase 7: User Story 5 - Approve a merge without merging (P2)
 

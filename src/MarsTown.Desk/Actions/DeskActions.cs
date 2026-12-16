@@ -99,11 +99,74 @@ public sealed class DeskActions(string folder, ColonyStore store, PermissionTabl
         return new DeskResult(DeskResult.Done, null, actor.Name, $"{actor.Name} moved {id} back to Draft");
     }
 
-    public DeskResult AskQuestion(DeskActor actor, string text, string? feature = null) =>
-        Guard(DeskPermissions.AskQuestion, actor, feature, null) ?? throw Owed("T020");
+    /// <summary>
+    /// An agent (or the commander) asks the developer a question (FR-007): a <c>question</c> event without
+    /// <c>detail.request</c>; its event id is the question id. The text is stored as data and never acted on (FR-012).
+    /// </summary>
+    public DeskResult AskQuestion(DeskActor actor, string text, string? feature = null)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+        if (Guard(DeskPermissions.AskQuestion, actor, feature, null) is { } refused)
+        {
+            return refused;
+        }
 
-    public DeskResult AnswerQuestion(DeskActor actor, long questionId, string text) =>
-        Guard(DeskPermissions.AnswerQuestion, actor, null, Question(questionId)) ?? throw Owed("T020");
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return Rejected(actor, "a question needs text");
+        }
+
+        var report = new JsonObject
+        {
+            ["template_version"] = 2,
+            ["actor"] = actor.Kind.Name(),
+            ["agent"] = actor.Name,
+            ["kind"] = "question",
+        };
+        if (feature is not null)
+        {
+            report["feature"] = feature;
+        }
+
+        report["message"] = text;
+        var (id, rejected) = TryStore(report);
+        return id is null
+            ? Rejected(actor, $"the store refused the question: {rejected}")
+            : new DeskResult(DeskResult.Done, null, actor.Name, $"{actor.Name} asked the developer a question") { EventId = id };
+    }
+
+    /// <summary>
+    /// The commander answers an open question (FR-007): an <c>answer</c> event with <c>question_id</c>, the text in
+    /// <c>message</c>. The first answer wins; the store refuses a second one as already handled (research R3).
+    /// </summary>
+    public DeskResult AnswerQuestion(DeskActor actor, long questionId, string text)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+        if (Guard(DeskPermissions.AnswerQuestion, actor, null, Question(questionId)) is { } refused)
+        {
+            return refused;
+        }
+
+        var question = store.History(new HistoryFilter { Kind = "question" }).Rows
+            .FirstOrDefault(r => r["event_id"]!.GetValue<long>() == questionId && r["detail"]?["request"] is null);
+        if (question is null)
+        {
+            return Rejected(actor, $"{Question(questionId)} is unknown");
+        }
+
+        var (id, rejected) = TryStore(new JsonObject
+        {
+            ["template_version"] = 2,
+            ["actor"] = "commander",
+            ["agent"] = "Commander",
+            ["kind"] = "answer",
+            ["message"] = text,
+            ["detail"] = new JsonObject { ["question_id"] = questionId },
+        });
+        return id is null
+            ? Rejected(actor, Handled(rejected) ? $"{Question(questionId)} is already handled" : $"the store refused the answer: {rejected}")
+            : new DeskResult(DeskResult.Done, null, actor.Name, $"{actor.Name} answered {(string?)question["agent"]}'s question") { EventId = id };
+    }
 
     public DeskResult ApproveMerge(DeskActor actor, long requestId, string? reason, bool confirmed) =>
         Guard(DeskPermissions.ApproveMerge, actor, null, Request(requestId)) ?? throw Owed("T022");
@@ -167,6 +230,9 @@ public sealed class DeskActions(string folder, ColonyStore store, PermissionTabl
 
     private long Store(JsonObject report) =>
         TryStore(report) is (long id, _) ? id : throw new InvalidOperationException($"the store rejected the desk's {report["kind"]} report");
+
+    /// <summary>True when the store refused a report because its item was already decided (first recorded wins).</summary>
+    private static bool Handled(string? rejected) => rejected?.Contains("already handled", StringComparison.Ordinal) == true;
 
     private static DeskResult Rejected(DeskActor actor, string reason) => new(DeskResult.Rejected, reason, actor.Name, $"{actor.Name} could not act: {reason}");
 
