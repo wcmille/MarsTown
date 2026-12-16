@@ -46,7 +46,7 @@ If you were told to work directly on the orchestrator's branch, committing is en
 
 Each bug, its test, red then green evidence, commit; anything skipped and why; checks run and their results. If you ran as a subagent, put your questions in the report.
 
-Report to the colony as `docs/Agent_Project.md` says: `started`, `progress`, `done`, and for each hunt a `bug_found` and the `test_result` reports for its tests.
+Report to the colony as `docs/Agent_Project.md` says: `started`, `progress`, `done`, and for each hunt a `bug_found` and the `test_result` reports for its tests. Commit each fix, then report its `green` result with `commit` set to the output of `git rev-parse HEAD`; the game hides the alien's body when that commit is on main.
 
 ## Never
 
