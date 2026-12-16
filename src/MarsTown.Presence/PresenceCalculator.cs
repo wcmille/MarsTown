@@ -8,6 +8,13 @@ namespace MarsTown.Presence;
 /// </summary>
 public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents, IPlaceDirectory places, IClock clock)
 {
+    /// <summary>The warning for a reporting name with no definition file, followed by the name.</summary>
+    public const string AgentUnknown = "agent-unknown: ";
+
+    /// <summary>The names the game uses for itself and the developer: never agents, never warned about (002 template-v2.md 5).</summary>
+    public static readonly IReadOnlySet<string> ReservedNames =
+        new HashSet<string>(["Commander", "Watney", "StatusSync", "MarsTown"], StringComparer.OrdinalIgnoreCase);
+
     /// <summary>
     /// One row per agent per worktree where it is awake, ordered by agent then worktree path. An agent awake
     /// nowhere has one sleeping row at its house, with no worktree.
@@ -36,8 +43,19 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
             }
         }
 
-        return new PresenceSnapshot(now, Labeled(rows), []);
+        return new PresenceSnapshot(now, Labeled(rows), UnknownAgents(reports[null]));
     }
+
+    /// <summary>One warning per reporting name that has no definition file and is not reserved (US5.2).</summary>
+    private static List<string> UnknownAgents(IEnumerable<StoredReport> unplaced) =>
+    [
+        .. unplaced
+            .Select(r => r.Agent)
+            .Where(name => !ReservedNames.Contains(name))
+            .Distinct(StringComparer.Ordinal)
+            .Order(StringComparer.Ordinal)
+            .Select(name => AgentUnknown + name),
+    ];
 
     /// <summary>Who is on the feature or in the worktree <paramref name="value"/>, from live reports only (FR-008).</summary>
     /// <remarks>
@@ -66,6 +84,7 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
         return new PresenceAnswer(who.Answer ?? PresenceAnswer.Nobody, [.. rows]);
     }
 
+    /// <summary>The latest <c>started</c> since the last <c>done</c>, else the first report since then.</summary>
     private static DateTimeOffset? Since(IReadOnlyList<StoredReport> reports)
     {
         var lastDone = reports.Select((r, i) => r.Kind == StoredReport.Done ? i : -1).DefaultIfEmpty(-1).Max();
