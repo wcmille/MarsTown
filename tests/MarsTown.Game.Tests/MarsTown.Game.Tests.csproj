@@ -18,6 +18,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\MarsTown.Game\MarsTown.Game.csproj" />
+    <ProjectReference Include="..\..\src\MarsTown.Scene\MarsTown.Scene.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\MarsTown.Scene.Tests\Fixtures\**\*" LinkBase="Fixtures" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Golden\**\*.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

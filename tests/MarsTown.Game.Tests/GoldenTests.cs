@@ -1,0 +1,78 @@
+using MarsTown.Scene;
+
+namespace MarsTown.Game.Tests;
+
+/// <summary>
+/// Golden images (SC-001, FR-014). A golden test compares the render with an approved image in Golden/.
+/// Images the developer has not approved yet are in Golden/candidates/ and their golden tests are skipped
+/// until the image is approved and moved up into Golden/.
+/// </summary>
+public class GoldenTests
+{
+    private const string AwaitingApproval = "awaiting developer approval of the candidate image in Golden/candidates/";
+
+    [Fact(Skip = AwaitingApproval + "three-specs.png")]
+    public void Three_specs_match_the_approved_golden() => AssertGolden("three-specs");
+
+    [Fact]
+    public void Rendering_the_same_colony_twice_through_the_command_gives_identical_pngs()
+    {
+        var first = RenderThroughCommand("three-specs.json");
+        var second = RenderThroughCommand("three-specs.json");
+
+        Assert.Equal(first, second);
+    }
+
+    [Fact]
+    public void The_render_command_draws_the_scene_at_1280_by_720()
+    {
+        var image = PngTestReader.Decode(RenderThroughCommand("three-specs.json"));
+
+        Assert.Equal((SceneBuilder.Width, SceneBuilder.Height), (image.Width, image.Height));
+        Assert.Equal(Rgb(Palette.Background), image.Pixel(2, 2));
+        var lid = Layout.Project(0, 0);
+        Assert.Equal(Rgb(Palette.CoreLid), image.Pixel(lid.X - 12, lid.Y + 16 - 8 - 30));
+    }
+
+    [Fact]
+    public void The_render_command_reports_a_missing_colony_file_and_exits_2()
+    {
+        var output = Path.Combine(Path.GetTempPath(), $"marstown-{Guid.NewGuid():N}.png");
+        var error = new StringWriter();
+
+        var exit = Program.Run(["--render", "no-such-colony.json", output], error);
+
+        Assert.Equal(2, exit);
+        Assert.StartsWith("marstown-game: cannot read no-such-colony.json", error.ToString(), StringComparison.Ordinal);
+        Assert.False(File.Exists(output));
+    }
+
+    internal static byte[] RenderThroughCommand(string fixture)
+    {
+        var output = Path.Combine(Path.GetTempPath(), $"marstown-{Guid.NewGuid():N}.png");
+        try
+        {
+            var exit = Program.Run(["--render", Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture), output], TextWriter.Null);
+            Assert.Equal(0, exit);
+            return File.ReadAllBytes(output);
+        }
+        finally
+        {
+            File.Delete(output);
+        }
+    }
+
+    internal static void AssertGolden(string name)
+    {
+        var actual = RenderThroughCommand(name + ".json");
+        var golden = Path.Combine(AppContext.BaseDirectory, "Golden", name + ".png");
+        if (!File.Exists(golden) || !File.ReadAllBytes(golden).AsSpan().SequenceEqual(actual))
+        {
+            var actualPath = Path.Combine(AppContext.BaseDirectory, name + ".actual.png");
+            File.WriteAllBytes(actualPath, actual);
+            Assert.Fail($"{name}.png differs from its approved golden (or none is approved); the render is at {actualPath}");
+        }
+    }
+
+    private static (byte, byte, byte, byte) Rgb(Rgba c) => (c.R, c.G, c.B, 255);
+}
