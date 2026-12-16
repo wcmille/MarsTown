@@ -37,6 +37,14 @@ public static class AlienProjector
                 case "bug_found" when row.Agent == StoreEventReader.Floyd && row.TemplateVersion >= 2:
                     BugFound(row);
                     break;
+                case "test_result":
+                    TestResult(row);
+                    break;
+            }
+
+            if (floyd == FloydState.AtSite && !aliens.Any(a => a.BugId is not null && a.IsActive))
+            {
+                floyd = FloydState.Home;
             }
         }
 
@@ -67,6 +75,67 @@ public static class AlienProjector
             floyd = bugs.Count > 0 ? FloydState.AtSite : FloydState.Home;
         }
 
+        /// <summary>Each red result wounds its alien or makes one; each green kills a wounded alien (data-model.md transitions).</summary>
+        private void TestResult(EventRow row)
+        {
+            var results = row.Detail?["results"] as JsonArray ?? [];
+            var key = new WorktreeKey(row.WorktreePath, row.Branch);
+            for (var i = 0; i < results.Count; i++)
+            {
+                var result = results[i] as JsonObject;
+                if (Text(result, "test") is not { } test)
+                {
+                    continue;
+                }
+
+                switch (Text(result, "result"))
+                {
+                    case "red":
+                        Red(row, key, i, test, Text(result, "bug"));
+                        break;
+                    case "green" when Active(key, test) is { State: AlienState.Wounded } wounded:
+                        wounded.Enter(AlienState.Dead, row);
+                        break;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Wounds the active alien of the test, or the open alien of the named bug that has no test yet (A6); otherwise a
+        /// new wounded alien <c>&lt;event id&gt;-t&lt;index&gt;</c>, linked to the dead alien of the same test if any.
+        /// </summary>
+        private void Red(EventRow row, WorktreeKey key, int index, string test, string? bug)
+        {
+            if ((Active(key, test) ?? Adopt(key, bug, test)) is { } alien)
+            {
+                if (alien.State == AlienState.Open)
+                {
+                    alien.Enter(AlienState.Wounded, row);
+                }
+
+                return;
+            }
+
+            var dead = aliens.LastOrDefault(a => a.Worktree == key && a.Test == test && a.State == AlienState.Dead);
+            var created = new Builder(Id(row, "t" + index.ToString(CultureInfo.InvariantCulture)), key, AlienSource.FailingTest)
+            {
+                Test = test,
+                Previous = dead?.Id,
+            };
+            created.Enter(AlienState.Wounded, row);
+            aliens.Add(created);
+        }
+
+        private Builder? Active(WorktreeKey key, string test) =>
+            aliens.FirstOrDefault(a => a.Worktree == key && a.IsActive && string.Equals(a.Test, test, StringComparison.Ordinal));
+
+        private Builder? Adopt(WorktreeKey key, string? bug, string test)
+        {
+            var alien = bug is null ? null : aliens.FirstOrDefault(a => a.Worktree == key && a.State == AlienState.Open && a.Test is null && a.BugId == bug);
+            alien?.Test = test;
+            return alien;
+        }
+
         private static string Id(EventRow row, string suffix) => $"{row.Id.ToString(CultureInfo.InvariantCulture)}-{suffix}";
 
         private static string? Text(JsonObject? node, string name) =>
@@ -91,6 +160,8 @@ public static class AlienProjector
         public string? Previous { get; init; }
 
         public AlienState State { get; private set; }
+
+        public bool IsActive => State is AlienState.Open or AlienState.Wounded;
 
         public void Enter(AlienState state, EventRow row)
         {

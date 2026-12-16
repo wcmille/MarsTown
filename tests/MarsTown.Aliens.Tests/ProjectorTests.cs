@@ -148,6 +148,117 @@ public sealed class ProjectorTests
         Assert.Equal(FloydState.Home, colony.Floyd);
     }
 
+    // ---- US2: wounded at red, dead at green (T011) ----
+
+    [Fact]
+    public void Us2_sc1_a_red_result_for_the_aliens_test_wounds_it()
+    {
+        events.Add(Reports.BugFound(new Bug("B1", Test: "N.C.M")));
+        var red = events.Add(Reports.AgentResults(new Result("N.C.M", "red")));
+
+        var alien = Assert.Single(events.Project().Aliens);
+
+        Assert.Equal(AlienState.Wounded, alien.State);
+        Assert.Equal(new AlienEvent(AlienState.Wounded, red, TimeOf(red)), alien.History[^1]);
+    }
+
+    [Fact]
+    public void A6_a_red_result_naming_the_bug_gives_the_alien_its_test_and_wounds_it()
+    {
+        events.Add(Reports.BugFound(new Bug("B1"), new Bug("B2")));
+        events.Add(Reports.AgentResults(new Result("N.C.M", "red", "B2")));
+
+        var colony = events.Project();
+
+        Assert.Equal([(null, AlienState.Open), ("N.C.M", AlienState.Wounded)], colony.Aliens.Select(a => (a.Test, a.State)));
+    }
+
+    [Fact]
+    public void Us2_sc2_a_green_result_kills_a_wounded_alien_and_the_history_has_open_wounded_dead_in_order()
+    {
+        var report = events.Add(Reports.BugFound(new Bug("B1", Test: "N.C.M")));
+        var red = events.Add(Reports.AgentResults(new Result("N.C.M", "red")));
+        var green = events.Add(Reports.AgentResults(new Result("N.C.M", "green")));
+
+        var alien = Assert.Single(events.Project().Aliens);
+
+        Assert.Equal(AlienState.Dead, alien.State);
+        Assert.Equal(
+            [
+                new AlienEvent(AlienState.Open, report, TimeOf(report)),
+                new AlienEvent(AlienState.Wounded, red, TimeOf(red)),
+                new AlienEvent(AlienState.Dead, green, TimeOf(green)),
+            ],
+            alien.History);
+    }
+
+    [Fact]
+    public void A4_a_green_result_on_an_open_alien_changes_nothing()
+    {
+        events.Add(Reports.BugFound(new Bug("B1", Test: "N.C.M")));
+        events.Add(Reports.AgentResults(new Result("N.C.M", "green")));
+
+        var alien = Assert.Single(events.Project().Aliens);
+
+        Assert.Equal(AlienState.Open, alien.State);
+        Assert.Single(alien.History);
+    }
+
+    [Fact]
+    public void Us2_sc3_a_green_result_for_another_bugs_test_leaves_an_alien_with_no_test_open()
+    {
+        events.Add(Reports.BugFound(new Bug("B1"), new Bug("B2", Test: "N.C.Other")));
+        events.Add(Reports.AgentResults(new Result("N.C.Other", "red")));
+        events.Add(Reports.AgentResults(new Result("N.C.Other", "green")));
+
+        var colony = events.Project();
+
+        Assert.Equal([AlienState.Open, AlienState.Dead], colony.Aliens.Select(a => a.State));
+    }
+
+    [Fact]
+    public void A_repeated_red_keeps_the_alien_wounded_with_one_wounded_step()
+    {
+        events.Add(Reports.BugFound(new Bug("B1", Test: "N.C.M")));
+        events.Add(Reports.AgentResults(new Result("N.C.M", "red")));
+        events.Add(Reports.AgentResults(new Result("N.C.M", "red")));
+
+        var alien = Assert.Single(events.Project().Aliens);
+
+        Assert.Equal(AlienState.Wounded, alien.State);
+        Assert.Equal([AlienState.Open, AlienState.Wounded], alien.History.Select(h => h.State));
+    }
+
+    [Fact]
+    public void Us2_sc4_when_all_of_Floyds_aliens_are_dead_Floyd_goes_home()
+    {
+        events.Add(Reports.Started());
+        events.Add(Reports.BugFound(new Bug("B1", Test: "N.C.A"), new Bug("B2", Test: "N.C.B")));
+        events.Add(Reports.AgentResults(new Result("N.C.A", "red"), new Result("N.C.B", "red")));
+        events.Add(Reports.AgentResults(new Result("N.C.A", "green")));
+        Assert.Equal(FloydState.AtSite, events.Project().Floyd);
+
+        events.Add(Reports.AgentResults(new Result("N.C.B", "green")));
+
+        Assert.Equal(FloydState.Home, events.Project().Floyd);
+    }
+
+    [Fact]
+    public void Us2_sc5_a_dead_alien_whose_test_fails_again_gives_a_new_alien_linked_to_it_and_the_dead_one_stays()
+    {
+        var report = events.Add(Reports.BugFound(new Bug("B1", Test: "N.C.M")));
+        events.Add(Reports.AgentResults(new Result("N.C.M", "red")));
+        events.Add(Reports.AgentResults(new Result("N.C.M", "green")));
+        var again = events.Add(Reports.AgentResults(new Result("N.C.Other", "green"), new Result("N.C.M", "red")));
+
+        var colony = events.Project();
+
+        Assert.Equal(
+            [($"{report}-0", AlienState.Dead, (string?)null), ($"{again}-t1", AlienState.Wounded, $"{report}-0")],
+            colony.Aliens.Select(a => (a.Id, a.State, a.Previous)));
+        Assert.Equal("N.C.M", colony.Aliens[1].Test);
+    }
+
     [Fact]
     public void A_later_report_adds_its_aliens_after_the_earlier_ones()
     {
