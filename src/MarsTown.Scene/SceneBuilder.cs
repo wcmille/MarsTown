@@ -23,6 +23,9 @@ public static class SceneBuilder
     private const int TickerVisibleLines = 4;
     private const int TickerLineHeight = 14;
 
+    /// <summary>The height of the ticker strip at the bottom; the map area is the scene above it.</summary>
+    public const int TickerStripHeight = (TickerLineHeight * TickerVisibleLines) + 12;
+
     /// <summary>The scene with the ticker lines the view gives (warnings, empty colony) and no events.</summary>
     public static Scene Build(ColonyView view) => Build(view, Ticker.Compose(view ?? throw new ArgumentNullException(nameof(view)), []));
 

@@ -17,6 +17,9 @@ public sealed record Camera(int OffsetX, int OffsetY, double Scale)
     public const double MinScale = 0.5;
     public const double MaxScale = 2.0;
 
+    /// <summary>Pixels of the board that always stay inside the map area on each axis (FR-018, D4).</summary>
+    public const int MinVisible = 96;
+
     private const int CenterX = SceneBuilder.Width / 2;
     private const int CenterY = SceneBuilder.Height / 2;
 
@@ -39,6 +42,27 @@ public sealed record Camera(int OffsetX, int OffsetY, double Scale)
     /// <summary>A middle-button drag from <paramref name="start"/> to <paramref name="current"/>: the map follows the mouse (FR-017).</summary>
     public Camera Drag(Point2 start, Point2 current) =>
         this with { OffsetX = OffsetX + current.X - start.X, OffsetY = OffsetY + current.Y - start.Y };
+
+    /// <summary>The view moved the least so that <see cref="MinVisible"/> px of <paramref name="board"/> stay inside <paramref name="area"/> on each axis (FR-018).</summary>
+    public Camera Limit(Bounds board, Bounds area)
+    {
+        var topLeft = ToScreen(new Point2(board.Left, board.Top));
+        var bottomRight = ToScreen(new Point2(board.Right, board.Bottom));
+        return this with
+        {
+            OffsetX = OffsetX + Shift(topLeft.X, bottomRight.X, area.Left, area.Right),
+            OffsetY = OffsetY + Shift(topLeft.Y, bottomRight.Y, area.Top, area.Bottom),
+        };
+    }
+
+    /// <summary>The least move that keeps <see cref="MinVisible"/> px (or the whole board, if smaller) of [low, high] inside [areaLow, areaHigh].</summary>
+    private static int Shift(int low, int high, int areaLow, int areaHigh)
+    {
+        var need = Math.Min(MinVisible, Math.Min(high - low, areaHigh - areaLow));
+        return high < areaLow + need ? areaLow + need - high
+            : low > areaHigh - need ? areaHigh - need - low
+            : 0;
+    }
 
     public Point2 ToScreen(Point2 world) => new(
         (int)Math.Round(((world.X - CenterX) * Scale) + CenterX, MidpointRounding.AwayFromZero) + OffsetX,

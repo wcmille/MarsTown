@@ -58,4 +58,28 @@ public sealed record SpritePrimitive(
     string Path) : Primitive(ObjectId, Kind, Part);
 
 /// <summary>What is drawn for one colony state: primitives in painter's order, back to front.</summary>
-public sealed record Scene(int Width, int Height, EquatableArray<Primitive> Primitives, string? Banner);
+public sealed record Scene(int Width, int Height, EquatableArray<Primitive> Primitives, string? Banner)
+{
+    /// <summary>The bounding box of the ground (the board), in map pixels; null for a scene with no ground (FR-018).</summary>
+    public Bounds? BoardBounds
+    {
+        get
+        {
+            var points = Primitives.OfType<PolygonPrimitive>().Where(p => p.Kind == "ground").SelectMany(p => p.Points).ToList();
+            return points.Count == 0 ? null : new Bounds(points.Min(p => p.X), points.Min(p => p.Y), points.Max(p => p.X), points.Max(p => p.Y));
+        }
+    }
+
+    /// <summary>The part of the window the map is seen in: the scene above the ticker strip.</summary>
+    public Bounds MapArea => new(0, 0, Width, Height - SceneBuilder.TickerStripHeight);
+}
+
+/// <summary>A rectangle in whole pixels; <see cref="Right"/> and <see cref="Bottom"/> are the far edges.</summary>
+public readonly record struct Bounds(int Left, int Top, int Right, int Bottom)
+{
+    public int Width => Right - Left;
+
+    public int Height => Bottom - Top;
+
+    public bool Contains(Point2 p) => p.X >= Left && p.X < Right && p.Y >= Top && p.Y < Bottom;
+}
