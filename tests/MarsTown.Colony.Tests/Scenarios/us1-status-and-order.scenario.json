@@ -9,8 +9,8 @@
   "expected": {
     "model_version": 1,
     "features": [
-      { "id": "001-a", "number": 1, "name": "A", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
-      { "id": "002-b", "number": 2, "name": "B", "status": "Planned", "status_text": "Planned (2026-12-16)", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 }
+      { "id": "001-a", "number": 1, "name": "A", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0, "tasks_tentative_done": null },
+      { "id": "002-b", "number": 2, "name": "B", "status": "Planned", "status_text": "Planned (2026-12-16)", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0, "tasks_tentative_done": null }
     ],
     "agents": [],
     "places": [

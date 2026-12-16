@@ -55,14 +55,15 @@ public sealed record StoreSnapshot(
     IReadOnlyList<SpecStatusCopy> SpecStatuses,
     IReadOnlyList<StoreEvent> Messages,
     IReadOnlyCollection<string> LiveWorktrees,
-    IReadOnlyList<SubjectState> SubjectStates)
+    IReadOnlyList<SubjectState> SubjectStates,
+    IReadOnlyList<StoreEvent> LiveProgress)
 {
-    public static StoreSnapshot Empty(StoreState state) => new(state, [], [], [], [], []);
+    public static StoreSnapshot Empty(StoreState state) => new(state, [], [], [], [], [], []);
 
     /// <summary>Reads the store once; anything but an available store gives an empty snapshot.</summary>
     public static StoreSnapshot Read(IStoreReader? store) => store?.State switch
     {
-        StoreState.Available => new(StoreState.Available, store.LatestPerAgent(), store.SpecStatuses(), store.WatneyMessages(), store.LiveWorktrees(), store.SubjectStates()),
+        StoreState.Available => new(StoreState.Available, store.LatestPerAgent(), store.SpecStatuses(), store.WatneyMessages(), store.LiveWorktrees(), store.SubjectStates(), store.LiveProgress()),
         { } state => Empty(state),
         null => Empty(StoreState.Missing),
     };

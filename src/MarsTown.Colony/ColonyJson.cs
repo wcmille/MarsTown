@@ -119,6 +119,7 @@ public static class ColonyJson
         w.WriteNumber("tasks_remaining", f.TasksRemaining);
         w.WriteBoolean("placeholder_height", f.PlaceholderHeight);
         w.WriteNumber("progress", Math.Round(f.Progress, 4, MidpointRounding.AwayFromZero));
+        WriteNullable(w, "tasks_tentative_done", f.TasksTentativeDone);
     }
 
     private static void WriteAgent(Utf8JsonWriter w, AgentInfo a)

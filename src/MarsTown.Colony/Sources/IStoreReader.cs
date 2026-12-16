@@ -59,6 +59,9 @@ public interface IStoreReader
     /// <summary>Full paths of the worktrees that hold a live agent report (002's <c>v_in_worktree</c>, live only).</summary>
     IReadOnlyCollection<string> LiveWorktrees();
 
+    /// <summary>For each agent and feature, its latest report when that is a live <c>progress</c> report (T055).</summary>
+    IReadOnlyList<StoreEvent> LiveProgress();
+
     /// <summary>The latest state of each house and of the facility.</summary>
     IReadOnlyList<SubjectState> SubjectStates();
 }

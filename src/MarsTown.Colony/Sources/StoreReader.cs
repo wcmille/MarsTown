@@ -75,6 +75,25 @@ public sealed class StoreReader(ColonyStore store) : IStoreReader
         .. store.InWorktree(null).Rows.Select(r => Text(r, "worktree_path")).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase),
     ];
 
+    /// <summary>
+    /// The live <c>progress</c> reports: the store's on-feature answer (latest presence report per agent and feature,
+    /// not <c>done</c>, younger than the expiry) joined with the history for the report's detail.
+    /// </summary>
+    public IReadOnlyList<StoreEvent> LiveProgress()
+    {
+        var live = store.OnFeature(null).Rows
+            .Select(r => (Agent: Text(r, "agent"), Feature: Text(r, "feature"), At: Text(r, "last_report_at")))
+            .Where(r => r.Feature is not null)
+            .ToList();
+        return
+        [
+            .. live.Select(l => l.Feature!).Distinct(StringComparer.Ordinal)
+                .SelectMany(feature => store.History(new HistoryFilter { Feature = feature }).Rows)
+                .Where(r => Text(r, "kind") == "progress" && live.Contains((Text(r, "agent"), Text(r, "feature"), Text(r, "recorded_at"))))
+                .Select(r => EventOf(r, live: true)),
+        ];
+    }
+
     /// <summary>The latest state per subject and agent: 002's <c>v_subject_state</c> (template v2 shape 5, research R18).</summary>
     public IReadOnlyList<SubjectState> SubjectStates() =>
     [

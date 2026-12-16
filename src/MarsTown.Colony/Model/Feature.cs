@@ -1,6 +1,9 @@
 namespace MarsTown.Colony.Model;
 
-/// <summary>A feature and its building (data-model.md <c>Feature</c>).</summary>
+/// <summary>
+/// A feature and its building (data-model.md <c>Feature</c>). <see cref="TasksTentativeDone"/> is a live progress
+/// report's count ahead of the merged <c>tasks.md</c> (T055); the markdown counts stay definitive.
+/// </summary>
 public sealed record Feature(
     string Id,
     int? Number,
@@ -12,7 +15,8 @@ public sealed record Feature(
     int TasksDone,
     int TasksRemaining,
     bool PlaceholderHeight,
-    double Progress);
+    double Progress,
+    int? TasksTentativeDone = null);
 
 /// <summary>The two statuses a feature can have (research R2).</summary>
 public static class FeatureStatus

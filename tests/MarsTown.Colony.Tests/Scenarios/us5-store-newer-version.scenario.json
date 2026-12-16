@@ -9,7 +9,7 @@
   "expected": {
     "model_version": 1,
     "features": [
-      { "id": "001-alpha", "number": 1, "name": "Alpha", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 }
+      { "id": "001-alpha", "number": 1, "name": "Alpha", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0, "tasks_tentative_done": null }
     ],
     "agents": [],
     "places": [

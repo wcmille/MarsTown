@@ -77,7 +77,11 @@ public static class ColonyDeriver
         foreach (var spec in specs)
         {
             var feature = DeriveFeature(spec, colony.Warnings);
-            feature = feature with { StatusSynced = StatusSynced(feature, store, colony.Warnings) };
+            feature = feature with
+            {
+                StatusSynced = StatusSynced(feature, store, colony.Warnings),
+                TasksTentativeDone = TentativeDone(feature, store.LiveProgress),
+            };
             colony.Features.Add(feature);
             var site = $"{PlaceTypes.ConstructionSite}:{feature.Id}";
             colony.AddPlace(site, PlaceTypes.ConstructionSite);
@@ -116,6 +120,30 @@ public static class ColonyDeriver
             : $"the store's copy is {copy.Status}; the spec file says {feature.Status}"));
         return false;
     }
+
+    /// <summary>
+    /// The latest live progress report's <c>detail.tasks_done</c> for the feature (T055), capped at its total, when it
+    /// is ahead of the merged markdown; otherwise null. A value that is not a whole number of 0 or more is ignored.
+    /// </summary>
+    private static int? TentativeDone(Feature feature, IReadOnlyList<StoreEvent> liveProgress)
+    {
+        var total = feature.TasksDone + feature.TasksRemaining;
+        if (total == 0)
+        {
+            return null;
+        }
+
+        var reported = liveProgress
+            .Where(e => e.Feature is not null && (e.Feature == feature.Id || SpecReader.Names(feature.Id, e.Feature)))
+            .OrderBy(e => e.RecordedAt, StringComparer.Ordinal)
+            .Select(e => WholeNumber(e.Detail?["tasks_done"]))
+            .LastOrDefault(n => n is not null);
+        return reported is { } count && count > feature.TasksDone ? Math.Min(count, total) : null;
+    }
+
+    private static int? WholeNumber(System.Text.Json.Nodes.JsonNode? node) =>
+        node is System.Text.Json.Nodes.JsonValue value && value.GetValueKind() == System.Text.Json.JsonValueKind.Number
+            && value.TryGetValue<int>(out var number) && number >= 0 ? number : null;
 
     /// <summary>A flag stays while the latest copy is a flagged change by the status sync; a commander's change clears it.</summary>
     private static void AddReviewFlags(Builder colony, StoreSnapshot store) =>

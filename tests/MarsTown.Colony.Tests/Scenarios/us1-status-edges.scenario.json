@@ -14,13 +14,13 @@
   "expected": {
     "model_version": 1,
     "features": [
-      { "id": "001-nostatus", "number": 1, "name": "No Status", "status": "Draft", "status_text": null, "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
-      { "id": "002-inprog", "number": 2, "name": "In Progress", "status": "Planned", "status_text": "In progress (2026-12-16)", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
-      { "id": "003-x", "number": 3, "name": "X", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
-      { "id": "003-y", "number": 3, "name": "Y", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
-      { "id": "004-odd", "number": 4, "name": "Odd", "status": "Draft", "status_text": "Shelved", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
-      { "id": "005-nospec", "number": 5, "name": "nospec", "status": "Draft", "status_text": null, "status_synced": null, "stage": "hologram", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
-      { "id": "notes", "number": null, "name": "Notes", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 }
+      { "id": "001-nostatus", "number": 1, "name": "No Status", "status": "Draft", "status_text": null, "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0, "tasks_tentative_done": null },
+      { "id": "002-inprog", "number": 2, "name": "In Progress", "status": "Planned", "status_text": "In progress (2026-12-16)", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0, "tasks_tentative_done": null },
+      { "id": "003-x", "number": 3, "name": "X", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0, "tasks_tentative_done": null },
+      { "id": "003-y", "number": 3, "name": "Y", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0, "tasks_tentative_done": null },
+      { "id": "004-odd", "number": 4, "name": "Odd", "status": "Draft", "status_text": "Shelved", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0, "tasks_tentative_done": null },
+      { "id": "005-nospec", "number": 5, "name": "nospec", "status": "Draft", "status_text": null, "status_synced": null, "stage": "hologram", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0, "tasks_tentative_done": null },
+      { "id": "notes", "number": null, "name": "Notes", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0, "tasks_tentative_done": null }
     ],
     "agents": [],
     "places": [

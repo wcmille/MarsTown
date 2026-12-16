@@ -75,6 +75,16 @@ public sealed class FakeStore(IClock clock) : IStoreReader, IStoreWriter
         .. LatestPerAgent().Where(e => e.Live).Select(e => e.WorktreePath).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase),
     ];
 
+    public IReadOnlyList<StoreEvent> LiveProgress() =>
+    [
+        .. reports
+            .Where(r => Text(r.Report, "feature") is not null)
+            .GroupBy(r => (Agent: Text(r.Report, "agent")?.ToLowerInvariant(), Feature: Text(r.Report, "feature")))
+            .Select(g => g.Last())
+            .Where(r => Text(r.Report, "kind") == "progress" && IsLive(r.Report, r.At))
+            .Select(r => EventOf(r.Report, r.At, true)),
+    ];
+
     public IReadOnlyList<SubjectState> SubjectStates() =>
     [
         .. reports
