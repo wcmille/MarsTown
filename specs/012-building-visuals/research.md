@@ -14,7 +14,7 @@ Read-only check of `src/MarsTown.Scene` (`SceneBuilder.Buildings.cs`, `SceneBuil
 | FR-004 faint line per floor | BUILT (boundary lines) | `Us2ProgressTests.Sc1_each_floor_but_the_top_has_a_faint_line_on_both_walls`: 9 per wall for 10 floors |
 | FR-005 progress from the model | BUILT | `ProgressBar`; `The_bar_draws_the_progress_from_the_model_even_when_it_disagrees_with_the_counts` |
 | FR-006, FR-007 stakes, status | NOT BUILT | `Status` unused |
-| FR-008 cutaway | PARTLY | `Roof(...)` draws `cutaway` for every building with an agent, even at the placeholder; `Us3CutawayTests` sc.1, sc.2; 005 `PresenceOccupied`; no stage rule, placeholder art only |
+| FR-008 cutaway | PARTLY (amended 2026-12-16, R14: the placeholder is a bug; back walls NOT BUILT) | `Roof(...)` draws `cutaway` for every building with an agent, even at the placeholder; `Us3CutawayTests` sc.1, sc.2; 005 `PresenceOccupied`; no stage rule, placeholder art only |
 | FR-009 label | BUILT | `Us1ColonyTests` sc.1, repeated labels, shortened labels |
 | FR-010 sprites | NOT BUILT | no sprite code; `PolishTests` forbids asset files in the projects |
 | FR-011 render to image | BUILT | `GoldenTests` (twice-identical PNG, `--render`), `PrimitiveRenderer` |
@@ -79,7 +79,7 @@ Covered by `stages.png` and `Stages.dc.html`:
 Covered by `agents.png`: an agent working inside a partly built building whose top is open (outline), with the label, the bar and the stakes; this is the placeholder cutaway's look on an unfinished building.
 
 NOT covered, needs a new approved mockup before it is built:
-- the real roof cutaway of a finished or solid building (how the roof opens, what shows inside);
+- the real roof cutaway of a finished or solid building (how the roof opens, what shows inside) (2026-12-16: decided without waiting, R14; a board `Cutaway.dc.html` is made optimistically, T063);
 - a hologram or blueprint with an agent standing in or on it (the scene may show the figure, but the mockup has none);
 - the sprite art itself (the pipeline needs none; real sprites need their own approval);
 - the stage pictures with sprites (the `sprites` golden uses a generated test PNG, not art).
@@ -105,11 +105,11 @@ The 004 mockup gate used `[MOCKUP]` on tasks; here a task marked **[MOCKUP NEW]*
 - Stakes iff the status clears the spec and the feature is not finished. A Planned spec with no plan has stakes and the blueprint grid. Status is read as given (FR-007): case-insensitive compare, no validation, `status_synced` ignored.
 - QUESTION: In progress. Recommendation: cleared. See spec.
 
-## R7 Cutaway (decided, with one QUESTION)
+## R7 Cutaway (decided; the placeholder part SUPERSEDED 2026-12-16 by R14)
 
 - 004's `Roof()` draws the dashed orange `cutaway` outline in place of the roof for any building with an agent. Change: only when the building has a roof, meaning it has tasks (annotated hologram or solid). For a blueprint or hologram the agent is drawn and no `cutaway` part exists; the hologram keeps its outline top.
 - This also fixes the wording tension P4 of the first plan: SC-005 says cutaway iff an agent is inside on a building that has a roof (spec updated).
-- QUESTION: the real drawing needs a mockup (R3). Recommendation: keep the placeholder until then.
+- QUESTION (SUPERSEDED 2026-12-16 by R14): the real drawing needs a mockup (R3). Recommendation was to keep the placeholder until then; the developer called it a bug, so it is replaced now.
 
 ## R8 Sprite pipeline (decided; granularity moved from the first plan)
 
@@ -149,3 +149,17 @@ Some 004 fixtures say `stage: solid` with 0 tasks done. Because the floors follo
 - **Tests to change**: `Us1TagsTests.cs` (T007) asserted the tags; it becomes the test that no tag is ever drawn. Any pin that counted primitives of a tasks-none-done building is re-taken.
 - **Images that change**: see plan.md "Task tag removal": `progress`, `cutaway`, `hover-overlap`, `stages`, `sprites`; candidates only.
 - **Alternatives rejected**: keep one tag per task (a different feature, not a removal); replace the tags by a mark (not asked).
+
+## R14 Cutaway: back walls, not front walls (decided, 2026-12-16; US4 sc.3 to sc.7, FR-021, FR-022)
+
+- **Need**: the developer: "I think there is a bug where the cutaway cuts away the back walls, not the front walls." Confirmed in the code. `BuildingDrawing.Roof` draws only the dashed `cutaway` diamond in place of the `roof`, after `DrawFloors` has drawn `o.Body.Walls(...)`, which draws the two walls on the +tx and +ty side (`low[3]-low[2]` and `low[2]-low[1]`: the left-front and right-front faces, nearest the viewer). The agent stands at the lot's center behind them. The two far walls (`low[3]-low[0]`, `low[0]-low[1]`) are never drawn. `AgentDrawing.House` (open) keeps `Walls("wall")` and the door, with a `house_floor` raised to the eaves; `WorkplaceDrawing.Office` (occupied) keeps `BoxWalls` or `HexagonWalls`. `ColonyCenterDrawing` draws the plaza, two `back_wall` polygons (18 px, `[floor[3], floor[0], ...]` and `[floor[0], floor[1], ...]`, the far faces), the desk and the dashed line when occupied, and never a front wall: it conforms and stays.
+- **Rule**: an occupied roofed body draws the back walls (inner faces, 70 percent shade), the interior floor, the faint floor lines on the back walls and the dashed amber line on top; no front wall, no roof. Same for houses (floor at ground level, no door), the box office (two back walls) and the hexagon office (three far faces, polygon points 3 to 5).
+- **Parts**: `back_wall` (one name for every type, as the colony center already uses), `cutaway_floor` (building), `house_floor` (now at ground level) and `office_floor` (new, office); `cutaway` keeps its name and shape (so SC-005 and `Us3CutawayTests` stay true); the front-wall parts `floor_solid`, `floor_tentative`, `floor_outline`, `wall`, `office_wall`, `roof` and `office_roof` are not drawn while open.
+- **Floors**: the back walls carry the floor kinds (solid filled, tentative dashed, outline outline-only, the 30-floor scaling) and the floor lines, so the height and progress remain readable with an agent inside. The top face between solid and outline floors is not drawn (it is not visible from inside).
+- **Windows and flag**: the lit windows move to the back walls; the roof flag moves to the back top corner (the roof it stood on is open). Stakes are on the lot corners, outside the body, and are unaffected.
+- **Draw order of the figure**: unchanged. The figure and its shadow are separate objects after the building (004), the lot's center is on the floor, and no front wall exists to cover it; so no two-layer draw (back part, figure, front part) is needed. A low front curb would need it, which is one reason to cut the front walls completely.
+- **Lot, hover, label, bar**: the lot polygon is still first; label, bar, stale mark, finding and beacon tags are placed from the building's height (unchanged); hover and click still hit the lot, the floor and the back walls. The open air where the front walls stood no longer names the building. **Not asked**: whether it should still count; recommendation: no (it is empty air, and the lot already makes a generous target), changeable by drawing an invisible hit polygon.
+- **Stages**: blueprint and hologram have no roof and no cutaway (US4 sc.1, sc.7, unchanged); the annotated hologram and solid stages, finished or not, cut away.
+- **Sprites**: no new `SpriteKey`; `Cutaway` replaces the dashed line; back walls are shapes.
+- **Images that change**: see plan.md "Cutaway: back walls": eleven names.
+- **Alternatives rejected**: lowering the front walls to a 4 px curb (hides the agent's feet, needs the figure drawn between two layers, a second choice the developer did not ask for; offered as a question in T080); drawing the back walls in the same color as the outside (reads as a wall seen from outside; the shade says inside); a second drawing path for houses and offices (FR-016).

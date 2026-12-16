@@ -29,6 +29,18 @@ Existing parts (`floor_solid`, `floor_tentative`, `floor_outline`, `floor_line`,
 
 Rule: every body part (`floor_*`, `floor_line`, `roof`, `cutaway`, `blueprint`, `blueprint_grid`, `floor_hologram`, `roof_flag*`, `window`, sprites) stands on the body diamond, the lot moved in by `Layout.BuildingInset` (1/4 tile, 1.5 by 1.5 tiles); `stake` and `stake_flag` stand on the lot corners. Heights, part names (other than the new `lot`) and the object's tile and size are unchanged. `ISpriteSet` has no key for the lot.
 
+## Cutaway: back walls (2026-12-16, FR-021, FR-022)
+
+| Part | Primitive | Drawn when |
+|---|---|---|
+| `back_wall` | polygons on the two back ground edges (three far faces for the hexagon office), ground to the building's height; fill and dash by floor kind; one name for every roofed type (the colony center already uses it) | a body with a roof and an agent inside |
+| `cutaway_floor` | polygon, the body diamond at ground level | feature building with the cutaway |
+| `office_floor` | polygon, the office footprint at ground level | occupied office |
+| `house_floor` | now at ground level (was at the eaves) | house with a sleeper |
+| `cutaway` | unchanged: the roof diamond, dashed amber, outline, after the back walls | as before |
+
+While the roof is open the parts `floor_solid`, `floor_tentative`, `floor_outline`, `roof` (building), `wall`, `door`, `roof` (house) and `office_wall`, `office_roof` (office) are NOT drawn; `floor_line`, `window` and `roof_flag_pole` stand on the back walls and the back top corner. The `lot`, `label`, `progress_*`, `stale_*` and the stakes are unchanged. No new `SpriteKey`.
+
 ## Rules (pure, deterministic)
 
 - `Floors(done, remaining)`: unchanged up to 30 tasks; above 30, `solid = max(1, 30 x done / total)` when `done > 0`, never above 29 until `remaining == 0`.
