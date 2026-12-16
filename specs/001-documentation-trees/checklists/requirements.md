@@ -31,3 +31,7 @@
 ## Notes
 
 - Both clarifications are decided and written into the Assumptions (content hash; HTML committed). Spec stays Draft until the developer marks it Planned.
+- Scope check (2026-12-16): items removed or moved to plan:
+  - Removed: the `--strict-links` flag and its exit code (a broken link is a plain warning); the `colors-and-shapes` style guide page; the extra wiki skeleton pages (map, buildings, agents, farm, aliens, trash), so the wiki is index, overview and how-to-use; the list-of-spellings test.
+  - Moved to plan: the SC-001 timing number (spec says "quickly"); the timing task is deleted.
+  - Kept, for the developer to confirm: `generate` deletes orphaned mirror pages (plan A10), so one command brings the mirror to a passing check.

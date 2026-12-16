@@ -32,3 +32,6 @@
 ## Notes
 
 - The three open points (UI technology, scaling for large task counts, sample sheet command) are decided by the developer and recorded as DECIDED lines in the spec.
+- Moved to plan:
+  - Show a shortened label's full name on hover or selection.
+  - How the map behaves with very many features (scroll or zoom).

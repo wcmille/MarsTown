@@ -38,7 +38,7 @@ All items resolved; none left as NEEDS CLARIFICATION.
 - **Alternatives**: Application-level file lock (unneeded).
 
 ## R8 Command shape
-- **Decision**: One console app named `marstown` (assembly name; `marstown.exe`), subcommands `report` and `query`, JSON text in (argument `--json`, a file via `--file`, or standard input) and JSON out on stdout. Hand-parsed arguments; no CLI framework dependency.
+- **Decision**: One console app named `marstown` (assembly name; `marstown.exe`), subcommands `report` and `query`, JSON text in (argument `--json` or standard input) and JSON out on stdout. Hand-parsed arguments; no CLI framework dependency.
 - **Rationale**: FR-012; two subcommands do not justify a package. Later MCP tools call the library, not the process.
 - **Alternatives**: System.CommandLine (pre-release churn, larger surface).
 

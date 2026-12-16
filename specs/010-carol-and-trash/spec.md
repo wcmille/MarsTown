@@ -96,9 +96,8 @@ Approving Carol's list is a developer-only action. If an agent or Watney attempt
 
 **Acceptance Scenarios**:
 
-1. **Given** a list awaiting approval, **When** an agent actor attempts to approve, **Then** no decision is recorded, the beacon is unchanged and the ticker shows Watney declining.
-2. **Given** the same list, **When** Watney attempts to approve, **Then** the same refusal applies.
-3. **Given** an approval by the developer, **When** the colony is derived, **Then** the game itself has changed nothing in the repo; only Carol's later report changes what is shown.
+1. **Given** a list awaiting approval, **When** an agent or Watney attempts to approve, **Then** no decision is recorded, the beacon is unchanged and the ticker shows Watney declining.
+2. **Given** an approval by the developer, **When** the colony is derived, **Then** the game itself has changed nothing in the repo; only Carol's later report changes what is shown.
 
 ---
 
@@ -147,8 +146,7 @@ Approving Carol's list is a developer-only action. If an agent or Watney attempt
 - **SC-003**: In every scenario with unmerged, dirty, locked or in-use items, 0 of them are swept.
 - **SC-004**: A non-developer approval attempt is refused 100% of the time and leaves the colony unchanged apart from the refusal message.
 - **SC-005**: With another agent working, Carol never starts; the beacon names that agent.
-- **SC-006**: The developer can find Carol's list and approve it from the colony center in under 30 seconds.
-- **SC-007**: The trash scenes match approved golden images for: empty, three items, a pile above the cap, and mixed remove/keep/ask.
+- **SC-006**: The trash scenes match approved golden images for: empty, three items, a pile above the cap, and mixed remove/keep/ask.
 
 ## Dependencies
 
@@ -166,7 +164,7 @@ Approving Carol's list is a developer-only action. If an agent or Watney attempt
 - Carol's list is stored as an event in the colony store (decided below); it can be rebuilt from the repo.
 - Carol's definition rule "if she ran less than 48 hours ago, say so and stop" is overridden by the developer's approval (decided below).
 - Trash is a shape drawn by code in the MVP, with no asset files.
-- The cap on the pile is a number set in planning.
+- The cap on the pile is 12 items.
 - Carol's own animation (sweeping) is a placeholder from the feature 5 animation table.
 
 ### Open Questions

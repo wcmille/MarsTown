@@ -32,3 +32,7 @@
 ## Notes
 
 - The two open points (where Planned is recorded; Planned back to Draft) are decided by the developer and recorded as DECIDED lines. Survey stakes are checked in feature 012, not here.
+- Moved to plan:
+  - Two actions on the same item at nearly the same time: first recorded wins, the second is refused as already handled (old FR-013).
+  - Agents read answers by polling the database.
+  - Beacon kinds are registrable by later features, tested with a fake beacon kind and a fake developer-only action.

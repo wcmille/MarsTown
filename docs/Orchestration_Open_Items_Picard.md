@@ -74,3 +74,12 @@ Agent worktrees (agent-*) remain; Carol removes them after the developer approve
 ## Checked: agent frontmatter
 
 Claude Code ignores unknown keys in `.claude/agents/*.md` without an error (docs: code.claude.com/docs/en/sub-agents.md; the agent could not read the last part of the page and did not test a live build). The docs give custom keys no meaning, so the game reads a `Workplace:` value from the file itself. A file is skipped if `name` is missing or the YAML does not parse, so house creation must write valid frontmatter.
+
+## State at 2026-12-16 (end of spec work)
+
+- All 24 questions and the review decisions are written into the specs (see `docs/Orchestration_Question_Queue_Picard.md` and `docs/Spec_Review_Picard.md`). Plans and tasks exist for 001 and 002 and passed `speckit-analyze` (the agents ran the analysis by hand from the skill's steps). Scope-creep removals were applied to all 14 specs.
+- All 14 specs are still Draft until committed removals are checked; then 001 and 002 are marked Planned and their Hodors start (002 first: it creates `MarsTown.sln`; 001 adds its projects).
+- MVP = specs 001 to 006. Blockers after 003: MonoGame download approval, approved mockups for 004, 005 and 006.
+- 011 still needs the developer to read `..\Starcross` before Belle's story is expanded again.
+- Carol removes the leftover `agent-*` worktrees only when no other agent works, after the developer approves her list.
+- The `docs/Quality_CSharp.md` link to `../tests/README.md` is dead until the tests folder exists.

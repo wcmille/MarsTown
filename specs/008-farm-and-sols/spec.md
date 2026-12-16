@@ -23,7 +23,7 @@ The developer looks at the farm and sees greenhouses, one per piece of code, for
 **Acceptance Scenarios**:
 
 1. **Given** a fake report with files A (complexity 40) and B (complexity 10), **When** the farm is derived, **Then** A's plot is larger than B's, in the ratio of their complexity.
-2. **Given** the coverage thresholds in FR-017 and files A (line coverage 90 percent), B (30 percent) and C (65 percent), **When** the farm is derived, **Then** A is marked healthy, B is marked broken and C is marked struggling.
+2. **Given** the coverage states in FR-017 and files A (high line coverage), B (low) and C (in between), **When** the farm is derived, **Then** A is marked healthy, B is marked broken and C is marked struggling.
 3. **Given** the rendered farm, **When** a plot is healthy it shows crops in green, and when broken it shows weeds and cracked glass in red, so that the two differ by shape or texture, not by color alone.
 4. **Given** a file with no coverage measurement, **When** the farm is derived, **Then** its plot is shown as not measured, never as broken.
 
@@ -85,8 +85,8 @@ Each new day adds a dated snapshot, so later features can replay the colony. Sna
 ### Edge Cases
 
 - The report contains a file that no longer exists in the repo: its plot is dropped or marked gone DECIDED: the plot is dropped and the file is listed in the snapshot.
-- Cyclomatic complexity of zero or a missing value: the plot has a minimum visible size and is labeled.
-- A very large report: the treemap still fits the farm area; very small plots are grouped.
+- Cyclomatic complexity of zero or a missing value: the plot is labeled.
+- A very large report: the treemap still fits the farm area.
 - CodeMetrics takes a long time: the day does not advance until it ends; the game stays usable and shows that a run is in progress.
 - Start new day pressed twice quickly: the second press is ignored while a run is in progress.
 - Snapshot write fails: the day does not advance.
@@ -111,7 +111,7 @@ Each new day adds a dated snapshot, so later features can replay the colony. Sna
 - **FR-013**: The sol counter MUST be derived from stored data, not kept as private game state: it is the highest sol number among the snapshots in the main checkout's copy, whichever worktree the game runs in.
 - **FR-014**: The farm MUST be the place for Wright's code quality work (the farm is Wright's workplace type); this feature shows the farm, not Wright's presence, which is feature 5's concern.
 - **FR-015**: Where the CodeMetrics report gives coverage per file is DECIDED: files with no coverage figure show as a gray fallow plot marked "not measured", never red. Asking CodeMetrics to report coverage for every file is a separate change for the developer to decide.
-- **FR-017**: Coverage thresholds are set in the scenarios, not decided by the developer yet. The values used in the scenarios are suggestions: line coverage below 50 percent is low (broken), 80 percent or more is high (healthy), and between them is struggling. Changing them changes only the scenarios and the constants they use.
+- **FR-017**: Line coverage MUST map to three states: low (broken), in between (struggling) and high (healthy). The threshold values are plan constants, not set in this spec; changing them changes only the scenarios and the constants they use.
 
 ### Key Entities
 
@@ -135,9 +135,8 @@ Each new day adds a dated snapshot, so later features can replay the colony. Sna
 ## Assumptions
 
 - DECIDED: sol numbering starts at 1.
-- CodeMetrics is a separate Python program in its own repository, `..\CodeMetrics`. It writes Markdown reports (`summary.md`, `hotspots.md`, `functions.md`, `classes.md`, `coupling.md`, `cycles.md`, `tests.md`) and an `index.html` next to them. The game reads the Markdown, never `index.html`.
-- The report gives, per file among the 40 riskiest, size, complexity, branch coverage, line coverage and fast-test coverage, and lists files with no measurement as "not measured" with a reason. `summary.md` says when coverage was measured and flags it STALE at 30 or more commits old. Whether CodeMetrics reports coverage for all files is a separate change for the developer (see FR-015); until then files without a figure are shown as not measured.
-- CodeMetrics can be run with options that skip its HTML output; the exact command is a planning matter.
+- CodeMetrics is a separate Python program in its own repository, `..\CodeMetrics`. It writes Markdown reports; the game reads the Markdown, never its HTML output.
+- The report gives, per file, size, complexity, branch coverage, line coverage and fast-test coverage, and lists files with no measurement as "not measured" with a reason. Whether CodeMetrics reports coverage for all files is a separate change for the developer (see FR-015); until then files without a figure are shown as not measured.
 - The first version relies on the report's own staleness flag and on file age to decide when the farm is stale; the exact limit is chosen in planning.
 - Places for Scrooge, Xavier and Wright's other work are out of scope (feature 14).
 - The "tall buildings" scaling point is out of scope here; it belongs to feature 12.

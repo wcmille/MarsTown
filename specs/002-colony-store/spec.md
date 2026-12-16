@@ -139,7 +139,7 @@ The store holds a copy of each spec's status (Draft or Planned) as recorded by a
 
 - Two agents report at the same moment: both events are stored; neither is lost.
 - A worktree is later deleted or its branch renamed: its old events stay (append-only); the current picture can mark it as gone (the model decides, feature 3).
-- A report is very large: rejected over a size limit of 64 KiB (fixed in the plan).
+- A report is very large: rejected over a size limit set in the plan.
 - The database file is missing or locked: a clear error; reads never corrupt data.
 - A newer template version appears in the store than the tools know: older tools read what they understand and say what they skipped.
 - A report names a feature that has no spec: accepted (the store does not read specs); the model flags it.
@@ -188,7 +188,7 @@ The store holds a copy of each spec's status (Draft or Planned) as recorded by a
 - **SC-001**: In the fixture scenarios, 100% of malformed reports are rejected with a message naming the problem and 0 leave a trace in the store.
 - **SC-002**: A report from one worktree is visible to a query from another worktree of the same repository in every fixture scenario.
 - **SC-003**: "Is anyone already on this?" gives the correct answer in all scripted cases (on it, finished, never started, expired).
-- **SC-004**: A report is stored and a query answered in under 1 second on a store of 10,000 events.
+- **SC-004**: Storing a report and answering a query stay fast as the store grows (the plan sets how).
 - **SC-005**: After any scripted sequence, earlier events are byte-for-byte the same (append-only).
 - **SC-006**: An agent can report and query using only the template documentation and the `marstown` command help, with no other reading.
 

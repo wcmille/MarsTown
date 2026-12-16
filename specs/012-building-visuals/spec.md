@@ -87,7 +87,7 @@ When an agent is inside a building, the roof cuts away so the agent is visible. 
 
 ### User Story 5 - Replace placeholders with real art without changing the model (Priority: P3)
 
-The MVP draws shapes by code with no asset files. This feature adds the pipeline that lets proper sprites replace those shapes, building by building and stage by stage, without changing how the colony is derived. The developer can compare the real game with the approved mockup through golden images.
+The MVP draws shapes by code with no asset files. This feature adds the pipeline that lets proper sprites replace those shapes, without changing how the colony is derived. The developer can compare the real game with the approved mockup through golden images.
 
 **Why this priority**: It makes later polish possible; the earlier stories work with shapes.
 
@@ -95,7 +95,7 @@ The MVP draws shapes by code with no asset files. This feature adds the pipeline
 
 **Acceptance Scenarios**:
 
-1. **Given** a sprite set for a stage, **When** drawn, **Then** it replaces the shape for that stage only.
+1. **Given** a sprite set for a stage, **When** drawn, **Then** it replaces the shape.
 2. **Given** a missing sprite, **When** drawn, **Then** the shape is used as a fallback.
 3. **Given** the same colony, **When** drawn with and without sprites, **Then** the derived colony is identical.
 
@@ -107,9 +107,7 @@ The MVP draws shapes by code with no asset files. This feature adds the pipeline
 - A feature with spec status Planned but no plan: stakes and blueprint.
 - A feature with all tasks done and status Planned: no stakes, a roof flag.
 - A tasks file with zero tasks: placeholder height, as before tasks.
-- More tasks done than exist (a malformed list): drawn as fully solid with the flag; an anomaly note appears in the ticker.
 - A feature that is deleted: its building disappears.
-- Two features sharing a number: both are drawn; the clash is noted.
 - A building with an agent and a progress of 0: the roof is cut away over a wireframe.
 
 ## Requirements *(mandatory)*
@@ -125,7 +123,7 @@ The MVP draws shapes by code with no asset files. This feature adds the pipeline
 - **FR-007**: The picture MUST always follow the spec's status line as the colony model supplies it; the visuals never decide or reject a status.
 - **FR-008**: When an agent is inside a building, its roof MUST cut away to show the agent; otherwise the roof MUST be closed.
 - **FR-009**: Buildings MUST be labeled with the feature number and name.
-- **FR-010**: A sprite pipeline MUST let sprites replace shapes per stage, with a shape fallback, and MUST NOT change the derived colony.
+- **FR-010**: A sprite pipeline MUST let sprites replace shapes, with a shape fallback, and MUST NOT change the derived colony.
 - **FR-011**: Scenes MUST render to an image in tests so the game can be compared with approved golden images and the mockup.
 - **FR-012**: A building MUST be redrawn when its spec, plan, tasks or status changes.
 - **FR-013**: Heights of buildings with more than 30 tasks MUST be capped at 30 floors, with the true count in the label, so no building leaves the map or hides others.
@@ -136,7 +134,7 @@ The MVP draws shapes by code with no asset files. This feature adds the pipeline
 - **Building**: the picture of one feature: stage, height in floors, solid floors, wireframe floors, stakes (yes/no), roof flag (yes/no), roof state (closed/cutaway), label.
 - **Stage**: blueprint, hologram, annotated hologram or solid.
 - **Floor line**: the faint mark of one task.
-- **Sprite set**: optional images for a stage of a building, with a shape fallback.
+- **Sprite set**: optional images that replace shapes, with a shape fallback.
 
 ## Success Criteria *(mandatory)*
 

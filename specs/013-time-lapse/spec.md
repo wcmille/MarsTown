@@ -134,7 +134,7 @@ The time-lapse shows a clear state when there is little to replay and keeps goin
 - **SC-003**: After any replay, a comparison of the database, repo files and stored snapshots shows zero differences.
 - **SC-004**: With zero, one, and one-damaged-of-several snapshots, the developer sees a clear message or the other sols play, in 100 percent of fixture cases, with no error dialog.
 - **SC-005**: Every developer-only action attempted during a replay is refused in 100 percent of fixture cases.
-- **SC-006**: The developer can find and show a chosen sol in at most 2 actions (jump and confirm by the displayed sol number).
+- **SC-006**: The developer can find and show a chosen sol directly by jumping to it, confirmed by the displayed sol number.
 
 ## Assumptions
 

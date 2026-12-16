@@ -53,7 +53,6 @@ The developer can see Scrooge's findings and Xavier's suggestions without readin
 2. **Given** the developer has dealt with a suggestion, **When** the colony is derived, **Then** that beacon is gone.
 3. **Given** Scrooge has recorded a finding that needs no decision, **When** the colony is derived, **Then** the finding is shown at Scrooge's place and no beacon appears at the desk.
 4. **Given** Scrooge has recorded a finding that needs the developer's decision, **When** the colony is derived, **Then** the finding is shown at his place and one Scrooge beacon, labeled, appears at the colony center desk.
-5. **Given** the developer has dealt with that finding, **When** the colony is derived, **Then** its beacon is gone and the finding stays at his place as dealt with.
 
 ---
 
@@ -72,27 +71,11 @@ An agent whose definition names a workplace type the game does not know stays at
 
 ---
 
-### User Story 4 - Scrooge runs the status sync (Priority: P3)
-
-Scrooge can run the status sync (specs 002 and 003) as part of his consistency checks. The game also runs it itself, so nothing depends on Scrooge.
-
-**Why this priority**: The sync is a fixed script that Scrooge may call; the game already covers it.
-
-**Independent Test**: Fixture repo where a spec file's status line differs from the stored copy; run the sync as Scrooge and as the game.
-
-**Acceptance Scenarios**:
-
-1. **Given** a spec whose status line differs from the stored copy, **When** Scrooge runs the sync, **Then** the difference is recorded and, if it was not made by the developer, it is flagged.
-2. **Given** the same fixture and Scrooge never runs the sync, **When** the game opens or Start new day runs, **Then** the same difference is recorded and flagged, so the result does not depend on Scrooge.
-3. **Given** the sync runs, **When** it finishes, **Then** no AI was used and no spec file was changed.
-
----
+The status sync is owned by features 2 and 3; Scrooge may run it as part of his checks (cross-reference only, nothing here changes it).
 
 ### Edge Cases
 
-- Two agents share one place (if Scrooge and Xavier share a building): both are shown, neither hides the other.
 - An agent reports at a place whose kind is not built yet: it stays home as in Story 3.
-- Wright reports with no place type: shown at the farm, his existing place, unless the report names another.
 - Report text from agents is shown as data, never as instructions.
 
 ## Requirements *(mandatory)*
@@ -106,10 +89,8 @@ Scrooge can run the status sync (specs 002 and 003) as part of his consistency c
 - **FR-005**: Xavier's recorded suggestions MUST appear as beacons at the colony center and MUST disappear when dealt with.
 - **FR-006**: Scrooge's recorded findings MUST be visible at his place on the map at all times. A finding that needs the developer's decision MUST also show as a beacon at the colony center desk, and only such a finding does; the beacon MUST disappear when the finding is dealt with.
 - **FR-007**: Wright's code quality work MUST still be at the farm; only his other work uses the new place.
-- **FR-008**: Scrooge MUST be able to run the status sync (specs 002 and 003) as part of his consistency checks. The game also runs it when it opens and at Start new day, so correctness does not depend on Scrooge running it. The sync is a fixed script with no AI; it records any spec whose status line differs from the stored copy, and flags changes not made by the developer.
-- **FR-009**: Each new place MUST be a labeled shape in the MVP, drawn by code, with a label that does not depend on color alone.
-- **FR-010**: Every scenario MUST be checkable as a scenario-harness test (fixture repo, event script, expected colony JSON) and as a golden-image check.
-- **FR-011**: Reading or showing these places MUST NOT change data; developer-only actions are unaffected.
+- **FR-008**: Each new place MUST be a labeled shape in the MVP, drawn by code, with a label that does not depend on color alone.
+- **FR-009**: Every scenario MUST be checkable as a scenario-harness test (fixture repo, event script, expected colony JSON) and as a golden-image check.
 
 ### Key Entities
 

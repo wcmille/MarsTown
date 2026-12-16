@@ -112,8 +112,8 @@ The developer can show a sample sheet: every map-object kind (feature building a
 
 ### Edge Cases
 
-- A spec name too long for its label: the label is shortened and the full name is available on hover or selection.
-- Very many features: the map stays usable (it can scroll or zoom). A feature with more than 30 tasks is drawn 30 floors high and its label shows the true task count (see FR-003).
+- A spec name too long for its label: the label is shortened.
+- A feature with more than 30 tasks is drawn 30 floors high and its label shows the true task count (see FR-003).
 - Two buildings or houses with the same label: both are shown and told apart (for example by number).
 - An agent definition file that is malformed: the house is shown as unreadable and the ticker says so; the other houses are not affected.
 - The model reports an object kind the map has no drawing for: a plain placeholder shape with its kind name is drawn, and a test fails.
@@ -154,8 +154,8 @@ The developer can show a sample sheet: every map-object kind (feature building a
 ### Measurable Outcomes
 
 - **SC-001**: For every use-case fixture, the rendered scene matches its approved golden image, and repeated rendering of the same colony gives identical images.
-- **SC-002**: The developer can read each feature's progress (percent and floors done) from the map in under 5 seconds without opening a file.
-- **SC-003**: Opening a folder with a `specs/` directory but no data shows a map within 5 seconds with no error message.
+- **SC-002**: The developer can read each feature's progress (percent and floors done) from the map at a glance, without opening a file.
+- **SC-003**: Opening a folder with a `specs/` directory but no data shows a map promptly with no error message.
 - **SC-004**: The sample sheet shows 100 percent of the map-object kinds the model defines, checked by a test.
 - **SC-005**: 100 percent of the acceptance scenarios here run as scenario-harness tests or golden-image checks, with no manual step except approving the sample sheet.
 - **SC-006**: Every state that differs by color also differs by shape, texture or text.

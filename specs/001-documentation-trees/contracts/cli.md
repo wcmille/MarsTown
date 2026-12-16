@@ -3,12 +3,12 @@
 Tool name: `docs-mirror` (project `src/MarsTown.Docs.Cli`).
 
 ```text
-docs-mirror generate [--docs <folder>] [--strict-links]
+docs-mirror generate [--docs <folder>]
 docs-mirror check    [--docs <folder>]
 ```
 
 - `--docs`: folder holding the tree folders; default `docs`. Each subfolder except `html` is a tree.
-- `generate`: writes HTML for every Markdown page that is missing or stale, deletes orphaned mirror pages, prints one line per page written and one per warning. Exit 0, or 1 with `--strict-links` when a link warning exists.
+- `generate`: writes HTML for every Markdown page that is missing or stale, deletes orphaned mirror pages, prints one line per page written and one per broken-link warning. Exit 0 (a broken link is a warning only).
 - `check`: prints nothing and exits 0 on pass. On failure prints one line per problem and exits 1:
 
 ```text

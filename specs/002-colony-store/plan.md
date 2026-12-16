@@ -22,9 +22,9 @@ One SQLite database per repository, stored in git's common directory, shared by 
 
 **Project Type**: Headless library plus a console command (`marstown`), later one front end among others.
 
-**Performance Goals**: Report stored and query answered in under 1 second on 10,000 events (SC-004); indexes on `(agent)`, `(feature)`, `(worktree)`, `(recorded_at)`.
+**Performance Goals**: reports and queries stay fast on a large store (SC-004 gives no number; no timing test is written); indexes on `(agent)`, `(feature)`, `(worktree)`, `(recorded_at)` are created with the schema.
 
-**Constraints**: No network, no API key, never calls Claude, never commits/merges/pushes (FR-015, FR-016). Report size limit 64 KiB (A3). Stored text is data only (FR-014).
+**Constraints**: No network, no API key, never calls Claude, never commits/merges/pushes (FR-015, FR-016). Report size limit set in A3 (64 KiB). Stored text is data only (FR-014).
 
 **Scale/Scope**: One repository, about 10 agents, tens of thousands of events; one `marstown` command with `report` and `query`.
 
@@ -46,13 +46,13 @@ Every task list for this feature MUST put the test task before its code task and
 
 1. **Harness first**: fixture-repo builder and script runner, with one failing scenario (US1.1). Red because no store exists.
 2. **US1 report stored** tests (US1.1-1.5, including place type and an agent with no definition file), red, then schema and `report` write path, green.
-3. **US2 rejection** tests (US2.1-2.5, size limit, store unchanged), red, then validator and constraints, green.
+3. **US2 rejection** tests (US2.1-2.5, size limit (A3), store unchanged), red, then validator and constraints, green.
 4. **US3 shared store** tests (two real worktrees, third location, outside repo creates nothing), red, then repository locator, green.
 5. **US4 "is anyone on this"** tests (on it, finished, never started, expired), red, then views and query, green.
 6. **US5 views and history filters** tests, red, then filters and JSON output, green.
 7. **US7 spec status** tests (Planned list, later change keeps history, bad status rejected), red, then `spec_status` kind handling and the `spec-status` view with a status filter, green. (Feature 3 owns the sync tool.)
 8. **US6 data-not-instructions** test, red (if it passes at once, strengthen it until it can fail), then green.
-9. **Cross-cutting tests**: append-only byte-for-byte (SC-005), concurrent writers, direct-insert path enforcing the same constraints (FR-013), unknown newer version read (Edge Cases), 10,000-event timing (SC-004), no network use. Each red first.
+9. **Cross-cutting tests**: append-only byte-for-byte (SC-005), concurrent writers, direct-insert path enforcing the same constraints (FR-013), unknown newer version read (Edge Cases), no network use. Each red first.
 10. **Documentation**: template documentation (`docs/colony-report-template.md`) and `marstown --help` text, checked by a test that every kind and field in the validator appears in the document (SC-006).
 
 ## Project Structure
@@ -100,9 +100,9 @@ docs/
 ## Assumptions (decided in planning, with the spec's open points)
 
 - **A1**: .NET 10 (the installed SDK, and what tools/check.ps1 expects), `Microsoft.Data.Sqlite`. The spec leaves the database technology to the plan. Recommendation: accept.
-- **A2**: DECIDED in the spec: expiry is 30 minutes, one setting for all agents (the same rule as feature 5). Stored in a `settings` table row `expiry_minutes` and overridable per query with `--expiry-minutes`. Boundary: a report is on at an age of 29 minutes 59 seconds and expired at exactly 30 minutes (age >= expiry is expired), so the 002 and 005 boundaries agree. The expiry comparison is made against an injected clock (`IClock`, tests set it); direct SQL readers get the same rule from the views using the database's current time.
-- **A3**: Report size limit 64 KiB of JSON text. Recommendation: accept.
-- **A4**: Report kinds in template v1: `started`, `progress`, `done`, `question`, `bug_found`, `decision`, `narration` (Watney's lines, per the DECIDED assumption), `spec_status` (FR-020). Features 9 (alien states) and 10 use `bug_found` with a `detail` object; new kinds need a new template version.
+- **A2**: DECIDED in the spec: expiry is 30 minutes, one setting for all agents (the same rule as feature 5). Stored in a `settings` table row `expiry_minutes`; there is no per-query override. Boundary: a report is on at an age of 29 minutes 59 seconds and expired at exactly 30 minutes (age >= expiry is expired), so the 002 and 005 boundaries agree. The expiry comparison is made against an injected clock (`IClock`, tests set it); direct SQL readers get the same rule from the views using the database's current time.
+- **A3**: Report size limit 64 KiB of JSON text, set here as an implementation detail (the spec only says there is a size limit). Recommendation: accept.
+- **A4**: Report kinds in template v1: `started`, `progress`, `done`, `question`, `bug_found`, `decision`, `narration` (Watney's lines, per the DECIDED assumption), `spec_status` (FR-020). `bug_found` and `question` are plain kinds with only the common fields; feature 9 will define alien detail fields in a template v2. New kinds need a new template version.
 - **A5**: Actors: `commander`, `watney`, `agent` (FR-019). The store records the actor claimed in the report and does not enforce permissions (feature 3 owns the permission table).
 - **A6**: Worktree path and branch are NOT trusted from the report body; the tool fills them from the caller's current directory. A direct insert must supply them as columns. The spec's "which worktree" is therefore the real one.
 - **A7**: Time is recorded by the store in UTC (ISO 8601, millisecond precision) at insert, never from the report; ordering is by `id` (autoincrement), which breaks ties.
@@ -114,7 +114,7 @@ docs/
 
 ## Spec changes needed
 
-Applied by the analysis: spec FR-021 and US1 sc.4-5 (place type, agent with no definition file) and the 64 KiB limit in Edge Cases. Suggested small clarification (not blocking): spec Key Entities could name the actor values (A5).
+Applied by the analysis: spec FR-021 and US1 sc.4-5 (place type, agent with no definition file) and the size limit in Edge Cases. Suggested small clarification (not blocking): spec Key Entities could name the actor values (A5).
 
 ## Complexity Tracking
 

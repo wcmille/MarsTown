@@ -88,7 +88,7 @@ Aliens are stored events with a state (open, wounded, dead). The history shows w
 - Floyd reports a very large N: the attack site shows a capped number of alien shapes with a count label; the count is exact in the data DECIDED: a fixed cap of 12 alien shapes plus an exact count label.
 - Two worktrees see different failing tests: aliens are keyed by worktree, and each shows with its worktree and branch.
 - The test run cannot be read: failing-test aliens are marked stale and existing aliens keep their state.
-- A test is renamed: it is treated as a new test; the old alien stays until its own test goes green or the developer closes it [see assumptions].
+- A test is renamed: it is treated as a new test; the old alien stays until its own test goes green.
 - Floyd is already out hunting when asked to hunt again: the second hunt is ignored; one hunt at a time.
 
 ## Requirements *(mandatory)*
@@ -124,7 +124,7 @@ Aliens are stored events with a state (open, wounded, dead). The history shows w
 
 ### Measurable Outcomes
 
-- **SC-001**: For any scripted Floyd report of N bugs, the colony has exactly N open aliens, for N from 0 to 20.
+- **SC-001**: For any scripted Floyd report of N bugs, the colony has exactly N open aliens.
 - **SC-002**: In scripted scenarios, 100% of aliens go open to wounded on red and wounded to dead on green, and never skip a rule.
 - **SC-003**: After a session ends, 100% of tests that failed at the last Start new day or in the last agent report still show as aliens in the next session.
 - **SC-004**: The open, wounded and dead aliens can be told apart in a grayscale golden image.
@@ -135,7 +135,6 @@ Aliens are stored events with a state (open, wounded, dead). The history shows w
 - Floyd's workplace type is the alien attack site, as stated in his agent definition's workplace.
 - The test-first rule is the one in the constitution: a bug's test is written and seen to fail before the fix.
 - A renamed test is a new test; no automatic linking between old and new names is attempted in the first version.
-- The developer can close an open alien that no test will ever match; this action is out of scope here and may be added with feature 6.
 - Floyd's own work (finding and fixing bugs) is done by the Floyd agent, not by this feature.
 - Presence, walking and animation come from features 4 and 5; this feature adds the alien kinds and their states.
 - MVP graphics are shapes drawn by code, with no asset files.

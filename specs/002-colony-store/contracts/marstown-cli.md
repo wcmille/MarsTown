@@ -1,6 +1,6 @@
 # Contract: `marstown` command (report, query)
 
-All output is one JSON document on stdout. Input JSON comes from `--json <text>`, `--file <path>` or standard input.
+All output is one JSON document on stdout. Input JSON comes from `--json <text>` or standard input.
 
 Exit codes: 0 stored or answered; 1 report rejected; 2 tool error (no repository found, database locked or missing for a write, bad arguments).
 
@@ -20,8 +20,8 @@ Options (combine filters with AND; all optional):
 - `--view <name>`: `agents-now` (latest per agent), `on-feature`, `in-worktree`, `spec-status` (with `--status Draft|Planned` to filter, answering "which specs are Planned?").
 - `--on-feature <feature>`: is anyone on this feature.
 - `--in-worktree <path>`: is anyone in this worktree.
-- `--history` with `--agent`, `--worktree`, `--branch`, `--feature`, `--place-type`, `--since`, `--until`, `--limit`: events oldest first.
-- `--expiry-minutes <n>`: override the setting.
+- `--history` with `--agent`, `--worktree`, `--branch`, `--feature`, `--place-type`, `--since`, `--until`: events oldest first.
+- Expiry is the one `settings` value (30 minutes); there is no per-query override.
 
 Every event row includes `place_type` (null when the report named none).
 

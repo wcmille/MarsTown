@@ -33,3 +33,9 @@
 
 - No [NEEDS CLARIFICATION] markers remain; the developer's decisions are written into the spec as DECIDED lines.
 - The spec stays Draft until the developer marks it Planned.
+
+## Moved to plan
+
+- Grouping of very small plots in the treemap, and the minimum visible size of a plot (zero or missing complexity).
+- CodeMetrics report file names, the "40 riskiest files" limit, the "stale at 30 commits old" rule and the options that skip HTML output are plan details.
+- Coverage thresholds: 50 percent (below is low) and 80 percent (at or above is high) are plan constants; the spec keeps only the three states healthy, struggling and broken.

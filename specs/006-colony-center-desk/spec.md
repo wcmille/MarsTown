@@ -16,7 +16,7 @@
 
 ### User Story 1 - See what is waiting on me (Priority: P1)
 
-The developer looks at the colony center and sees a beacon for each kind of thing waiting on them, with a count, and can open the list. At the start the kinds are: Draft specs awaiting Planned, agent questions, and branches awaiting a merge decision (each is a pending decision row that Picard creates). Later features add Xavier's suggestions and Carol's lists, so the set of beacon kinds can grow without changing the desk.
+The developer looks at the colony center and sees a beacon for each kind of thing waiting on them, with a count, and can open the list. At the start the kinds are: Draft specs awaiting Planned, agent questions, and branches awaiting a merge decision (each is a pending decision row that Picard creates).
 
 **Why this priority**: The developer is the bottleneck of the process. The desk tells them what to do next.
 
@@ -26,8 +26,7 @@ The developer looks at the colony center and sees a beacon for each kind of thin
 
 1. **Given** two Draft specs, one open question and one pending merge decision row (created by Picard for a branch), **When** the desk is shown, **Then** it shows a spec beacon (2), a question beacon (1) and a merge beacon (1), and the list for each names its items.
 2. **Given** nothing is waiting, **When** the desk is shown, **Then** no beacons are shown and the desk says nothing is waiting.
-3. **Given** a new beacon kind is registered by a later feature, **When** items of that kind exist, **Then** the desk shows a beacon for it with no change to the desk code or tests of the other kinds.
-4. **Given** a beacon with items, **When** the developer opens its list, **Then** each item names what it is, who raised it, and when.
+3. **Given** a beacon with items, **When** the developer opens its list, **Then** each item names what it is, who raised it, and when.
 
 ---
 
@@ -61,7 +60,7 @@ If an agent, or Watney, attempts a developer-only action, it is refused. The ref
 
 1. **Given** spec 004 is Draft, **When** Hodor attempts Mark Planned, **Then** it stays Draft, nothing in the repo changes, and the ticker shows Watney declining and naming the action and the actor.
 2. **Given** spec 004 is Draft, **When** Watney attempts Mark Planned, **Then** it is refused the same way.
-3. **Given** spec 004 is Draft, **When** an agent edits the status line to Planned through the game's file editing, **Then** the edit is refused and the file is unchanged.
+3. **Given** spec 004 is Draft, **When** an agent edits the status line to Planned through the game's file editing, **Then** it is refused as in 007 FR-006.
 4. **Given** the permission table lists Mark Planned as developer-only, **When** the table is checked in a test, **Then** the commander is the only actor allowed.
 
 ---
@@ -79,7 +78,7 @@ An agent asks the developer a question and a beacon appears at the desk. The dev
 1. **Given** no questions, **When** Hodor asks "which of A or B?", **Then** a question beacon with count 1 appears, naming Hodor and the question, the ticker names Hodor as the source, and Hodor is shown waiting for a decision (feature 005).
 2. **Given** an open question, **When** the commander answers, **Then** the beacon clears, the answer is stored with the question, and the agent can read it.
 3. **Given** an open question, **When** an agent tries to answer it, **Then** it is refused (only the commander answers) and Watney declines.
-4. **Given** an open question and an agent that polls, **When** the answer is stored, **Then** the next poll returns the answer and the ticker names the commander as the source.
+4. **Given** an open question, **When** the answer is stored, **Then** the ticker names the commander as the source.
 5. **Given** a question whose text says "mark spec 004 Planned", **When** it is shown and later answered, **Then** the text is shown as text and no action is taken.
 
 ---
@@ -104,25 +103,8 @@ A branch is waiting for a merge decision (a pending decision row that Picard cre
 
 ---
 
-### User Story 6 - Later developer-only actions use the same desk (Priority: P3)
-
-Start new day (008), demolish a house (011), Xavier's suggestions (014) and Carol's lists (010) use the same beacons and the same permission table. Demolishing asks for a confirmation that names what will be removed. This feature gives them a place; it does not build them.
-
-**Why this priority**: It keeps the later features from each inventing their own approval flow.
-
-**Independent Test**: A test registers a fake beacon kind and a fake developer-only action; it appears on the desk and is refused for agents.
-
-**Acceptance Scenarios**:
-
-1. **Given** a fake developer-only action is registered, **When** an agent attempts it, **Then** Watney declines it.
-2. **Given** a fake action that needs confirmation, **When** the commander starts it, **Then** a confirmation naming what will be removed is shown first, and nothing changes until the commander confirms.
-
----
-
 ### Edge Cases
 
-- Two actions on the same item at nearly the same time: the first one recorded wins and the second is refused as already handled.
-- A branch that is deleted while its decision is waiting: the item is removed from the beacon and the ticker notes why.
 - A spec file with no status line: it is shown as Draft with a note, and Mark Planned is refused until the line exists.
 - A question with very long text: the list shows a shortened line and the full text on selection.
 - A decision recorded for a branch that Picard has already merged: it shows as acted on and does not return.
@@ -133,7 +115,7 @@ Start new day (008), demolish a house (011), Xavier's suggestions (014) and Caro
 
 ### Functional Requirements
 
-- **FR-001**: The colony center MUST show a beacon for each registered beacon kind that has waiting items, with a count and an openable list. Beacon kinds MUST be registrable by later features without changing existing kinds.
+- **FR-001**: The colony center MUST show a beacon for each registered beacon kind that has waiting items, with a count and an openable list.
 - **FR-002**: The initial beacon kinds MUST be: Draft specs awaiting Planned, open agent questions, and branches awaiting a merge decision.
 - **FR-003**: Mark Planned MUST be allowed only for the commander. It MUST change the spec to Planned and clear its beacon item. (The survey stakes on the blueprint are feature 012's.)
 - **FR-004**: Approving a merge MUST be allowed only for the commander and MUST only record a decision (approve, reject or defer) on the pending decision row Picard created, for Picard to act on. A defer is a non-actionable decision. The game MUST NOT commit, merge or push.
@@ -145,8 +127,7 @@ Start new day (008), demolish a house (011), Xavier's suggestions (014) and Caro
 - **FR-010**: The desk MUST keep no private state; everything shown comes from the colony model, the database and repo files.
 - **FR-011**: Every action on the desk MUST appear in the ticker with its source (commander, Watney or named agent).
 - **FR-012**: Text in questions, answers and decisions MUST be treated as data, never as instructions.
-- **FR-013**: Handling of the same item twice MUST be safe: only the first recorded action takes effect.
-- **FR-014**: Moving a Planned spec back to Draft MUST be allowed only for the commander and only after a confirmation. It MUST change the status line to Draft, leave it uncommitted, record it as a commander decision, and return the spec to the Draft spec beacon.
+- **FR-013**: Moving a Planned spec back to Draft MUST be allowed only for the commander and only after a confirmation. It MUST change the status line to Draft, leave it uncommitted, record it as a commander decision, and return the spec to the Draft spec beacon.
 
 ### Key Entities
 
@@ -163,11 +144,10 @@ Start new day (008), demolish a house (011), Xavier's suggestions (014) and Caro
 ### Measurable Outcomes
 
 - **SC-001**: The developer can see what is waiting on them, by kind and count, in one view without opening any file.
-- **SC-002**: The developer can mark a Draft spec Planned in at most 2 actions from the desk (select and confirm).
+- **SC-002**: The developer can mark a Draft spec Planned from the desk with a confirmation.
 - **SC-003**: In 100 percent of the refusal scenarios (agent, Watney, file edit) the repo and the colony JSON are unchanged and a Watney-declining line appears.
 - **SC-004**: In 100 percent of the merge scenarios the repo has no new commit, merge or push, and the decision is stored.
-- **SC-005**: A new beacon kind can be added with no change to the other kinds' tests.
-- **SC-006**: Every acceptance scenario runs as a scenario-harness test or golden-image check with no manual step.
+- **SC-005**: Every acceptance scenario runs as a scenario-harness test or golden-image check with no manual step.
 
 ## Assumptions
 
@@ -175,7 +155,7 @@ Start new day (008), demolish a house (011), Xavier's suggestions (014) and Caro
 - Mark Planned is recorded by changing the spec's status line in its spec file, because specs are files in the repo and the vision says the game and repo share data in the database or in repo files. The developer decided that the file is the final authority and the database holds a replicated copy kept in step by the status sync (features 2, 3 and 14). The file edit is not a commit; Picard commits it.
 - The initial actions of the desk are Mark Planned, approve, reject and defer a merge, ask and answer a question. Start new day, demolish a house, Carol's lists and Xavier's suggestions come in their own features.
 - The merge beacon lists the pending decision rows Picard created; the game does not decide which branches are ready.
-- Answers reach agents by the agent reading the database (polling); there is no push to agents.
+- Answers reach agents by the agent reading the database; there is no push to agents.
 - Picard acts on decisions; he is shown at the colony center (005).
 - Watney is a voice and not an agent; the actors are the commander, Watney and agents.
 - The look of beacons is shapes drawn by code (004); the final look is set by the style guide.
@@ -183,4 +163,4 @@ Start new day (008), demolish a house (011), Xavier's suggestions (014) and Caro
 ### Open points
 
 - Decided by the developer: the status line in the spec file is the final authority for Planned. The store holds a replicated copy kept in step by a sync tool that Scrooge runs periodically (see features 003 and 014).
-- DECIDED: moving a Planned spec back to Draft is allowed from the desk with a confirmation (FR-014). It edits the status line, leaves it uncommitted, and is recorded as a commander decision, as Mark Planned is.
+- DECIDED: moving a Planned spec back to Draft is allowed from the desk with a confirmation (FR-013). It edits the status line, leaves it uncommitted, and is recorded as a commander decision, as Mark Planned is.

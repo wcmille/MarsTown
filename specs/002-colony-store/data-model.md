@@ -17,9 +17,7 @@ Total report size limit: 64 KiB. Unknown top-level fields are rejected (keeps th
 
 Detail rules by kind:
 - `spec_status`: `feature` required; `detail.status` is `Draft` or `Planned`; optional `detail.changed_by`, `detail.changed_at`.
-- `bug_found`: optional `detail.count` (integer 1 or more) and `detail.state` (`open`, `wounded`, `dead`). Feature 9 may tighten this in template v2.
-- `question`: `message` required.
-- other kinds: no required detail.
+- all other kinds, `bug_found` and `question` included: no required detail and no required `message`; only the common fields apply. Feature 9 will define alien detail fields for `bug_found` in a template v2.
 
 ## Event (stored row, table `events`)
 

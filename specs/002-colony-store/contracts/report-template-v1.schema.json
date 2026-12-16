@@ -17,8 +17,6 @@
   "allOf": [
     { "if": { "properties": { "kind": { "const": "spec_status" } } },
       "then": { "required": ["feature", "detail"],
-                "properties": { "detail": { "required": ["status"], "properties": { "status": { "enum": ["Draft", "Planned"] } } } } } },
-    { "if": { "properties": { "kind": { "const": "question" } } },
-      "then": { "required": ["message"] } }
+                "properties": { "detail": { "required": ["status"], "properties": { "status": { "enum": ["Draft", "Planned"] } } } } } }
   ]
 }

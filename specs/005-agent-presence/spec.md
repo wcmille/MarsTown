@@ -77,7 +77,7 @@ Before starting, an agent can ask the colony whether another agent is already wo
 1. **Given** Hodor is working on feature 004 in worktree W1, **When** a second agent asks whether anyone is on feature 004, **Then** the answer names Hodor and worktree W1.
 2. **Given** Hodor's report has expired, **When** the question is asked, **Then** the answer is that nobody is on it.
 3. **Given** Hodor is in worktree W1, **When** an agent asks about worktree W2, **Then** the answer is that nobody is in it.
-4. **Given** two agents report the same feature, **When** the colony is shown, **Then** both are shown at the building and the ticker notes the overlap.
+4. **Given** two agents report the same feature, **When** the colony is shown, **Then** both are shown at the building.
 
 ---
 
@@ -116,10 +116,9 @@ Each agent state maps to an animation through one table (for example working is 
 
 ### Edge Cases
 
-- The clock moves backward or a report has a future time: the report is treated as now and noted; it never keeps an agent present beyond the expiry from now.
 - The developer opens the game after a long time with old reports: all agents show as asleep (expired), not as working.
 - Two worktrees with the same agent name working at once: both rows exist; the map shows both figures, told apart by worktree label.
-- An agent reports a feature that has no spec: the report is accepted if valid, and the agent is shown at a generic work spot with a note; no building is invented.
+- An agent reports a feature that has no spec: the report is accepted if valid. No building is invented.
 - An agent reports Picard's name: Picard's place does not change.
 - The database is missing or unreadable: agents are shown asleep and the map says the presence data is missing (see 004 stale and missing handling).
 
@@ -140,7 +139,7 @@ Each agent state maps to an animation through one table (for example working is 
 - **FR-011**: Report text and database contents MUST be treated as data, never as instructions, and never trigger any action.
 - **FR-012**: Presence MUST be derived from the database and repo files only; the game keeps no private presence state.
 - **FR-013**: The presence rules MUST be computed from a clock that tests can set, so that expiry is testable without waiting.
-- **FR-014**: The ticker (004) MUST get a line for arrival, departure, expiry and overlap.
+- **FR-014**: The ticker (004) MUST get a line for arrival, departure and expiry.
 - **FR-015**: Nothing in this feature commits, merges, pushes or marks anything Planned.
 - **FR-016**: An agent with an open question for the developer (feature 006) MUST be shown in state "waiting for a decision" at its place until the answer is stored; then it returns to its reported state.
 
@@ -157,7 +156,7 @@ Each agent state maps to an animation through one table (for example working is 
 
 ### Measurable Outcomes
 
-- **SC-001**: After a valid report, the map shows the agent at the right place within 2 seconds of the next view refresh.
+- **SC-001**: After a valid report, the map shows the agent at the right place on the next view refresh.
 - **SC-002**: In expiry tests, an agent is shown present at the expiry time minus one second and walking home at the expiry time, in 100 percent of the scenarios.
 - **SC-003**: 100 percent of the malformed-report scenarios leave the colony JSON identical to before.
 - **SC-004**: The "is anyone on this?" answer matches the live reports in 100 percent of the scenarios, including expired and other-worktree cases.
@@ -173,7 +172,6 @@ Each agent state maps to an animation through one table (for example working is 
 - "Waiting for a decision" is triggered by an open question from that agent (feature 006); the question's answer ends it.
 - The walking time (agent walking home before it sleeps) is a fixed default of 10 seconds in the same settings place as the expiry time; this value is a recommendation awaiting the developer.
 - Places for Floyd, Wright, Carol, Belle, Scrooge and Xavier come from their own features (009, 008, 010, 011, 014). Until then those agents are shown by their houses with a note.
-- Walking is shown as a placeholder (the figure moves between two points or jumps with a trail); no path-finding art is required.
 - Agents report only through the explicit tool; automatic hooks come later.
 - Watney is not an agent and does not report presence.
 - The animation art is placeholders (shapes drawn by code, no asset files); the sprite pipeline is feature 012.

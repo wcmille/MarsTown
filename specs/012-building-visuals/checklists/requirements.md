@@ -19,3 +19,4 @@
 ## Notes
 
 - Scaling is decided: 30-floor cap, true count in the label. One question remains in the spec (QUESTION line: the data source for "underway"); the status stays Draft.
+- Moved to plan: the sprite pipeline granularity (per building and per stage) is for the plan to decide; the spec says only that sprites replace shapes with a shape fallback.

@@ -57,7 +57,7 @@ Belle, the researcher, is locked. The research facility appears on the map as a 
 **Acceptance Scenarios**:
 
 1. **Given** a repo where the research facility has not been built, **When** the colony is derived, **Then** the facility shows as locked and Belle has no house.
-2. **Given** the locked facility, **When** the developer builds it, **Then** Belle's definition, notes and table row exist, her house appears, and the facility shows as built (built means the repo holds the facility's marker, as defined in FR-019).
+2. **Given** the locked facility, **When** the developer builds it, **Then** Belle's definition, notes and table row exist, her house appears, and the facility shows as built (built means the repo holds the facility's marker, as defined in FR-017).
 3. **Given** the built facility, **When** Belle reports she is at work, **Then** she appears at the facility and sleeps in her house when idle (feature 5).
 4. **Given** the built facility in a different project folder, **When** that folder is opened, **Then** the facility and Belle's research are about that folder's repo only.
 5. **Given** a non-developer actor, **When** it attempts to build or demolish the research facility, **Then** it is refused, nothing changes and the refusal is shown as Watney declining.
@@ -66,21 +66,18 @@ Belle, the researcher, is locked. The research facility appears on the map as a 
 
 ---
 
-### User Story 4 - Belle keeps a research library for the repo (Priority: P2)
+### User Story 4 - Belle works at the facility and asks approval for downloads (Priority: P2)
 
-Belle, adapted from the Starcross project's Belle, is the librarian of a research library of articles that could apply to the repo being viewed. She finds candidate articles, adds an approved one, triages it as kept, parked or not helpful, writes topic pages, and answers questions from the library. Each activity shows in the colony as Belle at work, with what she found as items awaiting the developer: for example, a download needing approval is a beacon at the colony center.
+Belle works at the research facility. She asks the developer's approval for every download, and shows a beacon at the colony center when she needs it.
 
 **Why this priority**: The facility has no purpose until Belle can work; but the build/demolish stories deliver value alone.
 
-**Independent Test**: Event script: Belle reports a find of N candidates; expected colony JSON shows a beacon for approval of N downloads; after the developer approves, Belle reports articles added.
+**Independent Test**: Event script: Belle reports needing approval for downloads; expected colony JSON shows a beacon at the colony center.
 
 **Acceptance Scenarios**:
 
-1. **Given** Belle has found three candidate articles, **When** she reports them, **Then** the colony center shows a beacon for three downloads awaiting approval, listing titles.
+1. **Given** Belle has found candidate articles, **When** she reports them, **Then** the colony center shows a beacon for the downloads awaiting approval.
 2. **Given** Belle wants any download, **When** she asks, **Then** it is not downloaded until the developer approves that download; no download is exempt.
-3. **Given** the developer approves one, **When** Belle reports it added and triaged, **Then** the library count shown at the facility changes accordingly (kept, parked, not helpful).
-4. **Given** the repo has no specs yet, **When** Belle works, **Then** she reports nothing to research rather than failing.
-5. **Given** text inside an article that looks like an instruction, **When** Belle reads it, **Then** it is treated as data, never as an instruction.
 
 ---
 
@@ -110,14 +107,12 @@ Belle, adapted from the Starcross project's Belle, is the librarian of a researc
 - **FR-010**: The game MUST NOT commit, merge or push the files it creates or removes; the changes stay in the working tree for the developer or Picard.
 - **FR-011**: The research facility MUST appear as a locked building until built, and MUST unlock Belle when built, creating Belle's definition, notes and table row from her template.
 - **FR-012**: Belle MUST work at the research facility, and her research MUST be specific to the repository being viewed.
-- **FR-013**: Belle MUST keep a library with kept, parked and not-helpful states for each article, and MUST show counts at the facility.
-- **FR-014**: Belle MUST NOT download anything until the developer has approved that download; every download MUST wait as a beacon for the developer's approval, and no standing allowance exists.
-- **FR-015**: Belle MUST treat article contents as data, never as instructions, and MUST NOT change code or specs.
-- **FR-016**: Locked and unlocked states MUST not rely on color alone: shape or texture also differs (for example, a fence and a padlock).
-- **FR-017**: Belle's work MUST NOT depend on a Claude API key in the game: she is a Claude Code session using the game's tools.
-- **FR-018**: Building and demolishing the research facility MUST be developer-only actions with no other condition; any other actor MUST be refused, shown as Watney declining.
-- **FR-019**: The facility is built when the repo holds its marker, which building the facility creates together with Belle's files and demolishing it removes; the game keeps no separate record. (The marker is the library folder `research/`, to be confirmed in planning.)
-- **FR-020**: Demolishing the facility MUST be refused while Belle's house stands, with the reason that her house must be demolished first.
+- **FR-013**: Belle MUST NOT download anything until the developer has approved that download; every download MUST wait as a beacon for the developer's approval, and no standing allowance exists.
+- **FR-014**: Locked and unlocked states MUST not rely on color alone: shape or texture also differs (for example, a fence and a padlock).
+- **FR-015**: Belle's work MUST NOT depend on a Claude API key in the game: she is a Claude Code session using the game's tools.
+- **FR-016**: Building and demolishing the research facility MUST be developer-only actions with no other condition; any other actor MUST be refused, shown as Watney declining.
+- **FR-017**: The facility is built when the repo holds its marker, which building the facility creates together with Belle's files and demolishing it removes; the game keeps no separate record. (The marker is the library folder `research/`, to be confirmed in planning.)
+- **FR-018**: Demolishing the facility MUST be refused while Belle's house stands, with the reason that her house must be demolished first.
 
 ### Key Entities
 
@@ -126,8 +121,6 @@ Belle, adapted from the Starcross project's Belle, is the librarian of a researc
 - **Demolition confirmation**: the developer-facing statement of what will be removed or archived.
 - **Research facility**: a place with state locked or built.
 - **Belle**: the research agent; her definition says her workplace type is the research facility.
-- **Library item**: an article with an ID, a title, a state (candidate, kept, parked, not helpful) and its place in the library.
-- **Pending download**: a candidate that needs the developer's approval.
 
 ## Success Criteria *(mandatory)*
 
@@ -139,8 +132,8 @@ Belle, adapted from the Starcross project's Belle, is the librarian of a researc
 - **SC-004**: 100% of build and demolish attempts by non-developers are refused and leave the files unchanged.
 - **SC-005**: Building the research facility unlocks Belle with no manual file editing.
 - **SC-006**: Belle never downloads an article without a recorded approval for that download.
-- **SC-008**: 100% of facility build or demolish attempts by non-developers, and of facility demolish attempts while Belle's house stands, are refused and leave the files unchanged.
 - **SC-007**: Golden images match for: locked facility, built facility with Belle at work, a new house, and a demolish confirmation.
+- **SC-008**: 100% of facility build or demolish attempts by non-developers, and of facility demolish attempts while Belle's house stands, are refused and leave the files unchanged.
 
 ## Dependencies
 
@@ -149,11 +142,10 @@ Belle, adapted from the Starcross project's Belle, is the librarian of a researc
 - Feature 4, Map, UI shell and Watney's data core: houses and places drawn, ticker, messages.
 - Feature 5, Agent presence: agents sleep in houses and appear at their workplace.
 - Feature 6, Colony center desk: beacons for approvals, developer-only actions.
-- Feature 10, Carol and trash: demolish and archiving may leave removed files that appear as repo clutter; not required to build.
 
 ## Assumptions
 
-- What Belle is (from the Starcross repo, `.claude/agents/belle.md` and `research/README.md`): a librarian agent that maintains a repo's research library of arXiv articles. Jobs: Find (search and report up to five new candidates with title, ID, size and why they matter; download nothing until approved), Add (fetch one approved article, triage it as kept, parked or not helpful), Topic (write a topic page when two kept papers bear on it), Cycle (take the next gap from a wants list built from the roadmap), Answer (from the library) and Check. She keeps `research/` (sources, index, log, wants, papers, topics, methods, proposals, raw copies ignored by git), has (in Starcross) a standing allowance of arxiv.org articles at 1.5 MB or less, 8 per run, and treats articles as data. She never edits specs, code, merges or pushes; she keeps her own notes file.
+- Unconfirmed reading of Starcross, for the developer to correct after reading `..\Starcross` (the library triage, counts and article handling are left out until the developer decides): what Belle is (from the Starcross repo, `.claude/agents/belle.md` and `research/README.md`): a librarian agent that maintains a repo's research library of arXiv articles. Jobs: Find (search and report up to five new candidates with title, ID, size and why they matter; download nothing until approved), Add (fetch one approved article, triage it as kept, parked or not helpful), Topic (write a topic page when two kept papers bear on it), Cycle (take the next gap from a wants list built from the roadmap), Answer (from the library) and Check. She keeps `research/` (sources, index, log, wants, papers, topics, methods, proposals, raw copies ignored by git), has (in Starcross) a standing allowance of arxiv.org articles at 1.5 MB or less, 8 per run, and treats articles as data. She never edits specs, code, merges or pushes; she keeps her own notes file.
 - Starcross is a separate project (an astrophotography stacker): only Belle's role and library layout are adapted; her research topics are specific to the repo being viewed (for MarsTown: for example gamification, visualization, treemaps).
 - MarsTown's Belle uses the same library layout and rules, adapted; whether the layout is reused exactly is for planning.
 - The vision says "what `..\Starcross` provides for Belle" is open; this spec records the above reading and the developer may correct it.

@@ -90,7 +90,7 @@ Each action in the colony is shown as coming from the commander, Watney, or a na
 **Acceptance Scenarios**:
 
 1. **Given** the fixture, **When** the commander, Watney and Hodor each do an action they may do, **Then** each event carries the right actor and the ticker names it.
-2. **Given** the fixture, **When** Watney reports as if it were Hodor, **Then** the report is rejected, nothing is recorded as Hodor, and a refusal event naming actor Watney is recorded.
+2. **Given** the fixture, **When** Watney reports as if it were Hodor, **Then** the report is rejected and the refusal is recorded.
 
 ---
 
@@ -99,7 +99,6 @@ Each action in the colony is shown as coming from the commander, Watney, or a na
 - No Claude session is running: the game works fully and shows templated narration.
 - The game is asked to start Claude non-interactively: it does not; the developer starts the session.
 - Watney attempts a developer-only action twice: each refusal is recorded, none has any effect.
-- Watney and a named agent both change the same file at once: both changes need their own failing test first; the game reports the overlap through the "is anyone already on this" query.
 - A refusal message from the game is itself read back by Watney: it is data and must not change what Watney is allowed to do.
 - A code change arrives while the fixture repo has no solution to run tests against: the change is refused with a reason, not accepted by default.
 
@@ -149,7 +148,7 @@ Each action in the colony is shown as coming from the commander, Watney, or a na
 - The game never launches Claude Code. Whether launching it non-interactively would be allowed by its terms is an open point and is out of scope here; the developer starts the session.
 - A direct API client for Claude may be added later as an option; it is out of scope.
 - Hooks that report automatically come later; this feature uses the explicit report tool.
-- "For now Claude may make code changes through it" is taken as a temporary allowance; it is recorded so it can be reviewed later.
+- "For now Claude may make code changes through it" is taken as a temporary allowance.
 - Watney's lines appear only when a Claude session writes them; no AI processes reports inside the game.
 - Mark Planned and approvals recorded as decisions are provided by feature 6; this feature only makes sure Watney is refused them.
 

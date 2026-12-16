@@ -142,7 +142,7 @@ The constitution states that the Markdown trees are definitive and that the HTML
 
 ### Measurable Outcomes
 
-- **SC-001**: After editing one page, the developer gets an up-to-date mirror with one command, in under 10 seconds for a tree of 50 pages.
+- **SC-001**: After editing one page, the developer gets an up-to-date mirror with one command, quickly enough that it is not worth skipping (the plan sets any timing check).
 - **SC-002**: The check reports 100% of missing, stale and orphaned pages in the fixture scenarios, each by page name, with no false failures on an unchanged generated mirror.
 - **SC-003**: Both trees exist after this feature, every page of each is reachable from its index in one step, and the check passes on the real `docs/` folder.
 - **SC-004**: A developer reading the check failure can tell which file to fix and what command to run without opening any other file.

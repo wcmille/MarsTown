@@ -30,7 +30,7 @@ Given a project folder with a `specs/` directory, the model produces a colony de
 **Acceptance Scenarios**:
 
 1. **Given** a fixture project with `specs/001-a` (status Draft) and `specs/002-b` (status Planned), **When** the colony is derived, **Then** it has two buildings, 001 as Draft and 002 as Planned, 001 and 002 in order.
-2. **Given** a spec that has a plan, then tasks, then some done tasks, **When** derived, **Then** the building's stage goes blueprint, hologram, annotated hologram, solid, and its task counts (done and remaining) are in the JSON, with a low placeholder height before tasks exist. The true task count is always in the JSON; capping the displayed height at 30 floors is feature 12's rule, not the model's.
+2. **Given** a spec that has a plan, then tasks, then some done tasks, **When** derived, **Then** the building's stage goes blueprint, hologram, annotated hologram, solid, and its task counts (done and remaining) are in the JSON, with a low placeholder height before tasks exist. The true task count is always in the JSON; capping the displayed height is feature 12's rule, not the model's.
 3. **Given** two agent definition files (Hodor with workplace type "construction site", Picard with "colony center"), **When** derived, **Then** there are two houses, each naming its agent and workplace type.
 4. **Given** a worktree and a branch that no longer have work in progress, **When** derived, **Then** each appears as one trash item naming it.
 5. **Given** a spec file whose status line says Planned, **When** the colony is derived, **Then** it shows Planned, because the spec file is the final authority; if the store's copy differs, the model reports it as out of step until the status sync (see User Story 4) replicates the file into the store.
@@ -59,7 +59,7 @@ The model knows the kinds of place (feature construction site, colony center, fa
 
 ### User Story 3 - Watney's tools through the headless interface (Priority: P1)
 
-Claude, playing as Watney, can read the colony, ask questions and (later, feature 7) act, using the same `marstown` command with JSON in and out, and MCP tools generated from the same definitions. The game never calls Claude and holds no API key; with no session the model still works and produces templated narration data.
+Claude, playing as Watney, can read the colony, ask questions and (later, feature 7) act, using the same `marstown` command with JSON in and out, and MCP tools generated from the same definitions. The game never calls Claude and holds no API key; with no session the model still works.
 
 **Why this priority**: Without a headless interface the model cannot be tested or played by Claude.
 
@@ -69,7 +69,7 @@ Claude, playing as Watney, can read the colony, ask questions and (later, featur
 
 1. **Given** a fixture project, **When** `marstown query colony` runs, **Then** it prints the colony JSON and exits successfully.
 2. **Given** the tool definitions, **When** MCP tool descriptions are generated, **Then** each matches a command subcommand (one definition, two front ends).
-3. **Given** no Claude session and no API key, **When** the colony is requested, **Then** it is returned complete, and templated narration lines are available filled in from data.
+3. **Given** no Claude session and no API key, **When** the colony is requested, **Then** it is returned complete.
 4. **Given** a message written by Watney into the store, **When** the colony is requested, **Then** the message appears marked as from Watney.
 
 ---
@@ -133,7 +133,7 @@ Every use case in every spec can be written as a scenario: a small fixture repo,
 - A spec directory name has no number, or numbers collide: reported, order falls back to name.
 - Two specs claim the same feature number: both shown, a warning is raised.
 - A tasks file with zero tasks: treated as "no tasks yet" (placeholder height).
-- A very large task count: the model reports the true number; the display cap (30 floors, label shows the true count) is decided and owned by feature 12.
+- A very large task count: the model reports the true number; any display cap is decided and owned by feature 12.
 - An agent definition file with a missing name or workplace: reported, that agent shown without a place.
 - The store has events for an agent with no definition file: the store accepts the report (it does not read agent files); the model lists the agent as unknown with no house and a warning (User Story 2, scenario 7).
 - A worktree path that no longer exists: shown as trash (derived), not as an error.
@@ -152,7 +152,7 @@ Every use case in every spec can be written as a scenario: a small fixture repo,
 - **FR-006**: The model MUST include a place registry of the place types (feature construction site, colony center, farm, alien attack site, research facility, trash area, house, data core) and a registry of map-object kinds, each with a stable name. The colony center and the data core exist from the start.
 - **FR-007**: Worktrees and branches that are not cleaned up MUST be derived as trash items from the repository's worktree and branch list.
 - **FR-008**: The model MUST provide Watney's tools through the `marstown` command (JSON in, JSON out) and through MCP tool definitions generated from the same definitions: at least `query` for the colony, its features, agents, places and trash, and `act` for actions subject to permissions (feature 6 and 7 add the specific actions).
-- **FR-009**: The model MUST need no API key and MUST never call Claude; without a session it MUST return the full colony and templated narration data filled in from facts.
+- **FR-009**: The model MUST need no API key and MUST never call Claude; without a session it MUST return the full colony.
 - **FR-010**: Messages written by Watney MUST be stored through the store with actor "Watney" and shown as from Watney.
 - **FR-011**: Every action MUST have an actor (commander, Watney or agent), and a single permission table MUST decide who may perform it. The table MUST list Mark Planned, Start new day, approve a merge and demolish a house as commander-only.
 - **FR-012**: A developer-only action by another actor MUST be refused with the action, the actor and the reason, shown as Watney declining; the refusal MUST leave all state unchanged and MUST be recorded as an event.
@@ -181,7 +181,7 @@ Every use case in every spec can be written as a scenario: a small fixture repo,
 
 ### Measurable Outcomes
 
-- **SC-001**: A colony is derived for a fixture project of 14 specs and 7 agents in under 1 second.
+- **SC-001**: A colony is derived for a fixture project of 14 specs and 7 agents fast enough for the game to refresh without delay (the plan sets any timing check).
 - **SC-002**: Every use case in the vision's first slice (features 2, 3, 4) can be expressed as a scenario, and each of this spec's acceptance scenarios passes through the harness.
 - **SC-003**: 100% of developer-only actions are refused for the other two actors in the scripted cases, with state unchanged.
 - **SC-004**: Deriving the same project twice gives byte-identical JSON.
@@ -198,6 +198,5 @@ Every use case in every spec can be written as a scenario: a small fixture repo,
 - Decided by the developer: the status line in the spec file is the final authority for Planned. The store replicates it, and the sync tool (run by the game at open and at Start new day, and by Scrooge) keeps the copy in step. When the commander marks a spec Planned through the game, the game edits the status line (left uncommitted) and records the decision with actor "commander". Which worktree's file counts (the orchestrator's branch or the main checkout) is a planning choice.
 - The set of `act` actions grows with features 6 to 11; this feature supplies the permission mechanism and the four developer-only actions named in the vision.
 - Trash derivation rules (what counts as not cleaned up, such as a merged branch or a missing worktree path) are settled in planning and feature 10.
-- Narration is data only here (templated lines); the ticker that shows it is feature 4.
 - The model reads CodeMetrics only in feature 8; nothing here depends on it.
 - American spelling in all outputs.

@@ -30,15 +30,15 @@ description: "Task list for Colony Store (feature 002)"
 
 - [ ] T006 [US1] Write failing scenario tests US1 sc.1 to sc.3 (one event keyed by worktree and branch with content and timestamp; second report leaves the first unchanged; template version stored; sc.4 place type kept and returned; sc.5 agent with no definition file and feature with no spec accepted) and the `report` output JSON `status: stored` with `event_id` in `tests/MarsTown.Store.Tests/Scenarios/Us1ReportTests.cs` (FR-001, FR-002, FR-004, FR-007, FR-009, FR-021).
 - [ ] T007 [US1] Run T006; confirm red.
-- [ ] T008 [US1] Implement `Schema/schema.sql` (the `place_type` column included; tables `events`, `template_versions`, `settings`; WAL, busy timeout; data-model.md `Event`, `settings`) and the `ColonyStore.Report` write path in `src/MarsTown.Store/ColonyStore.cs`; T006 green.
-- [ ] T009 [US1] Write the failing CLI test for `marstown report` (`--json`, `--file`, stdin; exit 0 stored) in `tests/MarsTown.Store.Tests/CliReportTests.cs`, run it red, then implement `report` in `src/MarsTown.Cli/Program.cs` (contracts/marstown-cli.md).
+- [ ] T008 [US1] Implement `Schema/schema.sql` (the `place_type` column included and indexes on `agent`, `feature`, `worktree_path`, `recorded_at`; tables `events`, `template_versions`, `settings`; WAL, busy timeout; data-model.md `Event`, `settings`) and the `ColonyStore.Report` write path in `src/MarsTown.Store/ColonyStore.cs`; T006 green.
+- [ ] T009 [US1] Write the failing CLI test for `marstown report` (`--json`, stdin; exit 0 stored) in `tests/MarsTown.Store.Tests/CliReportTests.cs`, run it red, then implement `report` in `src/MarsTown.Cli/Program.cs` (contracts/marstown-cli.md).
 
 ## Phase 4: User Story 2 - Malformed reports rejected (P1)
 
-- [ ] T010 [US2] Write failing scenario tests US2 sc.1 to sc.4 (missing agent names the field and the store is unchanged; unknown version names accepted versions; not JSON; unknown kind names allowed kinds), unknown top-level field, wrong type, blank or over-long `place_type`, 64 KiB size limit (plan A3), store byte-unchanged after each rejection (SC-001), in `Scenarios/Us2RejectionTests.cs` (FR-005, FR-006).
+- [ ] T010 [US2] Write failing scenario tests US2 sc.1 to sc.4 (missing agent names the field and the store is unchanged; unknown version names accepted versions; not JSON; unknown kind names allowed kinds), unknown top-level field, wrong type, blank or over-long `place_type`, the report size limit set in the plan (A3), store byte-unchanged after each rejection (SC-001), in `Scenarios/Us2RejectionTests.cs` (FR-005, FR-006).
 - [ ] T011 [US2] Write failing constraint tests US2 sc.5 for the direct-insert path in `tests/MarsTown.Store.Tests/Constraints/DirectInsertTests.cs`: a malformed row is rejected by the database triggers with a message naming the problem and the store is unchanged; a valid row is stored and a later query returns it (FR-013, contracts/sql-contract.md, `Event` triggers in data-model.md).
 - [ ] T012 [US2] Run T010 and T011; confirm red.
-- [ ] T013 [US2] Implement `ReportValidator` in `src/MarsTown.Store/ReportValidator.cs` (rules of data-model.md `Report`, including per-kind detail rules and actor values) and the rejected-output JSON; T010 green.
+- [ ] T013 [US2] Implement `ReportValidator` in `src/MarsTown.Store/ReportValidator.cs` (rules of data-model.md `Report`, including the `spec_status` detail rule and actor values) and the rejected-output JSON; T010 green.
 - [ ] T014 [US2] Add the CHECK constraints and BEFORE INSERT triggers (columns match `report`, per-kind rules, size) to `Schema/schema.sql`, with the same messages as the validator; T011 green.
 
 ## Phase 5: User Story 3 - One store per repository (P1)
@@ -49,10 +49,10 @@ description: "Task list for Colony Store (feature 002)"
 
 ## Phase 6: User Story 4 - Is anyone already on this? (P1)
 
-- [ ] T018 [US4] Write failing scenario tests US4 sc.1 to sc.4 (on it, finished, never started, expiry boundary: listed at 29 min 59 s on the test clock and not listed at exactly 30 min), "who is in worktree W", `question` and `bug_found` still counting as on, other-worktree cases, in `Scenarios/Us4OnThisTests.cs` (FR-011, SC-003, plan A2 and A8).
+- [ ] T018 [US4] Write failing scenario tests US4 sc.1 to sc.4 (on it, finished, never started, expiry boundary: listed at 29 min 59 s on the test clock and not listed at exactly 30 min), "who is in worktree W", `question` and `bug_found` (plain kinds) still counting as on, other-worktree cases, in `Scenarios/Us4OnThisTests.cs` (FR-011, SC-003, plan A2 and A8).
 - [ ] T019 [US4] Run T018; confirm red.
 - [ ] T020 [US4] Implement views `v_latest_per_agent`, `v_latest_per_agent_feature`, `v_on_feature`, `v_in_worktree` in `Schema/schema.sql` and `Queries/OnThisQuery.cs` using `IClock` and the `settings.expiry_minutes` value (age >= expiry is expired); T018 green.
-- [ ] T021 [US4] Write failing CLI tests for `marstown query --on-feature`, `--in-worktree`, `--expiry-minutes` (answer `nobody` or `on it`, rows with agent, worktree, branch, last report time), run red, then implement in `src/MarsTown.Cli/Program.cs`.
+- [ ] T021 [US4] Write failing CLI tests for `marstown query --on-feature`, `--in-worktree` (answer `nobody` or `on it`, rows with agent, worktree, branch, last report time), run red, then implement in `src/MarsTown.Cli/Program.cs`.
 
 ## Phase 7: User Story 5 - Query the current picture (P2)
 
@@ -75,15 +75,14 @@ description: "Task list for Colony Store (feature 002)"
 - [ ] T029 [P] Write failing tests in `tests/MarsTown.Store.Tests/Constraints/AppendOnlyTests.cs`: UPDATE and DELETE abort, earlier events byte-for-byte unchanged after any scripted sequence, old events stay when a worktree is deleted (SC-005, FR-007, Edge Cases); run red, then add the BEFORE UPDATE and BEFORE DELETE triggers in `Schema/schema.sql`.
 - [ ] T030 [P] Write failing tests in `Constraints/ConcurrencyTests.cs`: several writers at once, none lost; run red, then adjust the busy timeout and WAL settings in `ColonyStore.cs`.
 - [ ] T031 [P] Write a failing test in `Constraints/NoNetworkTests.cs` that the library and command reference no network, API-key or git write (commit, merge, push) calls (FR-006, FR-015, FR-016; no call to Claude or any AI), and a test that a missing or locked database gives a clear error with reads never corrupting data (Edge Cases); run red, then fix.
-- [ ] T032 Write a timing test with 10,000 events: report stored and query answered in under 1 second (SC-004), tagged Slow if needed; run it red with the indexes absent (if it passes at once, raise the load until it can fail), then add indexes on `agent`, `feature`, `worktree_path`, `recorded_at` in `Schema/schema.sql`.
-- [ ] T033 Write failing tests that each actor value is stored with its event (FR-019) and that a Watney `narration` report is stored and queryable (spec DECIDED assumption); run red, then fix.
+- [ ] T032 Write failing tests that each actor value is stored with its event (FR-019) and that a Watney `narration` report is stored and queryable (spec DECIDED assumption); run red, then fix.
 
 ## Phase 11: Documentation and polish
 
-- [ ] T034 Write the failing test that every kind and field of the validator appears in `docs/colony-report-template.md` and in `marstown --help` and `marstown query --help` (SC-006, FR-004); run red.
-- [ ] T035 Write `docs/colony-report-template.md` and the help text; T034 green. (Docs trees under `docs/` are Markdown-definitive; add the page to the wiki later via feature 001.)
-- [ ] T036 Run `pwsh tools/check.ps1`, the quickstart steps in `quickstart.md`, and `node tools/check-md-links.mjs specs`.
-- [ ] T037 Confirm every FR (FR-001 to FR-021; FR-003 and FR-019 constrain the later features and are covered here by T031, T033 and the review of those specs) and every acceptance scenario maps to a named test (scenario test names quote the story and number).
+- [ ] T033 Write the failing test that every kind and field of the validator appears in `docs/colony-report-template.md` and in `marstown --help` and `marstown query --help` (SC-006, FR-004); run red.
+- [ ] T034 Write `docs/colony-report-template.md` and the help text; T033 green. (Docs trees under `docs/` are Markdown-definitive; add the page to the wiki later via feature 001.)
+- [ ] T035 Run `pwsh tools/check.ps1`, the quickstart steps in `quickstart.md`, and `node tools/check-md-links.mjs specs`.
+- [ ] T036 Confirm every FR (FR-001 to FR-021; FR-003 and FR-019 constrain the later features and are covered here by T031, T032 and the review of those specs) and every acceptance scenario maps to a named test (scenario test names quote the story and number).
 
 ## Dependencies and order
 

@@ -31,3 +31,7 @@
 ## Notes
 
 - Spec stays Draft. Scenarios added for unknown agents, several workplace types and the sync at game open. The Wright and unknown-agent rules also need feature 5's scenarios to agree (feature 5 owns the `Workplace:` format).
+- Scope check (2026-12-16): items removed or moved to plan:
+  - Moved to feature 4: the templated narration lines (FR-009, US3 scenario 3 and the "narration is data" assumption). Feature 4 still needs to take this up in its own spec.
+  - Moved to plan: the SC-001 "under 1 second" number (spec keeps the intent); the 30-floor cap is only a pointer to feature 12.
+  - Kept: FR-010 (Watney messages shown as from Watney) and FR-012 (a refusal is recorded as an event, which the ticker needs).

@@ -32,3 +32,4 @@
 ## Notes
 
 - The Story 2 point is DECIDED (findings at Scrooge's place always, a beacon only when a decision is needed). The look of the places and the shared-building choice stay as assumptions; the status stays Draft.
+- Moved to plan: the "dealt with" lifecycle of Scrooge findings (what a finding that has been dealt with looks like at his place, and when its beacon goes), and what is shown when two agents share one place.

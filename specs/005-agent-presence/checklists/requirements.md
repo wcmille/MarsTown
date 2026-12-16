@@ -32,3 +32,6 @@
 ## Notes
 
 - The two open points (expiry time, same-building overlap) are decided by the developer and recorded as DECIDED lines. The 10-second walking time is a recommendation awaiting the developer.
+- Moved to plan:
+  - An agent reporting a feature that has no spec is shown at a generic work spot with a note.
+  - How walking is drawn (the figure moves between two points or jumps with a trail).
