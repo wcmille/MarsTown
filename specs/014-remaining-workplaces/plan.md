@@ -6,7 +6,7 @@
 
 ## Summary
 
-Add three workplace types to the place registry (feature 3): `audit-office` (Scrooge), `review-office` (Xavier) and `architecture-place` (Wright's work beyond the farm). Presence, expiry, the mismatch and unknown-type fallbacks and the beacon mechanism are the rules of features 5 and 6; this feature supplies the new places, their layout slots, their labeled shapes, and two beacon sources: open Xavier suggestions (always a beacon) and open Scrooge findings (shown at his place always, a beacon only when `needs_decision`). Suggestions and findings are events in the colony store, which needs three new report kinds (template v2, proposal P1 in research.md). Everything is Red-Green: scenario-harness tests and fixture agent definitions first.
+Add two new workplace types to the place registry (feature 3), `audit-office` (Scrooge) and `review-office` (Xavier), and draw three places on the map: those two and `architecture-place` (Wright's work beyond the farm), which feature 3 already lists. Presence, expiry, the mismatch and unknown-type fallbacks and the beacon mechanism are the rules of features 5 and 6; this feature supplies the new places, their layout slots, their labeled shapes, and two beacon sources: open Xavier suggestions (always a beacon) and open Scrooge findings (shown at his place always, a beacon only when `needs_decision`). Suggestions and findings are events in the colony store, which needs three new report kinds (template v2, proposal P1 in research.md). Everything is Red-Green: scenario-harness tests and fixture agent definitions first.
 
 ## Technical Context
 

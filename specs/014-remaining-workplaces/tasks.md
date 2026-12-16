@@ -31,7 +31,7 @@ description: "Task list for Remaining Workplaces (feature 014)"
 
 ## Phase 3: User Story 1 - See Scrooge, Xavier and Wright at work (P1)
 
-**Goal**: three new places in the registry; agents stand there while their reports are current.
+**Goal**: two new registry types (`audit-office`, `review-office`) and three drawn places (`architecture-place` is already in the registry); agents stand there while their reports are current.
 
 **Independent test**: scenario files in `tests/MarsTown.Colony.Tests/Scenarios/Workplaces/` with fixture agent definitions, event script and expected colony JSON.
 
