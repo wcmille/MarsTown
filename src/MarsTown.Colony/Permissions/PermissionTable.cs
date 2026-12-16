@@ -1,7 +1,9 @@
+using System.Text.RegularExpressions;
+
 namespace MarsTown.Colony.Permissions;
 
 /// <summary>The one table that decides who may do each action (FR-011, data-model.md "Actor, action, permission").</summary>
-public sealed class PermissionTable
+public sealed partial class PermissionTable
 {
     public const string MarkPlanned = "mark-planned";
     public const string StartNewDay = "start-new-day";
@@ -29,6 +31,31 @@ public sealed class PermissionTable
 
     public IReadOnlyList<GameAction> Actions => actions;
 
+    /// <summary>
+    /// Adds a row for an action of a later feature (research R15). Names are kebab-case and unique. An allowed
+    /// registered action answers <c>unavailable</c>, defined by <paramref name="ownedBy"/>, until its feature handles it.
+    /// </summary>
+    /// <exception cref="ArgumentException">The name exists already or is not kebab-case; the message names it.</exception>
+    public GameAction Register(string action, IReadOnlyList<Actor> allowedActors, string ownedBy, string? refusalReason = null)
+    {
+        if (!KebabCase().IsMatch(action))
+        {
+            throw new ArgumentException($"action name '{action}' is not kebab-case (lower-case words joined by hyphens)", nameof(action));
+        }
+
+        if (Find(action) is not null)
+        {
+            throw new ArgumentException($"action '{action}' is already in the permission table", nameof(action));
+        }
+
+        var row = new GameAction(action, [.. allowedActors], refusalReason ?? $"only {string.Join(" or ", allowedActors.Select(a => a.Name()))} may {action}", ownedBy);
+        actions.Add(row);
+        return row;
+    }
+
     /// <summary>The row for <paramref name="name"/>, or null when the game has no such action.</summary>
     public GameAction? Find(string name) => actions.FirstOrDefault(a => a.Name == name);
+
+    [GeneratedRegex("^[a-z][a-z0-9]*(-[a-z0-9]+)*$")]
+    private static partial Regex KebabCase();
 }
