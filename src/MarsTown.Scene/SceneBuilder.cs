@@ -1,20 +1,25 @@
 namespace MarsTown.Scene;
 
 /// <summary>Builds the scene for one colony state; a pure function of its input (FR-001, FR-014).</summary>
-public static partial class SceneBuilder
+public static class SceneBuilder
 {
     public const int Width = 1280;
     public const int Height = 720;
-    public const int FloorHeight = 4;
-    public const int PlaceholderFloors = 1;
-    public const int FloorCap = 30;
-    public const int MaxLabelChars = 24;
-    public const int ProgressBarWidth = 40;
-    public const string EmptyColonyBanner = "The colony is empty.";
+    public const int FloorHeight = Layout.FloorHeight;
+    public const int PlaceholderFloors = BuildingDrawing.PlaceholderFloors;
+    public const int FloorCap = BuildingDrawing.FloorCap;
+    public const int MaxLabelChars = BuildingDrawing.MaxLabelChars;
+    public const int ProgressBarWidth = BuildingDrawing.ProgressBarWidth;
+    public const string AlienAttackSite = AlienDrawing.AttackSite;
+    public const string SleepingTag = PresenceDrawing.SleepingTag;
+    public const string WalkingTag = PresenceDrawing.WalkingTag;
+    public const string WeldingTag = PresenceDrawing.WeldingTag;
+    public const string WaitingTag = PresenceDrawing.WaitingTag;
+    public const string FarmTitle = FarmDrawing.Title;
+    public const string EmptyColonyBanner = ColonyView.EmptyColonyText;
 
     private const int CorePlinthHeight = 8;
     private const int CoreHeight = 30;
-    private const int LabelGap = 16;
     private const int TickerVisibleLines = 4;
     private const int TickerLineHeight = 14;
 
@@ -34,20 +39,20 @@ public static partial class SceneBuilder
         ArgumentNullException.ThrowIfNull(sprites);
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(ticker);
-        var housed = view.Agents.Where(a => a.House is not null && !NoHouse.Contains(a.Name)).ToList();
-        var features = FeatureIndex(view);
-        var places = AgentPlaces(view, housed, features);
+        var housed = view.Agents.Where(a => a.House is not null && !MapPlaces.NoHouse.Contains(a.Name)).ToList();
+        var features = MapPlaces.FeatureIndex(view);
+        var places = AgentDrawing.AgentPlaces(view, housed, features);
         var agentsStale = Staleness.AgentsStale(view);
         var objects = new List<MapObject> { DataCore() };
-        objects.AddRange(Houses(housed, agentsStale, Staleness.UnreadableHouses(view)));
-        objects.AddRange(Buildings(view, [.. places.Select(p => p.Building).OfType<int>(), .. PresenceOccupied(view, features)], sprites));
-        objects.AddRange(AlienSites(view));
-        objects.AddRange(places.Select(p => AgentFigure(view.Agents[p.AgentIndex], p.AgentIndex, p.Building, p.HouseIndex)));
-        objects.AddRange(PresenceFigures(view, housed, features));
+        objects.AddRange(AgentDrawing.Houses(housed, agentsStale, Staleness.UnreadableHouses(view)));
+        objects.AddRange(BuildingDrawing.Buildings(view, [.. places.Select(p => p.Building).OfType<int>(), .. PresenceDrawing.Occupied(view, features)], sprites));
+        objects.AddRange(AlienDrawing.Sites(view));
+        objects.AddRange(places.Select(p => AgentDrawing.AgentFigure(view.Agents[p.AgentIndex], p.AgentIndex, p.Building, p.HouseIndex)));
+        objects.AddRange(PresenceDrawing.Figures(view, housed, features));
 
         var ordered = objects.OrderBy(o => o.Depth).ThenBy(o => o.Tile.X).ThenBy(o => o.Rank).ToList();
         var banner = view.Refusal ?? (view.IsEmptyColony ? EmptyColonyBanner : null);
-        var field = farm is null ? null : FarmObject(farm);
+        var field = farm is null ? null : FarmDrawing.Field(farm);
         List<Primitive> primitives =
         [
             .. Ground(field is null ? ordered : [.. ordered, field]),
@@ -60,6 +65,22 @@ public static partial class SceneBuilder
         ];
         return new Scene(Width, Height, [.. primitives], banner);
     }
+
+    /// <summary>
+    /// Solid and outline floors (FR-003): one floor per task up to the cap; above it the solid part is
+    /// cap x done / total, rounded down, at least 1 once a task is done and at most 29 until all are (docs/mockups/README.md,
+    /// 012 US2). A feature without tasks has neither.
+    /// </summary>
+    public static (int Solid, int Outline) Floors(int done, int remaining) => BuildingDrawing.Floors(done, remaining);
+
+    /// <summary>A building's label without shortening, as the hover tooltip shows it.</summary>
+    public static string FullLabel(FeatureView feature) => BuildingDrawing.FullLabel(feature);
+
+    /// <summary>Where the shape of <paramref name="slot"/> (0 to 11) stands at site <paramref name="siteIndex"/>: its feet.</summary>
+    public static Point2 AlienSlotSpot(int siteIndex, int slot) => AlienDrawing.SlotSpot(siteIndex, slot);
+
+    /// <summary>Where Floyd stands at site <paramref name="siteIndex"/>: in front of the aliens, on the site.</summary>
+    public static Point2 AlienFloydSpot(int siteIndex) => AlienDrawing.FloydSpot(siteIndex);
 
     private static MapObject DataCore()
     {
@@ -77,17 +98,8 @@ public static partial class SceneBuilder
         o.Body.Polygon("core", body, Fill.Solid, Palette.CoreBody, Palette.CoreLid);
         o.Body.Polygon("core_lid", Shapes.Ellipse(lidCenter, rx, ry), Fill.Solid, Palette.CoreLid, Palette.CoreGlow);
         o.Body.Polygon("core_glow", Shapes.Ellipse(lidCenter, 8, 4), Fill.Solid, Palette.CoreGlow, Palette.CoreGlow);
-        o.Overlay.Label("Watney · data core", top.X, lidCenter.Y - ry - LabelGap + 6, Palette.CoreLid, Palette.CoreLabel);
+        o.Overlay.Label("Watney · data core", top.X, lidCenter.Y - ry - Shapes.LabelGap + 6, Palette.CoreLid, Palette.CoreLabel);
         return o;
-    }
-
-    /// <summary>The stale mark: a hatched footprint and the word STALE, so it never relies on color (FR-008, FR-016).</summary>
-    private static void StaleMark(MapObject o, int lift, Point2 textCenter)
-    {
-        o.Body.Polygon("stale_mark", Shapes.Diamond(o.Tile, o.Size, lift), Fill.Hatch, Palette.Stale, Palette.Stale);
-        var (width, _) = BitmapFont.Measure("STALE", 1);
-        o.Overlay.Polygon("stale_box", Rect(textCenter.X - (width / 2) - 2, textCenter.Y - 2, width + 4, 11), Fill.Solid, Palette.LabelBox, Palette.Stale);
-        o.Overlay.Text("stale_text", "STALE", new Point2(textCenter.X - (width / 2), textCenter.Y), 1, Palette.Stale);
     }
 
     /// <summary>A line of text across the top of the map for an empty or refused colony.</summary>
@@ -101,7 +113,7 @@ public static partial class SceneBuilder
         var s = new Shapes("banner", "banner");
         var (width, height) = BitmapFont.Measure(text, 2);
         var left = (Width - width) / 2;
-        s.Polygon("banner_box", Rect(left - 10, 16, width + 20, height + 12), Fill.Solid, Palette.LabelBox, Palette.LabelBorder);
+        s.Polygon("banner_box", Shapes.Rect(left - 10, 16, width + 20, height + 12), Fill.Solid, Palette.LabelBox, Palette.LabelBorder);
         s.Text("banner", text, new Point2(left, 22), 2, Palette.LabelText);
         return s.Items;
     }
@@ -117,7 +129,7 @@ public static partial class SceneBuilder
         var s = new Shapes("ticker", "ticker");
         var shown = lines.TakeLast(TickerVisibleLines).ToList();
         var top = Height - (TickerLineHeight * TickerVisibleLines) - 12;
-        s.Polygon("ticker_strip", Rect(0, top, Width, Height - top), Fill.Solid, Palette.TickerStrip, Palette.LabelBorder);
+        s.Polygon("ticker_strip", Shapes.Rect(0, top, Width, Height - top), Fill.Solid, Palette.TickerStrip, Palette.LabelBorder);
         for (var i = 0; i < shown.Count; i++)
         {
             var y = top + 8 + (i * TickerLineHeight);
@@ -155,25 +167,5 @@ public static partial class SceneBuilder
         var background = new Shapes("background", "background");
         background.Polygon("background", [new(0, 0), new(Width, 0), new(Width, Height), new(0, Height)], Fill.Solid, Palette.Background, Palette.Background);
         return [.. background.Items, .. ground.Items];
-    }
-
-    private static Point2[] Rect(int left, int top, int width, int height) =>
-        [new(left, top), new(left + width, top), new(left + width, top + height), new(left, top + height)];
-
-    /// <summary>One drawn object: its body is drawn in depth order, its overlay (labels) after every body.</summary>
-    private sealed class MapObject(string id, string kind, Tile tile, int size, int rank = 0)
-    {
-        public Tile Tile { get; } = tile;
-
-        public int Size { get; } = size;
-
-        /// <summary>Among objects on the same footprint, higher ranks are drawn later (an agent inside a building).</summary>
-        public int Rank { get; } = rank;
-
-        public int Depth => Tile.X + Tile.Y + Size;
-
-        public Shapes Body { get; } = new(id, kind);
-
-        public Shapes Overlay { get; } = new(id, kind);
     }
 }

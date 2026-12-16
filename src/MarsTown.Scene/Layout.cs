@@ -24,6 +24,12 @@ public static class Layout
     public const int HousePitch = 2;
     public const int HouseRowY = -6;
 
+    /// <summary>A building's footprint in tiles along each side.</summary>
+    internal const int BuildingSize = 2;
+
+    /// <summary>The height of one building floor in pixels.</summary>
+    internal const int FloorHeight = 4;
+
     private const string Ellipsis = "...";
 
     public const int FarmSize = 4;

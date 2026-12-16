@@ -1,30 +1,28 @@
 namespace MarsTown.Scene;
 
-/// <summary>Houses, unreadable houses and agent figures.</summary>
-public static partial class SceneBuilder
+/// <summary>Houses, unreadable houses and the figures of agents without presence rows.</summary>
+internal static class AgentDrawing
 {
     private const int HouseWallHeight = 20;
     private const int HouseRoofHeight = 14;
 
-    private static readonly HashSet<string> NoHouse = new(StringComparer.OrdinalIgnoreCase) { "Watney" };
-
     /// <summary>
     /// Where each drawn agent without presence rows is: the index of the feature whose construction site it is at, or
     /// null for at its house. Agents with no house that are not at a building are not drawn (colony-input.md rules).
-    /// Agents with presence rows are drawn by <see cref="PresenceFigures"/>.
+    /// Agents with presence rows are drawn by <see cref="PresenceDrawing"/>.
     /// </summary>
-    private static List<(int AgentIndex, int? Building, int HouseIndex)> AgentPlaces(ColonyView view, List<AgentView> housed, Dictionary<string, int> features)
+    internal static List<(int AgentIndex, int? Building, int HouseIndex)> AgentPlaces(ColonyView view, List<AgentView> housed, Dictionary<string, int> features)
     {
         var places = new List<(int, int?, int)>();
         for (var agentIndex = 0; agentIndex < view.Agents.Count; agentIndex++)
         {
             var agent = view.Agents[agentIndex];
-            if (NoHouse.Contains(agent.Name) || agent.Presence.Count > 0)
+            if (MapPlaces.NoHouse.Contains(agent.Name) || agent.Presence.Count > 0)
             {
                 continue;
             }
 
-            var at = BuildingOf(agent.Place, features);
+            var at = MapPlaces.BuildingOf(agent.Place, features);
             var houseIndex = housed.FindIndex(h => ReferenceEquals(h, agent));
             if (at is not null || houseIndex >= 0)
             {
@@ -36,33 +34,38 @@ public static partial class SceneBuilder
     }
 
     /// <summary>The agent placeholder figure, inside the building it works at or in front of its house.</summary>
-    private static MapObject AgentFigure(AgentView agent, int agentIndex, int? buildingIndex, int houseIndex)
+    internal static MapObject AgentFigure(AgentView agent, int agentIndex, int? buildingIndex, int houseIndex)
     {
         var id = "agent:" + agent.Name.ToLowerInvariant();
         MapObject o;
         Point2 feet;
         if (buildingIndex is int b)
         {
-            o = new MapObject(id, "agent", Layout.BuildingTile(b), BuildingSize, rank: 1);
-            feet = Layout.Project(o.Tile.X + 1, o.Tile.Y + 1);
+            o = new MapObject(id, "agent", Layout.BuildingTile(b), Layout.BuildingSize, rank: 1);
+            feet = MapPlaces.BuildingSpot(b);
         }
         else
         {
-            var house = Layout.HouseTile(houseIndex);
-            o = new MapObject(id, "agent", new Tile(house.X, house.Y + 1), 1, rank: 1);
-            feet = Layout.Project(o.Tile.X, o.Tile.Y) with { Y = Layout.Project(o.Tile.X, o.Tile.Y).Y + (Layout.TileHeight / 2) };
+            var house = MapPlaces.HouseSpot(houseIndex);
+            o = new MapObject(id, "agent", house.Tile, 1, rank: 1);
+            feet = house.Feet;
         }
 
-        var color = Palette.Agent(agent.Name, agentIndex);
-        o.Body.Polygon("agent_shadow", Shapes.Ellipse(feet, 8, 3), Fill.Solid, Palette.Shadow, Palette.Shadow);
-        o.Body.Polygon("agent", Rect(feet.X - 6, feet.Y - 15, 12, 13), Fill.Solid, color, Palette.Edge);
-        o.Body.Polygon("agent_head", Shapes.Ellipse(new Point2(feet.X, feet.Y - 20), 6, 6), Fill.Solid, Palette.Helmet, Palette.Edge);
-        o.Body.Polygon("agent_visor", Shapes.Ellipse(new Point2(feet.X + 1, feet.Y - 20), 4, 3), Fill.Solid, Palette.Visor, Palette.Visor);
-        o.Body.Text("agent_initial", agent.Name[..1].ToUpperInvariant(), new Point2(feet.X - 2, feet.Y - 12), 1, Palette.Visor);
+        Standing(o, feet, Palette.Agent(agent.Name, agentIndex), agent.Name);
         return o;
     }
 
-    private static IEnumerable<MapObject> Houses(List<AgentView> withHouse, bool stale, IReadOnlySet<string> unreadable)
+    /// <summary>A standing placeholder figure whose feet are at <paramref name="feet"/>.</summary>
+    internal static void Standing(MapObject o, Point2 feet, Rgba color, string name)
+    {
+        o.Body.Polygon("agent_shadow", Shapes.Ellipse(feet, 8, 3), Fill.Solid, Palette.Shadow, Palette.Shadow);
+        o.Body.Polygon("agent", Shapes.Rect(feet.X - 6, feet.Y - 15, 12, 13), Fill.Solid, color, Palette.Edge);
+        o.Body.Polygon("agent_head", Shapes.Ellipse(new Point2(feet.X, feet.Y - 20), 6, 6), Fill.Solid, Palette.Helmet, Palette.Edge);
+        o.Body.Polygon("agent_visor", Shapes.Ellipse(new Point2(feet.X + 1, feet.Y - 20), 4, 3), Fill.Solid, Palette.Visor, Palette.Visor);
+        o.Body.Text("agent_initial", name[..1].ToUpperInvariant(), new Point2(feet.X - 2, feet.Y - 12), 1, Palette.Visor);
+    }
+
+    internal static IEnumerable<MapObject> Houses(List<AgentView> withHouse, bool stale, IReadOnlySet<string> unreadable)
     {
         var labels = Layout.UniqueLabels(withHouse.Select(a => a.Name).ToList());
         for (var i = 0; i < withHouse.Count; i++)
@@ -94,7 +97,7 @@ public static partial class SceneBuilder
         o.Overlay.Label(label, apex.X, apex.Y - 4, color, Palette.LabelText);
         if (stale)
         {
-            StaleMark(o, HouseWallHeight, new Point2(apex.X, eaves[2].Y - 10));
+            o.StaleMark(HouseWallHeight, new Point2(apex.X, eaves[2].Y - 10));
         }
 
         return o;

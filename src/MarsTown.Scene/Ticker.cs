@@ -94,7 +94,7 @@ public static class Ticker
         var lines = view.Warnings.Where(w => w.Message is not null).Select(w => new TickerLine(Watney, "", w.Message!, true)).ToList();
         if (view.IsEmptyColony)
         {
-            lines.Add(new TickerLine(Watney, "", SceneBuilder.EmptyColonyBanner, true));
+            lines.Add(new TickerLine(Watney, "", ColonyView.EmptyColonyText, true));
         }
 
         lines.AddRange(Lines(events));

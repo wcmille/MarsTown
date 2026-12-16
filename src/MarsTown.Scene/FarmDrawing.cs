@@ -1,11 +1,11 @@
 namespace MarsTown.Scene;
 
 /// <summary>Feature 8's farm: its draw list, in the unit square, projected flat onto the farm tiles.</summary>
-public static partial class SceneBuilder
+internal static class FarmDrawing
 {
-    public const string FarmTitle = "Farm";
+    internal const string Title = "Farm";
 
-    private static MapObject FarmObject(FarmLayer farm)
+    internal static MapObject Field(FarmLayer farm)
     {
         var o = new MapObject("farm", "farm", Layout.FarmTile, Layout.FarmSize);
         foreach (var mark in farm.Marks)
@@ -28,9 +28,9 @@ public static partial class SceneBuilder
             }
         }
 
-        var title = farm.Label is null ? FarmTitle : $"{FarmTitle} · {farm.Label}";
+        var title = farm.Label is null ? Title : $"{Title} · {farm.Label}";
         var top = FarmPoint(new UnitPoint(0, 0));
-        o.Overlay.Label(title, top.X, top.Y - LabelGap + 6, Palette.LabelBorder, Palette.LabelText);
+        o.Overlay.Label(title, top.X, top.Y - Shapes.LabelGap + 6, Palette.LabelBorder, Palette.LabelText);
         return o;
     }
 

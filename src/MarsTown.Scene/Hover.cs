@@ -16,7 +16,7 @@ public static class Hover
 
     private static string? Name(ColonyView view, string objectId)
     {
-        if (SceneBuilder.AlienTooltip(view, objectId) is string alien)
+        if (AlienDrawing.Tooltip(view, objectId) is string alien)
         {
             return alien;
         }
@@ -25,7 +25,7 @@ public static class Hover
         if (objectId.StartsWith(building, StringComparison.Ordinal))
         {
             var feature = view.Features.FirstOrDefault(f => f.Id == objectId[building.Length..]);
-            return feature is null ? null : SceneBuilder.FullLabel(feature);
+            return feature is null ? null : BuildingDrawing.FullLabel(feature);
         }
 
         return view.Agents.FirstOrDefault(a => a.House == objectId)?.Name;

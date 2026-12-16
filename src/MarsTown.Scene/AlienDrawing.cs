@@ -8,9 +8,9 @@ namespace MarsTown.Scene;
 /// slot and shows its state by posture and marks, never by color alone (FR-009): open upright, wounded tilted with a
 /// cross, dead flat with a tick, closed as a dashed outline, stale hatched over the body.
 /// </summary>
-public static partial class SceneBuilder
+internal static class AlienDrawing
 {
-    public const string AlienAttackSite = "alien-attack-site";
+    internal const string AttackSite = "alien-attack-site";
 
     private const int SlotColumns = 4;
     private const int SlotStepX = 36;
@@ -29,7 +29,7 @@ public static partial class SceneBuilder
     private static readonly Rgba AlienHit = new(0xe8, 0x4a, 0x4a);
 
     /// <summary>One map object per drawn site; none without an <c>aliens</c> section, so the scene is as before (R15).</summary>
-    private static IEnumerable<MapObject> AlienSites(ColonyView view)
+    internal static IEnumerable<MapObject> Sites(ColonyView view)
     {
         if (view.Alien is not { } alien)
         {
@@ -39,17 +39,17 @@ public static partial class SceneBuilder
         foreach (var site in alien.Sites)
         {
             var o = new MapObject($"alien-site:{site.Index.ToString(CultureInfo.InvariantCulture)}", "alien-site", Layout.AlienSiteTile(site.Index), Layout.AlienSiteSize);
-            AlienGround(o, site);
+            Ground(o, site);
             foreach (var shape in site.Shapes)
             {
-                o.Body.Items.AddRange(AlienBody(site.Index, shape));
+                o.Body.Items.AddRange(Body(site.Index, shape));
             }
 
-            AlienAttack(o, site);
-            AlienCount(o, site);
+            Attack(o, site);
+            Count(o, site);
             if (site.Index == alien.Sites[^1].Index && alien.HiddenSites > 0)
             {
-                AlienMore(o, alien);
+                More(o, alien);
             }
 
             yield return o;
@@ -57,48 +57,48 @@ public static partial class SceneBuilder
     }
 
     /// <summary>Where the shape of <paramref name="slot"/> (0 to 11) stands at site <paramref name="siteIndex"/>: its feet.</summary>
-    public static Point2 AlienSlotSpot(int siteIndex, int slot)
+    internal static Point2 SlotSpot(int siteIndex, int slot)
     {
-        var center = AlienSiteCenter(siteIndex);
+        var center = SiteCenter(siteIndex);
         var column = slot % SlotColumns;
         var row = slot / SlotColumns;
         return new Point2(center.X + (column * SlotStepX) - (SlotStepX * 3 / 2), center.Y - SlotBackY + (row * SlotStepY));
     }
 
     /// <summary>Where Floyd stands at site <paramref name="siteIndex"/>: in front of the aliens, on the site.</summary>
-    public static Point2 AlienFloydSpot(int siteIndex) => AlienSiteCenter(siteIndex) with { Y = AlienSiteCenter(siteIndex).Y + FloydFrontY };
+    internal static Point2 FloydSpot(int siteIndex) => SiteCenter(siteIndex) with { Y = SiteCenter(siteIndex).Y + FloydFrontY };
 
-    private static Point2 AlienSiteCenter(int siteIndex)
+    private static Point2 SiteCenter(int siteIndex)
     {
         var tile = Layout.AlienSiteTile(siteIndex);
         var half = Layout.AlienSiteSize / 2;
         return Layout.Project(tile.X + half, tile.Y + half);
     }
 
-    private static void AlienGround(MapObject o, AlienSiteView site)
+    private static void Ground(MapObject o, AlienSiteView site)
     {
         o.Body.Polygon("alien_site", Shapes.Diamond(o.Tile, o.Size, 0), Fill.Solid, AlienSiteFill, Palette.Cutaway, dashed: true);
-        o.Body.Polygon("alien_crater", Shapes.Ellipse(AlienSiteCenter(site.Index), 92, 40), Fill.Solid, AlienCrater, AlienCrater);
+        o.Body.Polygon("alien_crater", Shapes.Ellipse(SiteCenter(site.Index), 92, 40), Fill.Solid, AlienCrater, AlienCrater);
     }
 
     /// <summary>Red hit lines from Floyd's spot to each open or wounded alien while he is at the site (mockup panel 2).</summary>
-    private static void AlienAttack(MapObject o, AlienSiteView site)
+    private static void Attack(MapObject o, AlienSiteView site)
     {
         if (site.Floyd != "at_site")
         {
             return;
         }
 
-        var floyd = AlienFloydSpot(site.Index);
+        var floyd = FloydSpot(site.Index);
         foreach (var shape in site.Shapes.Where(s => s.State is "open" or "wounded"))
         {
-            var feet = AlienSlotSpot(site.Index, shape.Slot);
+            var feet = SlotSpot(site.Index, shape.Slot);
             o.Body.Line("alien_attack", floyd, feet with { Y = feet.Y - (BodyHeight / 2) }, AlienHit);
         }
     }
 
     /// <summary>The bare count of open and wounded aliens in a box above the site, while any shape is drawn (mockup panel 7).</summary>
-    private static void AlienCount(MapObject o, AlienSiteView site)
+    private static void Count(MapObject o, AlienSiteView site)
     {
         if (site.Shapes.Count == 0)
         {
@@ -108,26 +108,26 @@ public static partial class SceneBuilder
         var text = site.OpenWounded.ToString(CultureInfo.InvariantCulture);
         var top = Layout.Project(o.Tile.X, o.Tile.Y);
         var (width, height) = BitmapFont.Measure(text, 2);
-        o.Overlay.Polygon("alien_count_box", Rect(top.X - (width / 2) - 8, top.Y - height - 18, width + 16, height + 10), Fill.Solid, Palette.LabelBox, Palette.Cutaway);
+        o.Overlay.Polygon("alien_count_box", Shapes.Rect(top.X - (width / 2) - 8, top.Y - height - 18, width + 16, height + 10), Fill.Solid, Palette.LabelBox, Palette.Cutaway);
         o.Overlay.Text("alien_count", text, new Point2(top.X - (width / 2), top.Y - height - 13), 2, Palette.LabelText);
     }
 
     /// <summary>The chip under the last drawn site for the sites past the cap (FR-020, mockup panel 8).</summary>
-    private static void AlienMore(MapObject o, AlienSitesView alien)
+    private static void More(MapObject o, AlienSitesView alien)
     {
         var sites = alien.HiddenSites == 1 ? "site" : "sites";
         var text = string.Create(CultureInfo.InvariantCulture, $"+{alien.HiddenSites} more {sites} ({alien.HiddenOpenWounded} aliens)");
         var bottom = Layout.Project(o.Tile.X + o.Size, o.Tile.Y + o.Size);
         var (width, height) = BitmapFont.Measure(text, 1);
-        o.Overlay.Polygon("alien_more_box", Rect(bottom.X - (width / 2) - 6, bottom.Y + 8, width + 12, height + 8), Fill.Solid, Palette.LabelBox, Palette.Cutaway);
+        o.Overlay.Polygon("alien_more_box", Shapes.Rect(bottom.X - (width / 2) - 6, bottom.Y + 8, width + 12, height + 8), Fill.Solid, Palette.LabelBox, Palette.Cutaway);
         o.Overlay.Text("alien_more", text, new Point2(bottom.X - (width / 2), bottom.Y + 12), 1, Palette.LabelText);
     }
 
     /// <summary>One alien's primitives, object <c>alien:&lt;id&gt;</c>, its feet at its slot.</summary>
-    private static List<Primitive> AlienBody(int siteIndex, AlienShapeView shape)
+    private static List<Primitive> Body(int siteIndex, AlienShapeView shape)
     {
         var s = new Shapes("alien:" + shape.Id, "alien");
-        var feet = AlienSlotSpot(siteIndex, shape.Slot);
+        var feet = SlotSpot(siteIndex, shape.Slot);
         switch (shape.Posture)
         {
             case "tilted":
@@ -180,8 +180,8 @@ public static partial class SceneBuilder
     private static void Cross(Shapes s, Point2 center)
     {
         s.Polygon("alien_cross", Shapes.Ellipse(center, 6, 6), Fill.Solid, AlienHit, Palette.LabelText);
-        s.Polygon("alien_cross", Rect(center.X - 1, center.Y - 4, 3, 9), Fill.Solid, Palette.LabelText, Palette.LabelText);
-        s.Polygon("alien_cross", Rect(center.X - 4, center.Y - 1, 9, 3), Fill.Solid, Palette.LabelText, Palette.LabelText);
+        s.Polygon("alien_cross", Shapes.Rect(center.X - 1, center.Y - 4, 3, 9), Fill.Solid, Palette.LabelText, Palette.LabelText);
+        s.Polygon("alien_cross", Shapes.Rect(center.X - 4, center.Y - 1, 9, 3), Fill.Solid, Palette.LabelText, Palette.LabelText);
     }
 
     /// <summary>The stale mark: the body hatched over, while the game's latest run is unreadable (FR-014).</summary>
@@ -194,7 +194,7 @@ public static partial class SceneBuilder
     }
 
     /// <summary>The worktree and branch an alien belongs to, for the hover tooltip; null for any other object.</summary>
-    internal static string? AlienTooltip(ColonyView view, string objectId)
+    internal static string? Tooltip(ColonyView view, string objectId)
     {
         const string prefix = "alien:";
         if (view.Alien is not { } alien || !objectId.StartsWith(prefix, StringComparison.Ordinal))
@@ -204,20 +204,5 @@ public static partial class SceneBuilder
 
         var shape = alien.Sites.SelectMany(s => s.Shapes).FirstOrDefault(s => s.Id == objectId[prefix.Length..]);
         return shape?.Worktree is not string worktree ? null : shape.Branch is string branch ? $"{worktree} · {branch}" : worktree;
-    }
-
-    /// <summary>
-    /// The standing spot for <paramref name="place"/> when it is the alien attack site and a drawn site has the row's
-    /// worktree (ignoring case, FR-021); null otherwise, so the figure stays at its house.
-    /// </summary>
-    private static End? SiteEnd(ColonyView view, PresenceView row, string? place)
-    {
-        if (place != AlienAttackSite || row.WorktreePath is null)
-        {
-            return null;
-        }
-
-        var site = view.Alien?.Sites.FirstOrDefault(s => string.Equals(s.Worktree, row.WorktreePath, StringComparison.OrdinalIgnoreCase));
-        return site is null ? null : new End(Layout.AlienSiteTile(site.Index), AlienFloydSpot(site.Index), Layout.AlienSiteSize);
     }
 }

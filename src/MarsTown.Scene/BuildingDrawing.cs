@@ -3,16 +3,19 @@ using System.Globalization;
 namespace MarsTown.Scene;
 
 /// <summary>Feature buildings: floors, roof or cutaway, label, progress bar and stale mark.</summary>
-public static partial class SceneBuilder
+internal static class BuildingDrawing
 {
-    private const int BuildingSize = 2;
+    internal const int PlaceholderFloors = 1;
+    internal const int FloorCap = 30;
+    internal const int MaxLabelChars = 24;
+    internal const int ProgressBarWidth = 40;
 
     /// <summary>
     /// Solid and outline floors (FR-003): one floor per task up to the cap; above it the solid part is
     /// cap x done / total, rounded down, at least 1 once a task is done and at most 29 until all are (docs/mockups/README.md,
     /// 012 US2). A feature without tasks has neither.
     /// </summary>
-    public static (int Solid, int Outline) Floors(int done, int remaining)
+    internal static (int Solid, int Outline) Floors(int done, int remaining)
     {
         done = Math.Max(0, done);
         var total = done + Math.Max(0, remaining);
@@ -79,7 +82,7 @@ public static partial class SceneBuilder
             ? Math.Min(t, Math.Max(0, f.TasksDone) + Math.Max(0, f.TasksRemaining))
             : null;
 
-    private static IEnumerable<MapObject> Buildings(ColonyView view, HashSet<int> occupied, Sprites.ISpriteSet sprites)
+    internal static IEnumerable<MapObject> Buildings(ColonyView view, HashSet<int> occupied, Sprites.ISpriteSet sprites)
     {
         var features = view.Features;
         var names = features.Select(f => Layout.Shorten(BuildingName(f), MaxLabelChars).Text).ToList();
@@ -87,13 +90,13 @@ public static partial class SceneBuilder
         for (var i = 0; i < features.Count; i++)
         {
             var building = Building(features[i], labels[i], i, occupied.Contains(i), Staleness.IsFeatureStale(view, features[i]));
-            ApplySprites(building, sprites, BuildingFloors(features[i]));
+            Sprites.SpriteDrawing.Apply(building, sprites, BuildingFloors(features[i]));
             yield return building;
         }
     }
 
     /// <summary>A building's label without shortening, as the hover tooltip shows it.</summary>
-    public static string FullLabel(FeatureView feature)
+    internal static string FullLabel(FeatureView feature)
     {
         ArgumentNullException.ThrowIfNull(feature);
         return BuildingName(feature) + TaskCount(feature);
@@ -118,29 +121,29 @@ public static partial class SceneBuilder
     private static MapObject Building(FeatureView feature, string label, int index, bool agentInside, bool stale)
     {
         var id = "building:" + (feature.Id ?? index.ToString(CultureInfo.InvariantCulture));
-        var o = new MapObject(id, "building", Layout.BuildingTile(index), BuildingSize);
+        var o = new MapObject(id, "building", Layout.BuildingTile(index), Layout.BuildingSize);
         var (solid, tentative, outline) = BuildingFloors(feature);
         var floors = solid + tentative + outline;
-        var height = IsFlat(feature) ? 0 : Math.Max(floors, PlaceholderFloors) * FloorHeight;
-        var stakes = HasStakes(feature);
+        var height = StageDrawing.IsFlat(feature) ? 0 : Math.Max(floors, PlaceholderFloors) * Layout.FloorHeight;
+        var stakes = StageDrawing.HasStakes(feature);
         if (stakes)
         {
-            Stakes(o, front: false);
+            StageDrawing.Stakes(o, front: false);
         }
 
         BuildingBody(o, feature, (solid, tentative, outline), height, agentInside);
         if (stakes)
         {
-            Stakes(o, front: true);
+            StageDrawing.Stakes(o, front: true);
         }
 
-        var roofTop = Shapes.Diamond(o.Tile, BuildingSize, height)[0];
+        var roofTop = Shapes.Diamond(o.Tile, Layout.BuildingSize, height)[0];
         var text = label + TaskCount(feature);
-        o.Overlay.Label(text, roofTop.X, roofTop.Y - LabelGap, Palette.LabelBorder, Palette.LabelText);
-        ProgressBar(o.Overlay, feature.Progress, roofTop.X, roofTop.Y - LabelGap + 4);
+        o.Overlay.Label(text, roofTop.X, roofTop.Y - Shapes.LabelGap, Palette.LabelBorder, Palette.LabelText);
+        ProgressBar(o.Overlay, feature.Progress, roofTop.X, roofTop.Y - Shapes.LabelGap + 4);
         if (stale)
         {
-            StaleMark(o, height, new Point2(roofTop.X, roofTop.Y + 12));
+            o.StaleMark(height, new Point2(roofTop.X, roofTop.Y + 12));
         }
 
         return o;
@@ -149,12 +152,12 @@ public static partial class SceneBuilder
     /// <summary>The building at its stage (012): flat blueprint, hologram box, or floors with tags or the finished look.</summary>
     private static void BuildingBody(MapObject o, FeatureView feature, (int Solid, int Tentative, int Outline) floors, int height, bool agentInside)
     {
-        if (IsFlat(feature))
+        if (StageDrawing.IsFlat(feature))
         {
-            BlueprintOverlay(o);
-            if (IsCleared(feature))
+            StageDrawing.BlueprintOverlay(o);
+            if (StageDrawing.IsCleared(feature))
             {
-                BlueprintGrid(o);
+                StageDrawing.BlueprintGrid(o);
             }
 
             return;
@@ -162,15 +165,15 @@ public static partial class SceneBuilder
 
         if (floors.Solid + floors.Tentative + floors.Outline == 0)
         {
-            HologramBox(o, height);
+            StageDrawing.HologramBox(o, height);
             return;
         }
 
         DrawFloors(o, floors, agentInside);
-        TaskTags(o, feature);
-        if (IsFinished(feature))
+        StageDrawing.TaskTags(o, feature);
+        if (FinishDrawing.IsFinished(feature))
         {
-            FinishedLook(o, height);
+            FinishDrawing.Draw(o, height);
         }
     }
 
@@ -179,31 +182,31 @@ public static partial class SceneBuilder
         var (solid, tentative, outline) = floors;
         var solidColors = new BoxColors(Palette.BuildingTop, Palette.BuildingLeft, Palette.BuildingRight, Palette.Edge);
         var holoColors = new BoxColors(Palette.Hologram, Palette.Hologram, Palette.Hologram, Palette.Hologram);
-        var solidHeight = solid * FloorHeight;
-        var total = (solid + tentative + outline) * FloorHeight;
+        var solidHeight = solid * Layout.FloorHeight;
+        var total = (solid + tentative + outline) * Layout.FloorHeight;
         if (solid > 0)
         {
-            o.Body.Walls("floor_solid", o.Tile, BuildingSize, 0, solidHeight, solidColors, Fill.Solid);
+            o.Body.Walls("floor_solid", o.Tile, Layout.BuildingSize, 0, solidHeight, solidColors, Fill.Solid);
             if (tentative + outline > 0)
             {
-                o.Body.Top("floor_solid", o.Tile, BuildingSize, solidHeight, solidColors, Fill.Solid);
+                o.Body.Top("floor_solid", o.Tile, Layout.BuildingSize, solidHeight, solidColors, Fill.Solid);
             }
         }
 
         if (tentative > 0)
         {
             // Reported by an agent, not yet merged: a dashed outline with no fill, never color alone (SC-006).
-            o.Body.Walls("floor_tentative", o.Tile, BuildingSize, solidHeight, tentative * FloorHeight, holoColors, Fill.Outline, dashed: true);
+            o.Body.Walls("floor_tentative", o.Tile, Layout.BuildingSize, solidHeight, tentative * Layout.FloorHeight, holoColors, Fill.Outline, dashed: true);
         }
 
         if (outline > 0)
         {
-            o.Body.Walls("floor_outline", o.Tile, BuildingSize, solidHeight + (tentative * FloorHeight), outline * FloorHeight, holoColors, Fill.Outline);
+            o.Body.Walls("floor_outline", o.Tile, Layout.BuildingSize, solidHeight + (tentative * Layout.FloorHeight), outline * Layout.FloorHeight, holoColors, Fill.Outline);
         }
 
         for (var floor = 1; floor < solid + tentative + outline; floor++)
         {
-            var at = Shapes.Diamond(o.Tile, BuildingSize, floor * FloorHeight);
+            var at = Shapes.Diamond(o.Tile, Layout.BuildingSize, floor * Layout.FloorHeight);
             var color = floor < solid ? Palette.FloorLineSolid : Palette.FloorLineOutline;
             var tentativeFloor = floor > solid && floor <= solid + tentative;
             o.Body.Line("floor_line", at[3], at[2], color, dashed: tentativeFloor, faint: true);
@@ -219,11 +222,11 @@ public static partial class SceneBuilder
     {
         if (agentInside)
         {
-            o.Body.Polygon("cutaway", Shapes.Diamond(o.Tile, BuildingSize, height), Fill.Outline, Palette.Cutaway, Palette.Cutaway, dashed: true);
+            o.Body.Polygon("cutaway", Shapes.Diamond(o.Tile, Layout.BuildingSize, height), Fill.Outline, Palette.Cutaway, Palette.Cutaway, dashed: true);
             return;
         }
 
-        o.Body.Top("roof", o.Tile, BuildingSize, height, colors, fill, dashed);
+        o.Body.Top("roof", o.Tile, Layout.BuildingSize, height, colors, fill, dashed);
     }
 
     /// <summary>The progress bar draws the model's progress as given (FR-004), with the percent as text.</summary>
@@ -231,12 +234,12 @@ public static partial class SceneBuilder
     {
         progress = double.IsNaN(progress) ? 0 : Math.Clamp(progress, 0, 1);
         var left = centerX - (ProgressBarWidth / 2);
-        s.Polygon("progress_bar", Rect(left - 1, top - 1, ProgressBarWidth + 2, 6), Fill.Solid, Palette.LabelBox, Palette.BarBorder);
+        s.Polygon("progress_bar", Shapes.Rect(left - 1, top - 1, ProgressBarWidth + 2, 6), Fill.Solid, Palette.LabelBox, Palette.BarBorder);
         var width = (int)Math.Round(progress * ProgressBarWidth, MidpointRounding.AwayFromZero);
         if (width > 0)
         {
             var color = progress >= 1 ? Palette.Done : Palette.InProgress;
-            s.Polygon("progress_fill", Rect(left, top, width, 4), Fill.Solid, color, color);
+            s.Polygon("progress_fill", Shapes.Rect(left, top, width, 4), Fill.Solid, color, color);
         }
 
         var percent = (int)Math.Round(progress * 100, MidpointRounding.AwayFromZero);

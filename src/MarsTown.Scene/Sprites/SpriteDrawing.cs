@@ -1,13 +1,11 @@
-using MarsTown.Scene.Sprites;
-
-namespace MarsTown.Scene;
+namespace MarsTown.Scene.Sprites;
 
 /// <summary>
 /// Feature 012 US5: a sprite replaces the shapes of one building part, in the same place in the drawing order. A floor
 /// sprite repeats once per floor, a window or stake sprite once per window or stake; any other part gets one sprite over
 /// its shapes. A part without a sprite keeps its shapes, so with no sprites the scene is unchanged (SC-007).
 /// </summary>
-public static partial class SceneBuilder
+internal static class SpriteDrawing
 {
     private static readonly (SpriteKey Key, string Part, string? Companion)[] SpriteParts =
     [
@@ -22,7 +20,7 @@ public static partial class SceneBuilder
         (SpriteKey.Stakes, "stake", "stake_flag"),
     ];
 
-    private static void ApplySprites(MapObject o, ISpriteSet sprites, (int Solid, int Tentative, int Outline) floors)
+    internal static void Apply(MapObject o, ISpriteSet sprites, (int Solid, int Tentative, int Outline) floors)
     {
         var items = o.Body.Items;
         var first = new Dictionary<int, List<Primitive>>();
@@ -92,8 +90,8 @@ public static partial class SceneBuilder
     [
         .. Enumerable.Range(from, count).Select(floor =>
         {
-            var low = Shapes.Diamond(tile, BuildingSize, floor * FloorHeight);
-            var high = Shapes.Diamond(tile, BuildingSize, (floor + 1) * FloorHeight);
+            var low = Shapes.Diamond(tile, Layout.BuildingSize, floor * Layout.FloorHeight);
+            var high = Shapes.Diamond(tile, Layout.BuildingSize, (floor + 1) * Layout.FloorHeight);
             return new SpriteBox(new Point2(low[3].X, high[3].Y), low[1].X - low[3].X, low[2].Y - high[3].Y);
         }),
     ];

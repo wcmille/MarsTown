@@ -1,17 +1,17 @@
 namespace MarsTown.Scene;
 
 /// <summary>Feature 012: a finished building has lit windows on its walls and a flag on its roof (FR-014).</summary>
-public static partial class SceneBuilder
+internal static class FinishDrawing
 {
     private const int FlagPole = 12;
 
     /// <summary>Every task done and merged: tentative floors never count (plan A2).</summary>
-    private static bool IsFinished(FeatureView f) => !f.PlaceholderHeight && f.TasksDone > 0 && f.TasksRemaining <= 0;
+    internal static bool IsFinished(FeatureView f) => !f.PlaceholderHeight && f.TasksDone > 0 && f.TasksRemaining <= 0;
 
     /// <summary>Two lit windows on each visible wall and a flag on the roof of a finished building of <paramref name="height"/> pixels.</summary>
-    private static void FinishedLook(MapObject o, int height)
+    internal static void Draw(MapObject o, int height)
     {
-        var ground = Shapes.Diamond(o.Tile, BuildingSize, 0);
+        var ground = Shapes.Diamond(o.Tile, Layout.BuildingSize, 0);
         var windowHeight = Math.Clamp(height / 2, 1, 6);
         var bottom = (height - windowHeight) / 2;
         foreach (var (from, to) in new[] { (ground[3], ground[2]), (ground[2], ground[1]) })
@@ -20,16 +20,16 @@ public static partial class SceneBuilder
             {
                 Point2[] window =
                 [
-                    OnWall(from, to, start, 10, bottom),
-                    OnWall(from, to, end, 10, bottom),
-                    OnWall(from, to, end, 10, bottom + windowHeight),
-                    OnWall(from, to, start, 10, bottom + windowHeight),
+                    Shapes.OnWall(from, to, start, 10, bottom),
+                    Shapes.OnWall(from, to, end, 10, bottom),
+                    Shapes.OnWall(from, to, end, 10, bottom + windowHeight),
+                    Shapes.OnWall(from, to, start, 10, bottom + windowHeight),
                 ];
                 o.Body.Polygon("window", window, Fill.Solid, Palette.Window, Palette.Window);
             }
         }
 
-        var roof = Shapes.Diamond(o.Tile, BuildingSize, height);
+        var roof = Shapes.Diamond(o.Tile, Layout.BuildingSize, height);
         var foot = new Point2((roof[0].X + roof[2].X) / 2, (roof[0].Y + roof[2].Y) / 2);
         var tip = foot with { Y = foot.Y - FlagPole };
         o.Body.Line("roof_flag_pole", foot, tip, Palette.FlagPole);
