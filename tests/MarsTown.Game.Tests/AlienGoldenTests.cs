@@ -72,19 +72,19 @@ public class AlienGoldenTests
     [Fact]
     public void Us1_sc4_three_open_aliens_match_the_approved_golden() => GoldenTests.CompareWithGolden("alien-3-open", Render(ThreeOpen()));
 
-    [Fact(Skip = Awaiting + "alien-12-of-20.png")]
+    [Fact]
     public void Us1_sc5_twelve_shapes_and_the_label_20_match_the_approved_golden() => GoldenTests.CompareWithGolden("alien-12-of-20", Render(TwelveOfTwenty()));
 
-    [Fact(Skip = Awaiting + "alien-five-states.png")]
+    [Fact]
     public void The_five_states_match_the_approved_golden() => GoldenTests.CompareWithGolden("alien-five-states", Render(FiveStates()));
 
-    [Fact(Skip = Awaiting + "alien-floyd-at-site.png")]
+    [Fact]
     public void Floyd_at_rest_at_his_site_matches_the_approved_golden() => GoldenTests.CompareWithGolden("alien-floyd-at-site", Render(FloydAtRest()));
 
-    [Fact(Skip = Awaiting + "alien-two-sites.png")]
+    [Fact]
     public void Us5_sc2_two_sites_match_the_approved_golden() => GoldenTests.CompareWithGolden("alien-two-sites", Render(TwoSites()));
 
-    [Fact(Skip = Awaiting + "alien-three-sites.png")]
+    [Fact]
     public void Three_sites_as_panel_8_match_the_approved_golden() => GoldenTests.CompareWithGolden("alien-three-sites", Render(ThreeSites()));
 
     private static readonly string[] States = ["open", "wounded", "dead", "closed"];

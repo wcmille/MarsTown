@@ -160,3 +160,4 @@ Cross-feature to merge into ONE store template v2 after 002 is done: 006 (answer
 - 2026-12-16: Hodor 009 report 2 (56 of 58 tasks; per-site data rework and drawing; check ok, 1887 tests); merged. 7 golden candidates (alien-*) await the developer's individual approval; T039 and T058 wait for the game-window walk after approval. Nothing pushed.
 - 2026-12-16: Developer approved alien-one-site.png; promoted to Golden/, test runs. 6 alien candidates remain.
 - 2026-12-16: Developer approved alien-3-open.png; promoted. 5 alien candidates remain.
+- 2026-12-16: Developer approved the five remaining alien candidates (12-of-20, five-states, floyd-at-site, two-sites, three-sites); promoted, all 7 alien goldens run (Game tests 82). Hodor 009 resumed for T039 and T058 (game-window walk). Nothing pushed.
