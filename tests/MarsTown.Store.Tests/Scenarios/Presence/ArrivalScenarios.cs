@@ -18,7 +18,7 @@ public sealed class ArrivalScenarios
         s.Expect(
             """
             {"at":"2026-12-16T10:01:00.000Z","warnings":[],"rows":[
-              {"agent":"Hodor","worktree_path":"{W1}","branch":"b1","state":"working","place":"construction-site:004-map-ui-shell",
+              {"agent":"Hodor","worktree_path":"{W1}","branch":"b1","state":"working","animation":"welding","place":"construction-site:004-map-ui-shell",
                "at_house":false,"inside_building":true,"walk":null,"since":"2026-12-16T10:00:10.000Z","live":true,"note":null,"label":"Hodor"}]}
             """,
             s.Snapshot());
@@ -45,7 +45,7 @@ public sealed class ArrivalScenarios
 
         s.Expect(
             """
-            {"agent":"Hodor","worktree_path":"{W1}","branch":"b1","state":"walking","place":null,"at_house":true,"inside_building":false,
+            {"agent":"Hodor","worktree_path":"{W1}","branch":"b1","state":"walking","animation":"walking","place":null,"at_house":true,"inside_building":false,
              "walk":{"from":"construction-site:004-map-ui-shell","to":"house:Hodor","started_at":"2026-12-16T10:05:00.000Z","ends_at":"2026-12-16T10:05:10.000Z","reason":"done"},
              "since":"2026-12-16T10:05:00.000Z","live":false,"note":null,"label":"Hodor"}
             """,
@@ -77,7 +77,7 @@ public sealed class ArrivalScenarios
 
         s.Expect(
             """
-            {"agent":"Floyd","worktree_path":"{W1}","branch":"b1","state":"working","place":null,"at_house":true,"inside_building":false,
+            {"agent":"Floyd","worktree_path":"{W1}","branch":"b1","state":"working","animation":"welding","place":null,"at_house":true,"inside_building":false,
              "walk":null,"since":"2026-12-16T10:00:00.000Z","live":true,"note":"workplace type not on the map yet: alien-attack-site","label":"Floyd"}
             """,
             s.Row("Floyd"));
