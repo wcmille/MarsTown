@@ -30,8 +30,8 @@ description: "Task list for Map, UI Shell and Watney's Data Core (feature 004)"
 - [x] T008 Write failing tests for `Layout`: tile 64 x 32 projection, data core at tile (0,0), buildings in colony order 4 per row, houses in a row, with the constants from data-model.md Geometry; same input gives same points; two objects with the same label get " (2)", " (3)" suffixes; a long label is shortened with an ellipsis and keeps its full name (research R8, spec Edge Cases). `tests/MarsTown.Scene.Tests/LayoutTests.cs`.
 - [x] T009 Run T008; confirm red.
 - [x] T010 Implement `src/MarsTown.Scene/Layout.cs`; T008 green.
-- [ ] T011 Write failing tests for `BitmapFont`: every character used by the ticker templates and labels has a glyph; text is emitted as rectangles at an integer scale; an unknown character draws a box (research R3). `tests/MarsTown.Scene.Tests/BitmapFontTests.cs`.
-- [ ] T012 Run T011; confirm red, then implement `src/MarsTown.Scene/BitmapFont.cs`; green.
+- [x] T011 Write failing tests for `BitmapFont`: every character used by the ticker templates and labels has a glyph; text is emitted as rectangles at an integer scale; an unknown character draws a box (research R3). `tests/MarsTown.Scene.Tests/BitmapFontTests.cs`.
+- [x] T012 Run T011; confirm red, then implement `src/MarsTown.Scene/BitmapFont.cs`; green.
 
 ## Phase 3: User Story 1 - See the colony of my project (P1)
 
