@@ -103,6 +103,20 @@ public class Us5TickerTests
     }
 
     [Fact]
+    public void Rows_from_the_real_store_name_their_id_event_id()
+    {
+        var events = Ticker.Read("""
+            [ { "event_id": 2, "agent": "Floyd", "actor": "Floyd", "kind": "done", "feature": "009", "recorded_at": "b" },
+              { "event_id": 1, "agent": "Hodor", "actor": "Hodor", "kind": "started", "feature": "004", "recorded_at": "a" },
+              { "event_id": 3, "agent": "Watney", "actor": "watney", "kind": "narration", "recorded_at": "c", "message": "Floyd is done.", "detail": { "replaces_event_id": 2 } } ]
+            """);
+
+        Assert.Equal(
+            [new TickerLine("Hodor", "a", "Hodor started work on feature 004", false), new TickerLine("Watney", "b", "Floyd is done.", true)],
+            Ticker.Lines(events));
+    }
+
+    [Fact]
     public void Warnings_and_an_empty_colony_reach_the_ticker_from_Watney()
     {
         var view = ColonyView.Empty with { Warnings = [new WarningView("agent-name-missing", ".claude/agents/broken.md", "The agent file has no name.")] };

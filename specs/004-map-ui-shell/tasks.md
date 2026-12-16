@@ -89,7 +89,7 @@ description: "Task list for Map, UI Shell and Watney's Data Core (feature 004)"
 ## Phase 10: Integration with the real model
 
 - [x] T039 `contracts/colony-input.md` was reconciled with feature 003's colony JSON contract in the 2026-12-16 reconciliation. Update every fixture and test written from the first-draft names (`kinds`, `no_tasks`, `readable`, `stale`, `stale_sections`, string `number`, `place.type` `feature_construction_site`) to the new names (red first, then green), and re-check the contract against 003's real output once 003 is built.
-- [ ] T040 When 003 is built: write failing end-to-end scenarios using the 002 `FixtureRepo` harness for US1 sc.4 (the MarsTown repo's own specs appear as buildings) and US4 sc.1 (specs folder, no database), run red, wire the 003 model library into `MarsTown.Game` in place of fixture JSON; green.
+- [x] T040 When 003 is built: write failing end-to-end scenarios using the 002 `FixtureRepo` harness for US1 sc.4 (the MarsTown repo's own specs appear as buildings) and US4 sc.1 (specs folder, no database), run red, wire the 003 model library into `MarsTown.Game` in place of fixture JSON; green.
 
 ## Phase 11: Polish
 
