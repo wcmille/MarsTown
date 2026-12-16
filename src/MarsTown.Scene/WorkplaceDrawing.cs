@@ -42,6 +42,32 @@ internal static class WorkplaceDrawing
             ? (tile, Layout.Project(tile.X + 1, tile.Y + 1))
             : null;
 
+    /// <summary>The hover text of an office (014 T039): its agent, the audit office as the fallback, and its findings.</summary>
+    internal static string? Tooltip(ColonyView view, string objectId)
+    {
+        const string prefix = "workplace:";
+        if (!objectId.StartsWith(prefix, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var type = objectId[prefix.Length..];
+        var who = type == AuditOffice ? "Audit office · Scrooge, when no feature building" : "Review office · Xavier";
+        return who + FindingsText(view, type);
+    }
+
+    /// <summary>What a building's hover text adds (014 T039): " · Scrooge auditing" while he works there, and its findings.</summary>
+    internal static string BuildingExtras(ColonyView view, string place)
+    {
+        var auditing = view.Agents.Any(a => string.Equals(a.Name, "Scrooge", StringComparison.OrdinalIgnoreCase) && a.Presence.Any(r => r.Place == place && r.Animation is not ("walking" or "sleeping")));
+        return (auditing ? " · Scrooge auditing" : "") + FindingsText(view, place);
+    }
+
+    private static string FindingsText(ColonyView view, string place) =>
+        view.Findings.FirstOrDefault(f => f.PlaceId == place) is { } listed
+            ? " · " + FindingsDrawing.Lines(listed)[0].Text
+            : "";
+
     private static bool IsOccupied(ColonyView view, string type) =>
         view.Agents.SelectMany(a => a.Presence).Any(r => r.Place == type && r.Animation is not ("walking" or "sleeping"));
 
