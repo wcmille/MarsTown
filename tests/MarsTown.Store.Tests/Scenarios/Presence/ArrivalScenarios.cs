@@ -45,7 +45,7 @@ public sealed class ArrivalScenarios
         s.Expect(
             """
             {"agent":"Hodor","worktree_path":"{W1}","branch":"b1","state":"walking","place":null,"at_house":true,"inside_building":false,
-             "walk":{"from":"construction-site:004-map-ui-shell","to":"house:Hodor","started_at":"2026-12-16T10:05:00.000Z","ends_at":"2026-12-16T10:05:10.000Z"},
+             "walk":{"from":"construction-site:004-map-ui-shell","to":"house:Hodor","started_at":"2026-12-16T10:05:00.000Z","ends_at":"2026-12-16T10:05:10.000Z","reason":"done"},
              "since":"2026-12-16T10:05:00.000Z","live":false,"note":null,"label":"Hodor"}
             """,
             s.Row("Hodor"));

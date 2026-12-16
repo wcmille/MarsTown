@@ -12,8 +12,19 @@ public enum AgentState
     WaitingForDecision,
 }
 
-/// <summary>A walk between a place and the house (data-model.md <c>PresenceRow.walk</c>).</summary>
-public sealed record Walk(string? From, string? To, DateTimeOffset StartedAt, DateTimeOffset EndsAt);
+/// <summary>Why an agent walks: in from the house, home after <c>done</c>, or home at expiry.</summary>
+public enum WalkReason
+{
+    Arrival,
+    Done,
+    Expiry,
+}
+
+/// <summary>
+/// A walk between a place and the house (data-model.md <c>PresenceRow.walk</c>). <see cref="Reason"/> is not in the
+/// data model: the ticker needs it to tell a departure from an expiry (FR-014).
+/// </summary>
+public sealed record Walk(string? From, string? To, DateTimeOffset StartedAt, DateTimeOffset EndsAt, WalkReason Reason);
 
 /// <summary>The derived picture of one agent in one worktree (data-model.md <c>PresenceRow</c>).</summary>
 public sealed record PresenceRow(
@@ -57,6 +68,7 @@ public sealed record PresenceRow(
                 ["to"] = Walk.To,
                 ["started_at"] = ColonyStore.FormatTime(Walk.StartedAt),
                 ["ends_at"] = ColonyStore.FormatTime(Walk.EndsAt),
+                ["reason"] = Walk.Reason.ToString().ToLowerInvariant(),
             },
         ["since"] = Since is { } since ? ColonyStore.FormatTime(since) : null,
         ["live"] = Live,

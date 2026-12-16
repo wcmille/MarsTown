@@ -62,7 +62,7 @@ internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory p
         var walkEnds = done.At + settings.Walk;
         if (from is not null && now < walkEnds)
         {
-            var walk = new Walk(from.Id, agent.House, done.At, walkEnds);
+            var walk = new Walk(from.Id, agent.House, done.At, walkEnds, WalkReason.Done);
             return Make(agent, done, AgentState.Walking, null, walk, done.At, live: false, note: null);
         }
 
@@ -98,7 +98,7 @@ internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory p
         var arrival = IsArrival(reports, stint) && placement.Place is not null;
         if (arrival && now < arrives)
         {
-            var walk = new Walk(agent.House, placement.Place!.Id, stint.At, arrives);
+            var walk = new Walk(agent.House, placement.Place!.Id, stint.At, arrives, WalkReason.Arrival);
             return Make(agent, latest, AgentState.Walking, placement.Place, walk, stint.At, live: true, placement.Note) with { AtHouse = false };
         }
 
@@ -115,7 +115,7 @@ internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory p
         var walkEnds = expiredAt + settings.Walk;
         if (from is not null && now < walkEnds)
         {
-            var walk = new Walk(from.Id, agent.House, expiredAt, walkEnds);
+            var walk = new Walk(from.Id, agent.House, expiredAt, walkEnds, WalkReason.Expiry);
             return Make(agent, latest, AgentState.Walking, null, walk, expiredAt, live: false, note: null);
         }
 

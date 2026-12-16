@@ -34,7 +34,7 @@ public sealed class ExpiryScenarios
         s.Expect(
             """
             {"agent":"Hodor","worktree_path":"{W1}","branch":"b1","state":"walking","place":null,"at_house":true,"inside_building":false,
-             "walk":{"from":"construction-site:004-map-ui-shell","to":"house:Hodor","started_at":"2026-12-16T10:30:00.000Z","ends_at":"2026-12-16T10:30:10.000Z"},
+             "walk":{"from":"construction-site:004-map-ui-shell","to":"house:Hodor","started_at":"2026-12-16T10:30:00.000Z","ends_at":"2026-12-16T10:30:10.000Z","reason":"expiry"},
              "since":"2026-12-16T10:30:00.000Z","live":false,"note":null,"label":"Hodor"}
             """,
             s.Row("Hodor"));
@@ -91,7 +91,7 @@ public sealed class ExpiryScenarios
         s.Expect(
             """
             {"agent":"Hodor","worktree_path":"{W1}","branch":"b1","state":"walking","place":"construction-site:004-map-ui-shell","at_house":false,"inside_building":false,
-             "walk":{"from":"house:Hodor","to":"construction-site:004-map-ui-shell","started_at":"2026-12-16T11:00:00.000Z","ends_at":"2026-12-16T11:00:10.000Z"},
+             "walk":{"from":"house:Hodor","to":"construction-site:004-map-ui-shell","started_at":"2026-12-16T11:00:00.000Z","ends_at":"2026-12-16T11:00:10.000Z","reason":"arrival"},
              "since":"2026-12-16T11:00:00.000Z","live":true,"note":null,"label":"Hodor"}
             """,
             s.Row("Hodor"));
