@@ -8,7 +8,7 @@ Choices that are technology choices or tough decisions are marked **PROPOSAL** w
 - **Alternatives**: always the main checkout (stale during orchestration); newest status across worktrees (needs git plumbing, surprising).
 
 ## R2 Status normalization (PROPOSAL)
-- **Decision**: `Status` is read from the first `**Status**:` line of `spec.md`. First word `Draft` gives Draft; `Planned` gives Planned; `In progress` and `Done` also give Planned (the spec has passed the developer's gate; spec 002 now reads "In progress"). The raw line text is also returned as `status_text`. A missing line gives Draft and a warning; an unrecognized word gives Draft and a warning.
+- **Decision**: `Status` is read from the first `**Status**:` line of `spec.md`. The first word (or `In progress`), in any case, may be followed by a date and notes, as in `Built (2026-12-16); owed: ...` or `Done (2026-12-16): ...`. `Draft` gives Draft; `Planned`, `In progress`, `Built` and `Done` give Planned (the spec has passed the developer's gate). Built and Done do not change the stage, which follows the artifacts (R3), and the store's `spec_status` copy stays Draft or Planned. The raw line text is also returned as `status_text`. A missing line gives Draft and a warning; an unrecognized word gives Draft and a warning. Updated 2026-12-16 (developer decision): `Built` added; a test opens this repository's colony and expects no `status-unrecognized`.
 - **Rationale**: the spec says status is Draft or Planned only, and the store accepts only those two for `spec_status`.
 - **Recommendation**: accept. **Alternative**: model more states (not allowed by the spec).
 

@@ -31,7 +31,7 @@ Kinds:
 
 - `started`, `progress`, `question`, `bug_found` and `decision` put the agent on its `feature` and in its worktree. `done` takes it off.
 - `narration` is one of Watney's lines. It does not change who is on what.
-- `spec_status` records a spec's status as a status sync read it from the spec file, which stays the authority. It needs `feature` and `detail.status` (`Draft` or `Planned`); `detail.changed_by` and `detail.changed_at` are optional strings. It does not change who is on what.
+- `spec_status` records a spec's status as a status sync read it from the spec file, which stays the authority. It needs `feature` and `detail.status` (`Draft` or `Planned`); `detail.changed_by` and `detail.changed_at` are optional strings. 003's status sync also writes `detail.from` (the status before) when it finds a change made outside the game; such a change is flagged for the developer's review. It does not change who is on what.
 
 A report expires when it is 30 minutes old or older (the one setting `settings.expiry_minutes`): an agent whose latest report is expired is no longer on anything.
 
