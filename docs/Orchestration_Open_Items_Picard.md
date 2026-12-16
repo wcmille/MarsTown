@@ -143,3 +143,4 @@ Cross-feature to merge into ONE store template v2 after 002 is done: 006 (answer
 - 2026-12-16: Developer: continue on 010. Hodor 010 resumed from T009.
 - 2026-12-16: Hodor 008 T001-T030, T032-T036 merged to main; check ok. Owed: approval of farm.png (T016), T031 desk button needs a mockup, 3 plan deviations accepted, T037 waits for 009.
 - 2026-12-16: Hodor 010 stopped at the developer's request, T001-T024 built; merged to main; check ok, 8 projects, 1618 tests. Owed: T025-T043. Decisions pending: smallest test-first edit to 003's TrashRules at T033 (already authorized by me as the plan said); 006 beacon shape for Carol's extra fields (small 006 change or the Carol section writes its own beacon); fix contracts/trash-colony-json.md example. Hodor 010 resumable (a0cdd4baac03e5870).
+- 2026-12-16: Developer: resume 010. Resumed from T025; accepted: edit 003 TrashRules at T033; small 006 change for the beacon's extra fields.
