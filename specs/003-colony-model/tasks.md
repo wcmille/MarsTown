@@ -129,7 +129,7 @@ Source: `specs/002-colony-store/contracts/template-v2.md` section 9. Plan sectio
 - [x] T049 [US2] Run T048; confirm red. Add `SubjectStates()` to `IStoreReader`, the fake and `StoreReader`, and the hiding and `locked` logic in `ColonyDeriver.cs`; green.
 - [x] T050 [US2] Write failing tests in `Unit/RegistryTests.cs`: `PlaceTypes` now holds eleven names including `audit-office` and `review-office` (template-v2 section 9 item 6) with stable names; an agent whose `Workplace:` line lists `audit office` resolves to `audit-office` with no `workplace-unknown-type` warning; the offices are listed as places only when an agent is there (research R6).
 - [x] T051 [US2] Run T050; confirm red. Add the two types to `Registry/PlaceTypes.cs`; green.
-- [ ] T052 Run `pwsh tools/check.ps1 -Only MarsTown.Colony.Tests` and `node tools/check-md-links.mjs specs`; confirm T033 determinism and T034 repository tests still pass with the new code.
+- [x] T052 Run `pwsh tools/check.ps1 -Only MarsTown.Colony.Tests` and `node tools/check-md-links.mjs specs`; confirm T033 determinism and T034 repository tests still pass with the new code.
 
 ## Dependencies for Phase 10
 
