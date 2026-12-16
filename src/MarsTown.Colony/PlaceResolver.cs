@@ -47,6 +47,14 @@ internal sealed class PlaceResolver(IReadOnlyList<Feature> features, List<Warnin
             return house;
         }
 
+        if (type == PlaceTypes.AuditOffice && feature is not null)
+        {
+            // Scrooge audits at the building of the feature he names; the audit office is the fallback (014 FR-012).
+            return FindFeature(feature) is { } audited
+                ? $"{PlaceTypes.ConstructionSite}:{audited.Id}"
+                : Missing(agent, feature, "goes to the audit office", type);
+        }
+
         if (type != PlaceTypes.ConstructionSite)
         {
             return type;
@@ -62,8 +70,14 @@ internal sealed class PlaceResolver(IReadOnlyList<Feature> features, List<Warnin
             return $"{PlaceTypes.ConstructionSite}:{found.Id}";
         }
 
-        warnings.Add(new Warning("place-feature-missing", agent, $"report names feature '{feature}', which has no spec; the agent stays at its house"));
-        return house;
+        return Missing(agent, feature, "stays at its house", house);
+    }
+
+    /// <summary>Warning <c>place-feature-missing</c> for a feature with no spec; returns <paramref name="place"/>.</summary>
+    private string Missing(string agent, string feature, string outcome, string place)
+    {
+        warnings.Add(new Warning("place-feature-missing", agent, $"report names feature '{feature}', which has no spec; the agent {outcome}"));
+        return place;
     }
 
     /// <summary>A feature by its folder name, or by number (<c>002</c> or <c>2</c>).</summary>

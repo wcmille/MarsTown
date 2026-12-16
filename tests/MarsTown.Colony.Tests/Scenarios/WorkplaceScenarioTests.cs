@@ -38,6 +38,41 @@ public sealed class WorkplaceScenarioTests
     }
 
     [Fact]
+    public void US1_7_11_Scrooge_naming_a_feature_is_at_its_building_and_Xavier_stays_at_the_review_office() =>
+        ScenarioRunner.Run("workplaces-scrooge-building", ScenarioRunner.DeriveParts("agents", "warnings"));
+
+    [Theory]
+    [InlineData(null, "audit-office", null)]
+    [InlineData("099-nothing", "audit-office", "report names feature '099-nothing', which has no spec; the agent goes to the audit office")]
+    public void US1_8_Scrooge_with_no_feature_or_a_feature_with_no_spec_is_at_the_audit_office(string? feature, string place, string? warning)
+    {
+        var scenario = ScenarioRunner.Load("workplaces-scrooge-building");
+        var report = new JsonObject { ["actor"] = "agent", ["agent"] = "Scrooge", ["kind"] = "started", ["feature"] = feature };
+        scenario["script"] = new JsonArray(new JsonObject { ["step"] = "report", ["report"] = report });
+        var warnings = new JsonArray();
+        if (warning is not null)
+        {
+            warnings.Add(new JsonObject { ["code"] = "place-feature-missing", ["subject"] = "Scrooge", ["message"] = warning });
+        }
+
+        warnings.Add(new JsonObject { ["code"] = "status-out-of-step", ["subject"] = "004-map-ui-shell", ["message"] = "the store has no copy; the spec file says Draft" });
+        scenario["expected"] = new JsonObject
+        {
+            ["scrooge_place"] = place,
+            ["warnings"] = warnings,
+        };
+
+        var result = ScenarioRunner.Check("workplaces-scrooge-building (" + (feature ?? "no feature") + ")", scenario, context =>
+        {
+            var colony = JsonNode.Parse(ScenarioRunner.DeriveColony(context))!.AsObject();
+            var scrooge = colony["agents"]!.AsArray().Single(a => (string)a!["name"]! == "Scrooge")!;
+            return new JsonObject { ["scrooge_place"] = scrooge["place"]!.DeepClone(), ["warnings"] = colony["warnings"]!.DeepClone() }.ToJsonString();
+        });
+
+        Assert.True(result.Passed, result.Message);
+    }
+
+    [Fact]
     public void US3_1_an_unknown_workplace_type_leaves_the_agent_home_and_is_listed_as_data() =>
         ScenarioRunner.Run("workplaces-unknown-type", ScenarioRunner.DeriveParts("agents", "warnings"));
 

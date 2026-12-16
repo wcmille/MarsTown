@@ -41,14 +41,25 @@ public sealed class ColonyPlaceDirectory(ColonyModel colony) : IPlaceDirectory
                 return null;
             }
 
-            var found = colony.Features.FirstOrDefault(f => f.Id == feature) ?? colony.Features.FirstOrDefault(f => SpecReader.Names(f.Id, feature));
-            return found is null
-                ? new PlaceRef(placeType, $"{placeType}:{feature}", IsGeneric: true, IsBuilding: false)
-                : new PlaceRef(placeType, $"{placeType}:{found.Id}", IsGeneric: false, IsBuilding: true);
+            return Building(feature) is { } found
+                ? new PlaceRef(placeType, $"{placeType}:{found.Id}", IsGeneric: false, IsBuilding: true)
+                : new PlaceRef(placeType, $"{placeType}:{feature}", IsGeneric: true, IsBuilding: false);
+        }
+
+        if (placeType == PlaceTypes.AuditOffice && feature is not null)
+        {
+            // Scrooge audits at the building of the feature he names; the audit office is the fallback (014 FR-012).
+            return Building(feature) is { } found
+                ? new PlaceRef(placeType, $"{PlaceTypes.ConstructionSite}:{found.Id}", IsGeneric: false, IsBuilding: true)
+                : new PlaceRef(placeType, placeType, IsGeneric: true, IsBuilding: false);
         }
 
         return PlaceTypes.IsKnown(placeType) && placeType != PlaceTypes.House
             ? new PlaceRef(placeType, placeType, IsGeneric: false, IsBuilding: false)
             : null;
     }
+
+    /// <summary>The feature with a spec named by folder name or number, as 003 finds it; null when none.</summary>
+    private Feature? Building(string feature) =>
+        colony.Features.FirstOrDefault(f => f.Id == feature) ?? colony.Features.FirstOrDefault(f => SpecReader.Names(f.Id, feature));
 }

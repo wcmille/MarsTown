@@ -1,0 +1,91 @@
+{
+  "description": "014 US1.7, US1.11, FR-012: Scrooge's report naming a feature with a spec puts him at its building, as Hodor; Xavier naming a feature stays at the review office. The no-feature and no-spec cases are variants in code.",
+  "fixture": {
+    "files": {
+      "specs/004-map-ui-shell/spec.md": [
+        "# Feature Specification: Map",
+        "",
+        "**Status**: Draft"
+      ],
+      "docs/Agent_Workplaces.md": [
+        "# Agent workplaces",
+        "",
+        "- scrooge: audit-office",
+        "- xavier: review-office"
+      ],
+      ".claude/agents/scrooge.md": [
+        "---",
+        "name: scrooge",
+        "---"
+      ],
+      ".claude/agents/xavier.md": [
+        "---",
+        "name: xavier",
+        "---"
+      ]
+    }
+  },
+  "script": [
+    {
+      "step": "report",
+      "report": {
+        "actor": "agent",
+        "agent": "Scrooge",
+        "kind": "started",
+        "feature": "004"
+      }
+    },
+    {
+      "step": "report",
+      "report": {
+        "actor": "agent",
+        "agent": "Xavier",
+        "kind": "started",
+        "feature": "004-map-ui-shell"
+      }
+    }
+  ],
+  "expected": {
+    "agents": [
+      {
+        "name": "Scrooge",
+        "known": true,
+        "house": "house:scrooge",
+        "workplace_types": [
+          "audit-office"
+        ],
+        "place": "construction-site:004-map-ui-shell",
+        "last_report": {
+          "kind": "started",
+          "feature": "004",
+          "place_type": null,
+          "recorded_at": "2026-12-16T10:00:00.000Z",
+          "live": true
+        }
+      },
+      {
+        "name": "Xavier",
+        "known": true,
+        "house": "house:xavier",
+        "workplace_types": [
+          "review-office"
+        ],
+        "place": "review-office",
+        "last_report": {
+          "kind": "started",
+          "feature": "004-map-ui-shell",
+          "place_type": null,
+          "recorded_at": "2026-12-16T10:00:00.000Z",
+          "live": true
+        }
+      }
+    ],
+    "warnings": [
+      {
+        "code": "status-out-of-step",
+        "subject": "004-map-ui-shell",
+        "message": "the store has no copy; the spec file says Draft"
+      }
+    ]
+  }
+}
