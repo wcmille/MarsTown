@@ -30,7 +30,9 @@ public sealed class Us9HoverLabelTests
     };
 
     private static IEnumerable<(string Name, Scene Scene)> Scenes() =>
-        SceneOutputPinTests.Scenes().Concat([("offices", Offices()), ("figures", Figures())]);
+        SceneOutputPinTests.Scenes()
+            .Select(s => s.Name == "sample-sheet" ? (s.Name, s.Scene with { Primitives = [.. s.Scene.Primitives.Where(p => SampleSheet.Band(p) == 0)] }) : s)
+            .Concat([("offices", Offices()), ("figures", Figures())]);
 
     private static Scene Offices() => SceneBuilder.Build(ColonyView.Empty with
     {

@@ -80,7 +80,7 @@ public sealed class Us10ColonyCenterTests
         var sheet = SampleSheet.Build(["colony-center"]);
         var map = SceneBuilder.Build(ColonyView.Empty);
 
-        Assert.Equal(Of(map, Center), sheet.Primitives.Where(p => p.ObjectId == Center).ToList());
+        Assert.Equal(Of(map, Center), sheet.Primitives.Where(p => p.ObjectId == Center && SampleSheet.Band(p) == 0).ToList());
         Assert.Equal(map.Labels.Where(p => p.ObjectId == Center), sheet.Labels.Where(p => p.ObjectId == Center));
     }
 

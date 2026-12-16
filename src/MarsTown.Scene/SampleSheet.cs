@@ -28,6 +28,37 @@ public static class SampleSheet
         new("Floyd", "house:floyd", "house:floyd"),
     ];
 
+    /// <summary>The object hovered in the sheet's second band for each drawn kind (FR-012, US9 sc.8).</summary>
+    public static IReadOnlyDictionary<string, string> HoverSamples { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["building"] = "building:001-no-tasks",
+        ["house"] = "house:floyd",
+        ["agent"] = "agent:hodor",
+        ["data-core"] = "data-core",
+        ["colony-center"] = "colony-center",
+    };
+
+    /// <summary>Which band a sheet primitive is in: 0 at rest (left), 1 hovered (right).</summary>
+    public static int Band(Primitive primitive) => Left(primitive) >= SceneBuilder.Width ? 1 : 0;
+
+    private static int Left(Primitive primitive) => primitive switch
+    {
+        PolygonPrimitive p => p.Points.Min(q => q.X),
+        LinePrimitive l => Math.Min(l.From.X, l.To.X),
+        TextPrimitive t => t.Position.X,
+        SpritePrimitive s => s.TopLeft.X,
+        _ => 0,
+    };
+
+    private static Primitive Shifted(Primitive primitive, int dx) => primitive switch
+    {
+        PolygonPrimitive p => p with { Points = [.. p.Points.Select(q => q with { X = q.X + dx })] },
+        LinePrimitive l => l with { From = l.From with { X = l.From.X + dx }, To = l.To with { X = l.To.X + dx } },
+        TextPrimitive t => t with { Position = t.Position with { X = t.Position.X + dx } },
+        SpritePrimitive s => s with { TopLeft = s.TopLeft with { X = s.TopLeft.X + dx } },
+        _ => primitive,
+    };
+
     /// <summary>The kinds in <paramref name="kinds"/> with no drawing here and not left to a later feature.</summary>
     public static IReadOnlyList<string> MissingDrawings(IReadOnlyList<string> kinds)
     {
@@ -47,8 +78,14 @@ public static class SampleSheet
         }
 
         Captions(extra);
-        return map with { Primitives = [.. map.Primitives, .. extra] };
+        var hovered = HoverSamples.Values.Aggregate(map, (scene, id) => scene.WithHover(id));
+        List<Primitive> left = [.. map.Primitives, .. extra, BandTitle("AT REST")];
+        List<Primitive> right = [.. hovered.Primitives, .. extra, BandTitle("HOVERED")];
+        return new Scene(2 * SceneBuilder.Width, SceneBuilder.Height, [.. left, .. right.Select(p => Shifted(p, SceneBuilder.Width))], map.Banner) { Labels = map.Labels };
     }
+
+    /// <summary>The sheet shows every kind at rest on the left and hovered on the right (FR-012, hover.png panel 10).</summary>
+    private static TextPrimitive BandTitle(string text) => new("sheet", "sheet", "sheet_band", text, new Point2(16, 16), 2, Palette.Caption);
 
     private static void Placeholder(List<Primitive> into, string kind, Tile tile)
     {
@@ -60,8 +97,8 @@ public static class SampleSheet
     private static void Captions(List<Primitive> into)
     {
         Caption(into, Below(Layout.BuildingTile(0), 2), 0, "building", "building: no tasks");
-        Caption(into, Below(Layout.BuildingTile(1), 2), 0, "building: in progress", "cutaway", "agent");
-        Caption(into, Below(Layout.BuildingTile(2), 2), 0, "building: done", "progress bar");
+        Caption(into, Below(Layout.BuildingTile(1), 2), 0, "building: in progress", "cutaway", "agent", "progress bar");
+        Caption(into, Below(Layout.BuildingTile(2), 2), 0, "building: done", "full bar on hover");
         Caption(into, Below(Layout.BuildingTile(3), 2), 0, "stale mark");
         Caption(into, Below(Layout.HouseTile(0), 1), 0, "house");
         Caption(into, Below(Layout.DataCoreTile, 1), 0, "data-core");

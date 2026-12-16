@@ -15,6 +15,7 @@ public class Us6SampleSheetTests
         {
             Assert.Contains(sheet.Primitives, p => p.Kind == kind && p.Part != "sheet_caption");
             Assert.Contains(sheet.Primitives.OfType<TextPrimitive>(), t => t.Part == "sheet_caption" && t.Text == kind);
+            Assert.DoesNotContain(sheet.Primitives, p => p.Kind == kind && p.Part is "label" or "label_box" && SampleSheet.Band(p) == 0);
         }
     }
 
@@ -26,6 +27,26 @@ public class Us6SampleSheetTests
         Assert.Superset(
             new HashSet<string> { "building: no tasks", "building: in progress", "building: done", "progress bar", "stale mark", "cutaway" },
             captions.ToHashSet());
+    }
+
+    [Fact]
+    public void Us9_sc8_the_at_rest_band_has_no_label_and_the_hovered_band_one_label_per_drawn_kind()
+    {
+        var sheet = SampleSheet.Build(ObjectKinds.All);
+        var atRest = sheet.Primitives.Where(p => SampleSheet.Band(p) == 0).ToList();
+        var hovered = sheet.Primitives.Where(p => SampleSheet.Band(p) == 1).ToList();
+
+        Assert.Equal(2 * SceneBuilder.Width, sheet.Width);
+        Assert.DoesNotContain(atRest, p => p.Part is "label" or "label_box");
+        var labels = hovered.OfType<TextPrimitive>().Where(t => t.Part == "label").ToList();
+        Assert.Equal(SampleSheet.DrawnKinds.Order(StringComparer.Ordinal), labels.Select(t => t.Kind).Order(StringComparer.Ordinal));
+        Assert.Equal(SampleSheet.HoverSamples.Values.Order(StringComparer.Ordinal), labels.Select(t => t.ObjectId).Order(StringComparer.Ordinal));
+        Assert.Contains(labels, t => t.Kind == "data-core" && t.Text == "Watney · data core");
+        Assert.Contains(atRest.OfType<TextPrimitive>(), t => t.Part == "sheet_band" && t.Text == "AT REST");
+        Assert.Contains(hovered.OfType<TextPrimitive>(), t => t.Part == "sheet_band" && t.Text == "HOVERED");
+        Assert.Equal(
+            atRest.OfType<TextPrimitive>().Where(t => t.Part == "sheet_caption").Select(t => t.Text),
+            hovered.OfType<TextPrimitive>().Where(t => t.Part == "sheet_caption").Select(t => t.Text));
     }
 
     [Fact]
