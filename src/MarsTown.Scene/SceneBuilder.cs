@@ -30,8 +30,7 @@ public static partial class SceneBuilder
         var places = AgentPlaces(view, housed);
         var agentsStale = Staleness.AgentsStale(view);
         var objects = new List<MapObject> { DataCore() };
-        objects.AddRange(Houses(housed, agentsStale));
-        objects.AddRange(UnreadableHouses(Staleness.UnreadableAgentFiles(view), housed.Count));
+        objects.AddRange(Houses(housed, agentsStale, Staleness.UnreadableHouses(view)));
         objects.AddRange(Buildings(view, places.Select(p => p.Building).OfType<int>().ToHashSet()));
         objects.AddRange(places.Select(p => AgentFigure(view.Agents[p.AgentIndex], p.AgentIndex, p.Building, p.HouseIndex)));
 

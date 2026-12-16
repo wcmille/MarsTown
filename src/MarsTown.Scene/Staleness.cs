@@ -22,10 +22,16 @@ public static class Staleness
         return view.Warnings.Any(w => w.Code is string code && StoreCodes.Contains(code));
     }
 
-    /// <summary>The agent definition files the model could not read a name from, in warning order.</summary>
-    public static IReadOnlyList<string> UnreadableAgentFiles(ColonyView view)
+    /// <summary>
+    /// The houses of agents whose definition file has no name. 003 still adds such an agent, named from the file
+    /// name (broken.md is Broken), with the house "house:broken"; that house is drawn as unreadable.
+    /// </summary>
+    public static IReadOnlySet<string> UnreadableHouses(ColonyView view)
     {
         ArgumentNullException.ThrowIfNull(view);
-        return [.. view.Warnings.Where(w => w.Code == "agent-name-missing").Select(w => w.Subject ?? "?")];
+        return view.Warnings
+            .Where(w => w.Code == "agent-name-missing" && !string.IsNullOrEmpty(w.Subject))
+            .Select(w => "house:" + Path.GetFileNameWithoutExtension(w.Subject!).ToLowerInvariant())
+            .ToHashSet(StringComparer.Ordinal);
     }
 }

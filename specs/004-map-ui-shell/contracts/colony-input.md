@@ -32,16 +32,16 @@ Rules:
 - Stale and unreadable marks come from 003's own signals, not from fields the scene invents:
   - a feature is stale when its `status_synced` is `false` or a `spec-file-missing` or `status-out-of-step` warning has its id as `subject`;
   - the agents section and the message list are stale when a `store-missing` or `store-unreadable` warning is present;
-  - an `agent-name-missing` warning (its `subject` is the definition file) draws the dashed "?" house labeled "unreadable".
+  - an `agent-name-missing` warning (its `subject` is the definition file) draws that agent's own house, `house:<file name lower-cased>`, as the dashed "?" house labeled "unreadable".
 - Empty colony: no features and no agents. The data core is drawn and the ticker says the colony is empty.
 - Extra sections added by later features through 003's contributor hook (`agents[].presence`, `desk`, `trash`, ...) are ignored here.
 
 ## Re-checked against 003's output (T039, 2026-12-16)
 
-`ColonyContractTests` reads JSON written by 003's `ColonyOpener` and `ColonyJson` (003 T001-T018). Features, agents, houses, object kinds and warnings read as above. Two differences need a decision:
+`ColonyContractTests` reads JSON written by 003's `ColonyOpener` and `ColonyJson` (003 T001-T018). Features, agents, houses, object kinds and warnings read as above. Two differences were settled by the developer (2026-12-16):
 
-- Outside a git repository 003 writes `not-a-git-repository` and no `store-missing`, so the agents section is not marked stale there. Should `not-a-git-repository` also mark it stale?
-- For a definition file without `name:`, 003 writes `agent-name-missing` and still adds the agent, named from the file name, with its own house. The scene then draws that house and also the dashed "unreadable" house, so one file gives two houses. Either the scene marks the agent's own house unreadable (matching the file to the house as 003 names it) or 003 leaves such an agent out.
+- Outside a git repository 003 writes `not-a-git-repository` and no `store-missing`. The houses are not marked stale there; the warning already says it.
+- For a definition file without `name:`, 003 writes `agent-name-missing` (subject: the file) and still adds the agent, named from the file name, with its house (`broken.md` gives `house:broken`). The scene draws that one house as unreadable (dashed, "?", labeled "unreadable") and no second house. A warning whose file matches no house draws nothing.
 
 ## Event JSON read by the ticker
 

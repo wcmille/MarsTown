@@ -40,6 +40,20 @@ public sealed class ColonyContractTests : IDisposable
         Assert.Null(view.Refusal);
     }
 
+    [Fact]
+    public void An_agent_file_without_a_name_gives_one_house_drawn_unreadable()
+    {
+        Write("specs/001-a/spec.md", "# A\n\n**Status**: Draft\n");
+        Write(".claude/agents/broken.md", "---\ndescription: no name here\n---\n");
+
+        var view = ColonyReader.Read(ColonyJson.Write(ColonyOpener.Open(folder, store: null)));
+        var scene = SceneBuilder.Build(view);
+
+        var houses = scene.Primitives.Where(p => p.Kind == "house").Select(p => p.ObjectId).Distinct().ToList();
+        var house = Assert.Single(houses);
+        Assert.Contains(scene.Primitives.OfType<TextPrimitive>(), t => t.ObjectId == house && t.Part == "label" && t.Text == "unreadable");
+    }
+
     private void Write(string relative, string text)
     {
         var path = Path.Combine(folder, relative);

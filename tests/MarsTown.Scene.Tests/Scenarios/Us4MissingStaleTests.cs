@@ -78,7 +78,29 @@ public sealed class Us4MissingStaleTests : IDisposable
     }
 
     [Fact]
-    public void An_unreadable_agent_file_draws_a_dashed_house_with_a_question_mark_labeled_unreadable()
+    public void An_agent_file_without_a_name_marks_that_agents_own_house_unreadable_and_draws_no_second_house()
+    {
+        // 003 names such an agent from its file name (broken.md is Broken, house:broken) and warns agent-name-missing.
+        var view = ColonyView.Empty with
+        {
+            Agents = [new AgentView("Hodor", "house:hodor", null), new AgentView("Broken", "house:broken", null)],
+            Warnings = [new WarningView("agent-name-missing", ".claude/agents/broken.md", "no name")],
+        };
+
+        var scene = SceneBuilder.Build(view);
+
+        const string id = "house:broken";
+        Assert.Equal(["house:hodor", "house:broken"], scene.Primitives.Where(p => p.Kind == "house").Select(p => p.ObjectId).Distinct());
+        var walls = scene.Primitives.OfType<PolygonPrimitive>().Where(p => p.ObjectId == id && p.Part == "wall").ToList();
+        Assert.NotEmpty(walls);
+        Assert.All(walls, w => Assert.True(w.Dashed && w.Fill == Fill.Outline));
+        Assert.Contains(scene.Primitives.OfType<TextPrimitive>(), t => t.ObjectId == id && t.Text == "?");
+        Assert.Contains(scene.Primitives.OfType<TextPrimitive>(), t => t.ObjectId == id && t.Part == "label" && t.Text == "unreadable");
+        Assert.DoesNotContain(scene.Primitives.OfType<PolygonPrimitive>(), p => p.ObjectId == "house:hodor" && p.Dashed);
+    }
+
+    [Fact]
+    public void An_agent_name_warning_that_matches_no_house_draws_no_house()
     {
         var view = ColonyView.Empty with
         {
@@ -86,15 +108,19 @@ public sealed class Us4MissingStaleTests : IDisposable
             Warnings = [new WarningView("agent-name-missing", ".claude/agents/broken.md", "no name")],
         };
 
-        var scene = SceneBuilder.Build(view);
+        Assert.Equal(["house:hodor"], SceneBuilder.Build(view).Primitives.Where(p => p.Kind == "house").Select(p => p.ObjectId).Distinct());
+    }
 
-        var id = "house:unreadable:.claude/agents/broken.md";
-        var walls = scene.Primitives.OfType<PolygonPrimitive>().Where(p => p.ObjectId == id && p.Part == "wall").ToList();
-        Assert.NotEmpty(walls);
-        Assert.All(walls, w => Assert.True(w.Dashed && w.Fill == Fill.Outline));
-        Assert.Contains(scene.Primitives.OfType<TextPrimitive>(), t => t.ObjectId == id && t.Text == "?");
-        Assert.Contains(scene.Primitives.OfType<TextPrimitive>(), t => t.ObjectId == id && t.Part == "label" && t.Text == "unreadable");
-        Assert.Contains(scene.Primitives, p => p.ObjectId == "house:hodor");
+    [Fact]
+    public void Outside_a_git_repository_the_houses_are_not_marked_stale()
+    {
+        var view = ColonyView.Empty with
+        {
+            Agents = [new AgentView("Hodor", "house:hodor", null)],
+            Warnings = [new WarningView("not-a-git-repository", "git", "not a git repository")],
+        };
+
+        Assert.DoesNotContain(SceneBuilder.Build(view).Primitives, p => p.Part.StartsWith("stale", StringComparison.Ordinal));
     }
 
     [Fact]

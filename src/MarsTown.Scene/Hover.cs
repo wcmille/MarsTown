@@ -23,12 +23,6 @@ public static class Hover
             return feature is null ? null : SceneBuilder.FullLabel(feature);
         }
 
-        const string unreadable = "house:unreadable:";
-        if (objectId.StartsWith(unreadable, StringComparison.Ordinal))
-        {
-            return "unreadable: " + objectId[unreadable.Length..];
-        }
-
         return view.Agents.FirstOrDefault(a => a.House == objectId)?.Name;
     }
 
