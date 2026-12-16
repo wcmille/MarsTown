@@ -17,6 +17,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Fixtures\schema-v1.sql" LogicalName="Fixtures.schema-v1.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\MarsTown.Store\MarsTown.Store.csproj" />
     <ProjectReference Include="..\..\src\MarsTown.Cli\MarsTown.Cli.csproj" />
     <ProjectReference Include="..\..\src\MarsTown.Presence\MarsTown.Presence.csproj" />

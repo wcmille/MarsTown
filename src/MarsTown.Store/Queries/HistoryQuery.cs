@@ -30,6 +30,7 @@ internal static class HistoryQuery
         Add("branch = $branch", "$branch", filter.Branch);
         Add("feature = $feature", "$feature", filter.Feature);
         Add("place_type = $place_type", "$place_type", filter.PlaceType);
+        Add("kind = $kind", "$kind", filter.Kind);
         Add("recorded_at >= $since", "$since", filter.Since is { } since ? ColonyStore.FormatTime(since) : null);
         Add("recorded_at < $until", "$until", filter.Until is { } until ? ColonyStore.FormatTime(until) : null);
 

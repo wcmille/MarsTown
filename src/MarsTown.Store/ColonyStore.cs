@@ -67,6 +67,21 @@ public sealed partial class ColonyStore(RepositoryInfo repository, IClock clock)
     /// <summary>The latest recorded status of each spec; with <paramref name="status"/>, only specs in that status (FR-020).</summary>
     public QueryResult SpecStatus(string? status) => Read(c => SpecStatusQuery.Run(c, status));
 
+    /// <summary>Desk questions with no answer; typed requests are never listed (contract 4.4).</summary>
+    public QueryResult OpenQuestions() => Read(DeskQuery.OpenQuestions);
+
+    /// <summary>Decision requests with no approve or reject, each flagged when its latest decision is a defer.</summary>
+    public QueryResult PendingDecisions() => Read(DeskQuery.PendingDecisions);
+
+    /// <summary>Every developer choice (decision shape 2), with whether it is actionable and acted on.</summary>
+    public QueryResult Decisions() => Read(DeskQuery.Decisions);
+
+    /// <summary>Approve and reject choices not acted on yet.</summary>
+    public QueryResult PendingActions() => Read(DeskQuery.PendingActions);
+
+    /// <summary>The latest state event (decision shape 5) per subject and agent.</summary>
+    public QueryResult SubjectState() => Read(DeskQuery.SubjectState);
+
     /// <summary>The event history, oldest first (FR-010).</summary>
     public QueryResult History(HistoryFilter filter) => Read(c => HistoryQuery.History(c, filter));
 

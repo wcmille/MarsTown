@@ -26,4 +26,25 @@ public class PrimitiveRendererTests
         Assert.Equal((Amber.R, Amber.G, Amber.B, (byte)255), image.Pixel(9, 9));
         Assert.Equal((Black.R, Black.G, Black.B, (byte)255), image.Pixel(5, 3));
     }
+
+    [Fact]
+    public void The_camera_moves_the_map_but_not_the_background_or_the_ticker()
+    {
+        var scene = new Scene.Scene(
+            SceneBuilder.Width,
+            SceneBuilder.Height,
+            [
+                new PolygonPrimitive("bg", "background", "background", [new(0, 0), new(1280, 0), new(1280, 720), new(0, 720)], Fill.Solid, Black, Black, false),
+                new PolygonPrimitive("b", "building", "roof", [new(0, 0), new(10, 0), new(10, 10), new(0, 10)], Fill.Solid, Amber, Amber, false),
+                new PolygonPrimitive("ticker", "ticker", "ticker_strip", [new(0, 700), new(10, 700), new(10, 710), new(0, 710)], Fill.Solid, Amber, Amber, false),
+            ],
+            null);
+        var camera = Camera.Default.Pan(Direction.Left);
+
+        var image = OffscreenRenderer.Render(SceneBuilder.Width, SceneBuilder.Height, d => PrimitiveRenderer.Draw(d, scene, camera));
+
+        Assert.Equal((Amber.R, Amber.G, Amber.B, (byte)255), image.Pixel(5 + Camera.PanStep, 5));
+        Assert.Equal((Black.R, Black.G, Black.B, (byte)255), image.Pixel(5, 5));
+        Assert.Equal((Amber.R, Amber.G, Amber.B, (byte)255), image.Pixel(5, 705));
+    }
 }

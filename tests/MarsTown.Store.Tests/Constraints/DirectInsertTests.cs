@@ -56,10 +56,6 @@ public sealed class DirectInsertTests
         using var s = new ScenarioScript("W1");
         s.Report("W1", Reports.Make());
         using var db = s.OpenDatabase();
-        if (column == "template_version")
-        {
-            Execute(db, "INSERT INTO template_versions (version) VALUES (2);");
-        }
 
         var error = Assert.Throws<SqliteException>(() =>
             Insert(db, s.Repo.PathOf("W1"), "b1", Reports.Make(feature: "002-colony-store", message: "m"), (column, value)));

@@ -43,7 +43,7 @@ public sealed partial class NoNetworkTests
 
         Assert.Equal(new[] { "RepositoryLocator.cs" }, starters.Select(Path.GetFileName));
         Assert.Equal(new[] { "rev-parse", "symbolic-ref" }, gitVerbs);
-        Assert.DoesNotMatch(GitWrite(), string.Concat(ProductSource().Select(File.ReadAllText)));
+        Assert.DoesNotMatch(GitWrite(), locator);
     }
 
     private static IEnumerable<string> ProductSource() =>

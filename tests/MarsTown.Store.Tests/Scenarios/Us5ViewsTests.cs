@@ -87,7 +87,7 @@ public sealed class Us5ViewsTests
     }
 
     [Theory]
-    [InlineData("unknown view 'map'; views: agents-now, on-feature, in-worktree, spec-status", "--view", "map")]
+    [InlineData("unknown view 'map'; views: agents-now, on-feature, in-worktree, spec-status, open-questions, pending-decisions, decisions, pending-actions, subject-state", "--view", "map")]
     [InlineData("'--since' is not a valid time: 'yesterday'", "--history", "--since", "yesterday")]
     [InlineData("'--status' applies only to --view spec-status", "--view", "agents-now", "--status", "Planned")]
     public void Bad_view_or_time_arguments_exit_2(string message, params string[] args)
@@ -118,11 +118,11 @@ public sealed class Us5ViewsTests
         using var s = ThreeAgents();
         using (var db = s.OpenDatabase())
         {
-            DirectSql.Execute(db, "INSERT INTO template_versions (version) VALUES (2);");
-            DirectSql.Insert(db, s.Repo.PathOf("W1"), "b1", Reports.Make(agent: "Hodor", feature: "002-colony-store", version: 2));
+            DirectSql.Execute(db, "INSERT INTO template_versions (version) VALUES (3);");
+            DirectSql.Insert(db, s.Repo.PathOf("W1"), "b1", Reports.Make(agent: "Hodor", feature: "002-colony-store", version: 3));
         }
 
-        const string skipped = """[{"event_id":7,"template_version":2}]""";
+        const string skipped = """[{"event_id":7,"template_version":3}]""";
         var history = s.History();
         var now = s.Query("main", q => q.AgentsNow());
         s.Clock.UtcNow = DateTimeOffset.UtcNow; // the direct insert is stamped with the database's own time

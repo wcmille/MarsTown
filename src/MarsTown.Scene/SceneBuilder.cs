@@ -15,10 +15,17 @@ public static partial class SceneBuilder
     private const int CorePlinthHeight = 8;
     private const int CoreHeight = 30;
     private const int LabelGap = 16;
+    private const int TickerVisibleLines = 4;
+    private const int TickerLineHeight = 14;
 
-    public static Scene Build(ColonyView view)
+    /// <summary>The scene with the ticker lines the view gives (warnings, empty colony) and no events.</summary>
+    public static Scene Build(ColonyView view) => Build(view, Ticker.Compose(view ?? throw new ArgumentNullException(nameof(view)), []));
+
+    /// <summary>The scene with the given ticker lines in the strip at the bottom.</summary>
+    public static Scene Build(ColonyView view, IReadOnlyList<TickerLine> ticker)
     {
         ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(ticker);
         var housed = view.Agents.Where(a => a.House is not null && !NoHouse.Contains(a.Name)).ToList();
         var places = AgentPlaces(view, housed);
         var agentsStale = Staleness.AgentsStale(view);
@@ -36,6 +43,7 @@ public static partial class SceneBuilder
             .. ordered.SelectMany(o => o.Body.Items),
             .. ordered.SelectMany(o => o.Overlay.Items),
             .. Banner(banner),
+            .. TickerStrip(ticker),
         ];
         return new Scene(Width, Height, [.. primitives], banner);
     }
@@ -82,6 +90,29 @@ public static partial class SceneBuilder
         var left = (Width - width) / 2;
         s.Polygon("banner_box", Rect(left - 10, 16, width + 20, height + 12), Fill.Solid, Palette.LabelBox, Palette.LabelBorder);
         s.Text("banner", text, new Point2(left, 22), 2, Palette.LabelText);
+        return s.Items;
+    }
+
+    /// <summary>The newest ticker lines along the bottom, oldest first; the source is drawn as a word (FR-011, FR-016).</summary>
+    private static IEnumerable<Primitive> TickerStrip(IReadOnlyList<TickerLine> lines)
+    {
+        if (lines.Count == 0)
+        {
+            return [];
+        }
+
+        var s = new Shapes("ticker", "ticker");
+        var shown = lines.TakeLast(TickerVisibleLines).ToList();
+        var top = Height - (TickerLineHeight * TickerVisibleLines) - 12;
+        s.Polygon("ticker_strip", Rect(0, top, Width, Height - top), Fill.Solid, Palette.TickerStrip, Palette.LabelBorder);
+        for (var i = 0; i < shown.Count; i++)
+        {
+            var y = top + 8 + (i * TickerLineHeight);
+            var source = shown[i].Source.ToUpperInvariant();
+            s.Text("ticker_source", source, new Point2(16, y), 1, shown[i].FromWatney || shown[i].Source == Ticker.Watney ? Palette.CoreLid : Palette.PercentText);
+            s.Text("ticker_text", shown[i].Text, new Point2(16 + BitmapFont.Measure(source, 1).Width + 12, y), 1, Palette.LabelText);
+        }
+
         return s.Items;
     }
 

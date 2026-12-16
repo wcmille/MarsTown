@@ -2,6 +2,8 @@
 
 ## Report (input, JSON, template version 1)
 
+Template version 2 (kinds, detail rules, decision shapes and views) is defined in [contracts/template-v2.md](contracts/template-v2.md) and [contracts/report-template-v2.schema.json](contracts/report-template-v2.schema.json); this page keeps the version 1 base it extends.
+
 | Field | Type | Required | Rule |
 |---|---|---|---|
 | `template_version` | integer | yes | must be in `template_versions` (currently 1) |

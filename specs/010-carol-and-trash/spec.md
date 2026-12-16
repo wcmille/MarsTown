@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Draft
+**Status**: Planned (2026-12-16)
 
 **Input**: Vision feature 10, "Carol and trash" (`docs/MarsTown_Vision.md`).
 
@@ -116,7 +116,7 @@ Approving Carol's list is a developer-only action. If an agent or Watney attempt
 
 - **FR-001**: The colony MUST derive trash from the repository's worktree and branch list, shared by all worktrees of the repo, with nothing kept by the game itself.
 - **FR-002**: The trash MUST be drawn as one pile that grows up to a cap, with a label giving the exact number of items. Selecting the pile MUST list each item's worktree or branch name and its classification (remove, keep or ask) from Carol's list; before Carol has made a list, each item MUST show as "not yet listed".
-- **FR-003**: The trash area MUST be the workplace type named in Carol's definition file, and MUST be empty when the repo has no clutter.
+- **FR-003**: The trash area MUST be the workplace type named for Carol in `docs/Agent_Workplaces.md`, and MUST be empty when the repo has no clutter.
 - **FR-004**: The colony center MUST show a beacon for Carol's list while it awaits approval, with the number of items to remove.
 - **FR-005**: Carol's list MUST classify each item as remove, keep (with the reason) or ask (what would be lost), as Carol's definition describes.
 - **FR-006**: Items that are unmerged, dirty, locked or in use MUST NOT be classified remove.

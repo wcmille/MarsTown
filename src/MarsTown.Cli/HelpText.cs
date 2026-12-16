@@ -24,7 +24,7 @@ internal static class HelpText
             Exit codes: 0 stored or answered, 1 report rejected (with reasons), 2 tool error (no git repository found,
             database locked or invalid, bad arguments).
 
-            Report template (`template_version` {{string.Join(", ", ReportTemplate.Versions)}}): one JSON object with only these fields.
+            Report template ({{string.Join(" or ", ReportTemplate.Versions.Select(v => $"`template_version` {v}"))}}): one JSON object with only these fields.
               `template_version`  integer, required; accepted: {{string.Join(", ", ReportTemplate.Versions)}}
               `actor`             required: {{Quoted(ReportTemplate.Actors)}}
               `agent`             string, required, 1 to {{ReportTemplate.MaxAgentLength}} characters, not blank
@@ -39,6 +39,37 @@ internal static class HelpText
               current directory and the time from the store, never from the report.
               Example: {"template_version":1,"actor":"agent","agent":"Hodor","kind":"started","feature":"002-colony-store","message":"building"}
 
+            Version 2 (`template_version` 2): the kinds above from `answer` on need it, and `detail` is checked.
+            Other detail keys are kept as data. Version 1 reports keep a free detail.
+              `bug_found`   `detail.count` (0 or more) and `detail.bugs`, exactly that many objects with
+                            `detail.bugs[].id` (unique), `detail.bugs[].description`, optional `detail.bugs[].test`
+              `question`    optional `detail.request` (a typed request such as `download`, not a desk question)
+              `narration`   optional `detail.replaces_event_id` (an earlier event)
+              `answer`      `detail.question_id` (an open desk question)
+              `decision_request`  `detail.subject_kind` `merge`, `detail.subject` (the branch)
+              `decision_acted`    `detail.decision_id` (an `approve` or `reject` not acted on)
+              `test_result` `detail.source` (`agent`, `game`), `detail.outcome` (`ok`, `unreadable`: then empty results),
+                            optional `detail.sol`, `detail.results` with `detail.results[].test`,
+                            `detail.results[].result` (`red`, `green`), optional `detail.results[].bug` (only on red)
+              `alien_closed` `detail.alien`, `detail.reason` `lost`
+              `suggestion`, `finding`  `detail.id`, `detail.title`; finding optional `detail.needs_decision`
+              `resolved`    `detail.ref` (the id it ends)
+              `decision`    shape by the first key present:
+                1 `detail.refused` true with `detail.action`, `detail.actor`, `detail.reason`, optional `detail.target`
+                2 `detail.choice` `approve`, `reject`, `defer` (each with `detail.request_id`) or `back_to_draft`
+                  (with `detail.subject`)
+                3 `detail.type` `carol_list` (`detail.fingerprint`, `detail.items`) or `carol_approval`
+                  (`detail.list_id`, `detail.remove_count`, `detail.overrides_rest_rule`)
+                4 `detail.approval` `download` with `detail.download_id`
+                5 `detail.state` `built` or `destroyed`, `detail.subject` `house` (with `detail.agent`) or `facility`,
+                  `detail.action` `build-house`, `demolish-house`, `build-facility` or `demolish-facility`,
+                  `detail.result` `done`
+              First recorded wins: a second answer, approve or reject, or decision_acted is "already handled".
+              Conventions (not checked): `progress` with `detail.red` or `detail.code_change`; `MarsTown` farm
+              `progress` with `detail.event` `new_day_ok` or `new_day_failed`, `detail.sol`, `detail.reason`;
+              Carol's `carol_sweep` with `detail.list_id`, `detail.removed`, `detail.failed`.
+              Reserved names: `Commander`, `Watney`, `StatusSync`, `MarsTown`.
+
             Queries (marstown query, exactly one of):
               --on-feature <feature>        is anyone on this feature? "answer" is "on it" or "nobody"
               --in-worktree <path>          is anyone in this worktree?
@@ -46,8 +77,13 @@ internal static class HelpText
               --view on-feature             everyone on any feature
               --view in-worktree            everyone in any worktree
               --view spec-status [--status Draft|Planned]   the latest recorded status of each spec
+              --view open-questions         desk questions with no answer
+              --view pending-decisions      requests with no approve or reject ("deferred" after a defer)
+              --view decisions              every developer choice with "actionable" and "acted_on"
+              --view pending-actions        approve and reject choices not acted on
+              --view subject-state          the latest state of each house and the facility
               --history [--agent <name>] [--worktree <path>] [--branch <name>] [--feature <feature>]
-                        [--place-type <type>] [--since <time>] [--until <time>]
+                        [--place-type <type>] [--kind <kind>] [--since <time>] [--until <time>]
                                             events oldest first; --since is inclusive, --until exclusive;
                                             times in ISO 8601, UTC when no offset is given
               Kinds {{Quoted(ReportTemplate.PresenceKinds)}} put an agent on a feature and in its worktree; `done` takes

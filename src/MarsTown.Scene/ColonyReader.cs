@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using static MarsTown.Scene.JsonFields;
 
 namespace MarsTown.Scene;
 
@@ -20,20 +21,8 @@ public static class ColonyReader
 
     public static ColonyView Read(string? json)
     {
-        if (string.IsNullOrWhiteSpace(json))
-        {
-            return ColonyView.Empty;
-        }
-
-        try
-        {
-            using var document = JsonDocument.Parse(json);
-            return document.RootElement.ValueKind == JsonValueKind.Object ? ReadRoot(document.RootElement) : ColonyView.Empty;
-        }
-        catch (JsonException)
-        {
-            return ColonyView.Empty;
-        }
+        using var document = Parse(json);
+        return document?.RootElement.ValueKind == JsonValueKind.Object ? ReadRoot(document.RootElement) : ColonyView.Empty;
     }
 
     private static ColonyView ReadRoot(JsonElement root)
@@ -73,21 +62,4 @@ public static class ColonyReader
         var name = Str(a, "name");
         return string.IsNullOrWhiteSpace(name) || ReservedNames.Contains(name) ? null : new AgentView(name, Str(a, "house"), Str(a, "place"));
     }
-
-    private static IEnumerable<JsonElement> Objects(JsonElement parent, string name) =>
-        parent.TryGetProperty(name, out var list) && list.ValueKind == JsonValueKind.Array
-            ? list.EnumerateArray().Where(e => e.ValueKind == JsonValueKind.Object)
-            : [];
-
-    private static string? Str(JsonElement e, string name) =>
-        e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
-
-    private static int? Int(JsonElement e, string name) =>
-        e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var i) ? i : null;
-
-    private static double? Double(JsonElement e, string name) =>
-        e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : null;
-
-    private static bool? Bool(JsonElement e, string name) =>
-        e.TryGetProperty(name, out var v) && v.ValueKind is JsonValueKind.True or JsonValueKind.False ? v.GetBoolean() : null;
 }

@@ -11,7 +11,7 @@ internal static class EventRows
         "id, recorded_at, worktree_path, branch, template_version, actor, agent, kind, feature, place_type, message, detail";
 
     /// <summary>Runs <paramref name="command"/> (selecting <see cref="Columns"/>) and returns the result.</summary>
-    public static QueryResult Query(string name, SqliteCommand command)
+    public static QueryResult Query(string name, SqliteCommand command, Action<SqliteDataReader, JsonObject>? extras = null)
     {
         var rows = new List<JsonObject>();
         var skipped = new List<JsonObject>();
@@ -20,7 +20,9 @@ internal static class EventRows
         {
             if (!Skip(reader, 0, 4, skipped))
             {
-                rows.Add(Read(reader));
+                var row = Read(reader);
+                extras?.Invoke(reader, row);
+                rows.Add(row);
             }
         }
 

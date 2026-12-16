@@ -13,9 +13,17 @@ public static class ReportTemplate
     public const int MaxMessageLength = 2000;
 
     /// <summary>Template versions this tool knows.</summary>
-    public static readonly IReadOnlyList<int> Versions = [1];
+    public static readonly IReadOnlyList<int> Versions = [1, 2];
 
     public static int LatestVersion => Versions[^1];
+
+    /// <summary>Kinds of template version 1.</summary>
+    public static readonly IReadOnlyList<string> Version1Kinds =
+        ["started", "progress", "done", "question", "bug_found", "decision", "narration", "spec_status"];
+
+    /// <summary>Kinds that need template version 2 (contracts/template-v2.md section 3).</summary>
+    public static readonly IReadOnlyList<string> Version2Kinds =
+        ["answer", "decision_request", "decision_acted", "test_result", "alien_closed", "suggestion", "finding", "resolved"];
 
     /// <summary>The top-level fields, in template order.</summary>
     public static readonly IReadOnlyList<string> Fields =
@@ -25,11 +33,14 @@ public static class ReportTemplate
 
     public static readonly IReadOnlyList<string> Actors = ["commander", "watney", "agent"];
 
-    public static readonly IReadOnlyList<string> Kinds =
-        ["started", "progress", "done", "question", "bug_found", "decision", "narration", "spec_status"];
+    public static readonly IReadOnlyList<string> Kinds = [.. Version1Kinds, .. Version2Kinds];
 
     /// <summary>Kinds that put an agent on a feature or in a worktree; <c>done</c> takes it off (data-model.md, plan A8).</summary>
-    public static readonly IReadOnlyList<string> PresenceKinds = ["started", "progress", "question", "bug_found", "decision"];
+    public static readonly IReadOnlyList<string> PresenceKinds =
+        ["started", "progress", "question", "bug_found", "decision", "suggestion", "finding", "decision_request"];
+
+    /// <summary>Kinds that are not "an agent is at a place": every presence view skips them (contract section 7).</summary>
+    public static readonly IReadOnlyList<string> NonPresenceKinds = ["answer", "decision_acted", "test_result", "alien_closed", "resolved"];
 
     public static readonly IReadOnlyList<string> SpecStatuses = ["Draft", "Planned"];
 }

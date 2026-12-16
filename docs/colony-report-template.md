@@ -12,14 +12,14 @@ How agents, Watney and the commander tell the colony store what they are doing, 
 
 ## Report
 
-One JSON object, `template_version` 1, with only these fields:
+One JSON object, `template_version` 1 or `template_version` 2, with only these fields:
 
 | Field | Type | Required | Rule |
 |---|---|---|---|
-| `template_version` | integer | yes | an accepted version; now only 1 |
+| `template_version` | integer | yes | an accepted version: 1 or 2. Version 2 adds kinds and `detail` rules (below) and keeps every version 1 rule |
 | `actor` | string | yes | `commander`, `watney` or `agent` |
 | `agent` | string | yes | the agent's name, 1 to 64 characters, not blank (Watney uses `Watney`) |
-| `kind` | string | yes | `started`, `progress`, `done`, `question`, `bug_found`, `decision`, `narration`, `spec_status` |
+| `kind` | string | yes | `started`, `progress`, `done`, `question`, `bug_found`, `decision`, `narration`, `spec_status`; and, in version 2 only, `answer`, `decision_request`, `decision_acted`, `test_result`, `alien_closed`, `suggestion`, `finding`, `resolved` |
 | `feature` | string | no | the spec folder, such as `002-colony-store`; 1 to 128 characters, not blank; not checked against the specs |
 | `place_type` | string | no | the place type the report is for, such as `farm`; 1 to 64 characters, not blank; not checked against agent files |
 | `message` | string | no | a note or line of text, at most 2000 characters |
@@ -40,6 +40,45 @@ Example:
 ```json
 {"template_version":1,"actor":"agent","agent":"Hodor","kind":"started","feature":"002-colony-store","message":"building"}
 ```
+
+## Version 2
+
+A report with `template_version` 2 may use the version 2 kinds, and its `detail` is checked as below. Version 1 reports are unchanged: a version 1 `bug_found`, `question`, `narration` or `decision` keeps a free `detail`. Keys not listed are allowed and stored as data. The JSON contract is `specs/002-colony-store/contracts/report-template-v2.schema.json`.
+
+Detail of version 1 kinds:
+
+- `bug_found`: `detail.count` (a whole number, 0 or more) and `detail.bugs`, an array of exactly that many objects, each with `detail.bugs[].id` (1 to 64 characters, unique in the report), `detail.bugs[].description` (at most 500 characters) and an optional `detail.bugs[].test` (1 to 256 characters).
+- `question`: optional `detail.request` (1 to 64 characters), a typed request such as `download`. A question with it is not a desk question.
+- `narration`: optional `detail.replaces_event_id`, the id of an earlier event whose ticker line this narration replaces.
+
+New kinds:
+
+| Kind | Written by | Detail |
+|---|---|---|
+| `answer` | `commander`, `Commander` | `detail.question_id`: an open desk question (no `detail.request`, no answer yet). The answer text is `message` |
+| `decision_request` | `agent`, Picard | `detail.subject_kind` (`merge`) and `detail.subject` (the branch, 1 to 256 characters) |
+| `decision_acted` | `agent`, Picard | `detail.decision_id`: an `approve` or `reject` decision not acted on yet |
+| `test_result` | an agent, or `commander` `MarsTown` | `detail.source` (`agent` or `game`), `detail.outcome` (`ok` or `unreadable`; `unreadable` needs `detail.results` empty), optional `detail.sol` (0 or more), `detail.results`: objects with `detail.results[].test` (1 to 256 characters), `detail.results[].result` (`red` or `green`) and an optional `detail.results[].bug` (1 to 64 characters, only on `red`) |
+| `alien_closed` | `commander`, `MarsTown` | `detail.alien` (1 to 128 characters) and `detail.reason` (`lost`) |
+| `suggestion` | `agent`, Xavier | `detail.id` (1 to 64 characters) and `detail.title` (1 to 200 characters) |
+| `finding` | `agent`, Scrooge | `detail.id`, `detail.title` and an optional `detail.needs_decision` (true or false) |
+| `resolved` | any | `detail.ref` (1 to 64 characters): the `detail.id` it ends. One that names nothing open is stored and ignored |
+
+A `decision` in version 2 has a shape, chosen by the first of these keys in its detail; a decision with none of them is accepted as in version 1:
+
+1. `detail.refused` (a refusal, `watney` `Watney`): `detail.refused` is true; `detail.action`, `detail.actor` (who asked) and `detail.reason` are required, `detail.target` is optional.
+2. `detail.choice` (the developer's choice, `commander` `Commander`): `approve`, `reject`, `defer` or `back_to_draft`. `approve`, `reject` and `defer` need `detail.request_id` (a `decision_request`); `back_to_draft` needs `detail.subject` (the spec folder). The reason goes in `message`.
+3. `detail.type` (Carol): `carol_list` needs `detail.fingerprint` and `detail.items` (an array); `carol_approval` needs `detail.list_id` (above 0), `detail.remove_count` (0 or more) and `detail.overrides_rest_rule` (an array).
+4. `detail.approval` (`download`): needs `detail.download_id`.
+5. `detail.state` (something built or destroyed, `commander` `Commander`): `built` or `destroyed`; `detail.subject` is `house` or `facility`; `detail.agent` is required for a `house`; `detail.action` is `build-house`, `demolish-house`, `build-facility` or `demolish-facility`; `detail.result` is `done`.
+
+First recorded wins: a second `answer` to a question, a second `approve` or `reject` for a request, and a second `decision_acted` for a decision are rejected as "already handled", also when two writers race. A `defer` is never blocked and does not close a request.
+
+Conventions the store does not check (the features that read them define them): `progress` with `detail.red` (test, behavior, reason) or `detail.code_change` (path, test, behavior); `progress` by `MarsTown` at the `farm` with `detail.event` `new_day_ok` or `new_day_failed`, `detail.sol` and `detail.reason`; Carol's `started` and `done` with `detail.type` `carol_sweep` and `detail.list_id`, and on `done` `detail.removed` and `detail.failed`.
+
+Reserved agent names, not agents: `Commander` (the developer acting through the game), `Watney` (the game's voice), `StatusSync` (the status sync) and `MarsTown` (the game's own automatic work). Place types in reports use the registry names, for example `farm`, `colony-center` or `review-office`.
+
+Presence: `answer`, `decision_acted`, `test_result`, `alien_closed` and `resolved` are not an agent at a place, and the presence views skip them. `suggestion`, `finding` and `decision_request` count like `progress`.
 
 ## Command
 
@@ -65,7 +104,12 @@ Queries, exactly one per call:
 | `--view on-feature` | everyone on any feature |
 | `--view in-worktree` | everyone in any worktree |
 | `--view spec-status [--status Draft\|Planned]` | the latest recorded status of each spec: which specs are Planned |
-| `--history` with `--agent`, `--worktree`, `--branch`, `--feature`, `--place-type`, `--since`, `--until` | events oldest first; filters combine with AND; `--since` is inclusive and `--until` exclusive; times in ISO 8601, UTC when no offset is given |
+| `--view open-questions` | desk questions with no answer |
+| `--view pending-decisions` | decision requests with no approve or reject; `deferred` when the latest choice was a defer |
+| `--view decisions` | every developer choice, with `actionable` and `acted_on` |
+| `--view pending-actions` | approve and reject choices not acted on yet |
+| `--view subject-state` | the latest state of each house and the facility (`subject`, `subject_agent`, `state`) |
+| `--history` with `--agent`, `--worktree`, `--branch`, `--feature`, `--place-type`, `--kind`, `--since`, `--until` | events oldest first; filters combine with AND; `--since` is inclusive and `--until` exclusive; times in ISO 8601, UTC when no offset is given |
 
 Every result is `{"status":"ok","query":...,"rows":[...],"skipped":[...]}`. `skipped` lists events written under a newer template version than the tool knows. Before the first report there is no database, and every query answers with no rows.
 

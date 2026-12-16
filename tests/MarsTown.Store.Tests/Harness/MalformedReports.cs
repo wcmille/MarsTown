@@ -6,7 +6,7 @@ namespace MarsTown.Store.Tests.Harness;
 /// </summary>
 public static class MalformedReports
 {
-    public const string Kinds = "started, progress, done, question, bug_found, decision, narration, spec_status";
+    public const string Kinds = "started, progress, done, question, bug_found, decision, narration, spec_status, answer, decision_request, decision_acted, test_result, alien_closed, suggestion, finding, resolved";
 
     public const string Fields = "template_version, actor, agent, kind, feature, place_type, message, detail";
 
@@ -15,7 +15,7 @@ public static class MalformedReports
     public static TheoryData<string, string, string, string> Cases => new()
     {
         { "missing agent", $$"""{{{Head}},"kind":"started"}""", "agent", "required field 'agent' is missing" },
-        { "unknown version", """{"template_version":2,"actor":"agent","agent":"Hodor","kind":"started"}""", "template_version", "unknown template version 2; accepted versions: 1" },
+        { "unknown version", """{"template_version":3,"actor":"agent","agent":"Hodor","kind":"started"}""", "template_version", "unknown template version 3; accepted versions: 1, 2" },
         { "not JSON", """{"template_version":1,""", "$", "not valid JSON" },
         { "unknown kind", $$"""{{{Head}},"agent":"Hodor","kind":"dance"}""", "kind", $"unknown kind 'dance'; allowed kinds: {Kinds}" },
         { "not an object", "[1,2]", "$", "report must be a JSON object" },
