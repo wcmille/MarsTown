@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Planned (2026-12-16)
+**Status**: In progress (2026-12-16)
 
 **Input**: User description: "Colony model (MarsTown feature 3): the headless model derived from specs, agent files, worktrees, branches and the database; place registry; map-object kinds; Watney's tools; actors and permissions; opening any project folder; the scenario harness."
 
@@ -200,3 +200,7 @@ Every use case in every spec can be written as a scenario: a small fixture repo,
 - Trash derivation rules (what counts as not cleaned up, such as a merged branch or a missing worktree path) are settled in planning and feature 10.
 - The model reads CodeMetrics only in feature 8; nothing here depends on it.
 - American spelling in all outputs.
+
+## History
+
+- 2026-12-16: Planned by the developer. Build started: the first slice, tasks T001 to T018 (US6 harness, US5 open a folder, US1 features, houses and trash), is built test-first on the in-memory store fake. Owed: T019 to T039 and the template v2 asks T040 to T052; the store-backed tasks (T022, T029, T032's `say`) wait for feature 002's write path.
