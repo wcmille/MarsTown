@@ -3,6 +3,67 @@ namespace MarsTown.Scene.Tests;
 /// <summary>Task T008: fixed isometric geometry (data-model.md Geometry) and labels (research R8).</summary>
 public class LayoutTests
 {
+    [Theory]
+    [InlineData("audit-office", 8, -4)]
+    [InlineData("review-office", 12, -4)]
+    public void The_offices_stand_at_their_approved_tiles(string type, int tx, int ty)
+    {
+        // 014 T022, workplaces.png panel 1b, approved 2026-12-16: each office 2 by 2 tiles.
+        Assert.Equal(new Tile(tx, ty), Layout.WorkplaceTile(type));
+        Assert.Equal(2, Layout.WorkplaceSize);
+    }
+
+    [Fact]
+    public void Other_place_types_have_no_office_tile()
+    {
+        Assert.Null(Layout.WorkplaceTile("farm"));
+        Assert.Null(Layout.WorkplaceTile("architecture-place"));
+    }
+
+    private static IEnumerable<Tile> Footprint(Tile tile, int size) =>
+        from dx in Enumerable.Range(0, size) from dy in Enumerable.Range(0, size) select new Tile(tile.X + dx, tile.Y + dy);
+
+    [Fact]
+    public void No_office_tile_touches_a_building_a_house_the_data_core_the_farm_an_alien_site_or_the_other_office()
+    {
+        var taken = new HashSet<Tile>();
+        taken.UnionWith(Enumerable.Range(0, 16).SelectMany(i => Footprint(Layout.BuildingTile(i), 2)));
+        taken.UnionWith(Enumerable.Range(0, 8).SelectMany(i => new[] { Layout.HouseTile(i), Layout.HouseTile(i) with { Y = Layout.HouseRowY + 1 } }));
+        taken.Add(Layout.DataCoreTile);
+        taken.UnionWith(Footprint(Layout.FarmTile, Layout.FarmSize));
+        taken.UnionWith(Enumerable.Range(0, Layout.MaxAlienSites).SelectMany(i => Footprint(Layout.AlienSiteTile(i), Layout.AlienSiteSize)));
+        var audit = Footprint(Layout.WorkplaceTile("audit-office")!.Value, Layout.WorkplaceSize).ToList();
+        var review = Footprint(Layout.WorkplaceTile("review-office")!.Value, Layout.WorkplaceSize).ToList();
+
+        Assert.Empty(audit.Intersect(taken));
+        Assert.Empty(review.Intersect(taken));
+        Assert.Empty(audit.Intersect(review));
+    }
+
+    [Theory]
+    [InlineData(0, -3, -2)]
+    [InlineData(1, -4, -2)]
+    [InlineData(3, -6, -2)]
+    [InlineData(4, -3, -1)]
+    [InlineData(15, -6, 1)]
+    [InlineData(16, -3, -2)]
+    [InlineData(21, -4, -1)]
+    public void Farm_figure_tile_k_runs_by_ty_ascending_then_tx_descending_from_the_near_corner_and_wraps(int k, int tx, int ty)
+    {
+        // 014 T022, research R13 (2026-12-16): Wrights stand on any farm tile in this fixed order.
+        Assert.Equal(new Tile(tx, ty), Layout.FarmFigureTile(k));
+    }
+
+    [Fact]
+    public void Every_farm_figure_tile_is_inside_the_farm_and_the_first_sixteen_differ()
+    {
+        var farm = Footprint(Layout.FarmTile, Layout.FarmSize).ToHashSet();
+        var tiles = Enumerable.Range(0, 40).Select(Layout.FarmFigureTile).ToList();
+
+        Assert.All(tiles, t => Assert.Contains(t, farm));
+        Assert.Equal(16, tiles.Take(16).Distinct().Count());
+    }
+
     [Fact]
     public void A_tile_projects_to_a_64_by_32_diamond_from_the_fixed_origin()
     {

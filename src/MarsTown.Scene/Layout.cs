@@ -61,6 +61,31 @@ public static class Layout
     /// <summary>The top tile of alien site <paramref name="index"/>: (15, 5 x index), each next site down and left on screen (009 FR-018).</summary>
     public static Tile AlienSiteTile(int index) => new(AlienSiteFirstX, AlienSitePitch * index);
 
+    /// <summary>The offices of feature 014 are 2 by 2 tiles.</summary>
+    public const int WorkplaceSize = 2;
+
+    /// <summary>
+    /// The top tile of the office of <paramref name="type"/> (014, workplaces.png panel 1b, approved 2026-12-16): the audit
+    /// office at (8, -4) and the review office at (12, -4), between the house row and the first building row; null for a
+    /// type with no office.
+    /// </summary>
+    public static Tile? WorkplaceTile(string type) => type switch
+    {
+        "audit-office" => new Tile(8, -4),
+        "review-office" => new Tile(12, -4),
+        _ => null,
+    };
+
+    /// <summary>
+    /// The farm tile the k-th figure at the farm stands on (014 research R13): ty ascending, then tx descending, from the
+    /// near corner (<see cref="FarmTile"/>.X + <see cref="FarmSize"/> - 1, <see cref="FarmTile"/>.Y); wraps after every tile.
+    /// </summary>
+    public static Tile FarmFigureTile(int k)
+    {
+        var slot = ((k % (FarmSize * FarmSize)) + (FarmSize * FarmSize)) % (FarmSize * FarmSize);
+        return new Tile(FarmTile.X + FarmSize - 1 - (slot % FarmSize), FarmTile.Y + (slot / FarmSize));
+    }
+
     /// <summary>The screen point of a tile's top corner.</summary>
     public static Point2 Project(int tx, int ty) =>
         new(OriginX + ((tx - ty) * TileWidth / 2), OriginY + ((tx + ty) * TileHeight / 2));
