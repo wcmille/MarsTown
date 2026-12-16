@@ -20,8 +20,9 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
         new HashSet<string>(["Commander", "Watney", "StatusSync", "MarsTown"], StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// One row per agent per worktree where it is awake, ordered by agent then worktree path. An agent awake
-    /// nowhere has one sleeping row at its house, with no worktree.
+    /// One row per agent per worktree where it is awake, ordered by agent then worktree path, plus a sleeping row for
+    /// each worktree that went home within the sleeper window while another is awake (FR-020). An agent awake nowhere
+    /// has one sleeping row at its house, with no worktree.
     /// </summary>
     public PresenceSnapshot Snapshot()
     {
@@ -32,10 +33,12 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
         }
 
         PresenceRules rules;
+        TimeSpan sleepWindow;
         ILookup<string?, StoredReport> reports;
         try
         {
             var settings = PresenceSettings.Read(store);
+            sleepWindow = settings.Sleep;
             var readFrom = PresenceRules.ReadStart(settings, now);
             rules = new PresenceRules(settings, places, now) { Answers = StoredReport.Answers(store, readFrom) };
             reports = StoredReport.ReadAll(store, new HistoryFilter { Since = readFrom })
@@ -53,10 +56,9 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
                 .GroupBy(r => r.WorktreePath, StringComparer.OrdinalIgnoreCase)
                 .Select(byWorktree => rules.Row(agent, [.. byWorktree]))
                 .ToList();
-            var awake = agentRows.Where(r => r.State != AgentState.Sleeping).ToList();
-            if (awake.Count > 0)
+            if (agentRows.Any(r => r.State != AgentState.Sleeping))
             {
-                rows.AddRange(awake);
+                rows.AddRange(agentRows.Where(r => r.State != AgentState.Sleeping || WentHomeWithin(r, now, sleepWindow)));
             }
             else
             {
@@ -66,6 +68,13 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
 
         return new PresenceSnapshot(now, Labeled(rows), UnknownAgents(reports[null]));
     }
+
+    /// <summary>
+    /// A sleeping row whose walk home ended less than <paramref name="window"/> before <paramref name="now"/>: kept
+    /// beside an awake sibling so the figure that walked home does not vanish (FR-020, decision D2).
+    /// </summary>
+    private static bool WentHomeWithin(PresenceRow row, DateTimeOffset now, TimeSpan window) =>
+        row.Since is { } since && now - since < window;
 
     /// <summary>One warning per reporting name that has no definition file and is not reserved (US5.2).</summary>
     private static List<string> UnknownAgents(IEnumerable<StoredReport> unplaced) =>

@@ -13,6 +13,16 @@ public sealed record PresenceSettings(TimeSpan Expiry, TimeSpan Walk)
 {
     public static readonly TimeSpan DefaultExpiry = TimeSpan.FromMinutes(30);
     public static readonly TimeSpan DefaultWalk = TimeSpan.FromSeconds(10);
+    public const double DefaultSleepMinutes = 60;
+
+    /// <summary>
+    /// How long a worktree that went home keeps its sleeping row while a sibling worktree of the agent is awake
+    /// (<c>settings.sleep_minutes</c>, default 60; FR-020, research R12).
+    /// </summary>
+    public double SleepMinutes { get; init; } = DefaultSleepMinutes;
+
+    /// <summary><see cref="SleepMinutes"/> as a time span.</summary>
+    public TimeSpan Sleep => TimeSpan.FromMinutes(SleepMinutes);
 
     /// <summary>The settings of <paramref name="store"/>; the defaults when it has no database yet.</summary>
     public static PresenceSettings Read(ColonyStore store)
@@ -33,7 +43,7 @@ public sealed record PresenceSettings(TimeSpan Expiry, TimeSpan Walk)
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
         using (var command = connection.CreateCommand())
         {
-            command.CommandText = "SELECT key, value FROM settings WHERE key IN ('expiry_minutes', 'walk_seconds');";
+            command.CommandText = "SELECT key, value FROM settings WHERE key IN ('expiry_minutes', 'walk_seconds', 'sleep_minutes');";
             using var reader = command.ExecuteReader();
             while (reader.Read())
             {
@@ -47,8 +57,14 @@ public sealed record PresenceSettings(TimeSpan Expiry, TimeSpan Walk)
         var walk = values.TryGetValue("walk_seconds", out var seconds)
             ? TimeSpan.FromSeconds(Number("walk_seconds", seconds, allowZero: true))
             : DefaultWalk;
-        return new PresenceSettings(expiry, walk);
+        return new PresenceSettings(expiry, walk) { SleepMinutes = SleepWindow(values.GetValueOrDefault("sleep_minutes")) };
     }
+
+    /// <summary>The sleeper window in minutes: a positive number, otherwise the default (data-model.md, US7).</summary>
+    private static double SleepWindow(string? value) =>
+        double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && double.IsFinite(number) && number > 0
+            ? number
+            : DefaultSleepMinutes;
 
     private static double Number(string key, string value, bool allowZero) =>
         double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number)

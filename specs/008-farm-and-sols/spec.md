@@ -4,9 +4,9 @@
 
 **Created**: 2026-12-16
 
-**Status**: In progress (2026-12-16); built T001-T030, T032-T037; owed: T016 (the developer's approval of the farm golden candidate), T031 (a Start new day button and run-in-progress indicator on the desk, which need an approved mockup)
+**Status**: In progress (2026-12-16); built T001-T030, T032-T037; owed: T016 (the developer's approval of the farm golden candidate), T038-T047 (US5, the farm follows the building rows), T048 (US5, after 004 T081 moves the first building row to ty 8), T031 (a Start new day button and run-in-progress indicator on the desk, which need an approved mockup)
 
-**History**: 2026-12-16 Planned. 2026-12-16 T001-T015 built, paused by the developer before T017. 2026-12-16 resumed; T016-T036 built on hodor/008-farm-and-sols up to the items owed above; decisions recorded: the permission port takes the actor as a string, the folders are `Plots/` and `Days/`, small files are grouped only when there are two or more. 2026-12-16 the farm moved up and left of the buildings (developer layout decision, docs/style-guide/map.md "Growth directions"); its golden candidate was re-rendered and awaits approval again. 2026-12-16 009 built T037's adapters (`LostAlienCloserAdapter`, `TrackedTestsAdapter`, Farm now references MarsTown.Aliens) and changed the test-run record to every red result plus tracked greens (009 T018-T019, research R13).
+**History**: 2026-12-16 Planned. 2026-12-16 T001-T015 built, paused by the developer before T017. 2026-12-16 resumed; T016-T036 built on hodor/008-farm-and-sols up to the items owed above; decisions recorded: the permission port takes the actor as a string, the folders are `Plots/` and `Days/`, small files are grouped only when there are two or more. 2026-12-16 the farm moved up and left of the buildings (developer layout decision, docs/style-guide/map.md "Growth directions"); its golden candidate was re-rendered and awaits approval again. 2026-12-16 009 built T037's adapters (`LostAlienCloserAdapter`, `TrackedTestsAdapter`, Farm now references MarsTown.Aliens) and changed the test-run record to every red result plus tracked greens (009 T018-T019, research R13). 2026-12-16 amended (US5, the farm's ty extent follows the building rows): developer request "The farm should extend as far in the ty direction as the feature buildings."; decisions D1 to D5 recorded below the edge cases (plan.md and research.md R14); mockup waived by the developer ("No need to approve images on that one. Just do it."), so the drawing tasks T038 to T046 carry no mockup gate; golden images still follow the golden policy (new candidates only, each approved individually later); new tasks T038 to T047 owed. 2026-12-16 developer decision "The feature buildings should move +2 in the ty direction to allow more whitespace between those buildings and the Office Buildings": the first building row moves from ty 6 to ty 8 (004 T081, the one constant change), so the depth rule is unchanged in form (it is written from `Layout.BuildingFirstY`) but its numbers become 3 x rows + 3 (6, 9, 12, 15 for 1 to 4 rows); owed here: T048. The same day the offices moved to (4, 2) and (8, 2) and the colony center to (0, 2) (004 T081); the farm (tx -6 to -3) stays clear of all of them.
 
 **Input**: User description: "Feature 8, farm and sols: Start new day runs CodeMetrics, the farm is a gamified treemap (size = cyclomatic complexity, picture = code coverage), daily snapshots, stale handling."
 
@@ -84,6 +84,25 @@ Each new day adds a dated snapshot, so later features can replay the colony. Sna
 
 ---
 
+### User Story 5 - The farm is as deep as the buildings (Priority: P2)
+
+Added 2026-12-16 from the developer's request: "The farm should extend as far in the ty direction as the feature buildings." The buildings stand in rows of four that grow toward larger ty as features are added. The farm keeps its width (4 tiles of tx) and its top tile, and its depth along ty follows the buildings: its near (largest-ty) edge reaches the same ty as the far edge of the last building row. With one row of buildings it is the 4 by 4 farm of today; each further row makes it 3 tiles deeper. The treemap packs the same plots into the taller area, and Wright's figures use the extra tiles.
+
+**Why this priority**: it is a layout refinement; the farm already works at 4 by 4.
+
+**Independent Test**: Layout tests on the farm's height for 0, 1, 4, 5 and 9 buildings, a treemap test on a 4 by H area, and a scene test that the farm never overlaps another object; a golden candidate for a colony with more than one building row.
+
+**Acceptance Scenarios**:
+
+1. **Given** 1, 4, 5 and 9 feature buildings, **When** the farm's footprint is computed, **Then** its height in tiles along ty is 6, 6, 9 and 12 (`BuildingFirstY` + `BuildingPitch` x (rows - 1) + `BuildingSize` - 4, which is 3 x rows + 3 with the first row at ty 8; it was 4, 4, 7 and 10 while the first row was at ty 6), its width stays 4 and its top tile stays (-6, 4).
+2. **Given** any building count, **When** the farm's near edge is compared with the buildings, **Then** the farm's ty extent equals the far edge of the last building row (ty `BuildingFirstY` + `BuildingPitch` x (rows - 1) + `BuildingSize`, which is 3 x rows + 7 at ty 8), and is never less than today's 4 by 4 (0 buildings gives 4 by 4).
+3. **Given** any building count from 0 to 40, **When** the map is laid out, **Then** the farm overlaps no building, house, office (0, 2) and (4, 2), the colony center (0, 2), the data core, an alien site or any other object.
+4. **Given** a fixed report and a farm 4 tiles wide and H tiles deep, **When** the farm is derived, **Then** the plots are laid out by the squarified treemap in an area with the same shape (4 : H), each plot's area stays proportional to its complexity, and the same report gives the same layout.
+5. **Given** k Wright figures at the farm, **When** the farm grows from 4 to H tiles deep, **Then** the k-th figure stays on the same tile for every k below 16, and the order wraps only after 4 x H tiles.
+6. **Given** a stale or empty farm taller than 4 tiles, **When** it is drawn, **Then** the stale and no-data labels stay at the top of the farm and the whole footprint shows the state.
+
+---
+
 ### Edge Cases
 
 - The report contains a file that no longer exists in the repo: its plot is dropped or marked gone DECIDED: the plot is dropped and the file is listed in the snapshot.
@@ -92,6 +111,10 @@ Each new day adds a dated snapshot, so later features can replay the colony. Sna
 - CodeMetrics takes a long time: the day does not advance until it ends; the game stays usable and shows that a run is in progress.
 - Start new day pressed twice quickly: the second press is ignored while a run is in progress.
 - Snapshot write fails: the day does not advance.
+- No feature buildings: the farm is the 4 by 4 minimum, as before. One row of one to four buildings: 4 by 6 (the first row starts at ty 8, so its far edge is at ty 10; 2026-12-16, before the +2 move the farm stayed 4 by 4 for one row).
+- A building count that is not a multiple of four: the last row counts in full (5 buildings are 2 rows), because the row's far edge is where the buildings end.
+- Many rows: the farm keeps growing with the buildings; the map pans (004), nothing else stands below the farm, and the report's plots stay at most the 40 riskiest files plus the not-measured list (research R1), so the plots just get larger.
+- The farm gets deeper when a new row of buildings begins: the treemap is re-laid out in the new area, so plots move once per row, never otherwise (same report, same count, same layout).
 
 ## Requirements *(mandatory)*
 
@@ -115,6 +138,11 @@ Each new day adds a dated snapshot, so later features can replay the colony. Sna
 - **FR-015**: Where the CodeMetrics report gives coverage per file is DECIDED: files with no coverage figure show as a gray fallow plot marked "not measured", never red. Asking CodeMetrics to report coverage for every file is a separate change for the developer to decide.
 - **FR-017**: Line coverage MUST map to three states: low (broken), in between (struggling) and high (healthy). The threshold values are plan constants, not set in this spec; changing them changes only the scenarios and the constants they use.
 
+- **FR-018**: The farm's width MUST stay 4 tiles of tx and its top tile MUST stay (-6, 4). Its depth in tiles along ty MUST be `max(4, BuildingFirstY + BuildingPitch x (rows - 1) + BuildingSize - 4)` (4 is the farm's top ty), which is `max(4, 3 x rows + 3)` with the first row at ty 8 (it was 3 x rows + 1 at ty 6), where rows is the number of building rows drawn (ceil of the building count over 4; `Layout.BuildingsPerRow`, `BuildingPitch`, `BuildingSize`, `BuildingFirstY`), so its near edge is at the ty where the last row of buildings ends.
+- **FR-019**: The farm MUST NOT overlap any other map object at any building count (buildings, houses, offices, colony center, data core, alien sites). It has no cap on its depth (decision D1).
+- **FR-020**: The treemap MUST be laid out in an area of the farm's shape (4 : depth), deterministically, with plot area proportional to complexity (FR-002); a farm taller than 4 deep makes plots larger, never more numerous.
+- **FR-021**: Wright's figure tiles (`Layout.FarmFigureTile(k)`) MUST use the farm's own tiles in the same order, ty ascending then tx descending from (-3, 4), wrapping after width x depth tiles, so a figure's tile does not change when the farm grows (for k below 16), and the figure drawing still leaves the farm's marks unchanged (014 research R13).
+
 ### Key Entities
 
 - **Report**: the CodeMetrics output as read by the reader: per-file complexity, coverage where measured, size, the commit and date of the run, and a staleness flag.
@@ -132,7 +160,18 @@ Each new day adds a dated snapshot, so later features can replay the colony. Sna
 - **SC-002**: Each successful Start new day adds exactly one snapshot and advances the sol counter by exactly one; each failed CodeMetrics run adds none and advances none. The first successful day makes snapshot 1.
 - **SC-003**: With a failing or absent CodeMetrics, the game shows a farm (stale or empty) and no error screen in 100% of scripted cases.
 - **SC-004**: A viewer can tell a healthy plot from a broken one in a grayscale golden image.
+- **SC-006**: For 0, 1, 4, 5, 9, 13 and 17 buildings the farm is 4, 6, 6, 9, 12, 15 and 18 tiles deep (first row at ty 8; computed from `Layout.BuildingFirstY` in the tests, with one literal check), equal to the buildings' ty extent and never under 4, and in every case it overlaps no other object.
 - **SC-005**: 100% of Start new day attempts by Watney or a named agent are refused with no effect.
+
+## Decisions (US5, recorded 2026-12-16; the developer said "Just do it", so these are decided with Picard's recommendation)
+
+| ID | Decision |
+|---|---|
+| D1 | No cap on the farm's depth: it follows the buildings (which are not capped). Nothing stands below it, the map pans, and the plot count is already limited by the report. Revisit only if a real colony makes the map unusable. |
+| D2 | Depth counts building rows, not buildings: the last row counts in full even if it holds one building. The farm changes depth only when a row begins (every 4 features). |
+| D3 | The treemap is laid out in the 4 : depth area, so plots stay about square on the ground; the plots re-pack when the depth changes (once per row). Alternative rejected: keeping the old 4 by 4 treemap and stacking empty ground under it, which would leave most of the farm blank. |
+| D4 | Wright's figure order is unchanged and starts at the same tile, so figures stay put as the farm grows; it wraps after 4 x depth tiles. |
+| D5 | The farm title appears on hover at the top of the farm, and the STALE and no-data marks stay at the top, where they are today; a stale farm shades all of its footprint; an empty farm is one gray fallow slab over the whole footprint labeled "no data". |
 
 ## Assumptions
 

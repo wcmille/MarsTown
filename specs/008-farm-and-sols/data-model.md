@@ -20,7 +20,7 @@
 | `label` | string | file name; `no complexity` when cx is zero or missing; `N small files` for a group |
 | `weight` | number | cx, or 1 when zero or missing |
 | `state` | `healthy` / `struggling` / `broken` / `not_measured` | by line coverage (plan thresholds 50 and 80) |
-| `rect` | x, y, width, height | treemap inside the farm area; areas proportional to weight |
+| `rect` | x, y, width, height | treemap inside the farm area (4 tiles wide, `FarmDepth` deep, US5); areas proportional to weight |
 | `members` | string[] | only for a group |
 
 State rule: no line coverage figure gives `not_measured`; under 50 gives `broken`; 50 to under 80 gives `struggling`; 80 and above gives `healthy`. A group takes its worst member's state, where `broken` is worse than `struggling`, which is worse than `healthy`; `not_measured` members are ignored unless all are.
@@ -60,3 +60,7 @@ running --StartAsync--> ignored (already running)
 ## Test result event (optional, template v2)
 
 Written by `NewDay` after the fast tests: `source` `game`, `outcome` `ok` or `unreadable` (the run `status` above, `ran` maps to `ok`), `sol`, and `results`: every red result plus the green results of tests with an active alien (empty when unreadable; changed by 009 T019, research R13, so a red test with no alien yet becomes one). Names longer than 256 characters are left out, and untracked reds beyond 200 results are dropped with a message, so the event stays under the 64 KiB report limit. The snapshot keeps the full list.
+
+## Farm area (US5)
+
+`width` = 4 tiles (tx), `depth` = max(4, 3 x rows + 3) tiles (ty; `BuildingFirstY` + `BuildingPitch` x (rows - 1) + `BuildingSize` - 4, first row at ty 8) where rows = ceil(buildings / 4); top tile (-6, 4). Given to the deriver by the scene; the farm library does not read buildings. The snapshot format is unchanged: `rect` is in the area's own coordinates, so a later reader of a snapshot needs the sol's building count (or the area) to draw it; the contract is not touched.

@@ -10,7 +10,7 @@ Aliens are not stored as their own rows. Floyd's reports, the game's and agents'
 
 ## Amendment 2026-12-16: one attack site per Floyd
 
-Several Floyds work like several Hodors (developer decision): one shared house, one name, told apart by worktree path. Each gets his own site; site k at tile (15, 6 + 5k) in Watney coordinates, down and left of the first, ordered by path as 005 orders rows, at most 6 drawn, each with its own 12-shape cap and count label, Floyd drawn at his own site by matching his presence row's worktree. Reasoning and alternatives: [research.md](research.md) R17. Built parts that change: the projector (hunt state per worktree path, `Sites`), `AlienColony.Floyd`, `AlienSiteLayout.Build`, the contributor's JSON, the scene reader and `ColonyView.Alien`, and the tests listed on tasks T041 to T049. Unchanged: the store and templates (002), 003's registry and place type, 004's ticker, 005, the closer, the 008 adapters. Tasks: Phase 9 (data side) and Phase 10 (drawing), in [tasks.md](tasks.md).
+Several Floyds work like several Hodors (developer decision): one shared house, one name, told apart by worktree path. Each gets his own site; site k at tile (15, 8 + 5k) in Watney coordinates (the first row is level with the first building row; 8 since 2026-12-16, was 6), down and left of the first, ordered by path as 005 orders rows, at most 6 drawn, each with its own 12-shape cap and count label, Floyd drawn at his own site by matching his presence row's worktree. Reasoning and alternatives: [research.md](research.md) R17. Built parts that change: the projector (hunt state per worktree path, `Sites`), `AlienColony.Floyd`, `AlienSiteLayout.Build`, the contributor's JSON, the scene reader and `ColonyView.Alien`, and the tests listed on tasks T041 to T049. Unchanged: the store and templates (002), 003's registry and place type, 004's ticker, 005, the closer, the 008 adapters. Tasks: Phase 9 (data side) and Phase 10 (drawing), in [tasks.md](tasks.md).
 
 
 ## Amendment 2026-12-16: a dead alien's body leaves when its fix is on main
@@ -144,7 +144,7 @@ Listed with a recommendation each in [research.md](research.md) and in the repor
 - **D5 008 edit**: record every red test (R13).
 - **D6 Lost rule**: the spec's wording or the stricter reading (R6).
 - **D7 Floyd's instructions**: Floyd's definition file must tell him to report (R12); not edited here.
-- **D9 One Floyd = one worktree path** (R17), sites in worktree path order at tiles (15, 6 + 5k).
+- **D9 One Floyd = one worktree path** (R17), sites in worktree path order at tiles (15, 8 + 5k) (first ty is `Layout.AlienSiteFirstY` = `BuildingFirstY`; 6 before 2026-12-16).
 - **D10 Site cap**: 6 sites, the sixth with a "+N more sites" label.
 - **D11 Retire rule**: a site with only dead or closed aliens and Floyd home goes away after the next Start new day.
 - **D12 Order**: worktree path (as 005) or first appearance (R17 alternative b).

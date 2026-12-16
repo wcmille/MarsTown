@@ -6,7 +6,7 @@ namespace MarsTown.Game.Tests;
 /// </summary>
 public class PresenceGoldenTests
 {
-    [Fact(Skip = "awaiting developer approval of the candidate image in Golden/candidates/presence.hover.png")]
+    [Fact(Skip = GoldenTests.HoverLabels + "presence.hover.png")]
     public void The_four_presence_placeholders_match_the_approved_golden() => GoldenTests.AssertGolden("presence");
 
     [Fact]

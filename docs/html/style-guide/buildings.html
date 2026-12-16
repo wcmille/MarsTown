@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="marstown-source-sha256" content="2618efd2211af76d31cb1b8746e5a00f0a76da3009852c408388f1895cc27ea7">
+<meta name="marstown-source-sha256" content="aee976437aef7bba58d025d8c5fd32a0c5876ebe28c003e2c2e79bc86602f875">
 <title>Buildings</title>
 <style>
 body { font-family: "Segoe UI", sans-serif; max-width: 48em; margin: 2em auto; padding: 0 1em; line-height: 1.5; color: #222; }
@@ -23,6 +23,16 @@ pre { padding: 0.5em; overflow-x: auto; }
 <li>In progress draws solid floors for done tasks and an outline for the rest.</li>
 <li>Done has lit windows and a roof flag, with no stakes.</li>
 <li>Floor height is fixed at 4 px per task. Height caps at 30 floors, and the label shows the true task count. Above 30 tasks the solid part is 30 x done / total, rounded down, at least 1 once any task is done and at most 29 until every task is done.</li>
+</ul>
+<h2>Lot and inset (developer decision 2026-12-16, spec 012 US6; images awaiting a candidate)</h2>
+<p>A feature's building does not go to the edge of its 2 by 2 tile area. Each feature has a <strong>lot</strong>, the whole 2 by 2 area drawn as a flat patch of slightly darker ground with a thin plain edge, and the building stands on it with a margin of bare ground all round.</p>
+<ul>
+<li>The margin is 1/4 tile on every side (default, one constant, easy to change): the building's foot is 1.5 by 1.5 tiles, 16 px in from the left and right corners of the lot and 8 px in from the top and bottom corners. Two buildings side by side or in two rows therefore have 1.5 tiles of ground between them.</li>
+<li>Everything of the building stands on that inset foot: floors, floor lines, roof, the open roof when an agent is inside, the flat blueprint, the hologram, task tags, windows, the roof flag. The height rule is unchanged (4 px per floor, 30-floor cap, placeholder heights).</li>
+<li>Survey stakes stand at the corners of the lot, not of the walls; the blueprint grid covers the inset blueprint.</li>
+<li>An agent inside stands in the middle of the lot as before. The label, progress bar and marks above the building stay where they were.</li>
+<li>Hover and click: the whole lot counts as the building, margin included, as well as its walls.</li>
+<li>Only feature buildings are inset. The houses, the colony center, the offices, Watney's data core, the farm and the alien sites are drawn as before.</li>
 </ul>
 </body>
 </html>

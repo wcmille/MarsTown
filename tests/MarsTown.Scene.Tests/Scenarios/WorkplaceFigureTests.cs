@@ -76,11 +76,11 @@ public sealed class WorkplaceFigureTests
     }
 
     [Fact]
-    public void T026_a_sleeping_agent_stays_at_its_house_and_the_office_stays_closed()
+    public void T026_a_sleeping_agent_stays_in_its_house_and_the_office_stays_closed()
     {
         var scene = Build(Agent("Xavier", ["review-office"], Sleeping()));
 
-        Assert.Equal(HouseFeet(0), Feet(scene, "agent:xavier"));
+        Assert.True(Presence.SleepingInHouseTests.InsideEaves(0, Feet(scene, "agent:xavier")), "asleep inside the house (005 US7)");
         Assert.DoesNotContain(scene.Primitives, p => p.ObjectId == "workplace:review-office" && p.Part == "cutaway");
     }
 
@@ -132,7 +132,7 @@ public sealed class WorkplaceFigureTests
         var sleeping = Build(Agent("Wright", ["farm"], Sleeping()));
 
         Assert.Equal(Mid(HouseFeet(0), FarmFeet(0)), Feet(walking, "agent:wright"));
-        Assert.Equal(HouseFeet(0), Feet(sleeping, "agent:wright"));
+        Assert.True(Presence.SleepingInHouseTests.InsideEaves(0, Feet(sleeping, "agent:wright")), "asleep inside the house (005 US7)");
     }
 
     [Fact]
@@ -195,6 +195,6 @@ public sealed class WorkplaceFigureTests
         var sleeping = Build(Agent("Scrooge", ["audit-office"], Sleeping()));
 
         Assert.Equal(Mid(HouseFeet(0), spot), Feet(walking, "agent:scrooge"));
-        Assert.Equal(HouseFeet(0), Feet(sleeping, "agent:scrooge"));
+        Assert.True(Presence.SleepingInHouseTests.InsideEaves(0, Feet(sleeping, "agent:scrooge")), "asleep inside the house (005 US7)");
     }
 }

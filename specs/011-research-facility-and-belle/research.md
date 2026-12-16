@@ -94,3 +94,7 @@ Demolishing a house or the research facility deletes and moves nothing. It recor
 - Place type is the registry name `research-facility` (003 hyphenates; the `Workplace:` line may spell it with a space). Typed download requests are `question` events with `detail.request`; they are excluded from the desk's open questions (template-v2.md 4.4).
 - The permission rows `build-house`, `build-facility`, `demolish-facility`, `approve-download` are registered through 003's registrable permission table (template-v2.md section 9). 003 hides a house whose latest state is `destroyed`.
 - Demolish input flag is `confirmed` and the two-call result status is `needs_confirmation`, to match feature 006's `confirmed` convention.
+
+## Layout note (2026-12-16)
+
+The tiles (4, 2) to (5, 3) that 014 once kept free for the research facility were taken by the review office, and the developer's decisions of 2026-12-16 move the offices again: the audit office is now at (4, 2) and the review office at (8, 2), the colony center at (0, 2), the first building row at ty 8. Nothing is reserved for the facility any more, and this spec still names no tile for it. The tiles (2, 2) to (3, 3) between the colony center and the audit office are free but a 2 by 2 facility there would touch both; the row ty 2 to 3 is free from tx 10 on. The facility's tile comes with its mockup (T0xx gate), and a layout test then pins that it overlaps no `Layout.WorkplaceTile`, `ColonyCenterTile`, the buildings from `BuildingFirstY`, the farm or an alien site.

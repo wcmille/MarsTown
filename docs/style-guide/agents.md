@@ -11,18 +11,18 @@ Concept mockup the developer approved on 2026-12-16, with sample data.
 
 States shown: asleep (closed house; superseded 2026-12-16 by the section below), walking (10 seconds home), working (cutaway at the place of work) and waiting for a decision (a question bubble and a beacon at the desk). A report expires after 30 minutes, then the agent walks home and sleeps. Picard is always at the colony center.
 
-## Sleeping inside the house (amendment, awaiting approval 2026-12-16)
+## Sleeping inside the house (amendment, approved 2026-12-16)
 
-Developer decisions of 2026-12-16: agents sleep inside their houses instead of on the ground in front of them, and the roof is cut away if someone is in it, as for every other building. Detail board with sample data, not approved yet:
+Developer decisions of 2026-12-16: agents sleep inside their houses instead of on the ground in front of them, and the roof is cut away if someone is in it, as for every other building. Detail board with sample data, approved by the developer 2026-12-16 ("These look like we discussed. I approve."); its panel 2, several agents in one house, is superseded by "There's only ever one agent in a sleeping.":
 
 ![One sleeper with the roof cut away, an empty house, several agents in one house, walking home and arriving, Picard, hover text, unreadable and stale houses, grayscale check](../mockups/2026-12-16/sleeping.png)
 
 - An agent with no live report lies on the floor inside its house. The house loses its four roof triangles and shows the open roof line of a building cutaway (dashed amber) over a dark floor (the house color at 38 percent). A house with nobody inside keeps its roof. Nothing lies in front of a house.
-- The tag `zZZ` (white text, a state tag like `>>` and `?`) sits above the opening. Several sleepers (several worktrees of one agent) lie on a diagonal in worktree-path order, at most 3 drawn, and the tag reads `zZZ x5` with the true count. They are told apart by position and by that tag, never by color alone.
+- The tag `zZZ` (white text, a state tag like `>>` and `?`) sits above the opening. A house shows one sleeper, never several: when several worktrees of one agent are asleep, the figure is the first in worktree-path order.
 - A walking figure is always outside, on the way to the tile in front of the door. The cutaway appears in the refresh where the walk ends and the roof returns in the refresh where the agent reports again and walks out. There is no door animation.
 - Only the sleeping state is inside. An agent awake at its house (its place is not on the map yet) stands in front with the roof on. Picard is never inside: his house stays closed.
-- Names show only on hover: a house with sleepers reads `Hodor · asleep` (or `Hodor · 3 asleep`), one sleeper reads `Hodor · fix-parser · C:/work/a`, an empty house reads `Hodor` (the hover-only rule of the map style guide). The `zZZ` tags always show.
+- Names show only on hover: a house with a sleeper reads `Hodor · asleep`, the sleeper reads `Hodor · fix-parser · C:/work/a`, an empty house reads `Hodor` (the hover-only rule of the map style guide). The `zZZ` tag always shows.
 - An unreadable house keeps its dashed look and never opens; a stale colony's hatch and STALE tag lie over the open roof, the sleeper over them.
 
-Guesses on the board (G1 to G9) and the decisions D2 (a sleeper per worktree for 60 minutes after it went home) and D3 (agents with no presence rows stay as drawn today) are the developer's to confirm; spec 005 US7 carries them.
+The guesses on the board (G1 to G9, except G4 and G5 for several sleepers) are approved; D2 yes (the data keeps a sleeping row per worktree for 60 minutes after it went home while a sibling works), D3 leave (agents with no presence rows stay as drawn today); spec 005 US7 carries them.
 

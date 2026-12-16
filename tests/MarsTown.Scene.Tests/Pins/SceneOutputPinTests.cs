@@ -88,6 +88,8 @@ public class SceneOutputPinTests
             yield return ($"presence-{k}", SceneBuilder.Build(aliens with { Agents = PresenceAgents(), PresenceAt = at }, TickerLines, null, new Sprites(SpriteKey.Cutaway)));
         }
 
+        yield return ("sleepers-1", SceneBuilder.Build(Sleepers(1)));
+        yield return ("sleepers-3", SceneBuilder.Build(Sleepers(3)));
         yield return ("sample-sheet", SampleSheet.Build(["building", "house", "trash-item", "mystery", "other"]));
     }
 
@@ -140,6 +142,28 @@ public class SceneOutputPinTests
         },
         new("Watney", "house:watney", null),
     ];
+
+    /// <summary>
+    /// 005 US7: Hodor with <paramref name="count"/> sleeping worktrees and one at work, beside Floyd's empty house and a
+    /// stale store (one figure per house, the roof cut away).
+    /// </summary>
+    private static ColonyView Sleepers(int count) => ColonyView.Empty with
+    {
+        Features = [new FeatureView("004-map-ui-shell", 4, "Map", "Planned", true, "solid", 4, 6, false, 0.4)],
+        Agents =
+        [
+            new("Hodor", "house:hodor", null)
+            {
+                Presence =
+                [
+                    .. Enumerable.Range(0, count).Select(i => new PresenceView("sleeping", "sleeping", null, false, null, $"Hodor (b{i})") { WorktreePath = $"C:/work/{count - i}", Branch = $"b{i}" }),
+                    new PresenceView("working", "welding", "construction-site:004-map-ui-shell", true, null, "Hodor (main)") { WorktreePath = "C:/work/9", Branch = "main" },
+                ],
+            },
+            new("Floyd", "house:floyd", null) { Presence = [new PresenceView("working", "welding", "construction-site:004-map-ui-shell", true, null, null)] },
+        ],
+        Warnings = count > 1 ? [new WarningView("store-missing", null, "gone")] : [],
+    };
 
     /// <summary>A sprite for the given keys, or for every key when none is given.</summary>
     private sealed class Sprites(params SpriteKey[] keys) : ISpriteSet

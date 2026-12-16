@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amended 2026-12-16 (US7 pan with the middle mouse, US8 zoom about the mouse, US9 labels only on hover, US10 the colony center on the map, US11 resize and full screen), new tasks owed (T044 to T080); the hover board awaits the developer's approval (T052)
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amended 2026-12-16 (US7 pan with the middle mouse, US8 zoom about the mouse, US9 labels only on hover, US10 the colony center on the map, US11 resize and full screen), new tasks owed (T044 to T082; T081 and T082 are the 2026-12-16 layout move); the hover board awaits the developer's approval (T052)
 
 **Depends on**: 003 Colony model (required); 002 Colony store (through the model); 001 Documentation trees (the style guide, once written, defines the final look)
 
@@ -170,13 +170,13 @@ At rest the map shows no name labels. When the mouse is over an object (building
 
 ### User Story 10 - See the colony center on the map (Priority: P2) (amended 2026-12-16)
 
-The colony center is drawn on the map from the start, in every project folder, on the free tile next to Watney's data core: tile (-2, 0), 2 by 2 (proposal D5; the developer said "The colony center can be next to Watney"). Picard, who is always at the colony center (005), stands inside it, with the roof cut away because someone is inside. This story holds whichever way the open desk questions go: it fixes the object, its tile and Picard's place only; beacons, the desk screen and where waiting items are shown are not part of it.
+The colony center is drawn on the map from the start, in every project folder, on the free tile below Watney's data core: tile (0, 2), 2 by 2 (D5, moved from (-2, 0) by the developer 2026-12-16; the developer said "The colony center can be next to Watney"). Picard, who is always at the colony center (005), stands inside it, with the roof cut away because someone is inside. This story holds whichever way the open desk questions go: it fixes the object, its tile and Picard's place only; beacons, the desk screen and where waiting items are shown are not part of it.
 
 **Independent Test**: Scene tests for the object, tile and Picard's place; a golden candidate.
 
 **Acceptance Scenarios**:
 
-1. **Given** any colony, including an empty one, **When** the scene is built, **Then** a `colony-center` object stands at tile (-2, 0), 2 by 2, and does not overlap the data core (0, 0), the audit office (0, 2), the house row, the farm or any building.
+1. **Given** any colony, including an empty one, **When** the scene is built, **Then** a `colony-center` object stands at tile (0, 2), 2 by 2, and does not overlap the data core (0, 0), the audit office (4, 2), the review office (8, 2), the house row, the farm or any building.
 2. **Given** Picard is at the colony center, **When** the scene is built, **Then** his figure is drawn inside it and its roof is cut away, as for any occupied building (FR-007).
 3. **Given** the mouse over the colony center, **When** the scene is drawn, **Then** its label "Colony center · Picard" appears (US9).
 4. **Given** the model's object list has no `colony-center` (an old colony JSON), **When** the scene is built, **Then** the center is still drawn (it exists from the start, 003 FR-006) and no error appears.
@@ -216,7 +216,7 @@ The developer can resize the window, maximize it, and toggle full screen (F11, s
 
 ## History
 
-- 2026-12-16: Amended after the developer's words "anything at 100% shouldn't show its health bar (green) unless there is a mouse over": FR-028 and US9 sc.10; a full (green) progress bar and its percent are drawn only on hover, a bar below 100 percent stays at rest. Tasks T081 to T083; the images it changes are in the same `.hover.png` candidates (D6). The rule is in docs/style-guide/map.md.
+- 2026-12-16: Amended after the developer's words "anything at 100% shouldn't show its health bar (green) unless there is a mouse over": FR-028 and US9 sc.10; a full (green) progress bar and its percent are drawn only on hover, a bar below 100 percent stays at rest. Tasks T084 to T086; the images it changes are in the same `.hover.png` candidates (D6). The rule is in docs/style-guide/map.md.
 - 2026-12-16: Amended after the developer's words: "I want to be able to pan with press and drag with the middle mouse. You cannot pan so far that you can no longer see the 'board' anywhere"; "I want zoom's focal point to be wherever the mouse is. It can be the center if the mouse isn't over the game board"; "I only want to show the white over black text when hovering over the object (agent, building, whatever). For the farm, this would be the white text. I also want this behavior for future things, and it'll need to be in the style guide". Added US7 to US11 (US11 after "I also would like to be able to maximize the screen so that it will fit any screen aspect ratio or size"; US10 after the developer's "The colony center can be next to Watney"), FR-017 to FR-027, SC-007, edge cases. FR-002 and FR-012 and SC-004 now read with labels on hover. The rule is in docs/style-guide/map.md; the board is docs/mockups/2026-12-16/Hover.dc.html. 004 stays Done; new tasks T044 to T080 (plan, tasks Phase 12). Nine or more approved golden images change when labels leave the rest state: new candidates only (plan, "Images that change"). Awaiting the developer: D1 to D4 (plan) and the board (T052).
 - 2026-12-16: Planned.
 - 2026-12-16: Feature 012 changes what FR-002 draws: a spec-only (blueprint) building is now flat, a no-task building with a plan is a hologram box (`floor_hologram`), and the placeholder cutaway is drawn only on a building with tasks. 012 T009 updated `Us1ColonyTests` sc.1 and `Us2ProgressTests` sc.2 to match. FR-013 still holds: no asset files are in the repo; 012's sprites are read only from a folder outside it (`--sprites`). The approved goldens are unchanged; their new renders wait in `Golden/candidates/` (012 T032).
@@ -227,6 +227,7 @@ The developer can resize the window, maximize it, and toggle full screen (F11, s
 - 2026-12-16: T039 done with the developer's decisions: no stale houses outside a git repository; a nameless agent file marks that agent's own house unreadable.
 - 2026-12-16: T028-T038 built: ticker, ticker strip and --events, sample sheet and --render-sheet, camera, hover, window loop (marstown-game <folder>). T039 re-check against 003's output found two differences for decision.
 - 2026-12-16: In progress. Headless render proof done (MonoGame DesktopGL hidden window, byte-stable PNGs). Scene library, renderer and the --render command built for US1 to US4 (T001-T016, T018-T020, T022-T023, T025-T026); five golden candidates in tests/MarsTown.Game.Tests/Golden/candidates/ await approval.
+- 2026-12-16: two developer layout decisions, one change set (004 T081, T082): "The feature buildings should move +2 in the ty direction to allow more whitespace between those buildings and the Office Buildings" and "Colony center should be at 0,2 and the offices should move in the tx direction". In Watney coordinates: the first building row moves from ty 6 to ty 8 (`Layout.BuildingFirstY` 8; buildings at (3, 8) in rows of four at pitch 3); the first alien site, level with it, from (15, 6) to (15, 8); the colony center (2 by 2) from the proposed (-2, 0) to (0, 2); the audit office from (0, 2) to (4, 2) and the review office from (4, 2) to (8, 2) (the same 2-tile gap, +4 tx each); the farm (tx -6 to -3, top ty 4), the data core (0, 0) and the house row (ty 0) stay; the farm's depth becomes max(4, 3 x rows + 3). This spec owns the `Layout` constants: T081 is the one Red-Green task that changes them (`BuildingFirstY`, `AlienSiteFirstY`, `WorkplaceTile`, `ColonyCenterTile`) and T082 renders the candidates; specs 005, 006, 008, 009, 011, 012 and 014 each hold a task that waits for T081.
 
 ## Requirements *(mandatory)*
 
@@ -259,7 +260,7 @@ The developer can resize the window, maximize it, and toggle full screen (F11, s
 - **FR-027** (amended 2026-12-16): The default render size MUST stay 1280 by 720 and the approved golden images MUST NOT change; `--render` takes an optional `--size WxH` for other sizes.
 - **FR-028** (amended 2026-12-16, developer: "anything at 100% shouldn't show its health bar (green) unless there is a mouse over"): a progress bar at 100 percent (the green full bar) and its percent text MUST be drawn only while the mouse is over its object, like the label (FR-020), for every object kind with a progress bar, today's and later ones; a bar below 100 percent stays visible at rest. This narrows D2 for full bars only.
 - **FR-023** (amended 2026-12-16, proposal D1): The label is the object's name above it; the tooltip chip near the mouse stays only for detail beyond the name and never repeats the label.
-- **FR-024** (amended 2026-12-16, proposal D5): The colony center MUST be drawn on the map from the start, at tile (-2, 0), 2 by 2, in Watney coordinates, with Picard inside and its roof cut away. Beacons on the map and the desk screen are not part of this requirement (undecided).
+- **FR-024** (amended 2026-12-16, proposal D5): The colony center MUST be drawn on the map from the start, at tile (0, 2), 2 by 2, in Watney coordinates (moved from (-2, 0) 2026-12-16), with Picard inside and its roof cut away. Beacons on the map and the desk screen are not part of this requirement (undecided).
 
 ### Key Entities
 

@@ -21,6 +21,14 @@ No new input fields. The scene reads `FeatureView.Stage`, `Status`, `TasksDone`,
 
 Existing parts (`floor_solid`, `floor_tentative`, `floor_outline`, `floor_line`, `roof`, `cutaway`, `label`, `progress_*`, `stale_*`) keep their names. `cutaway` is now drawn only on a building that has a roof: tasks exist (annotated hologram or solid); never on a blueprint or hologram.
 
+## Lot and inset (US6, 2026-12-16)
+
+| Part | Primitive | Drawn when |
+|---|---|---|
+| `lot` | polygon (kind `building`), the full 2 by 2 diamond at ground level, plain edge, first primitive of the object | every feature building |
+
+Rule: every body part (`floor_*`, `floor_line`, `roof`, `cutaway`, `blueprint`, `blueprint_grid`, `floor_hologram`, `task_tag*`, `roof_flag*`, `window`, sprites) stands on the body diamond, the lot moved in by `Layout.BuildingInset` (1/4 tile, 1.5 by 1.5 tiles); `stake` and `stake_flag` stand on the lot corners. Heights, part names (other than the new `lot`) and the object's tile and size are unchanged. `ISpriteSet` has no key for the lot.
+
 ## Rules (pure, deterministic)
 
 - `Floors(done, remaining)`: unchanged up to 30 tasks; above 30, `solid = max(1, 30 x done / total)` when `done > 0`, never above 29 until `remaining == 0`.

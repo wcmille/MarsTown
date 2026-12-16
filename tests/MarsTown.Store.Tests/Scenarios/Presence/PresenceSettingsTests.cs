@@ -59,6 +59,34 @@ public sealed class PresenceSettingsTests
     }
 
     [Fact]
+    public void US7_sleep_minutes_is_60_when_absent()
+    {
+        using var s = new PresenceScenario();
+        using var noDatabase = new PresenceScenario();
+        s.Report("main", "Hodor");
+
+        Assert.Equal(60, PresenceSettings.Read(s.Script.Store("main")).SleepMinutes);
+        Assert.Equal(60, PresenceSettings.Read(noDatabase.Script.Store("main")).SleepMinutes);
+    }
+
+    [Theory]
+    [InlineData("15", 15)]
+    [InlineData("soon", 60)]
+    [InlineData("0", 60)]
+    [InlineData("-5", 60)]
+    public void US7_a_sleep_minutes_row_sets_the_sleeper_window_and_an_unusable_one_gives_60(string value, double minutes)
+    {
+        using var s = new PresenceScenario();
+        s.Report("main", "Hodor");
+        using (var db = s.Script.OpenDatabase())
+        {
+            DirectSql.Execute(db, $"INSERT INTO settings (key, value) VALUES ('sleep_minutes', '{value}');");
+        }
+
+        Assert.Equal(minutes, PresenceSettings.Read(s.Script.Store("main")).SleepMinutes);
+    }
+
+    [Fact]
     public void Reading_the_settings_writes_nothing()
     {
         using var s = new PresenceScenario();
