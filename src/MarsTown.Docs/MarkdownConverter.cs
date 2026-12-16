@@ -100,9 +100,16 @@ internal sealed class InlineWriter(Func<string, string> rewriteHref, Func<string
         return end;
     }
 
+    /// <summary>The index of the <c>](</c> that closes the link text starting at <paramref name="start"/>, or -1 if the first <c>]</c> is not followed by <c>(</c>.</summary>
+    private static int TextEnd(string text, int start)
+    {
+        var close = text.IndexOf(']', start);
+        return close >= 0 && close + 1 < text.Length && text[close + 1] == '(' ? close : -1;
+    }
+
     private int Link(string text, int i, StringBuilder sb)
     {
-        var middle = text.IndexOf("](", i, StringComparison.Ordinal);
+        var middle = TextEnd(text, i + 1);
         var end = middle < 0 ? -1 : text.IndexOf(')', middle);
         if (end < 0)
         {
@@ -119,7 +126,7 @@ internal sealed class InlineWriter(Func<string, string> rewriteHref, Func<string
     /// <summary><c>![alt](path)</c> as an <c>img</c>: the alt text is kept as plain text, the path goes through the image rewriter.</summary>
     private int Image(string text, int i, StringBuilder sb)
     {
-        var middle = text.IndexOf("](", i, StringComparison.Ordinal);
+        var middle = TextEnd(text, i + 1);
         var end = middle < 0 ? -1 : text.IndexOf(')', middle);
         if (end < 0)
         {
