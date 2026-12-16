@@ -19,20 +19,22 @@ internal static class ColonyDatabase
     public static SqliteConnection OpenForWrite(string path, TimeSpan busyTimeout)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        var connection = Open(path, SqliteOpenMode.ReadWriteCreate, busyTimeout);
-        Execute(connection, "PRAGMA journal_mode = WAL;");
-        if (UserVersion(connection) < SchemaVersion)
+        return Prepared(Open(path, SqliteOpenMode.ReadWriteCreate, busyTimeout), connection =>
         {
-            using var transaction = connection.BeginTransaction(deferred: false);
+            Execute(connection, "PRAGMA journal_mode = WAL;");
             if (UserVersion(connection) < SchemaVersion)
             {
-                Execute(connection, SchemaSql.Value, transaction);
+                using var transaction = connection.BeginTransaction(deferred: false);
+                if (UserVersion(connection) < SchemaVersion)
+                {
+                    Execute(connection, SchemaSql.Value, transaction);
+                }
+
+                transaction.Commit();
             }
 
-            transaction.Commit();
-        }
-
-        return connection;
+            return true;
+        })!;
     }
 
     /// <summary>
@@ -46,14 +48,7 @@ internal static class ColonyDatabase
             return null;
         }
 
-        var connection = Open(path, SqliteOpenMode.ReadOnly, busyTimeout);
-        if (UserVersion(connection) >= SchemaVersion)
-        {
-            return connection;
-        }
-
-        connection.Dispose();
-        return null;
+        return Prepared(Open(path, SqliteOpenMode.ReadOnly, busyTimeout), connection => UserVersion(connection) >= SchemaVersion);
     }
 
     private static SqliteConnection Open(string path, SqliteOpenMode mode, TimeSpan busyTimeout)
@@ -66,8 +61,34 @@ internal static class ColonyDatabase
             DefaultTimeout = Math.Max(1, (int)Math.Ceiling(busyTimeout.TotalSeconds)),
         }.ToString());
         connection.Open();
-        Execute(connection, $"PRAGMA busy_timeout = {(int)busyTimeout.TotalMilliseconds};");
-        return connection;
+        return Prepared(connection, c =>
+        {
+            Execute(c, $"PRAGMA busy_timeout = {(int)busyTimeout.TotalMilliseconds};");
+            return true;
+        })!;
+    }
+
+    /// <summary>
+    /// Runs <paramref name="setup"/>; returns the connection when it answers true, otherwise (or when it throws)
+    /// disposes it, so a failed open never keeps the file open.
+    /// </summary>
+    private static SqliteConnection? Prepared(SqliteConnection connection, Func<SqliteConnection, bool> setup)
+    {
+        try
+        {
+            if (setup(connection))
+            {
+                return connection;
+            }
+        }
+        catch
+        {
+            connection.Dispose();
+            throw;
+        }
+
+        connection.Dispose();
+        return null;
     }
 
     private static long UserVersion(SqliteConnection connection)
