@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using MarsTown.Colony.Model;
 
 namespace MarsTown.Colony;
@@ -34,11 +35,22 @@ public static class ColonyJson
         w.WriteStartObject();
         w.WriteNumber("model_version", ColonyModel.ModelVersion);
         WriteList(w, "features", colony.Features, WriteFeature);
-        WriteList(w, "agents", colony.Agents, WriteAgent);
+        var extensions = colony.Extensions;
+        WriteList(w, "agents", colony.Agents, (w, a) =>
+        {
+            WriteAgent(w, a);
+            WriteExtra(w, extensions.AgentFields(a.Name));
+        });
         WriteList(w, "places", colony.Places, (w, p) =>
         {
             w.WriteString("id", p.Id);
             w.WriteString("type", p.Type);
+            if (p.Locked is { } locked)
+            {
+                w.WriteBoolean("locked", locked);
+            }
+
+            WriteExtra(w, extensions.PlaceFields(p.Id));
         });
         WriteList(w, "objects", colony.Objects, (w, o) =>
         {
@@ -52,6 +64,7 @@ public static class ColonyJson
             w.WriteString("kind", t.Kind);
             w.WriteString("name", t.Name);
             w.WriteString("reason", t.Reason);
+            WriteExtra(w, extensions.TrashFields(t.Kind, t.Name));
         });
         WriteList(w, "messages", colony.Messages, (w, m) =>
         {
@@ -72,7 +85,25 @@ public static class ColonyJson
             w.WriteString("subject", x.Subject);
             w.WriteString("message", x.Message);
         });
+        WriteExtra(w, extensions.TopLevel);
         w.WriteEndObject();
+    }
+
+    /// <summary>Contributor output (research R17): after the core properties, in the order written.</summary>
+    private static void WriteExtra(Utf8JsonWriter w, IEnumerable<KeyValuePair<string, JsonNode?>> fields)
+    {
+        foreach (var (name, value) in fields)
+        {
+            w.WritePropertyName(name);
+            if (value is null)
+            {
+                w.WriteNullValue();
+            }
+            else
+            {
+                value.WriteTo(w);
+            }
+        }
     }
 
     private static void WriteFeature(Utf8JsonWriter w, Feature f)
@@ -108,6 +139,7 @@ public static class ColonyJson
             w.WriteNull("last_report");
             return;
         }
+
 
         w.WriteStartObject("last_report");
         w.WriteString("kind", report.Kind);

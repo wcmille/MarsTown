@@ -14,6 +14,8 @@ public static class MarsTownCommand
     public const int Rejected = 1;
     public const int Error = 2;
 
+    private const string KnownSubcommands = "known subcommands: report, query, act, sync-status, tools";
+
     public static int Run(IReadOnlyList<string> args, TextReader stdin, TextWriter stdout, string currentDirectory, IClock clock)
     {
         if (args.Contains("--help") || args.Contains("-h"))
@@ -26,18 +28,22 @@ public static class MarsTownCommand
         {
             if (args.Count == 0)
             {
-                throw new StoreException("missing subcommand; use 'marstown report' or 'marstown query'");
+                throw new StoreException($"missing subcommand; {KnownSubcommands}");
             }
 
             var rest = args.Skip(1);
             return args[0] switch
             {
                 "report" => Report(rest, stdin, stdout, currentDirectory, clock),
+                "query" when ColonyCommands.IsColonyQuery([.. rest]) => ColonyCommands.Query([.. rest], stdout, currentDirectory, clock),
                 "query" => Query(rest, stdout, currentDirectory, clock),
-                _ => throw new StoreException($"unknown subcommand '{args[0]}'; use 'marstown report' or 'marstown query'"),
+                "act" => ColonyCommands.Act(rest, stdin, stdout, currentDirectory, clock),
+                "sync-status" => ColonyCommands.SyncStatus(rest, stdout, currentDirectory, clock),
+                "tools" => ColonyCommands.Tools(rest, stdout),
+                _ => throw new StoreException($"unknown subcommand '{args[0]}'; {KnownSubcommands}"),
             };
         }
-        catch (StoreException e)
+        catch (Exception e) when (e is StoreException or Colony.NoSpecsException or Colony.Permissions.ActionInputException)
         {
             Write(stdout, new JsonObject { ["status"] = "error", ["message"] = e.Message });
             return Error;

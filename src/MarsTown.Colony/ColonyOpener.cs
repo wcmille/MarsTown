@@ -13,21 +13,38 @@ public sealed class NoSpecsException(string folder)
 /// <summary>Opens a project folder: checks it, reads its sources and derives the colony.</summary>
 public static class ColonyOpener
 {
-    /// <summary>Opens <paramref name="folder"/>; <paramref name="store"/> null means no store was found.</summary>
-    public static ColonyModel Open(string folder, IStoreReader? store)
+    /// <summary>
+    /// Opens <paramref name="folder"/> as the game does: runs the status sync first (US4 sc.6), then derives. Without a
+    /// git repository there is no store, so nothing is synced.
+    /// </summary>
+    public static ColonyModel Open(string folder, IStoreReader store, IStoreWriter writer, Store.IClock clock)
+    {
+        if (Directory.Exists(Path.Combine(folder, "specs")) && GitReader.Read(folder).IsRepository)
+        {
+            new StatusSync(folder, store, writer, clock).Run();
+        }
+
+        return Open(folder, store);
+    }
+
+    /// <summary>
+    /// Opens <paramref name="folder"/> read-only; <paramref name="store"/> null means no store was found.
+    /// <paramref name="contributors"/> add their parts after derivation, in order (research R17).
+    /// </summary>
+    public static ColonyModel Open(string folder, IStoreReader? store, IReadOnlyList<Contributors.IColonyContributor>? contributors = null)
     {
         if (!Directory.Exists(Path.Combine(folder, "specs")))
         {
             throw new NoSpecsException(folder);
         }
 
-        var state = store?.State ?? StoreState.Missing;
+        var git = GitReader.Read(folder);
         var sources = new ColonySources(
             SpecReader.ReadAll(folder),
             AgentFileReader.ReadAll(folder),
-            GitReader.Read(folder),
-            state,
-            state == StoreState.Available ? store!.LiveWorktrees() : []);
-        return ColonyDeriver.Derive(sources);
+            git,
+            git.IsRepository ? StoreSnapshot.Read(store) : StoreSnapshot.Empty(StoreState.Missing));
+        var colony = ColonyDeriver.Derive(sources);
+        return contributors is { Count: > 0 } ? ColonyDeriver.Contribute(colony, store, contributors) : colony;
     }
 }
