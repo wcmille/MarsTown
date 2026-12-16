@@ -163,3 +163,5 @@ MVP is US1 and US2 (build and demolish, headless, T001-T027). Then US3 (facility
 - Open proposals for the developer: research.md R13 (missing agents folder or table) and R3 (names). R8's earlier archive-or-delete proposal is resolved by the commander's decision: nothing is deleted.
 - Spec lines now out of date and owed a change by Picard or the developer: FR-004 and FR-005 (remove files, archive notes), US2 sc.1 and sc.3, SC-003 (notes found in `docs/lessons/`), US3 sc.7 and FR-017 (demolishing removes the marker), FR-008 (houses derived from the files only), and the edge cases on archive names. Tasks follow the commander decision.
 - Belle's story stays minimal until the developer reads `..\Starcross`.
+
+- [ ] T046 Layout note (2026-12-16, no code): when the facility's mockup names its tile, write the clearance test against the constants `Layout.WorkplaceTile(...)` (offices at (4, 2) and (8, 2)), `Layout.ColonyCenterTile` ((0, 2)), `Layout.BuildingFirstY` (8), the farm and the alien sites, never against literals; the old reservation (4, 2) to (5, 3) no longer exists. Nothing here waits for 004 T081 except that the test reads its constants.

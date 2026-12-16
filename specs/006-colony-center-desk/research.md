@@ -71,7 +71,7 @@ Decisions are made unless marked PROPOSAL; proposals are for the developer.
 - Hit area: shape plus 6 px; drag over 4 px is a pan (004 pan with the middle button; a left click is not a drag, so the 4 px rule only guards a slipping click).
 
 ## R16 Where the colony center and Picard stand
-- Spec 004 US10 draws the colony center at tile (-2, 0), next to Watney's data core, with Picard inside. This spec does not duplicate it; it only makes a click on it open the panel (D5: the first non-empty kind).
+- Spec 004 US10 draws the colony center at tile (0, 2) (was (-2, 0) until 2026-12-16), below Watney's data core, with Picard inside. This spec does not duplicate it; it only makes a click on it open the panel (D5: the first non-empty kind).
 
 ## Decisions for the developer (amendment)
 

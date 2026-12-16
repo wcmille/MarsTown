@@ -122,3 +122,5 @@ See [plan.md](plan.md), "Built tests that change" and "Golden images": tests `Pr
 ## Implementation strategy
 
 MVP is Phase 1, 2, US1 and US2 (headless presence and expiry, no UI). Then US3 to US5, then US6 table. UI placeholders come after the mockup is approved.
+
+- [ ] T054 **Waits for 004 T081** (the layout constants change there, once). After it is merged: run the presence and sleeping scene tests (`PresenceSceneTests`, `SleepingInHouseTests`, `WorkplaceFigureTests` walk and standing-spot tests) and confirm they pass, all computing from `Layout`; a literal pixel that fails is a test pin to refresh and is named in the commit. The walk to the colony center and to the offices now ends at (0, 2) (Picard inside once 004 T060 is built), (4, 2) and (8, 2). Images: `presence` and `sleeping-one`, `sleeping-arrival-walking`, `sleeping-arrival-inside` (buildings and the farm move) are re-rendered by 004 T082's procedure as `*.firstrow.png` candidates; no approved image is edited. No constant is changed here.

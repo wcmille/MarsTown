@@ -133,3 +133,5 @@ T005, T006 and T007 write different test files. T034 to T036 are independent.
 ## Implementation strategy
 
 MVP is T001 to T011: the rounding rule, the stage drawings and the finished look. Then stakes (T012-T014), the cutaway rule (T015-T017), the golden candidates for those (T030-T032), and last the sprite pipeline (T022-T029 can run in parallel with Phase 7 by a second agent). T018 to T021 and T033 wait on the developer.
+
+- [ ] T053 **Waits for 004 T081**. After it is merged: run T046's clearance tests (they use the constants) and the lot, stake, stage and hover tests (`BuildingTile(0)` based) and confirm they pass; check the lot of building 0 and the first row against the offices at (4, 2) and (8, 2) and the colony center (0, 2) (4 tiles of ground between). Images: `stages`, `height`, `sprites` and the inset candidates have buildings and are re-rendered as `*.firstrow.png` by 004 T082's procedure (any 012 image already awaiting approval is re-rendered, not a new file). No constant is changed here.
