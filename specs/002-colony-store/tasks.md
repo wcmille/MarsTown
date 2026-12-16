@@ -52,7 +52,7 @@ description: "Task list for Colony Store (feature 002)"
 - [x] T018 [US4] Write failing scenario tests US4 sc.1 to sc.4 (on it, finished, never started, expiry boundary: listed at 29 min 59 s on the test clock and not listed at exactly 30 min), "who is in worktree W", `question` and `bug_found` (plain kinds) still counting as on, other-worktree cases, in `Scenarios/Us4OnThisTests.cs` (FR-011, SC-003, plan A2 and A8).
 - [x] T019 [US4] Run T018; confirm red.
 - [x] T020 [US4] Implement views `v_latest_per_agent`, `v_latest_per_agent_feature`, `v_on_feature`, `v_in_worktree` in `Schema/schema.sql` and `Queries/OnThisQuery.cs` using `IClock` and the `settings.expiry_minutes` value (age >= expiry is expired); T018 green.
-- [ ] T021 [US4] Write failing CLI tests for `marstown query --on-feature`, `--in-worktree` (answer `nobody` or `on it`, rows with agent, worktree, branch, last report time), run red, then implement in `src/MarsTown.Cli/Program.cs`.
+- [x] T021 [US4] Write failing CLI tests for `marstown query --on-feature`, `--in-worktree` (answer `nobody` or `on it`, rows with agent, worktree, branch, last report time), run red, then implement in `src/MarsTown.Cli/Program.cs`.
 
 ## Phase 7: User Story 5 - Query the current picture (P2)
 
