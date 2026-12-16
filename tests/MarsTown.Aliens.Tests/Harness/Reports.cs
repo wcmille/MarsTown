@@ -38,8 +38,17 @@ public static class Reports
         return report;
     }
 
-    /// <summary>A version 1 <c>bug_found</c>: free detail, no bugs list.</summary>
-    public static JsonObject BugFoundV1() => Agent("Floyd", "bug_found", 1);
+    /// <summary>A version 1 <c>bug_found</c>: no detail, or a free detail that looks like version 2's but is not checked.</summary>
+    public static JsonObject BugFoundV1(bool withDetail = false)
+    {
+        var report = Agent("Floyd", "bug_found", 1);
+        if (withDetail)
+        {
+            report["detail"] = new JsonObject { ["count"] = 1, ["bugs"] = new JsonArray(new JsonObject { ["id"] = "B1", ["description"] = "v1" }) };
+        }
+
+        return report;
+    }
 
     /// <summary>An agent's <c>test_result</c>, source <c>agent</c>.</summary>
     public static JsonObject AgentResults(params Result[] results) => TestResult(Agent("Floyd", "test_result", 2), "agent", "ok", null, results);

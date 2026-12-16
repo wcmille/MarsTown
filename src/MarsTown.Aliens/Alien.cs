@@ -1,0 +1,40 @@
+namespace MarsTown.Aliens;
+
+/// <summary>An alien's state (data-model.md state transitions).</summary>
+public enum AlienState
+{
+    Open,
+    Wounded,
+    Dead,
+    ClosedLost,
+}
+
+/// <summary>Where an alien came from: a bug in Floyd's report, or a failing test with no alien yet.</summary>
+public enum AlienSource
+{
+    FloydReport,
+    FailingTest,
+}
+
+/// <summary>A worktree and its branch: aliens never cross it (FR-011).</summary>
+public sealed record WorktreeKey(string WorktreePath, string Branch);
+
+/// <summary>One step of an alien's history: the state it entered, the event that moved it and when.</summary>
+public sealed record AlienEvent(AlienState State, long EventId, string RecordedAt);
+
+/// <summary>One open bug as the projection derives it (data-model.md Alien).</summary>
+public sealed record Alien(
+    string Id,
+    WorktreeKey Worktree,
+    AlienSource Source,
+    string? BugId,
+    string? Description,
+    string? Test,
+    AlienState State,
+    string? Previous,
+    bool Stale,
+    IReadOnlyList<AlienEvent> History)
+{
+    /// <summary>Open or wounded: still fighting.</summary>
+    public bool IsActive => State is AlienState.Open or AlienState.Wounded;
+}
