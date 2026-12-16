@@ -25,9 +25,9 @@ Field constraints are cited as `data-model.md` `Entity.field`.
 **Goal**: acceptance scenarios can be written as files and compared exactly.
 **Independent test**: a sample scenario passes; a wrong expected value fails with path and difference.
 
-- [ ] T003 [US6] Write failing tests in `tests/MarsTown.Colony.Tests/Scenarios/HarnessTests.cs` (US6 sc.1-4): a scenario file (`fixture` files map, `script` steps `write-file`, `commit`, `add-worktree`, `add-branch`, `report`, `act`, `set-clock`, `sync`, and `expected` colony) run against a stub deriver passes when equal; a wrong expected value fails and the message holds the JSON path, expected and actual; running twice gives identical output; the runner builds its repository in a temp folder and the real repository's files and store are unchanged (FR-017).
-- [ ] T004 [US6] Run T003; confirm red because the runner is not written, with the stubs in place.
-- [ ] T005 [US6] Implement `tests/MarsTown.Colony.Tests/Harness/ColonyFixture.cs` (writes files into a `FixtureRepo`, commits, adds worktrees and branches) and `Harness/ScenarioRunner.cs` (loads `Scenarios/*.scenario.json`, plays the script, compares with `JsonAssert`); T003 green.
+- [x] T003 [US6] Write failing tests in `tests/MarsTown.Colony.Tests/Scenarios/HarnessTests.cs` (US6 sc.1-4): a scenario file (`fixture` files map, `script` steps `write-file`, `commit`, `add-worktree`, `add-branch`, `report`, `act`, `set-clock`, `sync`, and `expected` colony) run against a stub deriver passes when equal; a wrong expected value fails and the message holds the JSON path, expected and actual; running twice gives identical output; the runner builds its repository in a temp folder and the real repository's files and store are unchanged (FR-017). Built (2026-12-16): all steps but `act` and `sync`, which are owed to T025 and T028 (they need `ActionService` and `StatusSync`); `report` goes to the in-memory `Harness/FakeStore.cs`.
+- [x] T004 [US6] Run T003; confirm red because the runner is not written, with the stubs in place.
+- [x] T005 [US6] Implement `tests/MarsTown.Colony.Tests/Harness/ColonyFixture.cs` (writes files into a `FixtureRepo`, commits, adds worktrees and branches) and `Harness/ScenarioRunner.cs` (loads `Scenarios/*.scenario.json`, plays the script, compares with `JsonAssert`); T003 green. Built with `Harness/JsonDiff.cs` instead of `JsonAssert`, because `JsonAssert` prints both documents and not the path.
 
 ## Phase 3: User Story 5 - Open any project folder (P2, built first: every other story derives through it)
 
