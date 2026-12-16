@@ -29,6 +29,7 @@ The model has no tables. These are the derived records and the inputs they come 
 | `tasks_done`, `tasks_remaining` | counts from task lines |
 | `placeholder_height` | true when there are no task lines |
 | `progress` | done / total, 0 when total is 0 |
+| `tasks_tentative_done` | T055: `detail.tasks_done` of the latest live `progress` report for the feature (a whole number of 0 or more; other values ignored), capped at the total, only when greater than `tasks_done`; else null (also with no store or no task lines). Tentative: the merged `tasks.md` stays definitive |
 
 ## Agent
 
