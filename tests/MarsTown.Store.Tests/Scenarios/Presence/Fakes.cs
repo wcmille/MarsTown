@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using MarsTown.Presence;
 using MarsTown.Store.Tests.Harness;
 
@@ -68,8 +69,22 @@ public sealed class PresenceScenario : IDisposable
         Assert.True((string?)result["status"] == "stored", result.ToJsonString());
     }
 
-    /// <summary>Path of <paramref name="worktree"/> as a JSON string body, for expected snapshots.</summary>
-    public string PathOf(string worktree) => Script.Repo.PathOf(worktree);
+    public PresenceCalculator Calculator(string worktree = "main") => new(Script.Store(worktree), Agents, Places, Clock);
+
+    public JsonObject Snapshot() => Calculator().Snapshot().ToJson();
+
+    /// <summary>Compares <paramref name="actual"/> with the expected JSON, where "{W1}" stands for that worktree's path.</summary>
+    public void Expect(string expectedTemplate, JsonNode? actual) => Script.Expect(expectedTemplate, actual);
+
+    /// <summary>The snapshot row of <paramref name="agent"/>; fails unless there is exactly one.</summary>
+    public JsonNode Row(string agent) =>
+        Assert.Single(Snapshot()["rows"]!.AsArray(), r => (string?)r!["agent"] == agent)!;
+
+    public void SetWalkSeconds(string value)
+    {
+        using var db = Script.OpenDatabase();
+        DirectSql.Execute(db, $"INSERT OR REPLACE INTO settings (key, value) VALUES ('walk_seconds', '{value}');");
+    }
 
     public void Dispose() => Script.Dispose();
 }

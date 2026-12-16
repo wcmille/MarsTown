@@ -1,0 +1,137 @@
+namespace MarsTown.Presence;
+
+/// <summary>Where a report puts an agent: a place, or its house with a note (contracts/workplace-line.md).</summary>
+internal sealed record Placement(PlaceRef? Place, string? Note);
+
+/// <summary>The state and place rules of one agent in one worktree (research R2, data-model.md).</summary>
+internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory places, DateTimeOffset now)
+{
+    public const string NoWorkplaceLine = "no Workplace line";
+    public const string NoPlaceTypeNamed = "several workplace types; the report names none";
+    public const string NotInWorkplaceList = "type not in this agent's Workplace list";
+    public const string NotOnMapYet = "workplace type not on the map yet: ";
+    public const string NoSpecFor = "no spec for ";
+
+    /// <summary>The row of <paramref name="agent"/> from its reports in one worktree, oldest first.</summary>
+    public PresenceRow Row(AgentDefinition agent, IReadOnlyList<StoredReport> reports)
+    {
+        var latest = reports[^1];
+        return latest.Kind == StoredReport.Done ? Finished(agent, reports) : Present(agent, reports);
+    }
+
+    /// <summary>Where <paramref name="report"/> puts <paramref name="agent"/>; notes are fixed text, never report text.</summary>
+    public Placement Place(AgentDefinition agent, StoredReport report)
+    {
+        if (agent.WorkplaceTypes.Count == 0)
+        {
+            return new Placement(null, NoWorkplaceLine);
+        }
+
+        string type;
+        if (report.PlaceType is null)
+        {
+            if (agent.WorkplaceTypes.Count > 1)
+            {
+                return new Placement(null, NoPlaceTypeNamed);
+            }
+
+            type = agent.WorkplaceTypes[0];
+        }
+        else
+        {
+            type = WorkplaceLine.Normalize(report.PlaceType);
+            if (!agent.WorkplaceTypes.Contains(type, StringComparer.Ordinal))
+            {
+                return new Placement(null, NotInWorkplaceList);
+            }
+        }
+
+        return places.Resolve(type, report.Feature) switch
+        {
+            null => new Placement(null, NotOnMapYet + type),
+            { IsGeneric: true } generic => new Placement(generic, NoSpecFor + report.Feature),
+            var place => new Placement(place, null),
+        };
+    }
+
+    /// <summary>After <c>done</c>: the walk home from where the agent was, then sleep (US1.2, A2).</summary>
+    private PresenceRow Finished(AgentDefinition agent, IReadOnlyList<StoredReport> reports)
+    {
+        var done = reports[^1];
+        var from = Place(agent, done).Place ?? PreviousPlace(agent, reports);
+        var walkEnds = done.At + settings.Walk;
+        if (from is not null && now < walkEnds)
+        {
+            var walk = new Walk(from.Id, agent.House, done.At, walkEnds);
+            return Make(agent, done, AgentState.Walking, null, walk, done.At, live: false, note: null);
+        }
+
+        return Make(agent, done, AgentState.Sleeping, null, null, from is null ? done.At : walkEnds, live: false, note: null);
+    }
+
+    /// <summary>The place of the latest report before <c>done</c> that named one.</summary>
+    private PlaceRef? PreviousPlace(AgentDefinition agent, IReadOnlyList<StoredReport> reports)
+    {
+        for (var i = reports.Count - 2; i >= 0 && reports[i].Kind != StoredReport.Done; i--)
+        {
+            if (Place(agent, reports[i]).Place is { } place)
+            {
+                return place;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>A live report: working, or waiting for a decision after a developer question.</summary>
+    private PresenceRow Present(AgentDefinition agent, IReadOnlyList<StoredReport> reports)
+    {
+        var latest = reports[^1];
+        var placement = Place(agent, latest);
+        var arrived = StintStart(reports).At + (placement.Place is null ? TimeSpan.Zero : settings.Walk);
+        var runStart = RunStart(reports).At;
+        var state = latest.IsDeveloperQuestion ? AgentState.WaitingForDecision : AgentState.Working;
+        return Make(agent, latest, state, placement.Place, null, runStart > arrived ? runStart : arrived, live: true, placement.Note);
+    }
+
+    /// <summary>The first report since the agent last finished.</summary>
+    private static StoredReport StintStart(IReadOnlyList<StoredReport> reports)
+    {
+        var start = reports.Count - 1;
+        while (start > 0 && reports[start - 1].Kind != StoredReport.Done)
+        {
+            start--;
+        }
+
+        return reports[start];
+    }
+
+    /// <summary>The first of the latest reports that all give the same state (working, or waiting).</summary>
+    private static StoredReport RunStart(IReadOnlyList<StoredReport> reports)
+    {
+        var waiting = reports[^1].IsDeveloperQuestion;
+        var start = reports.Count - 1;
+        while (start > 0 && reports[start - 1].Kind != StoredReport.Done && reports[start - 1].IsDeveloperQuestion == waiting)
+        {
+            start--;
+        }
+
+        return reports[start];
+    }
+
+    private static PresenceRow Make(
+        AgentDefinition agent, StoredReport latest, AgentState state, PlaceRef? place, Walk? walk, DateTimeOffset since, bool live, string? note) =>
+        new(
+            agent.Name,
+            latest.WorktreePath,
+            latest.Branch,
+            state,
+            place?.Id,
+            AtHouse: place is null,
+            InsideBuilding: place is { IsBuilding: true } && state is AgentState.Working or AgentState.WaitingForDecision,
+            walk,
+            since,
+            live,
+            note,
+            agent.Name);
+}
