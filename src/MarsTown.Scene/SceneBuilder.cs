@@ -34,15 +34,15 @@ public static partial class SceneBuilder
         ArgumentNullException.ThrowIfNull(sprites);
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(ticker);
-        var housed = view.Agents.Where(a => a.House is not null && !NoHouse.Contains(a.Name)).ToList();
-        var features = FeatureIndex(view);
-        var places = AgentPlaces(view, housed, features);
+        var housed = view.Agents.Where(a => a.House is not null && !MapPlaces.NoHouse.Contains(a.Name)).ToList();
+        var features = MapPlaces.FeatureIndex(view);
+        var places = AgentDrawing.AgentPlaces(view, housed, features);
         var agentsStale = Staleness.AgentsStale(view);
         var objects = new List<MapObject> { DataCore() };
-        objects.AddRange(Houses(housed, agentsStale, Staleness.UnreadableHouses(view)));
+        objects.AddRange(AgentDrawing.Houses(housed, agentsStale, Staleness.UnreadableHouses(view)));
         objects.AddRange(BuildingDrawing.Buildings(view, [.. places.Select(p => p.Building).OfType<int>(), .. PresenceOccupied(view, features)], sprites));
         objects.AddRange(AlienDrawing.Sites(view));
-        objects.AddRange(places.Select(p => AgentFigure(view.Agents[p.AgentIndex], p.AgentIndex, p.Building, p.HouseIndex)));
+        objects.AddRange(places.Select(p => AgentDrawing.AgentFigure(view.Agents[p.AgentIndex], p.AgentIndex, p.Building, p.HouseIndex)));
         objects.AddRange(PresenceFigures(view, housed, features));
 
         var ordered = objects.OrderBy(o => o.Depth).ThenBy(o => o.Tile.X).ThenBy(o => o.Rank).ToList();

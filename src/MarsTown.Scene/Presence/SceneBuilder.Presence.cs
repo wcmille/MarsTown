@@ -14,7 +14,6 @@ public static partial class SceneBuilder
     public const string WeldingTag = "*";
     public const string WaitingTag = "?";
 
-    private const string Site = "construction-site:";
     private const int FootprintStep = 6;
 
     /// <summary>The buildings an agent is inside according to its presence rows (FR-003, 005 <c>inside_building</c>).</summary>
@@ -22,7 +21,7 @@ public static partial class SceneBuilder
         view.Agents
             .SelectMany(a => a.Presence)
             .Where(row => row.InsideBuilding)
-            .Select(row => BuildingOf(row.Place, features))
+            .Select(row => MapPlaces.BuildingOf(row.Place, features))
             .OfType<int>();
 
     private static IEnumerable<MapObject> PresenceFigures(ColonyView view, List<AgentView> housed, Dictionary<string, int> features)
@@ -30,7 +29,7 @@ public static partial class SceneBuilder
         for (var agentIndex = 0; agentIndex < view.Agents.Count; agentIndex++)
         {
             var agent = view.Agents[agentIndex];
-            if (NoHouse.Contains(agent.Name))
+            if (MapPlaces.NoHouse.Contains(agent.Name))
             {
                 continue;
             }
@@ -58,12 +57,12 @@ public static partial class SceneBuilder
     private static Figure? PresenceFigure(
         ColonyView view, AgentView agent, int agentIndex, PresenceView row, string id, int houseIndex, Dictionary<string, int> features)
     {
-        var house = houseIndex >= 0 ? HouseSpot(houseIndex) : ((Tile, Point2)?)null;
+        var house = houseIndex >= 0 ? MapPlaces.HouseSpot(houseIndex) : ((Tile, Point2)?)null;
         (Tile Tile, Point2 Feet, int Size)? spot = row.Animation switch
         {
             "sleeping" => house is { } h ? (h.Item1, h.Item2, 1) : null,
             "walking" => WalkSpot(view, row, houseIndex, features),
-            _ => BuildingOf(row.Place, features) is int b ? (Layout.BuildingTile(b), BuildingSpot(b), Layout.BuildingSize)
+            _ => MapPlaces.BuildingOf(row.Place, features) is int b ? (Layout.BuildingTile(b), MapPlaces.BuildingSpot(b), Layout.BuildingSize)
                 : SiteEnd(view, row, row.Place) is { } site ? (site.Tile, site.Feet, site.Size)
                 : house is { } h2 ? (h2.Item1, h2.Item2, 1) : null,
         };
@@ -80,19 +79,19 @@ public static partial class SceneBuilder
                 Sleeping(o, s.Feet, color, agent.Name);
                 break;
             case "walking":
-                Standing(o, s.Feet, color, agent.Name);
+                AgentDrawing.Standing(o, s.Feet, color, agent.Name);
                 Footprints(o, s.Feet, WalkDirection(view, row, houseIndex, features));
                 Tag(o, WalkingTag, s.Feet);
                 break;
             case "standing_with_question_mark":
                 o.Body.Polygon("wait_ring", Shapes.Ellipse(s.Feet, 11, 4), Fill.Outline, Palette.Cutaway, Palette.Cutaway, dashed: true);
-                Standing(o, s.Feet, color, agent.Name);
+                AgentDrawing.Standing(o, s.Feet, color, agent.Name);
                 var (width, height) = BitmapFont.Measure(WaitingTag, 1);
                 o.Body.Polygon("bubble", Shapes.Rect(s.Feet.X - (width / 2) - 3, s.Feet.Y - 40, width + 6, height + 6), Fill.Solid, Palette.LabelBox, Palette.LabelText);
                 Tag(o, WaitingTag, s.Feet);
                 break;
             default:
-                Standing(o, s.Feet, color, agent.Name);
+                AgentDrawing.Standing(o, s.Feet, color, agent.Name);
                 o.Body.Polygon("spark", Spark(s.Feet.X + 9, s.Feet.Y - 10), Fill.Solid, Palette.InProgress, Palette.InProgress);
                 o.Body.Polygon("spark", Spark(s.Feet.X + 13, s.Feet.Y - 14), Fill.Solid, Palette.InProgress, Palette.InProgress);
                 Tag(o, WeldingTag, s.Feet);
@@ -100,16 +99,6 @@ public static partial class SceneBuilder
         }
 
         return new Figure(o, s.Feet);
-    }
-
-    /// <summary>A standing placeholder figure whose feet are at <paramref name="feet"/> (as 004 draws agents).</summary>
-    private static void Standing(MapObject o, Point2 feet, Rgba color, string name)
-    {
-        o.Body.Polygon("agent_shadow", Shapes.Ellipse(feet, 8, 3), Fill.Solid, Palette.Shadow, Palette.Shadow);
-        o.Body.Polygon("agent", Shapes.Rect(feet.X - 6, feet.Y - 15, 12, 13), Fill.Solid, color, Palette.Edge);
-        o.Body.Polygon("agent_head", Shapes.Ellipse(new Point2(feet.X, feet.Y - 20), 6, 6), Fill.Solid, Palette.Helmet, Palette.Edge);
-        o.Body.Polygon("agent_visor", Shapes.Ellipse(new Point2(feet.X + 1, feet.Y - 20), 4, 3), Fill.Solid, Palette.Visor, Palette.Visor);
-        o.Body.Text("agent_initial", name[..1].ToUpperInvariant(), new Point2(feet.X - 2, feet.Y - 12), 1, Palette.Visor);
     }
 
     /// <summary>Lying in front of the house, with zZZ above the roof.</summary>
@@ -182,8 +171,8 @@ public static partial class SceneBuilder
     /// <summary>The two ends of a walk: a construction site of a drawn feature or the agent's house; an unknown end is the house.</summary>
     private static (End From, End To)? WalkEnds(ColonyView view, PresenceView row, int houseIndex, Dictionary<string, int> features)
     {
-        End? house = houseIndex >= 0 ? new End(HouseSpot(houseIndex).Tile, HouseSpot(houseIndex).Feet, 1) : null;
-        End? At(string? place) => BuildingOf(place, features) is int b ? new End(Layout.BuildingTile(b), BuildingSpot(b), Layout.BuildingSize) : SiteEnd(view, row, place) ?? house;
+        End? house = houseIndex >= 0 ? new End(MapPlaces.HouseSpot(houseIndex).Tile, MapPlaces.HouseSpot(houseIndex).Feet, 1) : null;
+        End? At(string? place) => MapPlaces.BuildingOf(place, features) is int b ? new End(Layout.BuildingTile(b), MapPlaces.BuildingSpot(b), Layout.BuildingSize) : SiteEnd(view, row, place) ?? house;
         return At(row.Walk?.From) is { } from && At(row.Walk?.To ?? row.Place) is { } to ? (from, to) : null;
     }
 
@@ -200,38 +189,6 @@ public static partial class SceneBuilder
 
     private static bool Time(string? text, out DateTimeOffset time) =>
         DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out time);
-
-    private static int? BuildingOf(string? place, Dictionary<string, int> features) =>
-        place is not null && place.StartsWith(Site, StringComparison.Ordinal) && features.TryGetValue(place[Site.Length..], out var index) ? index : null;
-
-    private static Point2 BuildingSpot(int index)
-    {
-        var tile = Layout.BuildingTile(index);
-        return Layout.Project(tile.X + 1, tile.Y + 1);
-    }
-
-    private static (Tile Tile, Point2 Feet) HouseSpot(int houseIndex)
-    {
-        var house = Layout.HouseTile(houseIndex);
-        var tile = new Tile(house.X, house.Y + 1);
-        var top = Layout.Project(tile.X, tile.Y);
-        return (tile, top with { Y = top.Y + (Layout.TileHeight / 2) });
-    }
-
-    /// <summary>The index of each feature by id, as the map lays the buildings out.</summary>
-    private static Dictionary<string, int> FeatureIndex(ColonyView view)
-    {
-        var index = new Dictionary<string, int>(StringComparer.Ordinal);
-        for (var i = 0; i < view.Features.Count; i++)
-        {
-            if (view.Features[i].Id is string id)
-            {
-                index.TryAdd(id, i);
-            }
-        }
-
-        return index;
-    }
 
     /// <summary>
     /// The standing spot for <paramref name="place"/> when it is the alien attack site and a drawn site has the row's
