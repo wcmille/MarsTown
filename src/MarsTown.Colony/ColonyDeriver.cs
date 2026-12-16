@@ -20,7 +20,8 @@ public static class ColonyDeriver
         AddFeatures(colony, sources.Specs, sources.Store);
         AddReviewFlags(colony, sources.Store);
         colony.Messages.AddRange(sources.Store.Messages.Select(m => new WatneyMessage("Watney", m.Message ?? string.Empty, m.RecordedAt)));
-        AddAgents(colony, sources.Agents, sources.Store.LatestPerAgent);
+        AddAgents(colony, sources.Agents, sources.Store.LatestPerAgent, DestroyedHouses(sources.Store));
+        AddFacility(colony, sources.Store);
         AddTrash(colony, sources);
         colony.Warnings.AddRange(SourceWarnings(sources));
         return colony.Build();
@@ -159,7 +160,26 @@ public static class ColonyDeriver
             tasks.Total == 0 ? 0 : (double)tasks.Done / tasks.Total);
     }
 
-    private static void AddAgents(Builder colony, IReadOnlyList<AgentDefinition> definitions, IReadOnlyList<StoreEvent> latest)
+    /// <summary>The agents whose house's latest state is destroyed (research R18).</summary>
+    private static HashSet<string> DestroyedHouses(StoreSnapshot store) =>
+        store.SubjectStates
+            .Where(s => s.Subject == "house" && s.State == SubjectState.Destroyed && s.Agent is not null)
+            .Select(s => s.Agent!)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The facility place, listed with <c>locked</c> once the facility has a state (research R18).</summary>
+    private static void AddFacility(Builder colony, StoreSnapshot store)
+    {
+        if (store.SubjectStates.LastOrDefault(s => s.Subject == "facility") is not { } facility)
+        {
+            return;
+        }
+
+        colony.Places.RemoveAll(p => p.Id == PlaceTypes.ResearchFacility);
+        colony.Places.Add(new Place(PlaceTypes.ResearchFacility, PlaceTypes.ResearchFacility, facility.State == SubjectState.Destroyed));
+    }
+
+    private static void AddAgents(Builder colony, IReadOnlyList<AgentDefinition> definitions, IReadOnlyList<StoreEvent> latest, HashSet<string> destroyed)
     {
         var resolver = new PlaceResolver(colony.Features, colony.Warnings);
         var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -177,11 +197,19 @@ public static class ColonyDeriver
 
             var report = latest.FirstOrDefault(e => string.Equals(e.Agent, name, StringComparison.OrdinalIgnoreCase));
             var place = resolver.Resolve(name, house, [.. types.Where(PlaceTypes.IsKnown)], report);
+            if (destroyed.Contains(name))
+            {
+                // The house is demolished: the agent stays listed, with no house and, when idle, no place.
+                var away = place == house ? null : place;
+                colony.Agents.Add(new AgentInfo(name, true, null, types, away, LastReportOf(report)));
+                AddAgentObject(colony, key, name, away);
+                continue;
+            }
+
             colony.Agents.Add(new AgentInfo(name, true, house, types, place, LastReportOf(report)));
             colony.AddPlace(house, PlaceTypes.House);
-            colony.AddPlace(place, place.Split(':')[0]);
             colony.Objects.Add(new MapObject(house, ObjectKinds.House, house, name));
-            colony.Objects.Add(new MapObject($"{ObjectKinds.Agent}:{key}", ObjectKinds.Agent, place, name));
+            AddAgentObject(colony, key, name, place);
         }
 
         foreach (var report in latest.Where(e => !known.Contains(e.Agent) && !ReservedNames.IsReserved(e.Agent)))
@@ -189,6 +217,17 @@ public static class ColonyDeriver
             colony.Agents.Add(new AgentInfo(report.Agent, false, null, [], null, LastReportOf(report)));
             colony.Warnings.Add(new Warning("agent-unknown", report.Agent, "reports from an agent with no definition file; no house and no place"));
         }
+    }
+
+    private static void AddAgentObject(Builder colony, string key, string name, string? place)
+    {
+        if (place is null)
+        {
+            return;
+        }
+
+        colony.AddPlace(place, place.Split(':')[0]);
+        colony.Objects.Add(new MapObject($"{ObjectKinds.Agent}:{key}", ObjectKinds.Agent, place, name));
     }
 
     private static string AgentNameOf(Builder colony, AgentDefinition definition)

@@ -45,6 +45,11 @@ public static class ColonyJson
         {
             w.WriteString("id", p.Id);
             w.WriteString("type", p.Type);
+            if (p.Locked is { } locked)
+            {
+                w.WriteBoolean("locked", locked);
+            }
+
             WriteExtra(w, extensions.PlaceFields(p.Id));
         });
         WriteList(w, "objects", colony.Objects, (w, o) =>

@@ -33,6 +33,15 @@ public sealed record StoreEvent(
 /// </summary>
 public sealed record SpecStatusCopy(string Feature, string Status, string? ChangedBy, string Agent, string? From = null);
 
+/// <summary>
+/// The latest built or destroyed state of a subject (template-v2 shape 5, 002 <c>v_subject_state</c>, research R18):
+/// <c>house</c> with its agent, or <c>facility</c>.
+/// </summary>
+public sealed record SubjectState(string Subject, string? Agent, string State)
+{
+    public const string Destroyed = "destroyed";
+}
+
 /// <summary>The model's read port on the 002 store (research R11).</summary>
 public interface IStoreReader
 {
@@ -49,6 +58,9 @@ public interface IStoreReader
 
     /// <summary>Full paths of the worktrees that hold a live agent report (002's <c>v_in_worktree</c>, live only).</summary>
     IReadOnlyCollection<string> LiveWorktrees();
+
+    /// <summary>The latest state of each house and of the facility.</summary>
+    IReadOnlyList<SubjectState> SubjectStates();
 }
 
 /// <summary>The model's write port: the store's report path, used for refusals, decisions, messages and the sync.</summary>

@@ -75,6 +75,19 @@ public sealed class FakeStore(IClock clock) : IStoreReader, IStoreWriter
         .. LatestPerAgent().Where(e => e.Live).Select(e => e.WorktreePath).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase),
     ];
 
+    public IReadOnlyList<SubjectState> SubjectStates() =>
+    [
+        .. reports
+            .Select(r => r.Report)
+            .Where(r => Text(r, "kind") == "decision" && r["detail"]?["state"] is not null && r["detail"]?["subject"] is not null)
+            .Select(r => new SubjectState(
+                r["detail"]!["subject"]!.GetValue<string>(),
+                r["detail"]!["agent"]?.GetValue<string>(),
+                r["detail"]!["state"]!.GetValue<string>()))
+            .GroupBy(s => (s.Subject, Agent: s.Agent?.ToLowerInvariant()))
+            .Select(g => g.Last()),
+    ];
+
     private bool IsLive(JsonObject report, DateTimeOffset at) => Text(report, "kind") != "done" && clock.UtcNow - at < Expiry;
 
     private static StoreEvent EventOf(JsonObject r, DateTimeOffset at, bool live) => new(

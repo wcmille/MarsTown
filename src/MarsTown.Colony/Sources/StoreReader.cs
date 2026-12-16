@@ -75,6 +75,22 @@ public sealed class StoreReader(ColonyStore store) : IStoreReader
         .. store.InWorktree(null).Rows.Select(r => Text(r, "worktree_path")).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase),
     ];
 
+    /// <summary>
+    /// The latest shape-5 <c>decision</c> (a <c>detail.state</c> and <c>detail.subject</c>) per subject and agent, read
+    /// from the history until 002's template v2 adds the <c>v_subject_state</c> view (research R18).
+    /// </summary>
+    public IReadOnlyList<SubjectState> SubjectStates() =>
+    [
+        .. store.History(new HistoryFilter()).Rows
+            .Where(r => Text(r, "kind") == "decision" && r["detail"]?["state"] is JsonValue && r["detail"]?["subject"] is JsonValue)
+            .Select(r => new SubjectState(
+                r["detail"]!["subject"]!.GetValue<string>(),
+                r["detail"]!["agent"] is JsonValue agent ? agent.GetValue<string>() : null,
+                r["detail"]!["state"]!.GetValue<string>()))
+            .GroupBy(s => (s.Subject, Agent: s.Agent?.ToLowerInvariant()))
+            .Select(g => g.Last()),
+    ];
+
     private static StoreEvent EventOf(JsonObject row, bool live) => new(
         Text(row, "agent") ?? string.Empty,
         Text(row, "actor") ?? string.Empty,
