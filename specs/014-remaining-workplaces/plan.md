@@ -6,7 +6,7 @@
 
 ## Summary
 
-Re-scoped 2026-12-16: the registry types, the `Workplace:` entries, the store kinds, presence and the fallbacks are built (features 2, 3, 5). What is left is (1) characterization scenarios with this feature's fixtures, (2) a small headless library `MarsTown.Workplaces` that derives open suggestions and findings from events, adds `places[].findings` to the colony JSON through 003's contributor hook and provides two beacon kinds (`xavier-suggestion`, `scrooge-finding`) for 006's registry, and (3) the drawing of two labeled places (audit office, review office), the agents standing there, Wright and any other Wright standing at the farm on separate squares (decided by the developer 2026-12-16: Wright works at the farm; several Wrights are told apart by worktree), the findings tag and the two beacons in `MarsTown.Scene` and `MarsTown.Game`, which waits for a new approved mockup and for the developer's approval of each golden image. Everything is Red-Green. Nothing waits for a Draft spec.
+Re-scoped 2026-12-16: the registry types, the `Workplace:` entries, the store kinds, presence and the fallbacks are built (features 2, 3, 5). What is left is (1) characterization scenarios with this feature's fixtures, (2) a small headless library `MarsTown.Workplaces` that derives open suggestions and findings from events, adds `places[].findings` to the colony JSON through 003's contributor hook and provides two beacon kinds (`xavier-suggestion`, `scrooge-finding`) for 006's registry, and (3) the drawing of two labeled places (audit office, review office), the agents standing there, Scrooge at the building of the feature he audits with the audit office as the fallback (decided 2026-12-16, research R14), Wright and any other Wright standing on farm tiles (decided 2026-12-16: Wright works at the farm, on any farm square; several Wrights are told apart by worktree and take different tiles by a fixed rule), the findings tag and the two beacons in `MarsTown.Scene` and `MarsTown.Game`, which waits for a new approved mockup and for the developer's approval of each golden image. Everything is Red-Green. Nothing waits for a Draft spec.
 
 ## Technical Context
 
@@ -24,7 +24,7 @@ Re-scoped 2026-12-16: the registry types, the `Workplace:` entries, the store ki
 
 **Constraints**: report text is data and never evaluated; no private state; no new rules for presence, expiry or beacons; no existing approved golden image is edited or deleted (new and changed renders go to `Golden/candidates/`); `.claude/agents/*.md` are not edited.
 
-**Scale/Scope**: two new drawn places, four farm-edge squares for Wrights with an overflow chip, two beacon kinds, one findings list, about eight golden candidates.
+**Scale/Scope**: two new drawn places, the Wright figures on farm tiles (no cap), the place rule for Scrooge (feature building, else the audit office), two beacon kinds, one findings list, about eight golden candidates.
 
 ## Constitution Check
 
@@ -47,6 +47,7 @@ Post-design re-check: still pass. One new project (research R11); Complexity Tra
 | 005 | `PresenceRules`, `ColonyPlaceDirectory`, presence rows in the colony JSON, `SceneBuilder.Presence.cs` | `src/MarsTown.Presence`, `src/MarsTown.Scene/Presence` |
 | 006 | `IBeaconKind`, `BeaconRegistry`, `BeaconItem`, `DeskBeacons`, `DeskPanel`, `DeskController` | `src/MarsTown.Desk`, `src/MarsTown.Game/Desk` |
 | 008 | `farm` place, `FarmLayer` | `src/MarsTown.Farm`, `SceneBuilder.Farm.cs` |
+
 | 009, 010 | the pattern: library, contributor, `FolderSource` registration, beacon kind registration, candidates with a skipped test | `src/MarsTown.Aliens`, `src/MarsTown.Carol` |
 
 ## Red-Green order (binding on tasks.md)
@@ -56,11 +57,11 @@ Every code task is preceded by its test task and a "run, see red for the right r
 1. **Setup (T001-T003)**: reconcile, baseline, the old gate.
 2. **US1 characterization (T004-T008)**: scenarios for the agents with this feature's fixtures, Wright at the farm, two Wrights in two worktrees; pin the scene's current fallback.
 3. **US2 data side (T009-T017)**: new library, open items, contributor, beacon kinds.
-4. **US3 characterization and docs (T018-T020)**.
+4. **US3 characterization and docs (T018-T020)**, and the **Scrooge place rule and findings by feature (T047-T052)**, added 2026-12-16 (research R14): buildable now, no developer input.
 5. **Developer gate (T021)** and the drawing (T022-T042): mockup, layout, the two offices, figures, Wrights at the farm, findings tag, beacons in the desk, golden candidates; **T043** the developer approves each candidate.
 6. **Style guide and polish (T044-T046)**.
 
-T001-T020 can be built now, with no developer input and no Draft spec. T021-T046 stop at T021 (new mockup) and at T043 (each golden image).
+T001-T020 and T047-T052 can be built now, with no developer input and no Draft spec. T021-T046 and T053-T054 stop at T021 (new mockup) and at T043 (each golden image).
 
 ## Project Structure
 
@@ -86,8 +87,9 @@ src/
 |   |-- OpenItems.cs                     # + derive open suggestions and findings from events
 |   |-- WorkplaceContributor.cs          # + places[].findings
 |   `-- WorkplaceBeacons.cs              # + XavierSuggestionBeaconKind, ScroogeFindingBeaconKind
+|   (WorkplaceContributor routes each finding to the place of its feature, else audit-office; OpenItem has Feature)
 |-- MarsTown.Scene/
-|   |-- Layout.cs                        # edit: WorkplaceTile(type), FarmApronTile(slot)
+|   |-- Layout.cs                        # edit: WorkplaceTile(type), FarmFigureTile(k)
 |   |-- ColonyReader.cs, ColonyView.cs   # edit: places[].findings
 |   |-- SceneBuilder.Workplaces.cs       # + the two offices, the findings tag and the Wrights at the farm
 |   `-- Presence/SceneBuilder.Presence.cs# edit: figure and walk ends at the two offices and the farm
@@ -120,7 +122,10 @@ docs/
 - **D9** Emitting the reports is for the agents' definitions; the developer decides.
 - **D10** The `Agent_Workplaces.md` "assumption" sentence is reworded after the developer confirms.
 - **D11** (open) Whether `architecture-place` stays at all now that Wright is at the farm whenever he works (research D11).
-- **D12** (open) Wrights stand on the four apron squares along the farm's near edge, by worktree path, with an overflow chip (research R13).
+- **D12** (replaced 2026-12-16) Wrights stand on any farm tile, on the plots, k-th Wright by worktree path takes the k-th tile of a fixed order, no cap or chip (research R13).
+- **D14** (decided) Scrooge stands at the building of the feature his report names; the audit office is the fallback; no new registry type (research R14).
+- **D15** (open) Whether Xavier also goes to the building of the feature he reviews.
+- **D16** (open guess) Scrooge at a building cuts the roof away like Hodor (mockup G11).
 
 ## Complexity Tracking
 

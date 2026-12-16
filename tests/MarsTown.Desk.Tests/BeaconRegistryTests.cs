@@ -32,7 +32,31 @@ public sealed class BeaconRegistryTests : IDisposable
             [new("state", "awaiting_approval"), new("remove_count", 1), new("waiting_for", new JsonArray("Hodor"))];
     }
 
+    /// <summary>A kind whose label depends on its items (014's "Xavier: 2").</summary>
+    private sealed class CountedKind(params BeaconItem[] items) : IBeaconKind
+    {
+        public string Name => "counted";
+
+        public string Label => "Counted";
+
+        public IReadOnlyList<BeaconItem> List(DeskContext context) => items;
+
+        public string LabelFor(IReadOnlyList<BeaconItem> listed) => $"Counted: {listed.Count}";
+    }
+
     public void Dispose() => fixture.Dispose();
+
+    [Fact]
+    public void A_kind_may_label_its_beacon_from_its_items_and_other_kinds_keep_their_fixed_label()
+    {
+        var registry = new BeaconRegistry();
+        registry.Register(new CountedKind(new BeaconItem("1", "one", "Xavier", null, false, "one"), new BeaconItem("2", "two", "Xavier", null, false, "two")));
+        registry.Register(new FakeKind("plain", "Plain", new BeaconItem("3", "three", "Hodor", null, false, "three")));
+
+        var beacons = Desk(registry)["beacons"]!.AsArray();
+
+        Assert.Equal(["Counted: 2", "Plain"], beacons.Select(b => (string)b!["label"]!));
+    }
 
     [Fact]
     public void A_kind_may_add_its_own_fields_after_the_items_and_other_kinds_add_none()

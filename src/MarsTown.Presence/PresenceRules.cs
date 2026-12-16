@@ -14,6 +14,7 @@ internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory p
     public const string NotInWorkplaceList = "type not in this agent's Workplace list";
     public const string NotOnMapYet = "workplace type not on the map yet: ";
     public const string NoSpecFor = "no spec for ";
+    public const string NoBuildingFor = "no building for ";
     public const string ColonyCenter = "colony-center";
 
     /// <summary>The row of <paramref name="agent"/> from its reports in one worktree, oldest first.</summary>
@@ -87,7 +88,7 @@ internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory p
         return places.Resolve(type, report.Feature) switch
         {
             null => new Placement(null, NotOnMapYet + type),
-            { IsGeneric: true } generic => new Placement(generic, NoSpecFor + report.Feature),
+            { IsGeneric: true } generic => new Placement(generic, (generic.Type == "construction-site" ? NoSpecFor : NoBuildingFor) + report.Feature),
             var place => new Placement(place, null),
         };
     }

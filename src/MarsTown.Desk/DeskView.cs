@@ -73,7 +73,7 @@ public static class DeskView
     {
         w.WriteStartObject();
         w.WriteString("kind", kind.Name);
-        w.WriteString("label", kind.Label);
+        w.WriteString("label", kind.LabelFor(items));
         w.WriteNumber("count", items.Count);
         w.WriteStartArray("items");
         foreach (var item in items)

@@ -14,22 +14,27 @@ Common fields are those of template v1. `place_type` is optional and not needed 
 
 | Name | Label (scene) | Shape (scene) | Agent | Status |
 |---|---|---|---|---|
-| `audit-office` | AUDIT OFFICE | rectangle | Scrooge | in the registry; drawn by T025 |
+| `audit-office` | AUDIT OFFICE | rectangle | Scrooge, fallback only | in the registry; drawn by T025; Scrooge is here only when his report names no feature or one with no building (FR-012) |
+| `construction-site:<feature>` | the feature's building (004) | the building | Hodor builds, Scrooge audits | built (003, 005); Scrooge uses it from T050 |
 | `review-office` | REVIEW OFFICE | hexagon | Xavier | in the registry; drawn by T025 |
-| `farm` | Farm | farm layer (008) | Wright whenever he works | built; Wrights stand on the apron (T029) |
+| `farm` | Farm | farm layer (008) | Wright whenever he works | built; Wrights stand on its tiles, on the plots (T029) |
 | `architecture-place` | ARCHITECTURE OFFICE, if kept | trapezoid, if kept | none now | in the registry; open decision D11, not drawn |
 
 Labels and shapes are the scene's (the registry holds names only). Tiles come from the approved mockup (T021, T022).
 
 ## Open item (derived, nothing stored)
 
-An item is a `suggestion` or `finding` event with no later `resolved` event from the same agent whose `detail.ref` equals its `detail.id`. Fields: `agent`, `id`, `title`, `needs_decision`, `raised_at`. A repeated `id` from one agent is the same item, with the first title.
+An item is a `suggestion` or `finding` event with no later `resolved` event from the same agent whose `detail.ref` equals its `detail.id`. Fields: `agent`, `id`, `title`, `needs_decision`, `raised_at`, `feature` (as reported, or null; added by T051). The place of a finding is the building of its `feature` when that feature has one, else `audit-office` (FR-013). A repeated `id` from one agent is the same item, with the first title.
 
 State: open -> resolved (by a `resolved` event). Nothing returns to open.
 
-## Wright slot at the farm (derived in the scene, nothing stored)
+## Scrooge's place (derived, nothing stored)
 
-The presence rows of agents whose place is `farm`, ordered by `worktree_path` (ordinal; no path first). Row k takes apron tile `(-2, FarmTile.Y + k)` for k = 0 to 3; rows 4 and up are counted in the overflow chip. See research R13.
+For a report of Scrooge: the building `construction-site:<feature id>` when the report's `feature` names a spec (folder name or number), else `audit-office`; a feature naming no spec adds the warning `place-feature-missing` and the presence note. See research R14.
+
+## Wright tile at the farm (derived in the scene, nothing stored)
+
+The presence rows of agents whose place is `farm`, ordered by `worktree_path` (ordinal; no path first). The farm tiles are ordered by ty ascending, then tx descending, from `(FarmTile.X + FarmSize - 1, FarmTile.Y)`. Row k takes tile number `k mod (FarmSize * FarmSize)` of that order, on the plots. No cap, no chip. See research R13.
 
 ## Colony JSON additions
 
