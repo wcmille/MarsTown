@@ -55,3 +55,9 @@ No item is left as NEEDS CLARIFICATION. Items marked PROPOSAL need the developer
 
 ## R12 Golden image and the mockup
 - **Decision**: The golden image for the farm needs feature 4's headless renderer and the developer's approval of a farm mockup (Hodor's rule for new UI). The task is last in US1 and is blocked until both exist. All other farm tests run on the draw list.
+
+## R14 The farm's depth follows the building rows (2026-12-16, US5)
+- **Decision**: depth = max(4, 3 x rows + 1) tiles along ty, width 4, top tile fixed (plan.md "Farm depth"; FR-018 to FR-021).
+- **Rationale**: the buildings' rows grow toward larger ty at a pitch of 3 with a footprint of 2, so the last row ends at ty 3 x rows + 5; the farm's top ty is 4. Growing only toward larger ty at tx -6 to -3 meets nothing (the colony center, house row, offices, buildings and alien sites are all outside that column), which the style guide already allowed.
+- **Packing**: the squarified treemap fits any rectangle; giving it the farm's real shape (4 : depth) keeps plots near-square. Alternatives: keep the unit square and stretch it (plots become long slabs); stack fixed 4 by 4 treemaps by row (a plot's neighbors would depend on the row, and plot sizes could not be compared across the farm).
+- **Decisions D1 to D5** are in spec.md (no cap; rows not buildings; area-shaped treemap; same figure order; top labels and whole-footprint stale or empty), decided by Picard with the developer's "Just do it". Open risk: with 3 or more rows the farm's lower left corner is left of the default view; the map already pans (004).
