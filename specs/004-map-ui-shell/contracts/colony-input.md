@@ -34,7 +34,7 @@ Rules:
   - the agents section and the message list are stale when a `store-missing` or `store-unreadable` warning is present;
   - an `agent-name-missing` warning (its `subject` is the definition file) draws that agent's own house, `house:<file name lower-cased>`, as the dashed "?" house labeled "unreadable".
 - Empty colony: no features and no agents. The data core is drawn and the ticker says the colony is empty.
-- Extra sections added by later features through 003's contributor hook (`agents[].presence`, `desk`, `trash`, ...) are ignored here.
+- Extra sections added by later features through 003's contributor hook (`desk`, `trash`, ...) are ignored here, except `agents[].presence` and `presence_at`, which 005 adds and the scene draws (see 005 contracts/presence-library.md).
 
 ## Re-checked against 003's output (T039, 2026-12-16)
 
