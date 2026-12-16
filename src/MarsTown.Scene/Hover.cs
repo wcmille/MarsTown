@@ -56,7 +56,7 @@ public static class Hover
     }
 
     /// <summary>Inside or on the edge of a convex polygon, in either winding.</summary>
-    private static bool Contains(IReadOnlyList<Point2> polygon, Point2 p)
+    internal static bool Contains(IReadOnlyList<Point2> polygon, Point2 p)
     {
         bool positive = false, negative = false;
         for (var i = 0; i < polygon.Count; i++)

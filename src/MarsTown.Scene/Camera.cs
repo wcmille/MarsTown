@@ -43,6 +43,43 @@ public sealed record Camera(int OffsetX, int OffsetY, double Scale)
     public Camera Drag(Point2 start, Point2 current) =>
         this with { OffsetX = OffsetX + current.X - start.X, OffsetY = OffsetY + current.Y - start.Y };
 
+    /// <summary>
+    /// Wheel steps about <paramref name="mouse"/> (screen pixels) when it is over the board, else about the center of the
+    /// map area; nothing changes at the scale limits; the pan limit applies after (FR-019, research R14).
+    /// </summary>
+    public Camera ZoomAt(int steps, Point2 mouse, Scene scene)
+    {
+        ArgumentNullException.ThrowIfNull(scene);
+        var scale = Zoom(steps).Scale;
+        if (scale == Scale)
+        {
+            return this;
+        }
+
+        var area = scene.MapArea;
+        var pivot = IsOverBoard(mouse, scene) ? mouse : new Point2((area.Left + area.Right) / 2, (area.Top + area.Bottom) / 2);
+        double WorldOf(int screen, int offset, int center) => ((screen - offset - center) / Scale) + center;
+        int OffsetFor(int screen, double world, int center) => (int)Math.Round(screen - (((world - center) * scale) + center), MidpointRounding.AwayFromZero);
+        var zoomed = new Camera(
+            OffsetFor(pivot.X, WorldOf(pivot.X, OffsetX, CenterX), CenterX),
+            OffsetFor(pivot.Y, WorldOf(pivot.Y, OffsetY, CenterY), CenterY),
+            scale);
+        return scene.BoardBounds is Bounds board ? zoomed.Limit(board, area) : zoomed;
+    }
+
+    /// <summary>True when <paramref name="mouse"/> is inside the map area and over a ground polygon or an object's body.</summary>
+    public bool IsOverBoard(Point2 mouse, Scene scene)
+    {
+        ArgumentNullException.ThrowIfNull(scene);
+        if (!scene.MapArea.Contains(mouse))
+        {
+            return false;
+        }
+
+        var world = ToWorld(mouse);
+        return scene.Primitives.OfType<PolygonPrimitive>().Any(p => p.Kind is not ("background" or "banner" or "ticker" or "tooltip" or "sheet") && Hover.Contains(p.Points, world));
+    }
+
     /// <summary>The view moved the least so that <see cref="MinVisible"/> px of <paramref name="board"/> stay inside <paramref name="area"/> on each axis (FR-018).</summary>
     public Camera Limit(Bounds board, Bounds area)
     {
