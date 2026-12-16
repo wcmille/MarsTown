@@ -45,6 +45,7 @@ public sealed record AlienColony(
         ["test"] = alien.Test,
         ["state"] = AlienNames.Of(alien.State),
         ["previous"] = alien.Previous,
+        ["fix_commit"] = alien.FixCommit,
         ["stale"] = alien.Stale,
         ["history"] = new JsonArray([.. alien.History.Select(h => (JsonNode)new JsonObject
         {

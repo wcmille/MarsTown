@@ -28,7 +28,7 @@ public sealed record WorktreeKey(string WorktreePath, string Branch)
 /// <summary>One step of an alien's history: the state it entered, the event that moved it and when.</summary>
 public sealed record AlienEvent(AlienState State, long EventId, string RecordedAt);
 
-/// <summary>One open bug as the projection derives it (data-model.md Alien).</summary>
+/// <summary>One open bug as the projection derives it (data-model.md Alien). <c>FixCommit</c> is the commit of the green result that killed it (US6).</summary>
 public sealed record Alien(
     string Id,
     WorktreeKey Worktree,
@@ -39,7 +39,8 @@ public sealed record Alien(
     AlienState State,
     string? Previous,
     bool Stale,
-    IReadOnlyList<AlienEvent> History)
+    IReadOnlyList<AlienEvent> History,
+    string? FixCommit = null)
 {
     /// <summary>Open or wounded: still fighting.</summary>
     public bool IsActive => State is AlienState.Open or AlienState.Wounded;

@@ -6,7 +6,7 @@ namespace MarsTown.Aliens.Tests.Harness;
 public sealed record Bug(string Id, string Description = "a bug", string? Test = null);
 
 /// <summary>One entry of a <c>test_result</c> report.</summary>
-public sealed record Result(string Test, string Color, string? Bug = null);
+public sealed record Result(string Test, string Color, string? Bug = null, string? Commit = null);
 
 /// <summary>The reports of template v2 (docs/colony-report-template.md) this feature reads.</summary>
 public static class Reports
@@ -80,6 +80,11 @@ public static class Reports
             if (r.Bug is not null)
             {
                 result["bug"] = r.Bug;
+            }
+
+            if (r.Commit is not null)
+            {
+                result["commit"] = r.Commit;
             }
 
             return (JsonNode)result;

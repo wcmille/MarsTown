@@ -144,6 +144,7 @@ public static class AlienProjector
                         Red(row, key, i, test, Text(result, "bug"));
                         break;
                     case "green" when Active(key, test) is { State: AlienState.Wounded } wounded:
+                        wounded.FixCommit = Text(result, "commit");
                         wounded.Enter(AlienState.Dead, row);
                         break;
                 }
@@ -221,6 +222,9 @@ public static class AlienProjector
 
         public string? Previous { get; init; }
 
+        /// <summary>The commit of the green result that killed it (US6), or null.</summary>
+        public string? FixCommit { get; set; }
+
         public AlienState State { get; private set; }
 
         public bool IsActive => State is AlienState.Open or AlienState.Wounded;
@@ -231,6 +235,6 @@ public static class AlienProjector
             history.Add(new AlienEvent(state, row.Id, row.RecordedAt));
         }
 
-        public Alien Build(bool stale) => new(Id, Worktree, Source, BugId, Description, Test, State, Previous, stale, [.. history]);
+        public Alien Build(bool stale) => new(Id, Worktree, Source, BugId, Description, Test, State, Previous, stale, [.. history], FixCommit);
     }
 }
