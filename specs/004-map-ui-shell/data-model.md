@@ -29,3 +29,11 @@ Templates (`kind` to text): started, progress, done, question, bug_found, decisi
 ## ColonyView (reader output)
 
 Tolerant projection of colony JSON; see `contracts/colony-input.md`: `Features[]`, `Agents[]`, `Kinds[]`, `Warnings[]`, `Stale` sections, `EmptyColony` flag.
+
+## Amendment 2026-12-16 (camera, hover labels, colony center)
+
+- `Scene` gains `Labels`: map from `ObjectId` to the label primitives (parts `label_box`, `label`); `Primitives` no longer holds them. `Scene.WithHover(string? objectId)` appends that object's labels last. `Scene.BoardBounds`: bounding box of the primitives of kind `ground`.
+- `Camera(OffsetX, OffsetY, Scale)` keeps its shape; new operations `Drag`, `ZoomAt`, `Limit`. Constants: `MinVisible = 96` (px, D4), `PanStep`, `ZoomStep`, `MinScale`, `MaxScale` as built. The map area is 1280 by (720 minus the ticker strip).
+- Hover target: `Hover.ObjectAt` returns an object id from body polygons (kinds `building`, `house`, `agent`, `data-core`, `colony-center`, `farm`, `workplace`, `alien`), topmost first; label parts are never targets.
+- Geometry (Watney coordinates): colony center tile (-2, 0), size 2 (free: farm x -6 to -3, y 4 to 7; house row x 2 and up; audit office (0, 2); data core (0, 0)). It is a kind in 003's registry and is always drawn. Its label text is "Colony center · Picard" when Picard is present, else "Colony center".
+- `Scene` size is a parameter (default 1280 by 720); the map area is the scene above the ticker strip; `Camera.Resize(oldArea, newArea)` keeps the area's center focus (US11).

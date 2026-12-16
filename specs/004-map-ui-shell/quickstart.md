@@ -11,3 +11,10 @@ Prerequisites: .NET 10 SDK, packages restored from the local NuGet cache (MonoGa
 Expected: tests green, images match goldens, two renders of the same JSON are byte-identical (SC-001).
 
 Last run (T042, 2026-12-16): steps 1 and 2 green (Scene 134 tests in under 0.1 s, Game 31 tests in about 5 s, so no golden test is moved to the slow suite); steps 3 and 4 gave PNGs byte-identical to the approved `sample-sheet.png` and `three-specs.png`; a missing colony file gave one line on standard error and exit 2. Step 5 opens a window; its logic is covered by `MapSessionTests` and `EndToEndTests`. No slow tests are owed.
+
+## Amendment 2026-12-16
+
+6. Pan: hold the middle button on the map and drag; release. Try to drag the board off the window: it stops with part of it still visible. Zoom: put the mouse on a building and turn the wheel; the building stays under the mouse; put it on the dark space and zoom: the map zooms about the center.
+7. Hover: with the mouse away no label shows; move onto a building, house, the data core, the colony center, the farm and a figure: each shows its label alone; move onto an alien: only the tooltip chip.
+8. `dotnet run --project src/MarsTown.Game -- --render tests/MarsTown.Scene.Tests/Fixtures/three-specs.json out.png --hover data-core` shows the data core's label; without `--hover` no labels.
+9. Resize: drag the window edge, maximize it, press F11 and again: the map fills the window at the same scale, the ticker stays at the bottom and fills the width; the pan limit and the wheel zoom still work; `--render ... --size 1920x1080 out.png` gives a 1920 by 1080 image.

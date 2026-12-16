@@ -29,3 +29,24 @@ Buildings keep their current layout. Watney's data core stands in the row of age
 ![The colony center cut away, with Picard at the desk, three wall screens and three beacons](../mockups/2026-12-16/desk.png)
 
 The roof is cut away so Picard shows at the desk. Each kind of decision has its own beacon shape: a diamond for Draft specs, a circle for a question and a hexagon for a merge decision.
+
+## Labels appear on hover only (developer decision, 2026-12-16)
+
+Rule for every map object, today's and every future one: **a name label (the white text on a dark box) is drawn only while the mouse is over that object.** At rest the map shows no label boxes at all. This covers buildings, houses, Watney's data core, the farm (its white title), the offices, agent figures and anything a later feature adds. The hover mockup is [hover.png](../mockups/2026-12-16/hover.png) (awaiting the developer's approval; the placement below follows it).
+
+- One label at a time: the topmost object under the mouse (the one drawn last). The label is drawn above everything else. A label is never a hover target.
+- The label stands above the object where it stood before, and shows the full name (never shortened on hover) with the facts it showed, such as the task count.
+- Text that shows state, not a name, stays visible: progress bar and percent, STALE, the alien count, state tags, the ticker and the banner (they carry state, FR-016).
+- The tooltip near the mouse stays only for detail beyond the name (an alien's worktree and branch, a Wright's worktree, an office's findings); it never repeats the label. An object with no name (an alien, a plot) shows only that tooltip.
+- No label while the view is being panned, over the ticker, outside the window or while the colony center desk is open.
+- Every drawing of a new map-object kind MUST register its label as a hover label. The scene tests fail when a kind draws a label at rest, and the sample sheet shows each kind at rest and hovered ([sample sheet](../mockups/2026-12-16/hover.png), panel 10).
+
+## Camera (developer decision, 2026-12-16)
+
+- Press the middle mouse button and drag to pan; the map follows the mouse. The arrow keys still pan.
+- You cannot pan so far that the board is no longer visible: at least 96 px of the board's drawn ground stays inside the map area (guess, awaiting the developer).
+- The wheel zooms about the mouse: the point on the map under the mouse stays where it is. If the mouse is not over the board, the zoom is about the center of the map area. Zoom stays between 0.5 and 2.
+
+## Colony center on the map (developer, 2026-12-16; tile awaiting approval)
+
+The colony center is on the map from the start, next to Watney's data core: proposed tile (-2, 0), 2 by 2, in Watney coordinates ([hover.png](../mockups/2026-12-16/hover.png), panel 9), with Picard inside and the roof cut away. The large central pad of the concept image is not the layout. Beacons on the map and the desk screen are undecided.

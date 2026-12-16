@@ -73,3 +73,17 @@ Each item: decision, rationale, alternatives. Items marked PROPOSAL need the dev
 ## R10. Test command for the sample sheet
 
 **Decision (DECIDED in spec)**: `marstown-game --render-sheet <out.png>` renders the sample sheet; `--render <colony.json> <out.png>` renders any colony JSON. No menu item.
+
+## Amendment 2026-12-16 (R11 to R15)
+
+**R11. Labels through one path (FR-020, FR-022).** Decision: all labels go through `Shapes.Label`, which stores them in `Scene.Labels`; no drawing file adds a `label_box` to the body list. A test builds each sample colony and every kind without hover and fails on any primitive of part `label` or `label_box`; a source scan test fails when a drawing file calls `Polygon("label_box"` or `Text("label"` directly (as `ReadOnlyTests` scans for git). Alternative: a flag on each primitive and the renderer filtering (the draw list would still hold labels; a test on the list would need the flag). Chosen: labels absent from the list is simplest to pin.
+
+**R12. Hover target.** Decision: topmost body under the mouse in painter's order; the label is never a target; no delay or fade (G6). Alternative: hover on the label too (flicker when the label covers a neighbor).
+
+**R13. Pan and clamp.** Decision: grab pan (offset follows the mouse delta); the limit keeps 96 px of the board's bounding box inside the map area on each axis (D4). The bounding box is simple and exact in tests; a diamond-intersection test is stricter and was not chosen. Alternative: clamp to the object bounds (rejected: the developer said "the board").
+
+**R14. Zoom about the mouse.** Decision: offset' = mouse - ((world - center) x scale' + center) with the world point under the mouse before the zoom; rounding gives at most 1 px of drift; at the scale limits nothing changes. Over the board means over any `ground` polygon or object body; else the map-area center (the window above the ticker strip).
+
+**R15. Colony center tile.** Decision: (-2, 0), 2 by 2 (D5). Checked free against: data core (0, 0), house row (2k, 0), audit office (0, 2) and review office (4, 2) after T055, buildings from (3, 6), farm (-6, 4) size 4, alien sites at x 15. (2, 2) is also free but between the two offices. colony.png (a concept, "not approved" in its own banner, approved as concept and layout in the README) shows a large pad in the middle; that does not fit the built layout. A drawable position in colony.png does not exist; hence a panel on the Hover board.
+
+**R16. Resize (US11).** Decision: more map at the same scale, center kept (D7); screen-anchored parts follow the edges; the default size stays as the test and golden size; `--size` is the headless seam. Alternatives: scale the whole scene to fit (stretches or letterboxes: rejected by the developer's words "fit any aspect ratio or size"); keep the corner fixed on resize (the map seems to slide).

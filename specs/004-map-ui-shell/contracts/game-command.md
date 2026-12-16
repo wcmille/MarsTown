@@ -4,3 +4,10 @@
 - `marstown-game --render <colony.json> [--events <events.json>] <out.png>`: render one scene (1280 x 720) headless and exit. Used by golden tests.
 - `marstown-game --render-sheet <out.png>`: render the sample sheet (FR-012).
 - Errors (missing file, bad JSON, no graphics device): a one-line message on standard error, exit code 2. Output is deterministic.
+
+## Amendment 2026-12-16
+
+- `marstown-game --render <colony.json> [--events <events.json>] [--hover <object-id>] <out.png>`: with `--hover`, the scene is rendered as if the mouse were over that object, so its label is drawn (for example `building:004-map-ui-shell`, `house:hodor`, `data-core`, `colony-center`, `farm`). Without it, no label is drawn. An unknown object id gives the scene with no label and exit code 0 (as a hover over empty ground); a bad flag is exit code 2.
+- `marstown-game --render-sheet <out.png>`: the sheet has an at-rest band and a hovered band.
+- Window input: middle button drag pans; the wheel zooms about the mouse; arrow keys pan; all limited so the board stays visible; hovering shows the label.
+- `--size WxH` (amended 2026-12-16, with `--render` and `--render-sheet`): the image size in pixels, 320 to 8192 on each side; default 1280x720 (and then the output is byte-identical to before). A bad value is exit code 2. Window: resizable, minimum 640 by 480, F11 toggles full screen.

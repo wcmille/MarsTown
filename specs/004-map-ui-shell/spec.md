@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amended 2026-12-16 (US7 pan with the middle mouse, US8 zoom about the mouse, US9 labels only on hover, US10 the colony center on the map, US11 resize and full screen), new tasks owed (T044 to T080); the hover board awaits the developer's approval (T052)
 
 **Depends on**: 003 Colony model (required); 002 Colony store (through the model); 001 Documentation trees (the style guide, once written, defines the final look)
 
@@ -104,9 +104,99 @@ The developer can show a sample sheet: every map-object kind (feature building a
 
 **Acceptance Scenarios**:
 
-1. **Given** the model defines N map-object kinds, **When** the sample sheet is rendered, **Then** it shows all N, each labeled with its kind name.
+1. **Given** the model defines N map-object kinds, **When** the sample sheet is rendered, **Then** it shows all N, each with its kind name as a sheet caption (amended 2026-12-16: the drawings carry no label at rest; a second band shows each hovered with its label, FR-021).
 2. **Given** a new kind is added to the model without a drawing, **When** the tests run, **Then** a test fails naming the kind.
 3. **Given** the developer has approved the sheet and the approved image is stored as the golden image, **When** a drawing changes so that the sheet differs from it, **Then** the scene tests fail until the developer approves and stores a new image.
+
+---
+
+---
+
+### Amended Story 7 - Pan the view with the middle mouse (Priority: P2) (amended 2026-12-16)
+
+The developer presses the middle mouse button on the map and drags; the map follows the mouse. The view can never be moved so far that the board is no longer visible.
+
+**Why this priority**: With many features the map is larger than the window; the arrow keys alone are slow.
+
+**Independent Test**: Camera and session unit tests with a scene's board bounds; no graphics device.
+
+**Acceptance Scenarios**:
+
+1. **Given** the default view, **When** the developer presses the middle button at (600, 300) and drags to (650, 280), **Then** every map point is drawn 50 px right and 20 px up of where it was, and it stays so when the button is released.
+2. **Given** a drag in progress, **When** the mouse moves further than the board allows, **Then** the view stops at the limit: at least 96 px of the board's bounding box stay inside the map area on each axis, and the map does not jump back when the mouse returns.
+3. **Given** the view is already at its limit, **When** the developer presses an arrow key toward the edge, **Then** nothing moves.
+4. **Given** the developer zooms out after panning to a limit, **When** the zoom makes the limit move, **Then** the view is brought back inside the limit.
+5. **Given** the left or right button is dragged, **When** the mouse moves, **Then** the view does not move.
+
+---
+
+### Amended Story 8 - Zoom about the mouse (Priority: P2) (amended 2026-12-16)
+
+The wheel zooms with the point of the map under the mouse staying where it is. If the mouse is not over the board, the view zooms about the center of the map area.
+
+**Independent Test**: Camera unit tests: the world point under the mouse maps to the same screen point before and after.
+
+**Acceptance Scenarios**:
+
+1. **Given** the mouse over a building, **When** the wheel turns one step in, **Then** the building point under the mouse is drawn at the same screen point (within 1 px of rounding) and the scale grows by 0.1.
+2. **Given** the mouse over the dark space outside the board or over the ticker strip, **When** the wheel turns, **Then** the zoom is about the center of the map area.
+3. **Given** the scale is 2 (or 0.5), **When** the wheel turns further in (or out), **Then** nothing changes, the offset included.
+4. **Given** a zoom out would leave the board less visible than the limit of US7, **When** it happens, **Then** the view is brought back inside the limit after the zoom.
+
+---
+
+### Amended Story 9 - Names appear only on hover (Priority: P1) (amended 2026-12-16)
+
+At rest the map shows no name labels. When the mouse is over an object (building, house, data core, farm, agent figure, office, or any object a later feature adds), that object's label (white text on a dark box) is drawn, and only that one. The rule is in the style guide for every current and future object, and the sample sheet shows each kind at rest and hovered.
+
+**Why this priority**: The labels hid the map; the developer asked for them on demand.
+
+**Independent Test**: Scene tests: a scene built without a hover has no label primitive for any object kind; the same scene with a hover on an object has that object's label and no other.
+
+**Acceptance Scenarios**:
+
+1. **Given** any colony, **When** the scene is built with no hover, **Then** no primitive with a label part exists, for every map-object kind (a test per kind, and a test that fails when a kind draws its label at rest).
+2. **Given** the mouse over a building, **When** the scene is drawn, **Then** that building's label appears above it with the full name and task count, and no other label appears.
+3. **Given** the mouse over the farm, **When** the scene is drawn, **Then** the farm's white title appears; at rest it does not.
+4. **Given** a figure standing in front of a building, **When** the mouse is on the figure, **Then** only the figure's label appears; on the building's wall away from the figure, only the building's.
+5. **Given** the mouse over the label itself, **When** the scene is drawn, **Then** the label is not a target: only the object bodies under the mouse count.
+6. **Given** an object with no name label (an alien, a plot) and a tooltip, **When** it is hovered, **Then** only its tooltip chip appears.
+7. **Given** a building whose label is shortened at rest in earlier versions, **When** it is hovered, **Then** the label shows the full name.
+8. **Given** the sample sheet, **When** it is rendered, **Then** every kind drawn here appears once at rest with no label and once hovered with its label.
+9. **Given** a new map-object kind that draws its label at rest, **When** the tests run, **Then** a test fails naming the kind.
+
+---
+
+### Amended Story 10 - See the colony center on the map (Priority: P2) (amended 2026-12-16)
+
+The colony center is drawn on the map from the start, in every project folder, on the free tile next to Watney's data core: tile (-2, 0), 2 by 2 (proposal D5; the developer said "The colony center can be next to Watney"). Picard, who is always at the colony center (005), stands inside it, with the roof cut away because someone is inside. This story holds whichever way the open desk questions go: it fixes the object, its tile and Picard's place only; beacons, the desk screen and where waiting items are shown are not part of it.
+
+**Independent Test**: Scene tests for the object, tile and Picard's place; a golden candidate.
+
+**Acceptance Scenarios**:
+
+1. **Given** any colony, including an empty one, **When** the scene is built, **Then** a `colony-center` object stands at tile (-2, 0), 2 by 2, and does not overlap the data core (0, 0), the audit office (0, 2), the house row, the farm or any building.
+2. **Given** Picard is at the colony center, **When** the scene is built, **Then** his figure is drawn inside it and its roof is cut away, as for any occupied building (FR-007).
+3. **Given** the mouse over the colony center, **When** the scene is drawn, **Then** its label "Colony center · Picard" appears (US9).
+4. **Given** the model's object list has no `colony-center` (an old colony JSON), **When** the scene is built, **Then** the center is still drawn (it exists from the start, 003 FR-006) and no error appears.
+5. **Given** the sample sheet, **When** it is rendered, **Then** the colony center is drawn with the same drawing as the map (one drawing path), at rest and hovered.
+
+---
+
+### Amended Story 11 - Resize, maximize and full screen (Priority: P2) (amended 2026-12-16)
+
+The developer can resize the window, maximize it, and toggle full screen (F11, suggestion), at any size or aspect ratio. The map uses the whole window: a bigger window shows more of the map at the same scale, a smaller one less; nothing is letterboxed or stretched. The ticker strip and the other screen-anchored parts stay anchored to their edges and fill the width. The default size, 1280 by 720, and so the golden images, do not change.
+
+**Independent Test**: Scene and camera unit tests at several sizes; headless renders with `--size` for sizes other than the default.
+
+**Acceptance Scenarios**:
+
+1. **Given** the window is resized to 1920 by 1080, **When** the scene is drawn, **Then** the map area is the whole window above the ticker strip, the scale is unchanged, and the ticker strip fills the width at the bottom.
+2. **Given** the window is made smaller than the map, **When** the scene is drawn, **Then** the pan limit (FR-018) is computed for the new map area and the board is still visible.
+3. **Given** a resize while zoomed or panned, **When** the window changes size, **Then** the world point at the center of the map area stays at the center (the focus is kept).
+4. **Given** a very wide (3440 by 1440) or a portrait (1080 by 1920) window, **When** the scene is drawn, **Then** no bar, stretch or overlap appears and the ticker strip lines do not run past the edge.
+5. **Given** `--render ... --size 800x600`, **When** rendered, **Then** the PNG is 800 by 600; without `--size` it is 1280 by 720 and byte-identical to today's.
+6. **Given** the developer presses F11, **When** the window is windowed, **Then** it goes full screen, and back to its previous size on the next press.
 
 ---
 
@@ -118,10 +208,14 @@ The developer can show a sample sheet: every map-object kind (feature building a
 - An agent definition file that is malformed: the house is shown as unreadable and the ticker says so; the other houses are not affected.
 - The model reports an object kind the map has no drawing for: a plain placeholder shape with its kind name is drawn, and a test fails.
 - Color-blind developer: state is never shown by color alone.
+- Pan, zoom and hover (amended 2026-12-16): the zoom limits 0.5 and 2 do not change the offset at the limit; a drag that ends outside the window or when the window loses focus ends the drag; the pan limit is checked after every pan, zoom and arrow key; with an empty colony the board is the data core's ground, so the limit still holds; the map area is the window above the ticker strip.
+- Resize (amended 2026-12-16): a minimum window size (proposal 640 by 480); a window smaller than the minimum is held at the minimum; minimizing gives a zero-size window and is ignored; a ticker line wider than the window is shortened with an ellipsis (it never wraps); the banner and tooltip stay inside the window; high-DPI: sizes are in pixels of the back buffer, the scale does not change with DPI; the desk panel keeps its own layout (the desk is out of this story; open).
+- Hover (amended 2026-12-16): overlapping objects give one label, the topmost; a label is never a hover target; an object with no label shows nothing new on hover (its tooltip chip, if it has detail); a figure standing in front of an object hides that object's label while the mouse is on the figure; no label during a middle-drag, over the ticker strip, outside the window, or while the colony center desk is open; moving the mouse from one object to another changes the label at once.
 - The folder changes while the game is open: the map follows the model's next update; it never keeps its own copy of state.
 
 ## History
 
+- 2026-12-16: Amended after the developer's words: "I want to be able to pan with press and drag with the middle mouse. You cannot pan so far that you can no longer see the 'board' anywhere"; "I want zoom's focal point to be wherever the mouse is. It can be the center if the mouse isn't over the game board"; "I only want to show the white over black text when hovering over the object (agent, building, whatever). For the farm, this would be the white text. I also want this behavior for future things, and it'll need to be in the style guide". Added US7 to US11 (US11 after "I also would like to be able to maximize the screen so that it will fit any screen aspect ratio or size"; US10 after the developer's "The colony center can be next to Watney"), FR-017 to FR-027, SC-007, edge cases. FR-002 and FR-012 and SC-004 now read with labels on hover. The rule is in docs/style-guide/map.md; the board is docs/mockups/2026-12-16/Hover.dc.html. 004 stays Done; new tasks T044 to T080 (plan, tasks Phase 12). Nine or more approved golden images change when labels leave the rest state: new candidates only (plan, "Images that change"). Awaiting the developer: D1 to D4 (plan) and the board (T052).
 - 2026-12-16: Planned.
 - 2026-12-16: Feature 012 changes what FR-002 draws: a spec-only (blueprint) building is now flat, a no-task building with a plan is a hologram box (`floor_hologram`), and the placeholder cutaway is drawn only on a building with tasks. 012 T009 updated `Us1ColonyTests` sc.1 and `Us2ProgressTests` sc.2 to match. FR-013 still holds: no asset files are in the repo; 012's sprites are read only from a folder outside it (`--sprites`). The approved goldens are unchanged; their new renders wait in `Golden/candidates/` (012 T032).
 - 2026-12-16: Watney's data core moved into the first spot of the house row and the houses one spot along (developer decision, docs/style-guide/map.md). Nine approved goldens change; the old images and tests are kept, the tests skipped by name, and the new renders wait in tests/MarsTown.Game.Tests/Golden/candidates/*.moved.png for approval.
@@ -137,7 +231,7 @@ The developer can show a sample sheet: every map-object kind (feature building a
 ### Functional Requirements
 
 - **FR-001**: The game MUST show the colony as an isometric map, derived only from the headless colony model (003). The map keeps no private state.
-- **FR-002**: Every feature (spec) MUST appear as a labeled building. Without tasks, the building has a low placeholder height.
+- **FR-002**: Every feature (spec) MUST appear as a building with a label (the label is drawn only on hover, FR-020; amended 2026-12-16). Without tasks, the building has a low placeholder height.
 - **FR-003**: A building's height MUST follow its number of tasks: the solid part is the completed tasks, an outline above it is the remaining tasks, and a faint line marks each task's floor. Up to 30 tasks each task is one floor; above 30 tasks the height stops at 30 floors and the label shows the true task count (feature 012 owns the rule).
 - **FR-004**: Each building MUST show a progress bar that draws the construction progress number from the model. The map MUST NOT compute progress itself.
 - **FR-005**: Each named agent (from its definition file) MUST have a labeled house. Watney MUST NOT have a house.
@@ -147,17 +241,30 @@ The developer can show a sample sheet: every map-object kind (feature building a
 - **FR-009**: The game MUST open any folder with a `specs/` directory. For a folder without one, it MUST say so and change nothing.
 - **FR-010**: A messages ticker MUST show one line per event, filled in from templates and the model's data, without a Claude session. A line written by Watney into the database MUST replace the template line for that event.
 - **FR-011**: Each ticker line MUST name its source: the commander, Watney, or a named agent. A refused developer-only action MUST appear as Watney declining.
-- **FR-012**: A sample sheet MUST draw every map-object kind the model defines, with sample data and a label for each, so the developer can compare it with the approved mockup. A test MUST fail when a kind has no drawing.
+- **FR-012**: A sample sheet MUST draw every map-object kind the model defines, with sample data, once at rest (no label) and once hovered (label shown; amended 2026-12-16), so the developer can compare it with the approved mockup. A test MUST fail when a kind has no drawing.
 - **FR-013**: In this version all graphics MUST be shapes drawn by code. No asset files are used.
 - **FR-014**: Scenes MUST be renderable to an image in tests, and the same colony JSON MUST give the same image, so golden-image comparison works.
 - **FR-015**: The map MUST be read-only: nothing on it commits, merges, pushes, marks a spec Planned or changes the repo. Developer actions belong to feature 006.
 - **FR-016**: State MUST NOT be shown by color alone; shape, texture or text also differs.
+- **FR-017** (amended 2026-12-16): Pressing the middle mouse button and dragging MUST pan the view so the map point under the mouse stays under it; the arrow keys keep panning.
+- **FR-018** (amended 2026-12-16): The view MUST NOT be panned, zoomed or moved by keys so far that fewer than 96 px (guess, D4) of the board's bounding box remain inside the map area on either axis.
+- **FR-019** (amended 2026-12-16): The wheel MUST zoom about the mouse position when it is over the board, else about the center of the map area; scale stays between 0.5 and 2.
+- **FR-020** (amended 2026-12-16): A name label (white text on a dark box) MUST be drawn only while the mouse is over its object, for every map-object kind, today's and later ones; at most one label at a time (the topmost object); a label is never a hover target. State text (progress bar, percent, STALE, the alien count, state tags, ticker, banner) is not a label and stays visible (D2).
+- **FR-021** (amended 2026-12-16): The hover rule MUST be written in the style guide (docs/style-guide/map.md) and the sample sheet MUST show how a label appears on hover.
+- **FR-022** (amended 2026-12-16): A test MUST fail when a map-object kind draws its label without hover.
+- **FR-025** (amended 2026-12-16): The window MUST be resizable and maximizable at any size and aspect ratio above a minimum (proposal 640 by 480), with F11 toggling full screen (proposal); the map area MUST be the whole window above the ticker strip, at the unchanged scale, never letterboxed or stretched.
+- **FR-026** (amended 2026-12-16): Screen-anchored parts (the ticker strip, the banner, the tooltip) MUST stay anchored to their edges and fit the width; the camera keeps the world point at the center of the map area across a resize; pan limit, zoom about the mouse and hover MUST use the current size.
+- **FR-027** (amended 2026-12-16): The default render size MUST stay 1280 by 720 and the approved golden images MUST NOT change; `--render` takes an optional `--size WxH` for other sizes.
+- **FR-023** (amended 2026-12-16, proposal D1): The label is the object's name above it; the tooltip chip near the mouse stays only for detail beyond the name and never repeats the label.
+- **FR-024** (amended 2026-12-16, proposal D5): The colony center MUST be drawn on the map from the start, at tile (-2, 0), 2 by 2, in Watney coordinates, with Picard inside and its roof cut away. Beacons on the map and the desk screen are not part of this requirement (undecided).
 
 ### Key Entities
 
 - **Scene**: what is drawn for one colony state; a pure function of the colony JSON.
 - **Map object**: one drawn thing, with a kind (feature building, house, data core, agent, progress bar, stale mark, cutaway), a label and a position.
 - **Ticker line**: a source (commander, Watney or agent name), a time, and text from a template or from Watney.
+- **Camera** (amended): offset and scale of the view, with the board bounds it must keep visible.
+- **Hover target** (amended): the object under the mouse, whose label is drawn.
 - **Sample sheet**: one scene with every map-object kind drawn once.
 - **Golden image**: the approved rendering a test compares with.
 
@@ -168,16 +275,17 @@ The developer can show a sample sheet: every map-object kind (feature building a
 - **SC-001**: For every use-case fixture, the rendered scene matches its approved golden image, and repeated rendering of the same colony gives identical images.
 - **SC-002**: The developer can read each feature's progress (percent and floors done) from the map at a glance, without opening a file.
 - **SC-003**: Opening a folder with a `specs/` directory but no data shows a map promptly with no error message.
-- **SC-004**: The sample sheet shows 100 percent of the map-object kinds the model defines, checked by a test.
+- **SC-004**: The sample sheet shows 100 percent of the map-object kinds the model defines, each at rest and hovered (amended 2026-12-16), checked by a test.
 - **SC-005**: 100 percent of the acceptance scenarios here run as scenario-harness tests or golden-image checks, with no manual step except approving the sample sheet.
 - **SC-006**: Every state that differs by color also differs by shape, texture or text.
+- **SC-007** (amended 2026-12-16): No scene built without a hover contains a label, for every kind (test); a zoom about a point leaves that point within 1 px; no pan or zoom leaves less of the board visible than the limit (tests).
 
 ## Assumptions
 
 - DECIDED: the game writes ticker lines from templates; Watney's own lines are a report kind stored by feature 2.
 - DECIDED: the UI technology is MonoGame with isometric 2D (see the open points).
 - The final look is set by the style guide (feature 001's tree, not yet written). This spec uses the approved mockup (the whole-colony scene, concept with sample data) as the target for the sample sheet.
-- Agent places other than houses and feature buildings (farm, alien site, trash area, research facility) are not drawn here. Their features add them.
+- Agent places other than houses, feature buildings and the colony center (the center from the 2026-12-16 amendment; farm, alien site, trash area, research facility) are not drawn here. Their features add them.
 - The model's map-object kind list (003) is the source for the sample sheet.
 - Walking, welding and other animations belong to feature 005 and later; here agents are static.
 - The real roof cutaway, the building stages (blueprint, hologram, annotated hologram, solid) and the Planned mark belong to feature 012; here a building is drawn with the solid and outline parts only.

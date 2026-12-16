@@ -52,6 +52,13 @@
    "h": 3310,
    "title": "Remaining workplaces"
   },
+  "Hover.dc.html": {
+   "x": 0,
+   "y": 3880,
+   "w": 1440,
+   "h": 2890,
+   "title": "Hover labels"
+  },
   "Sleeping.dc.html": {
    "x": 1560,
    "y": 5620,
@@ -67,6 +74,7 @@
   "Desk.dc.html",
   "Aliens.dc.html",
   "Workplaces.dc.html",
+  "Hover.dc.html",
   "Sleeping.dc.html"
  ],
  "notes": {},
