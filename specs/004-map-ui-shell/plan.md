@@ -24,7 +24,7 @@ A pure function turns the colony JSON (feature 003) into a scene: a flat, ordere
 
 **Performance Goals**: A scene for 14 features and 10 agents is built and drawn well inside one frame at 60 fps; no timing test is written (SC-003 is "promptly").
 
-**Constraints**: Read-only map (FR-015). Same colony JSON gives the same primitives and the same PNG (FR-014). State never by color alone (FR-016). No asset files (FR-013). No network, no Claude session.
+**Constraints**: Read-only map (FR-015), except 003's status sync once at launch (`Program.Launch`, T087, T088; render commands and the refresh never write). Same colony JSON gives the same primitives and the same PNG (FR-014). State never by color alone (FR-016). No asset files (FR-013). No network, no Claude session.
 
 **Scale/Scope**: Up to about 30 features, 10 houses, a ticker of the last 50 lines. Fixed golden canvas 1280 x 720.
 

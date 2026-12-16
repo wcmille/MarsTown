@@ -50,6 +50,7 @@ Post-design re-check: pass. One new library and one new test project (justified 
 7. **Status sync** (US4.5, 4.6, US1.5): replicate, flag with who, run at open.
 8. **Tools** (US3): `query colony` and parts, `tools` definitions, Watney message, no session needed.
 9. **Cross-cutting**: determinism (SC-004), the MarsTown repository itself (SC-005), timing (SC-001, slow), help text (SC-006), no network or API key, no commit/merge/push surface (FR-016).
+10. **The game's sync** (FR-014 amended 2026-12-16, T056, T057): `GameStatusSync.Run(folder, clock)` locates the store and runs `StatusSync` only when the folder has `specs/`, is a git repository and its store is available; it never creates the database, and a store error, a refusal or an I/O error is swallowed (null), so the game keeps what it has. The game calls it at launch (004 T087, T088) and Start new day calls it (008 T031). **Decision, not built**: re-running it when the spec files change. The game's 2-second refresh is the derive path, which must stay write-free, and it has no file-change signal; adding one (a watcher or a content hash per refresh) is new behavior, not a reuse. Until it is asked for, a status line edited while the game runs shows STALE until the next launch or Start new day.
 
 ## Project Structure
 
