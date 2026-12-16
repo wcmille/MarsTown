@@ -130,6 +130,23 @@ public sealed class SleeperScenarios
     }
 
     [Fact]
+    public void US7_5f_reports_older_than_twice_the_expiry_plus_the_walk_are_never_read()
+    {
+        using var s = HodorIn("W1");
+        for (var i = 0; i < 4; i++)
+        {
+            s.Clock.Advance(TimeSpan.FromMinutes(25));
+            s.Report("W1", "Hodor", kind: "progress", feature: F004);
+        }
+
+        s.Clock.Advance(TimeSpan.FromMinutes(20));
+
+        // Now 12:00; reports from 10:59:50 on are read (60 minutes + 0:10 before now), so the stint is known from
+        // 11:15 and the reports of 10:00 to 10:50 are never read.
+        Assert.Equal("2026-12-16T11:15:00.000Z", (string?)s.Row("Hodor")["since"]);
+    }
+
+    [Fact]
     public void US7_5h_a_single_worktree_that_went_home_sleeps_in_the_one_unlabelled_row()
     {
         using var s = HodorIn("W1");

@@ -180,15 +180,14 @@ internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory p
         previous.Kind != StoredReport.Done && next.At - previous.At < settings.Expiry;
 
     /// <summary>
-    /// The start of the reports read: twice the expiry plus the walk plus the sleeper window before now (research R3,
-    /// widened by one expiry so that a stint start within expiry plus walk is known to be an arrival, and by the
-    /// sleeper window so that a worktree that went home within it is still known, FR-020).
+    /// The start of the reports read: twice the expiry plus the walk before now (research R3, widened by one expiry
+    /// so that a stint start within expiry plus walk is known to be an arrival).
     /// </summary>
     public DateTimeOffset ReadFrom => ReadStart(settings, now);
 
     /// <inheritdoc cref="ReadFrom"/>
     public static DateTimeOffset ReadStart(PresenceSettings settings, DateTimeOffset now) =>
-        now - settings.Expiry - settings.Expiry - settings.Walk - settings.Sleep;
+        now - settings.Expiry - settings.Expiry - settings.Walk;
 
     /// <summary>
     /// True when the stint started with the agent at its house. A stint that starts with the oldest report read

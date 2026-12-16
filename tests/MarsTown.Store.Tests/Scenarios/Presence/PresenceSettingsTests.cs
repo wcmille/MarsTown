@@ -58,32 +58,30 @@ public sealed class PresenceSettingsTests
         Assert.Contains($"settings.{key}", error.Message, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void US7_sleep_minutes_is_60_when_absent()
-    {
-        using var s = new PresenceScenario();
-        using var noDatabase = new PresenceScenario();
-        s.Report("main", "Hodor");
-
-        Assert.Equal(60, PresenceSettings.Read(s.Script.Store("main")).SleepMinutes);
-        Assert.Equal(60, PresenceSettings.Read(noDatabase.Script.Store("main")).SleepMinutes);
-    }
-
     [Theory]
-    [InlineData("15", 15)]
-    [InlineData("soon", 60)]
-    [InlineData("0", 60)]
-    [InlineData("-5", 60)]
-    public void US7_a_sleep_minutes_row_sets_the_sleeper_window_and_an_unusable_one_gives_60(string value, double minutes)
+    [InlineData("15")]
+    [InlineData("soon")]
+    public void US7_a_sleep_minutes_row_has_no_effect_on_the_read_window(string value)
     {
-        using var s = new PresenceScenario();
-        s.Report("main", "Hodor");
+        // Spec 005 FR-020 amended 2026-12-16: the sleeper window is withdrawn; reports are read from twice the expiry
+        // plus the walk before now (research R3), whatever settings.sleep_minutes says.
+        using var s = new PresenceScenario("W1") { Agents = new(FakeAgentDirectory.Hodor) };
+        s.Report("W1", "Hodor", feature: PresenceScenario.Feature004);
         using (var db = s.Script.OpenDatabase())
         {
             DirectSql.Execute(db, $"INSERT INTO settings (key, value) VALUES ('sleep_minutes', '{value}');");
         }
 
-        Assert.Equal(minutes, PresenceSettings.Read(s.Script.Store("main")).SleepMinutes);
+        for (var i = 0; i < 4; i++)
+        {
+            s.Clock.Advance(TimeSpan.FromMinutes(25));
+            s.Report("W1", "Hodor", kind: "progress", feature: PresenceScenario.Feature004);
+        }
+
+        s.Clock.Advance(TimeSpan.FromMinutes(20));
+
+        // Now 12:00: reports from 10:59:50 on are read, so the stint is known from 11:15.
+        Assert.Equal("2026-12-16T11:15:00.000Z", (string?)s.Row("Hodor")["since"]);
     }
 
     [Fact]
