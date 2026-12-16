@@ -49,6 +49,8 @@ marstown query <query>
 marstown --help
 ```
 
+From Windows PowerShell 5.1, pipe the report on standard input (`$report | marstown report`): it removes the double quotes inside a `--json` argument. A byte-order mark before the piped text is ignored.
+
 Output is one JSON document on standard output. Exit codes: 0 stored or answered, 1 report rejected, 2 tool error (no git repository found, the database locked or not a database, bad arguments).
 
 Stored: `{"status":"stored","event_id":12,"recorded_at":"2026-12-16T10:00:00.000Z"}`. Rejected: `{"status":"rejected","reasons":[{"field":"agent","message":"required field 'agent' is missing"}]}`. Error: `{"status":"error","message":"no git repository found"}`.

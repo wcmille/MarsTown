@@ -30,6 +30,17 @@ public sealed class CliReportTests
     }
 
     [Fact]
+    public void Report_on_standard_input_with_a_byte_order_mark_as_Windows_PowerShell_pipes_it_is_stored()
+    {
+        using var s = new ScenarioScript("W1");
+
+        var outcome = Command.Run(s.Repo.PathOf("W1"), s.Clock, "﻿" + Reports.Make(agent: "Floyd") + "\r\n", "report");
+
+        Assert.Equal(0, outcome.Exit);
+        Assert.Equal("Floyd", (string?)s.History()["rows"]![0]!["agent"]);
+    }
+
+    [Fact]
     public void A_rejected_report_exits_1_with_the_reasons()
     {
         using var s = new ScenarioScript("W1");

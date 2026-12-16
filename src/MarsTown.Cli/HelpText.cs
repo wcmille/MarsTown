@@ -19,6 +19,7 @@ internal static class HelpText
               marstown report [--json <report>]   store a report, given with --json or on standard input
               marstown query <query>              answer one of the queries below
               marstown [report|query] --help      this text
+            From Windows PowerShell 5.1, pipe the report: it removes the double quotes inside a --json argument.
 
             Exit codes: 0 stored or answered, 1 report rejected (with reasons), 2 tool error (no git repository found,
             database locked or invalid, bad arguments).

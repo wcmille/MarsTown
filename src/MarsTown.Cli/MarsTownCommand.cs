@@ -47,7 +47,8 @@ public static class MarsTownCommand
     private static int Report(IEnumerable<string> args, TextReader stdin, TextWriter stdout, string currentDirectory, IClock clock)
     {
         var options = Options.Parse(args, valueOptions: ["--json"], flagOptions: []);
-        var report = options.Value("--json") ?? stdin.ReadToEnd();
+        // Windows PowerShell 5.1 pipes a UTF-8 byte-order mark before the text.
+        var report = options.Value("--json") ?? stdin.ReadToEnd().TrimStart('﻿');
         var store = new ColonyStore(RepositoryLocator.Locate(currentDirectory), clock);
         var result = store.Report(report);
         Write(stdout, result.ToJson());
