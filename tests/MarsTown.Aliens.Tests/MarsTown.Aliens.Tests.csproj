@@ -20,6 +20,8 @@
     <ProjectReference Include="..\..\src\MarsTown.Aliens\MarsTown.Aliens.csproj" />
     <ProjectReference Include="..\..\src\MarsTown.Colony\MarsTown.Colony.csproj" />
     <ProjectReference Include="..\..\src\MarsTown.Store\MarsTown.Store.csproj" />
+    <!-- 008's TrxParser and Start new day, for the test-name and end-to-end scenarios only (T015, T022). -->
+    <ProjectReference Include="..\..\src\MarsTown.Farm\MarsTown.Farm.csproj" />
   </ItemGroup>
 
   <!-- Feature 002's harness, linked rather than referenced: a test project does not reference another (003 research R13). -->

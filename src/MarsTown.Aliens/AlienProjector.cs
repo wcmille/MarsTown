@@ -41,6 +41,9 @@ public static class AlienProjector
                 case "test_result":
                     TestResult(row);
                     break;
+                case "alien_closed" when aliens.FirstOrDefault(a => a.Id == Text(row.Detail, "alien") && a.State == AlienState.Open) is { } closed:
+                    closed.Enter(AlienState.ClosedLost, row);
+                    break;
             }
 
             if (floyd == FloydState.AtSite && !aliens.Any(a => a.BugId is not null && a.IsActive))
