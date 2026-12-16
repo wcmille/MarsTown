@@ -67,7 +67,8 @@ public static class FarmDrawList
                 AddWeedsAndCracks(items, field);
                 break;
             default:
-                items.Add(new DrawLabel(r.X + 4, r.Y + LabelHeight + 4, NotMeasuredLabel));
+                // Low in the plot, so on the map it never sits on the file name at the plot's top corner.
+                items.Add(new DrawLabel(r.X + 4, r.Y + Math.Max(LabelHeight + 4, r.Height - LabelHeight - 4), NotMeasuredLabel));
                 break;
         }
     }
