@@ -13,7 +13,7 @@ All items resolved; none left as NEEDS CLARIFICATION. Items marked PROPOSAL are 
   - age >= expiry + walk, or no report: `sleeping`, in the house;
   - kind `done`: walking from the report time, sleeping after walk seconds (the expiry does not apply);
   - kind `question` (no `detail.request`) with no `answer` for it (the question is in `v_open_questions`): `waiting`, at the place;
-  - any other kind (started, progress, decision, bug_found, narration, spec_status, suggestion, finding, decision_request): `working` at the place. The kinds `answer`, `decision_acted`, `test_result`, `alien_closed` and `resolved` are not presence (the store views skip them) and never change an agent's state. Reserved agent names (`Commander`, `Watney`, `StatusSync`, `MarsTown`) have no presence row.
+  - any other presence kind (started, progress, decision, bug_found, suggestion, finding, decision_request): `working` at the place. The kinds `narration`, `spec_status`, `answer`, `decision_acted`, `test_result`, `alien_closed` and `resolved` are not presence (the store views skip them) and never change an agent's state. Reserved agent names (`Commander`, `Watney`, `StatusSync`, `MarsTown`) have no presence row.
   - an expired agent that reports again is `walking` from the house to the place for walk seconds after the new report, then `working` (US2.4);
   - An agent whose definition lists only the colony center is always `working` there (R5).
 - **Rationale**: Matches US1.2, US2, US3, FR-005, FR-016.

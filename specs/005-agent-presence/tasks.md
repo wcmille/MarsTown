@@ -77,11 +77,11 @@
 
 ## Phase 9: Polish
 
-- [ ] T031 Give `MapSession.ForFolder` a real presence source (`PresenceCalculator` over the folder's store with 003's agent and place adapters) and have the T028 contributor write `presence_at` beside `agents[].presence`; T016 built the session side with a test source. Waits for T028.
+- [x] T031 Give `MapSession.ForFolder` a real presence source (`PresenceCalculator` over the folder's store with 003's agent and place adapters) and have the T028 contributor write `presence_at` beside `agents[].presence`; T016 built the session side with a test source. Waits for T028.
 - [ ] T032 Developer approval of `tests/MarsTown.Game.Tests/Golden/candidates/presence.png`; then move it to `Golden/` and remove the skip from `PresenceGoldenTests` (T026).
-- [ ] T028 Add `agents[].presence` to 003's colony JSON through its contributor hook (research P5: 003's `place` stays as it is); RED test on the colony JSON first.
+- [x] T028 Add `agents[].presence` to 003's colony JSON through its contributor hook (research P5: 003's `place` stays as it is); RED test on the colony JSON first.
 - [x] T030 [US1] RED: scenario that a commander `answer` to Hodor's question (002 template-v2.md 4.5) returns him from waiting to working (US1.5 second half, FR-016), in `tests/MarsTown.Store.Tests/Scenarios/Presence/ArrivalScenarios.cs`; then GREEN in `src/MarsTown.Presence/PresenceRules.cs`. Split from T009: waits for 002's block "Template v2 (after T036)" (kind `answer`), which the store rejects until then.
-- [ ] T029 Run `tools/check.ps1`, `dotnet format --verify-no-changes`, `tools/tdd_check.ps1`; confirm every acceptance scenario of spec.md ran as a harness or golden test (SC-006); list slow tests owed (none expected).
+- [x] T029 Run `tools/check.ps1`, `dotnet format --verify-no-changes`, `tools/tdd_check.ps1`; confirm every acceptance scenario of spec.md ran as a harness or golden test (SC-006); list slow tests owed (none expected).
 
 ## Dependencies
 
