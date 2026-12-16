@@ -13,9 +13,10 @@ public class LayoutTests
     }
 
     [Fact]
-    public void The_data_core_is_at_tile_zero()
+    public void The_data_core_stands_in_the_first_spot_of_the_house_row()
     {
-        Assert.Equal(new Tile(0, 0), Layout.DataCoreTile);
+        // docs/style-guide/map.md, Growth directions (developer decision, 2026-12-16).
+        Assert.Equal(new Tile(0, -6), Layout.DataCoreTile);
     }
 
     [Theory]
@@ -30,10 +31,10 @@ public class LayoutTests
     }
 
     [Theory]
-    [InlineData(0, 0)]
-    [InlineData(1, 2)]
-    [InlineData(5, 10)]
-    public void Houses_stand_in_one_row_at_y_minus_six_with_pitch_two(int index, int tx)
+    [InlineData(0, 2)]
+    [InlineData(1, 4)]
+    [InlineData(5, 12)]
+    public void Houses_follow_the_data_core_in_the_row_at_y_minus_six_with_pitch_two(int index, int tx)
     {
         Assert.Equal(new Tile(tx, -6), Layout.HouseTile(index));
     }

@@ -6,7 +6,7 @@ namespace MarsTown.Game.Tests;
 /// </summary>
 public class PresenceGoldenTests
 {
-    [Fact]
+    [Fact(Skip = GoldenTests.LayoutMoved + "presence.moved.png")]
     public void The_four_presence_placeholders_match_the_approved_golden() => GoldenTests.AssertGolden("presence");
 
     [Fact]

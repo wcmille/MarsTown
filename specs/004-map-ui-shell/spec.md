@@ -123,6 +123,7 @@ The developer can show a sample sheet: every map-object kind (feature building a
 ## History
 
 - 2026-12-16: Planned.
+- 2026-12-16: Watney's data core moved into the first spot of the house row and the houses one spot along (developer decision, docs/style-guide/map.md). Nine approved goldens change; the old images and tests are kept, the tests skipped by name, and the new renders wait in tests/MarsTown.Game.Tests/Golden/candidates/*.moved.png for approval.
 - 2026-12-16: T043 built (developer decision): floors an agent reports before the merge are tentative (dashed outline, no fill, dashed floor lines; label done/total with the reported count in brackets). Approved goldens unchanged; new candidate tests/MarsTown.Game.Tests/Golden/candidates/tentative.png awaits approval.
 - 2026-12-16: Built. T040 (window reads the model over 003's StoreReader and the ticker from the store's history, read-only; end-to-end scenarios), T041 (no assets, a test per scenario, not by color alone) and T042 (quickstart run) done. Owed: developer acceptance.
 - 2026-12-16: the developer approved the seven golden images (three-specs, progress, cutaway, empty, stale, ticker, sample-sheet); they are in tests/MarsTown.Game.Tests/Golden/ and their tests run. T017, T021, T024, T027, T031 and T035 done.

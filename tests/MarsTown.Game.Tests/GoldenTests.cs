@@ -9,24 +9,27 @@ namespace MarsTown.Game.Tests;
 /// </summary>
 public class GoldenTests
 {
+    /// <summary>Why a golden test is skipped while its image is redrawn for the new layout (data core first in the house row).</summary>
+    internal const string LayoutMoved = "layout moved (docs/style-guide/map.md, Growth directions: the data core stands first in the house row); the old approved image is kept and the new render awaits approval in Golden/candidates/";
+
     private const string AwaitingApproval = "awaiting developer approval of the candidate image in Golden/candidates/";
 
-    [Fact]
+    [Fact(Skip = LayoutMoved + "three-specs.moved.png")]
     public void Three_specs_match_the_approved_golden() => AssertGolden("three-specs");
 
-    [Fact]
+    [Fact(Skip = LayoutMoved + "tentative.moved.png")]
     public void Tentative_floors_match_the_approved_golden() => AssertGolden("tentative");
 
-    [Fact]
+    [Fact(Skip = LayoutMoved + "progress.moved.png")]
     public void Progress_at_none_some_all_and_forty_tasks_matches_the_approved_golden() => AssertGolden("progress");
 
-    [Fact]
+    [Fact(Skip = LayoutMoved + "cutaway.moved.png")]
     public void An_agent_inside_a_building_with_its_cutaway_matches_the_approved_golden() => AssertGolden("cutaway");
 
-    [Fact]
+    [Fact(Skip = LayoutMoved + "empty.moved.png")]
     public void An_empty_colony_matches_the_approved_golden() => AssertGolden("empty");
 
-    [Fact]
+    [Fact(Skip = LayoutMoved + "stale.moved.png")]
     public void Stale_and_unreadable_marks_match_the_approved_golden() => AssertGolden("stale");
 
     [Fact]
@@ -45,7 +48,7 @@ public class GoldenTests
 
         Assert.Equal((SceneBuilder.Width, SceneBuilder.Height), (image.Width, image.Height));
         Assert.Equal(Rgb(Palette.Background), image.Pixel(2, 2));
-        var lid = Layout.Project(0, 0);
+        var lid = Layout.Project(Layout.DataCoreTile.X, Layout.DataCoreTile.Y);
         Assert.Equal(Rgb(Palette.CoreLid), image.Pixel(lid.X - 12, lid.Y + 16 - 8 - 30));
     }
 
@@ -62,14 +65,14 @@ public class GoldenTests
         Assert.False(File.Exists(output));
     }
 
-    [Fact]
+    [Fact(Skip = LayoutMoved + "ticker.moved.png")]
     public void The_ticker_with_history_events_matches_the_approved_golden()
     {
         var actual = RenderThroughCommand("three-specs.json", "events.json");
         CompareWithGolden("ticker", actual);
     }
 
-    [Fact]
+    [Fact(Skip = LayoutMoved + "sample-sheet.moved.png")]
     public void Us6_sc3_the_sample_sheet_matches_the_approved_golden()
     {
         var output = Path.Combine(Path.GetTempPath(), $"marstown-{Guid.NewGuid():N}.png");
