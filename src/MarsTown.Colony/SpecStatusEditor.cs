@@ -42,7 +42,7 @@ public static partial class SpecStatusEditor
             throw new ActionInputException($"specs/{id}/spec.md has no **Status**: line");
         }
 
-        var edited = StatusLine().Replace(text, $"**Status**: {statusText}", 1);
+        var edited = StatusLine().Replace(text, _ => $"**Status**: {statusText}", 1);
         File.WriteAllText(path, edited, new UTF8Encoding(bom));
         return new StatusEdit(id, null);
     }
