@@ -77,7 +77,7 @@ public sealed class WorkplaceColonyTests : IDisposable
 
         JsonAssert.Equal(
             $$"""
-            {"kind":"xavier-suggestion","label":"Xavier: 2","count":2,"items":[
+            {"kind":"xavier-suggestion","place":"data-core","label":"Xavier: 2","count":2,"items":[
               {"ref":"S-1","subject":"Cache the notes","raised_by":"Xavier","raised_at":"{{one.At}}","deferred":false,"text":"Cache the notes","note":null},
               {"ref":"S-2","subject":"Share one brief","raised_by":"Xavier","raised_at":"{{two.At}}","deferred":false,"text":"Share one brief","note":null}]}
             """,
@@ -122,7 +122,7 @@ public sealed class WorkplaceColonyTests : IDisposable
             Place(colony, "audit-office")["findings"]);
         JsonAssert.Equal(
             $$"""
-            {"kind":"scrooge-finding","label":"Scrooge: Roadmap order differs from the table","count":1,"items":[
+            {"kind":"scrooge-finding","place":"data-core","label":"Scrooge: Roadmap order differs from the table","count":1,"items":[
               {"ref":"F-2","subject":"Roadmap order differs from the table","raised_by":"Scrooge","raised_at":"{{decide.At}}","deferred":false,"text":"Roadmap order differs from the table","note":null}]}
             """,
             Beacon(colony, "scrooge-finding"));

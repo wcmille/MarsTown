@@ -32,12 +32,12 @@ public sealed class Us1BeaconTests : IDisposable
 
         JsonAssert.Equal("""
             {"nothing_waiting":false,"notes":[],"beacons":[
-              {"kind":"draft-spec","label":"Draft specs awaiting Planned","count":2,"items":[
+              {"kind":"draft-spec","place":"data-core","label":"Draft specs awaiting Planned","count":2,"items":[
                 {"ref":"001-a","subject":"001-a","raised_by":"spec file","raised_at":null,"deferred":false,"text":"Spec 001-a","note":null},
                 {"ref":"003-c","subject":"003-c","raised_by":"spec file","raised_at":null,"deferred":false,"text":"Spec 003-c","note":null}]},
-              {"kind":"question","label":"Questions from agents","count":1,"items":[
+              {"kind":"question","place":"data-core","label":"Questions from agents","count":1,"items":[
                 {"ref":"1","subject":"which of A or B?","raised_by":"Hodor","raised_at":"2026-12-16T10:00:00.000Z","deferred":false,"text":"which of A or B?","note":null}]},
-              {"kind":"merge","label":"Branches awaiting a merge decision","count":1,"items":[
+              {"kind":"merge","place":"data-core","label":"Branches awaiting a merge decision","count":1,"items":[
                 {"ref":"2","subject":"hodor/002-colony-store","raised_by":"Picard","raised_at":"2026-12-16T10:01:00.000Z","deferred":false,"text":"hodor/002-colony-store","note":null}]}]}
             """, Desk());
     }

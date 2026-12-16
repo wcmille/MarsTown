@@ -9,7 +9,8 @@ namespace MarsTown.Desk;
 
 /// <summary>
 /// Writes the desk JSON section (contracts/desk-actions.md): <c>{"desk":{"nothing_waiting":..,"notes":[..],"beacons":[..]}}</c>,
-/// beacons in registration order, kinds with no items omitted, items oldest first (unknown times first, stable).
+/// beacons in registration order, each with the <c>place</c> it floats over, kinds with no items omitted, items oldest
+/// first (unknown times first, stable).
 /// Until feature 003's colony-JSON contributor hook exists this is a separate document (research R7 fallback).
 /// Compact, LF, one final LF, text written as data (FR-012).
 /// </summary>
@@ -66,6 +67,12 @@ public static class DeskView
         _ => [],
     };
 
+    /// <summary>
+    /// The beacon's place (FR-014), written after <c>kind</c>; a kind that gives <c>place</c> among its own fields
+    /// (010's Carol list, <c>colony-center</c>) keeps it there instead, so the key is written once.
+    /// </summary>
+    private const string PlaceKey = "place";
+
     private static List<BeaconItem> Ordered(IReadOnlyList<BeaconItem> items) =>
         [.. items.OrderBy(i => i.RaisedAt, StringComparer.Ordinal)];
 
@@ -73,6 +80,10 @@ public static class DeskView
     {
         w.WriteStartObject();
         w.WriteString("kind", kind.Name);
+        if (!fields.Any(f => f.Key == PlaceKey))
+        {
+            w.WriteString(PlaceKey, kind.Place);
+        }
         w.WriteString("label", kind.LabelFor(items));
         w.WriteNumber("count", items.Count);
         w.WriteStartArray("items");

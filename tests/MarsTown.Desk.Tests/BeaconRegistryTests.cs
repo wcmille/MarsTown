@@ -67,9 +67,9 @@ public sealed class BeaconRegistryTests : IDisposable
 
         var beacons = Desk(registry)["beacons"]!.AsArray();
 
-        Assert.Equal(["kind", "label", "count", "items", "state", "remove_count", "waiting_for"], beacons[0]!.AsObject().Select(p => p.Key));
+        Assert.Equal(["kind", "place", "label", "count", "items", "state", "remove_count", "waiting_for"], beacons[0]!.AsObject().Select(p => p.Key));
         JsonAssert.Equal("""["Hodor"]""", beacons[0]!["waiting_for"]);
-        Assert.Equal(["kind", "label", "count", "items"], beacons[1]!.AsObject().Select(p => p.Key));
+        Assert.Equal(["kind", "place", "label", "count", "items"], beacons[1]!.AsObject().Select(p => p.Key));
     }
 
     private JsonNode Desk(BeaconRegistry registry) =>
@@ -84,7 +84,7 @@ public sealed class BeaconRegistryTests : IDisposable
             new BeaconItem("2", "thing two", "Picard", "2026-12-16T11:00:00Z", true, "second", "a note")));
 
         JsonAssert.Equal("""
-            [{"kind":"fake","label":"Fake things","count":2,"items":[
+            [{"kind":"fake","place":"data-core","label":"Fake things","count":2,"items":[
               {"ref":"1","subject":"thing one","raised_by":"Hodor","raised_at":"2026-12-16T10:00:00Z","deferred":false,"text":"first","note":null},
               {"ref":"2","subject":"thing two","raised_by":"Picard","raised_at":"2026-12-16T11:00:00Z","deferred":true,"text":"second","note":"a note"}]}]
             """, Desk(registry)["beacons"]);

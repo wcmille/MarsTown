@@ -11,6 +11,12 @@ public interface IBeaconKind
     /// <summary>The label shown on the desk, for example "Draft specs".</summary>
     string Label { get; }
 
+    /// <summary>The place id the kind's beacon floats over on the map (FR-014): Watney's data core unless the kind names its own.</summary>
+    string Place => DataCore;
+
+    /// <summary>The place id of Watney's data core, where every kind that names no place floats.</summary>
+    const string DataCore = "data-core";
+
     /// <summary>The items waiting now; empty when none.</summary>
     IReadOnlyList<BeaconItem> List(DeskContext context);
 
