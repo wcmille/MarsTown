@@ -69,7 +69,7 @@ public class AlienGoldenTests
     [Fact]
     public void One_site_three_open_aliens_and_Floyd_attacking_matches_the_approved_golden() => GoldenTests.CompareWithGolden("alien-one-site", Render(OneSite()));
 
-    [Fact(Skip = Awaiting + "alien-3-open.png")]
+    [Fact]
     public void Us1_sc4_three_open_aliens_match_the_approved_golden() => GoldenTests.CompareWithGolden("alien-3-open", Render(ThreeOpen()));
 
     [Fact(Skip = Awaiting + "alien-12-of-20.png")]

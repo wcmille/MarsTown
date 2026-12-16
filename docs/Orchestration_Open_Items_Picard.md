@@ -159,3 +159,4 @@ Cross-feature to merge into ONE store template v2 after 002 is done: 006 (answer
 - 2026-12-16: Developer approved the alien-site mockup (aliens.png, panel 8 included): tile (15,0), pitch 5, cap 6 sites, retire rule, path order. Hodor 009 resumed on T041-T058 and golden candidates. Nothing pushed.
 - 2026-12-16: Hodor 009 report 2 (56 of 58 tasks; per-site data rework and drawing; check ok, 1887 tests); merged. 7 golden candidates (alien-*) await the developer's individual approval; T039 and T058 wait for the game-window walk after approval. Nothing pushed.
 - 2026-12-16: Developer approved alien-one-site.png; promoted to Golden/, test runs. 6 alien candidates remain.
+- 2026-12-16: Developer approved alien-3-open.png; promoted. 5 alien candidates remain.
