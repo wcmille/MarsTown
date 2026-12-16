@@ -55,6 +55,20 @@ public sealed class ColonyStore(RepositoryInfo repository, IClock clock)
         return new ReportStored(id, recordedAt);
     }
 
+    /// <summary>Is anyone on this feature? (FR-011)</summary>
+    public QueryResult OnFeature(string feature)
+    {
+        using var connection = ColonyDatabase.OpenForRead(Repository.DatabasePath, BusyTimeout);
+        return OnThisQuery.OnFeature(connection, Clock, feature);
+    }
+
+    /// <summary>Is anyone in this worktree? (FR-011)</summary>
+    public QueryResult InWorktree(string worktreePath)
+    {
+        using var connection = ColonyDatabase.OpenForRead(Repository.DatabasePath, BusyTimeout);
+        return OnThisQuery.InWorktree(connection, Clock, worktreePath);
+    }
+
     /// <summary>The event history, oldest first.</summary>
     public QueryResult History(HistoryFilter filter)
     {

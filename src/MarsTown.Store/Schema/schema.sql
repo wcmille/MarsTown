@@ -130,4 +130,34 @@ CREATE INDEX IF NOT EXISTS ix_events_feature ON events (feature);
 CREATE INDEX IF NOT EXISTS ix_events_worktree_path ON events (worktree_path);
 CREATE INDEX IF NOT EXISTS ix_events_recorded_at ON events (recorded_at);
 
+-- The current picture (data-model.md, views). Presence kinds put an agent on a feature or in a worktree,
+-- done takes it off; narration and spec_status do neither. A report is expired when its age is
+-- settings.expiry_minutes or more, measured here at the database's current time; the tools apply the
+-- same rule with their own clock (plan A2).
+CREATE VIEW IF NOT EXISTS v_latest_per_agent AS
+SELECT e.* FROM events e
+ WHERE e.id = (SELECT max(x.id) FROM events x WHERE x.agent = e.agent);
+
+CREATE VIEW IF NOT EXISTS v_latest_per_agent_feature AS
+SELECT e.* FROM events e
+ WHERE e.id = (SELECT max(x.id) FROM events x
+                WHERE x.agent = e.agent AND x.feature = e.feature
+                  AND x.kind IN ('started', 'progress', 'question', 'bug_found', 'decision', 'done'));
+
+CREATE VIEW IF NOT EXISTS v_latest_per_agent_worktree AS
+SELECT e.* FROM events e
+ WHERE e.id = (SELECT max(x.id) FROM events x
+                WHERE x.agent = e.agent AND x.worktree_path = e.worktree_path
+                  AND x.kind IN ('started', 'progress', 'question', 'bug_found', 'decision', 'done'));
+
+CREATE VIEW IF NOT EXISTS v_on_feature AS
+SELECT * FROM v_latest_per_agent_feature
+ WHERE kind <> 'done'
+   AND recorded_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-' || (SELECT value FROM settings WHERE key = 'expiry_minutes') || ' minutes');
+
+CREATE VIEW IF NOT EXISTS v_in_worktree AS
+SELECT * FROM v_latest_per_agent_worktree
+ WHERE kind <> 'done'
+   AND recorded_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-' || (SELECT value FROM settings WHERE key = 'expiry_minutes') || ' minutes');
+
 PRAGMA user_version = 1;
