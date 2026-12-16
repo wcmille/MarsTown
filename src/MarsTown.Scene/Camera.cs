@@ -36,6 +36,10 @@ public sealed record Camera(int OffsetX, int OffsetY, double Scale)
     public Camera Zoom(int steps) =>
         this with { Scale = Math.Clamp(Math.Round(Scale + (ZoomStep * steps), 1), MinScale, MaxScale) };
 
+    /// <summary>A middle-button drag from <paramref name="start"/> to <paramref name="current"/>: the map follows the mouse (FR-017).</summary>
+    public Camera Drag(Point2 start, Point2 current) =>
+        this with { OffsetX = OffsetX + current.X - start.X, OffsetY = OffsetY + current.Y - start.Y };
+
     public Point2 ToScreen(Point2 world) => new(
         (int)Math.Round(((world.X - CenterX) * Scale) + CenterX, MidpointRounding.AwayFromZero) + OffsetX,
         (int)Math.Round(((world.Y - CenterY) * Scale) + CenterY, MidpointRounding.AwayFromZero) + OffsetY);
