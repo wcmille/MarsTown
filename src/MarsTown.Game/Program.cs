@@ -5,7 +5,7 @@ namespace MarsTown.Game;
 /// <summary>The marstown-game command (contracts/game-command.md).</summary>
 public static class Program
 {
-    private const string Usage = "marstown-game: usage: marstown-game --render <colony.json> <out.png>";
+    private const string Usage = "marstown-game: usage: marstown-game --render <colony.json> [--events <events.json>] <out.png>";
 
     public static int Main(string[] args) => Run(args, Console.Error);
 
@@ -13,30 +13,51 @@ public static class Program
     {
         ArgumentNullException.ThrowIfNull(args);
         ArgumentNullException.ThrowIfNull(error);
-        if (args is ["--render", var colonyFile, var output])
+        return args switch
         {
-            return Render(colonyFile, output, error);
-        }
-
-        error.WriteLine(Usage);
-        return 2;
+            ["--render", var colony, var output] => Render(colony, null, output, error),
+            ["--render", var colony, "--events", var events, var output] => Render(colony, events, output, error),
+            _ => Fail(error, Usage),
+        };
     }
 
-    private static int Render(string colonyFile, string output, TextWriter error)
+    private static int Render(string colonyFile, string? eventsFile, string output, TextWriter error)
     {
-        string json;
-        try
+        if (!TryRead(colonyFile, error, out var colony))
         {
-            json = File.ReadAllText(colonyFile);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            error.WriteLine($"marstown-game: cannot read {colonyFile}: {e.Message}");
             return 2;
         }
 
-        var scene = SceneBuilder.Build(ColonyReader.Read(json));
+        var events = "";
+        if (eventsFile is not null && !TryRead(eventsFile, error, out events))
+        {
+            return 2;
+        }
+
+        var view = ColonyReader.Read(colony);
+        var scene = SceneBuilder.Build(view, Ticker.Compose(view, Ticker.Read(events)));
         File.WriteAllBytes(output, SceneImage.Png(scene));
         return 0;
+    }
+
+    private static bool TryRead(string path, TextWriter error, out string text)
+    {
+        try
+        {
+            text = File.ReadAllText(path);
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            error.WriteLine($"marstown-game: cannot read {path}: {e.Message}");
+            text = "";
+            return false;
+        }
+    }
+
+    private static int Fail(TextWriter error, string message)
+    {
+        error.WriteLine(message);
+        return 2;
     }
 }
