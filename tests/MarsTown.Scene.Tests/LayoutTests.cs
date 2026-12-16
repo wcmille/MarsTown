@@ -75,15 +75,15 @@ public class LayoutTests
     }
 
     [Theory]
-    [InlineData(0, 15, 6)]
-    [InlineData(1, 15, 11)]
-    [InlineData(2, 15, 16)]
-    [InlineData(5, 15, 31)]
-    public void Alien_site_k_stands_at_tile_15_6_plus_5k(int index, int tx, int ty)
+    [InlineData(0, 15, 8)]
+    [InlineData(1, 15, 13)]
+    [InlineData(2, 15, 18)]
+    [InlineData(5, 15, 33)]
+    public void Alien_site_k_stands_at_tile_15_8_plus_5k(int index, int tx, int ty)
     {
         // 009 T050, FR-018; first tile (15, 6) in Watney coordinates and pitch 5 approved by the developer 2026-12-16.
         Assert.Equal(new Tile(tx, ty), Layout.AlienSiteTile(index));
-        Assert.Equal((15, 6, 5, 4, 6), (Layout.AlienSiteFirstX, Layout.AlienSiteFirstY, Layout.AlienSitePitch, Layout.AlienSiteSize, Layout.MaxAlienSites));
+        Assert.Equal((15, 8, 5, 4, 6), (Layout.AlienSiteFirstX, Layout.AlienSiteFirstY, Layout.AlienSitePitch, Layout.AlienSiteSize, Layout.MaxAlienSites));
     }
 
     [Fact]
@@ -114,6 +114,48 @@ public class LayoutTests
     }
 
     [Fact]
+    public void T081_building_and_alien_site_tiles_follow_the_constants_and_the_first_row_is_level()
+    {
+        for (var i = 0; i <= 40; i++)
+        {
+            Assert.Equal(new Tile(Layout.BuildingFirstX + (Layout.BuildingPitch * (i % 4)), Layout.BuildingFirstY + (Layout.BuildingPitch * (i / 4))), Layout.BuildingTile(i));
+        }
+
+        Assert.Equal(Layout.BuildingFirstY, Layout.AlienSiteFirstY);
+        Assert.Equal(new Tile(3, 8), Layout.BuildingTile(0));
+        Assert.Equal(new Tile(3, 11), Layout.BuildingTile(4));
+    }
+
+    [Fact]
+    public void T081_the_offices_stand_two_tiles_right_of_the_colony_center_and_four_tiles_above_the_first_row()
+    {
+        var audit = Layout.WorkplaceTile("audit-office")!.Value;
+        var review = Layout.WorkplaceTile("review-office")!.Value;
+
+        Assert.Equal(2 * Layout.WorkplaceSize, review.X - audit.X);
+        Assert.Equal(2, audit.X - (Layout.ColonyCenterTile.X + Layout.ColonyCenterSize));
+        Assert.All(new[] { audit, review }, o => Assert.True(Layout.BuildingFirstY - (o.Y + Layout.WorkplaceSize) >= 4, $"only {Layout.BuildingFirstY - (o.Y + Layout.WorkplaceSize)} tiles between the office and the first row"));
+    }
+
+    [Fact]
+    public void T081_no_place_shares_a_tile_with_up_to_41_buildings()
+    {
+        var buildings = Enumerable.Range(0, 41).SelectMany(i => Footprint(Layout.BuildingTile(i), 2)).ToHashSet();
+        var places = new List<(string Name, Tile Tile, int Size)>
+        {
+            ("data core", Layout.DataCoreTile, 1),
+            ("colony center", Layout.ColonyCenterTile, Layout.ColonyCenterSize),
+            ("audit office", Layout.WorkplaceTile("audit-office")!.Value, Layout.WorkplaceSize),
+            ("review office", Layout.WorkplaceTile("review-office")!.Value, Layout.WorkplaceSize),
+            ("farm", Layout.FarmTile, Layout.FarmSize),
+        };
+        places.AddRange(Enumerable.Range(0, 12).Select(i => ($"house {i}", Layout.HouseTile(i), 1)));
+        places.AddRange(Enumerable.Range(0, Layout.MaxAlienSites).Select(k => ($"alien site {k}", Layout.AlienSiteTile(k), Layout.AlienSiteSize)));
+
+        Assert.Empty(places.Where(p => Footprint(p.Tile, p.Size).Any(buildings.Contains)).Select(p => p.Name));
+    }
+
+    [Fact]
     public void The_data_core_stands_in_the_first_spot_of_the_house_row()
     {
         // docs/style-guide/map.md, Growth directions (developer decision, 2026-12-16).
@@ -121,12 +163,12 @@ public class LayoutTests
     }
 
     [Theory]
-    [InlineData(0, 3, 6)]
-    [InlineData(1, 6, 6)]
-    [InlineData(3, 12, 6)]
-    [InlineData(4, 3, 9)]
-    [InlineData(9, 6, 12)]
-    public void Buildings_go_in_colony_order_four_per_row_from_tile_3_6_with_pitch_three(int index, int tx, int ty)
+    [InlineData(0, 3, 8)]
+    [InlineData(1, 6, 8)]
+    [InlineData(3, 12, 8)]
+    [InlineData(4, 3, 11)]
+    [InlineData(9, 6, 14)]
+    public void Buildings_go_in_colony_order_four_per_row_from_tile_3_8_with_pitch_three(int index, int tx, int ty)
     {
         Assert.Equal(new Tile(tx, ty), Layout.BuildingTile(index));
     }
@@ -168,7 +210,7 @@ public class LayoutTests
     {
         var tile = Layout.BuildingTile(7);
 
-        Assert.Equal(new Point2(688, 400), Layout.Project(tile.X, tile.Y));
+        Assert.Equal(new Point2(624, 432), Layout.Project(tile.X, tile.Y));
     }
 
     [Fact]
