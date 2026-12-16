@@ -14,10 +14,10 @@ Where each named agent works in the colony. This file is the colony model's sour
 
 - picard: colony-center
 - hodor: construction-site
-- wright: farm, architecture-place
+- wright: farm
 - floyd: alien-attack-site
 - carol: trash-area
 - scrooge: audit-office
 - xavier: review-office
 
-The last two are an assumption from spec 014 and can be changed here.
+Wright works only at the farm (developer decision, spec 014 D11). Scrooge stands at the building of the feature his report names, as Hodor does; the audit office is where he works when the report names no feature or one with no building (spec 014 FR-012). Xavier works at the review office.

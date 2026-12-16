@@ -24,8 +24,8 @@ public sealed class ReservedNamesTests
             {"agents":[
               {"name":"Ghost","known":false,"house":null,"workplace_types":[],"place":null,
                "last_report":{"kind":"progress","feature":null,"place_type":null,"recorded_at":"2026-12-16T10:00:00.000Z","live":true}},
-              {"name":"Wright","known":true,"house":"house:wright","workplace_types":["farm","architecture-place"],"place":"architecture-place",
-               "last_report":{"kind":"progress","feature":null,"place_type":"architecture-place","recorded_at":"2026-12-16T10:00:00.000Z","live":true}}],
+              {"name":"Wright","known":true,"house":"house:wright","workplace_types":["farm"],"place":"farm",
+               "last_report":{"kind":"progress","feature":null,"place_type":"farm","recorded_at":"2026-12-16T10:00:00.000Z","live":true}}],
              "warnings":[{"code":"agent-unknown","subject":"Ghost","message":"reports from an agent with no definition file; no house and no place"}]}
             """);
 

@@ -1,5 +1,5 @@
 {
-  "description": "014 US1.4 and US1.5 with the project's entries today (wright: farm, architecture-place): Wright's report naming the farm puts him at the farm; Scrooge's report naming a type not in his list leaves him at his house with the warning place-type-not-listed. A Wright report naming no type is a variant in code.",
+  "description": "014 US1.4 and US1.5 with the project's entries (D11: wright: farm): Wright's report naming the farm puts him at the farm; Scrooge's report naming a type not in his list leaves him at his house with the warning place-type-not-listed. A Wright report naming no type, or naming the removed architecture-place, is a variant in code.",
   "fixture": {
     "files": {
       "specs/README.md": [
@@ -8,7 +8,7 @@
       "docs/Agent_Workplaces.md": [
         "# Agent workplaces",
         "",
-        "- wright: farm, architecture-place",
+        "- wright: farm",
         "- scrooge: audit-office",
         "- xavier: review-office"
       ],
@@ -67,8 +67,7 @@
         "known": true,
         "house": "house:wright",
         "workplace_types": [
-          "farm",
-          "architecture-place"
+          "farm"
         ],
         "place": "farm",
         "last_report": {

@@ -19,7 +19,7 @@
           "place": null, "at_house": true, "inside_building": false,
           "walk": { "from": "construction-site:005-agent-presence", "to": "house:floyd", "started_at": "2026-12-16T10:00:00.000Z", "ends_at": "2026-12-16T10:00:10.000Z", "reason": "expiry" },
           "since": "2026-12-16T10:00:00.000Z", "live": false, "note": null, "label": "Floyd" } ] },
-    { "name": "Wright", "known": true, "house": "house:wright", "workplace_types": ["farm", "architecture-place"], "place": null,
+    { "name": "Wright", "known": true, "house": "house:wright", "workplace_types": ["farm"], "place": null,
       "presence": [
         { "agent": "Wright", "worktree_path": null, "branch": null, "state": "sleeping", "animation": "sleeping",
           "place": null, "at_house": true, "inside_building": false, "walk": null, "since": null, "live": false, "note": null, "label": "Wright" } ] },

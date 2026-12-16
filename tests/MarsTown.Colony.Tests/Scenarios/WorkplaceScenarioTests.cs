@@ -20,14 +20,14 @@ public sealed class WorkplaceScenarioTests
         ScenarioRunner.Run("workplaces-listed-types", ScenarioRunner.DeriveParts("agents", "warnings"));
 
     [Fact]
-    public void US1_4_with_two_listed_types_a_Wright_report_naming_none_leaves_him_at_his_house()
+    public void US1_4_D11_with_the_farm_his_only_type_a_Wright_report_naming_none_puts_him_at_the_farm()
     {
         var scenario = ScenarioRunner.Load("workplaces-listed-types");
         scenario["script"] = new JsonArray(JsonNode.Parse("""{"step":"report","report":{"actor":"agent","agent":"Wright","kind":"progress"}}"""));
         scenario["expected"] = JsonNode.Parse("""
             {"agents":[
               {"name":"Scrooge","known":true,"house":"house:scrooge","workplace_types":["audit-office"],"place":"house:scrooge","last_report":null},
-              {"name":"Wright","known":true,"house":"house:wright","workplace_types":["farm","architecture-place"],"place":"house:wright",
+              {"name":"Wright","known":true,"house":"house:wright","workplace_types":["farm"],"place":"farm",
                "last_report":{"kind":"progress","feature":null,"place_type":null,"recorded_at":"2026-12-16T10:00:00.000Z","live":true}}],
              "warnings":[]}
             """);
@@ -35,6 +35,31 @@ public sealed class WorkplaceScenarioTests
         var result = ScenarioRunner.Check("workplaces-listed-types (no type named)", scenario, ScenarioRunner.DeriveParts("agents", "warnings"));
 
         Assert.True(result.Passed, result.Message);
+    }
+
+    [Fact]
+    public void D11_a_Wright_report_still_naming_architecture_place_leaves_him_home_with_place_type_not_listed()
+    {
+        var scenario = ScenarioRunner.Load("workplaces-listed-types");
+        scenario["script"] = new JsonArray(JsonNode.Parse("""{"step":"report","report":{"actor":"agent","agent":"Wright","kind":"progress","place_type":"architecture-place"}}"""));
+        scenario["expected"] = JsonNode.Parse("""
+            {"agents":[
+              {"name":"Scrooge","known":true,"house":"house:scrooge","workplace_types":["audit-office"],"place":"house:scrooge","last_report":null},
+              {"name":"Wright","known":true,"house":"house:wright","workplace_types":["farm"],"place":"house:wright",
+               "last_report":{"kind":"progress","feature":null,"place_type":"architecture-place","recorded_at":"2026-12-16T10:00:00.000Z","live":true}}],
+             "warnings":[{"code":"place-type-not-listed","subject":"Wright","message":"report names place type 'architecture-place', which is not in the agent's Workplace: list; the agent stays at its house"}]}
+            """);
+
+        var result = ScenarioRunner.Check("workplaces-listed-types (architecture-place)", scenario, ScenarioRunner.DeriveParts("agents", "warnings"));
+
+        Assert.True(result.Passed, result.Message);
+    }
+
+    [Fact]
+    public void D11_architecture_place_is_no_longer_a_registry_type()
+    {
+        Assert.False(PlaceTypes.IsKnown("architecture-place"));
+        Assert.DoesNotContain("architecture-place", PlaceTypes.All);
     }
 
     [Fact]
