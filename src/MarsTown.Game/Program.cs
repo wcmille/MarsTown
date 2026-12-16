@@ -6,7 +6,14 @@ namespace MarsTown.Game;
 /// <summary>The marstown-game command (contracts/game-command.md).</summary>
 public static class Program
 {
-    private const string Usage = "marstown-game: usage: marstown-game --render <colony.json> [--events <events.json>] [--sprites <folder>] <out.png> | --render-sheet <out.png> | <folder>";
+    private const string Usage = "marstown-game: usage: marstown-game --render <colony.json> [--events <events.json>] [--sprites <folder>] [--hover <object-id>] [--size WxH] <out.png> | --render-sheet <out.png> | <folder>";
+
+    /// <summary>The smallest and largest side of a headless render, in pixels (contracts/game-command.md).</summary>
+    public const int MinRenderSide = 320;
+
+    public const int MaxRenderSide = 8192;
+
+    private static readonly string[] RenderOptions = ["--events", "--sprites", "--hover", "--size"];
 
     public static int Main(string[] args) => Run(args, Console.Error);
 
@@ -16,17 +23,51 @@ public static class Program
         ArgumentNullException.ThrowIfNull(error);
         return args switch
         {
-            ["--render", var colony, var output] => Render(colony, null, null, output, error),
-            ["--render", var colony, "--events", var events, var output] => Render(colony, events, null, output, error),
-            ["--render", var colony, "--sprites", var sprites, var output] => Render(colony, null, sprites, output, error),
-            ["--render", var colony, "--events", var events, "--sprites", var sprites, var output] => Render(colony, events, sprites, output, error),
+            ["--render", var colony, .. var rest] when rest.Length % 2 == 1 => Render(colony, rest, error),
             ["--render-sheet", var output] => RenderSheet(output, error),
             [var folder] when !folder.StartsWith("--", StringComparison.Ordinal) => Open(folder),
             _ => Fail(error, Usage),
         };
     }
 
-    private static int Render(string colonyFile, string? eventsFile, string? spriteFolder, string output, TextWriter error)
+    /// <summary>The render command: option pairs, then the output file; an unknown or repeated option is exit code 2.</summary>
+    private static int Render(string colonyFile, string[] rest, TextWriter error)
+    {
+        var options = new Dictionary<string, string>(StringComparer.Ordinal);
+        for (var i = 0; i < rest.Length - 1; i += 2)
+        {
+            if (!RenderOptions.Contains(rest[i]) || !options.TryAdd(rest[i], rest[i + 1]))
+            {
+                return Fail(error, Usage);
+            }
+        }
+
+        SceneSize? size = null;
+        if (options.TryGetValue("--size", out var sizeText))
+        {
+            size = ParseSize(sizeText);
+            if (size is null)
+            {
+                return Fail(error, $"marstown-game: bad --size {sizeText}: give WxH, each side {MinRenderSide} to {MaxRenderSide}");
+            }
+        }
+
+        return Render(colonyFile, options.GetValueOrDefault("--events"), options.GetValueOrDefault("--sprites"), options.GetValueOrDefault("--hover"), size ?? SceneSize.Default, rest[^1], error);
+    }
+
+    /// <summary>"WxH" with each side from <see cref="MinRenderSide"/> to <see cref="MaxRenderSide"/>; null otherwise.</summary>
+    private static SceneSize? ParseSize(string text)
+    {
+        var parts = text.Split('x');
+        return parts.Length == 2
+            && int.TryParse(parts[0], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var w)
+            && int.TryParse(parts[1], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var h)
+            && w is >= MinRenderSide and <= MaxRenderSide && h is >= MinRenderSide and <= MaxRenderSide
+            ? new SceneSize(w, h)
+            : null;
+    }
+
+    private static int Render(string colonyFile, string? eventsFile, string? spriteFolder, string? hover, SceneSize size, string output, TextWriter error)
     {
         if (!TryRead(colonyFile, error, out var colony))
         {
@@ -47,8 +88,9 @@ public static class Program
 
         var view = ColonyReader.Read(colony);
         Scene.Sprites.ISpriteSet sprites = spriteFolder is null ? Scene.Sprites.EmptySpriteSet.Instance : new Scene.Sprites.FolderSpriteSet(spriteFolder);
-        var scene = SceneBuilder.Build(view, Ticker.Compose(view, Ticker.Read(events)), null, sprites);
-        return TryWrite(output, SceneImage.Png(scene), error) ? 0 : 2;
+        var scene = SceneBuilder.Build(view, Ticker.Compose(view, Ticker.Read(events)), null, sprites, size).WithHover(hover);
+        var camera = Camera.Default.Resize(new Bounds(0, 0, SceneBuilder.Width, SceneBuilder.Height - SceneBuilder.TickerStripHeight), scene.MapArea);
+        return TryWrite(output, SceneImage.Png(scene, camera), error) ? 0 : 2;
     }
 
     /// <summary>The sample sheet of every map-object kind in 003's registry (FR-012).</summary>
