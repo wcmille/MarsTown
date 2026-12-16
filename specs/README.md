@@ -11,7 +11,7 @@ Only the developer moves a spec from Draft to Planned. Build order is in [roadma
 | 005 | [Agent presence](005-agent-presence/spec.md) | Done (2026-12-16): built; accepted by the developer 2026-12-16 | 002, 003, 004 |
 | 006 | [Colony center desk](006-colony-center-desk/spec.md) | Done (2026-12-16): built; accepted by the developer 2026-12-16 | 002 to 005 |
 | 007 | [Watney acts](007-watney-acts/spec.md) | Draft | 002 to 006, 008 |
-| 008 | [Farm and sols](008-farm-and-sols/spec.md) | In progress (2026-12-16); built T001-T030, T032-T036; owed: T016 approval of the farm golden candidate, T031 desk Start new day button and run indicator (needs a mockup), T037 adapter (needs 009) | 002, 003, 004, 006 (005 soft) |
+| 008 | [Farm and sols](008-farm-and-sols/spec.md) | In progress (2026-12-16); built T001-T030, T032-T036; farm.png approved 2026-12-16; owed: T031 desk Start new day button and run indicator (needs a mockup), T037 adapter (needs 009) | 002, 003, 004, 006 (005 soft) |
 | 009 | [Floyd and aliens](009-floyd-and-aliens/spec.md) | Draft | 002 to 005, 008 |
 | 010 | [Carol and trash](010-carol-and-trash/spec.md) | In progress (2026-12-16); built T001-T033, T039-T043; owed: T034 (detail mockup of the pile and beacon states), then T035-T038 (drawing, golden candidates) and T044 (wire into the game) | 002 to 006 |
 | 011 | [Research facility, houses and Belle](011-research-facility-and-belle/spec.md) | Draft | 002 to 006 (010 soft) |

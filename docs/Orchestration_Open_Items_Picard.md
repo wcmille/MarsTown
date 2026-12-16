@@ -152,3 +152,4 @@ Cross-feature to merge into ONE store template v2 after 002 is done: 006 (answer
 - 2026-12-16: Hodor 004 data core moved to (0,-6), houses shift by one; merged to main; check ok, 1630 tests. Nine images redrawn as Golden/candidates/*.moved.png (three-specs, tentative, progress, cutaway, empty, stale, ticker, sample-sheet, presence); old images and tests kept, tests skipped by name until approval. Farm.png needs a re-render by Hodor 008 after the move.
 - 2026-12-16: Developer approved the nine redrawn images after seeing the contact sheet ('Looks good'). Promoted to Golden/, tests unskipped; Game tests 71 pass. Farm.png still to be re-rendered by Hodor 008.
 - 2026-12-16: Hodor 008 re-rendered farm.png on the final layout; labels checked by a new test; merged to main; check ok, 1640 tests. Owed: approval of farm.png.
+- 2026-12-16: Developer approved farm.png; promoted to Golden/, test runs (Game 73 pass).

@@ -28,7 +28,7 @@ public class FarmGoldenTests
         return SceneBuilder.Build(view, [], FarmLayers.From(farm));
     }
 
-    [Fact(Skip = "awaiting developer approval of the candidate image in Golden/candidates/farm.png")]
+    [Fact]
     public void The_farm_with_one_plot_per_state_matches_the_approved_golden() => GoldenTests.CompareWithGolden("farm", Render());
 
     [Fact]
