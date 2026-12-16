@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Planned (2026-12-16)
+**Status**: In progress (2026-12-16); built T001-T015 on hodor/008-farm-and-sols; paused by the developer before T017
 
 **Input**: User description: "Feature 8, farm and sols: Start new day runs CodeMetrics, the farm is a gamified treemap (size = cyclomatic complexity, picture = code coverage), daily snapshots, stale handling."
 

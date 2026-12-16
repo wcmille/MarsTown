@@ -11,7 +11,7 @@ Only the developer moves a spec from Draft to Planned. Build order is in [roadma
 | 005 | [Agent presence](005-agent-presence/spec.md) | Planned (2026-12-16); T001-T025 built; owed: T016, T026-T030 | 002, 003, 004 |
 | 006 | [Colony center desk](006-colony-center-desk/spec.md) | In progress (2026-12-16); built T001-T002, T008-T009; owed: T003-T007, T010-T027 (need 002 v2 and 003 hooks) | 002 to 005 |
 | 007 | [Watney acts](007-watney-acts/spec.md) | Draft | 002 to 006, 008 |
-| 008 | [Farm and sols](008-farm-and-sols/spec.md) | Planned (2026-12-16) | 002, 003, 004, 006 (005 soft) |
+| 008 | [Farm and sols](008-farm-and-sols/spec.md) | In progress (2026-12-16); built T001-T015; owed: T016 (blocked: 004 renderer and golden approval), T017-T037; paused | 002, 003, 004, 006 (005 soft) |
 | 009 | [Floyd and aliens](009-floyd-and-aliens/spec.md) | Draft | 002 to 005, 008 |
 | 010 | [Carol and trash](010-carol-and-trash/spec.md) | Planned (2026-12-16) | 002 to 006 |
 | 011 | [Research facility, houses and Belle](011-research-facility-and-belle/spec.md) | Draft | 002 to 006 (010 soft) |
