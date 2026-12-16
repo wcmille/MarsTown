@@ -70,7 +70,7 @@ Before the actions exist, so none runs without its guard. **Independent test**: 
 
 ## Phase 8: Ticker (FR-011)
 
-- [ ] T023 Write a failing test in `tests/MarsTown.Desk.Tests/TickerTests.cs`: every desk action and every refusal gives one ticker line with source commander, Watney or the named agent, from templates, with no Claude session (004 US5). Run red, then add the templates in `src/MarsTown.Desk` registered with the 004 ticker registry; green.
+- [ ] T023 Write a failing test in `tests/MarsTown.Desk.Tests/TickerTests.cs`: every desk action and every refusal gives one ticker line with source commander, Watney or the named agent, from templates, with no Claude session (004 US5). Run red, then add the templates in `src/MarsTown.Desk` registered with the 004 ticker registry; green. Partly built (2026-12-16): `TickerTests.cs` checks one line per desk action and refusal with its source (`DeskResult.Ticker`, templates in `DeskTicker` and `DeskActions`), and that 004's `Ticker` names the source of every desk event. OPEN: 004 has no ticker registry, so its game ticker shows the desk's kinds with generic lines ("commander reported answer", "commander recorded a decision", "Picard reported decision_request") and back to Draft gives two lines; registering desk templates needs a registry in 004 (decision needed).
 
 ## Phase 9: Panel (BLOCKED until the developer approves a desk mockup)
 
