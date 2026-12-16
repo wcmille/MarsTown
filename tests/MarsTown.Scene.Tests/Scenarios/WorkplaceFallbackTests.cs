@@ -1,9 +1,8 @@
 namespace MarsTown.Scene.Tests.Scenarios;
 
 /// <summary>
-/// Feature 014 T007: the scene's fallback today. A presence row at the audit office, the review office or the farm
-/// is drawn at the agent's house, because the scene has no spot for those places yet. This is the pin that the
-/// drawing tasks (T026-T029) change on purpose once the new mockup is approved.
+/// Feature 014 T007, changed on purpose by T026-T029: a presence row at a place with no spot on the map is drawn at
+/// the agent's house. The offices have a spot only while a known agent lists their type; the farm always has one.
 /// </summary>
 public sealed class WorkplaceFallbackTests
 {
@@ -28,7 +27,7 @@ public sealed class WorkplaceFallbackTests
     [Theory]
     [InlineData("Scrooge", "audit-office")]
     [InlineData("Xavier", "review-office")]
-    [InlineData("Wright", "farm")]
+    [InlineData("Archie", "architecture-place")]
     public void A_figure_working_at_a_place_with_no_spot_is_drawn_at_its_house(string name, string place)
     {
         var scene = SceneBuilder.Build(ColonyView.Empty with { Agents = [Agent(name, Working(place))] });
@@ -37,7 +36,7 @@ public sealed class WorkplaceFallbackTests
     }
 
     [Fact]
-    public void A_figure_walking_home_from_the_audit_office_is_drawn_at_its_house()
+    public void A_figure_walking_home_from_an_office_no_agent_lists_is_drawn_at_its_house()
     {
         var walk = new WalkView("audit-office", "house:scrooge", "2026-12-16T10:30:00.000Z", "2026-12-16T10:30:10.000Z");
         var row = new PresenceView("walking", "walking", null, false, walk, null);

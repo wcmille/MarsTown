@@ -26,6 +26,7 @@ internal static class PresenceDrawing
 
     internal static IEnumerable<MapObject> Figures(ColonyView view, List<AgentView> housed, Dictionary<string, int> features)
     {
+        var farmSlots = FarmSlots(view);
         for (var agentIndex = 0; agentIndex < view.Agents.Count; agentIndex++)
         {
             var agent = view.Agents[agentIndex];
@@ -38,7 +39,8 @@ internal static class PresenceDrawing
             for (var row = 0; row < agent.Presence.Count; row++)
             {
                 var id = "agent:" + agent.Name.ToLowerInvariant() + (agent.Presence.Count > 1 ? ":" + row.ToString(CultureInfo.InvariantCulture) : "");
-                var figure = PresenceFigure(view, agent, agentIndex, agent.Presence[row], id, houseIndex, features);
+                var at = new Ends(view, houseIndex, features, farmSlots.GetValueOrDefault((agentIndex, row)));
+                var figure = PresenceFigure(at, agent, agentIndex, agent.Presence[row], id);
                 if (figure is not null)
                 {
                     if (agent.Presence.Count > 1 && agent.Presence[row].Label is string label)
@@ -54,16 +56,36 @@ internal static class PresenceDrawing
 
     private sealed record Figure(MapObject Object, Point2 Feet);
 
-    private static Figure? PresenceFigure(
-        ColonyView view, AgentView agent, int agentIndex, PresenceView row, string id, int houseIndex, Dictionary<string, int> features)
+    /// <summary>What a figure's spots depend on: the view, its house, the buildings and its farm tile (014 R13).</summary>
+    private sealed record Ends(ColonyView View, int HouseIndex, Dictionary<string, int> Features, int FarmSlot);
+
+    /// <summary>
+    /// The farm tile of each row at the farm, working there or walking to or from it (014 research R13): rows in ordinal
+    /// order of worktree path, a row with no path first, then by agent; the k-th row takes <see cref="Layout.FarmFigureTile"/> k.
+    /// </summary>
+    private static Dictionary<(int Agent, int Row), int> FarmSlots(ColonyView view) =>
+        view.Agents
+            .SelectMany((a, i) => a.Presence.Select((row, r) => (Key: (i, r), Row: row, a.Name)))
+            .Where(x => IsAtFarm(x.Row))
+            .OrderBy(x => x.Row.WorktreePath is not null)
+            .ThenBy(x => x.Row.WorktreePath, StringComparer.Ordinal)
+            .ThenBy(x => x.Name, StringComparer.Ordinal)
+            .Select((x, k) => (x.Key, k))
+            .ToDictionary(x => x.Key, x => x.k);
+
+    private static bool IsAtFarm(PresenceView row) =>
+        row.Animation != "sleeping" && (row.Place == FarmPlace || row.Walk?.From == FarmPlace || row.Walk?.To == FarmPlace);
+
+    private const string FarmPlace = "farm";
+
+    private static Figure? PresenceFigure(Ends at, AgentView agent, int agentIndex, PresenceView row, string id)
     {
-        var house = houseIndex >= 0 ? MapPlaces.HouseSpot(houseIndex) : ((Tile, Point2)?)null;
+        var house = at.HouseIndex >= 0 ? MapPlaces.HouseSpot(at.HouseIndex) : ((Tile, Point2)?)null;
         (Tile Tile, Point2 Feet, int Size)? spot = row.Animation switch
         {
             "sleeping" => house is { } h ? (h.Item1, h.Item2, 1) : null,
-            "walking" => WalkSpot(view, row, houseIndex, features),
-            _ => MapPlaces.BuildingOf(row.Place, features) is int b ? (Layout.BuildingTile(b), MapPlaces.BuildingSpot(b), Layout.BuildingSize)
-                : SiteEnd(view, row, row.Place) is { } site ? (site.Tile, site.Feet, site.Size)
+            "walking" => WalkSpot(at, row),
+            _ => PlaceEnd(at, row, row.Place) is { } place ? (place.Tile, place.Feet, place.Size)
                 : house is { } h2 ? (h2.Item1, h2.Item2, 1) : null,
         };
         if (spot is not { } s)
@@ -80,7 +102,7 @@ internal static class PresenceDrawing
                 break;
             case "walking":
                 AgentDrawing.Standing(o, s.Feet, color, agent.Name);
-                Footprints(o, s.Feet, WalkDirection(view, row, houseIndex, features));
+                Footprints(o, s.Feet, WalkDirection(at, row));
                 Tag(o, WalkingTag, s.Feet);
                 break;
             case "standing_with_question_mark":
@@ -136,15 +158,15 @@ internal static class PresenceDrawing
     /// The walking figure's spot: from its start toward its end by the time. It takes the depth of the deeper end, so
     /// it is drawn over both the building and the house it walks between.
     /// </summary>
-    private static (Tile, Point2, int)? WalkSpot(ColonyView view, PresenceView row, int houseIndex, Dictionary<string, int> features)
+    private static (Tile, Point2, int)? WalkSpot(Ends at, PresenceView row)
     {
-        var ends = WalkEnds(view, row, houseIndex, features);
+        var ends = WalkEnds(at, row);
         if (ends is not { } e)
         {
             return null;
         }
 
-        var f = row.Walk is { } walk ? Fraction(view.PresenceAt, walk) : 0;
+        var f = row.Walk is { } walk ? Fraction(at.View.PresenceAt, walk) : 0;
         var feet = new Point2(
             e.From.Feet.X + (int)Math.Round((e.To.Feet.X - e.From.Feet.X) * f, MidpointRounding.AwayFromZero),
             e.From.Feet.Y + (int)Math.Round((e.To.Feet.Y - e.From.Feet.Y) * f, MidpointRounding.AwayFromZero));
@@ -152,9 +174,9 @@ internal static class PresenceDrawing
         return (deeper.Tile, feet, deeper.Size);
     }
 
-    private static (double X, double Y) WalkDirection(ColonyView view, PresenceView row, int houseIndex, Dictionary<string, int> features)
+    private static (double X, double Y) WalkDirection(Ends at, PresenceView row)
     {
-        if (WalkEnds(view, row, houseIndex, features) is not { } e)
+        if (WalkEnds(at, row) is not { } e)
         {
             return (1, 0);
         }
@@ -168,12 +190,38 @@ internal static class PresenceDrawing
 
     private static int Depth(End end) => end.Tile.X + end.Tile.Y + end.Size;
 
-    /// <summary>The two ends of a walk: a construction site of a drawn feature or the agent's house; an unknown end is the house.</summary>
-    private static (End From, End To)? WalkEnds(ColonyView view, PresenceView row, int houseIndex, Dictionary<string, int> features)
+    /// <summary>The two ends of a walk: a place with a spot (<see cref="PlaceEnd"/>) or the agent's house; an unknown end is the house.</summary>
+    private static (End From, End To)? WalkEnds(Ends at, PresenceView row)
     {
-        End? house = houseIndex >= 0 ? new End(MapPlaces.HouseSpot(houseIndex).Tile, MapPlaces.HouseSpot(houseIndex).Feet, 1) : null;
-        End? At(string? place) => MapPlaces.BuildingOf(place, features) is int b ? new End(Layout.BuildingTile(b), MapPlaces.BuildingSpot(b), Layout.BuildingSize) : SiteEnd(view, row, place) ?? house;
+        End? house = at.HouseIndex >= 0 ? new End(MapPlaces.HouseSpot(at.HouseIndex).Tile, MapPlaces.HouseSpot(at.HouseIndex).Feet, 1) : null;
+        End? At(string? place) => PlaceEnd(at, row, place) ?? house;
         return At(row.Walk?.From) is { } from && At(row.Walk?.To ?? row.Place) is { } to ? (from, to) : null;
+    }
+
+    /// <summary>
+    /// Where a figure stands at <paramref name="place"/>: a drawn feature's building, the row's alien site, a drawn office
+    /// (014) or the row's farm tile (014); null for any other place.
+    /// </summary>
+    private static End? PlaceEnd(Ends at, PresenceView row, string? place)
+    {
+        if (MapPlaces.BuildingOf(place, at.Features) is int b)
+        {
+            return new End(Layout.BuildingTile(b), MapPlaces.BuildingSpot(b), Layout.BuildingSize);
+        }
+
+        if (WorkplaceDrawing.Spot(at.View, place) is { } office)
+        {
+            return new End(office.Tile, office.Feet, Layout.WorkplaceSize);
+        }
+
+        if (place == FarmPlace)
+        {
+            var tile = Layout.FarmFigureTile(at.FarmSlot);
+            var top = Layout.Project(tile.X, tile.Y);
+            return new End(tile, top with { Y = top.Y + (Layout.TileHeight / 2) }, 1);
+        }
+
+        return SiteEnd(at.View, row, place);
     }
 
     /// <summary>How far along the walk the presence time is, 0 to 1; 0 when the time is missing or unreadable.</summary>

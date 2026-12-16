@@ -79,7 +79,7 @@ public class AlienFloydTests
     {
         var house = HouseFeet(SceneBuilder.Build(View(null), []));
 
-        Assert.Equal(house, Feet(SceneBuilder.Build(View(null, Row("welding", "C:/work/0", place: "farm")), []), "agent:floyd"));
+        Assert.Equal(house, Feet(SceneBuilder.Build(View(null, Row("welding", "C:/work/0", place: "research-facility")), []), "agent:floyd"));
     }
 
     [Fact]

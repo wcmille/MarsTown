@@ -149,7 +149,7 @@ public class PresenceSceneTests
     [Fact]
     public void Working_at_a_place_the_map_does_not_draw_yet_stands_by_the_house_and_keeps_every_roof()
     {
-        var scene = Build(null, Agent("Wright", Row("welding", "farm")));
+        var scene = Build(null, Agent("Wright", Row("welding", "research-facility")));
 
         Assert.Equal(HouseFeet(0), Feet(scene, "agent:wright"));
         Assert.DoesNotContain(scene.Primitives, p => p.Part == "cutaway");
