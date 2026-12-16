@@ -42,6 +42,7 @@ Each building shows how far construction has come. A progress bar shows the cons
 1. **Given** a feature with 10 tasks and 4 done, **When** the map is shown, **Then** the bar shows 40 percent, the solid part is 4 floors and the outline above is 6 floors.
 2. **Given** a feature with no tasks, **When** the map is shown, **Then** the building has the placeholder height and the bar shows no progress.
 3. **Given** a feature whose tasks are all done, **When** the map is shown, **Then** the bar is full and no outline remains.
+4. **Given** a feature with 40 tasks and 10 done, **When** the map is shown, **Then** the building is 30 floors high, its label shows 40 tasks, and the bar shows 25 percent.
 
 ---
 
@@ -105,14 +106,14 @@ The developer can show a sample sheet: every map-object kind (feature building a
 
 1. **Given** the model defines N map-object kinds, **When** the sample sheet is rendered, **Then** it shows all N, each labeled with its kind name.
 2. **Given** a new kind is added to the model without a drawing, **When** the tests run, **Then** a test fails naming the kind.
-3. **Given** the developer has approved the sheet, **When** the approved image is stored, **Then** it becomes the golden image that scene tests compare against.
+3. **Given** the developer has approved the sheet and the approved image is stored as the golden image, **When** a drawing changes so that the sheet differs from it, **Then** the scene tests fail until the developer approves and stores a new image.
 
 ---
 
 ### Edge Cases
 
 - A spec name too long for its label: the label is shortened and the full name is available on hover or selection.
-- Very many features: the map stays usable (it can scroll or zoom). Scaling for very large task counts is open (see the clarification below).
+- Very many features: the map stays usable (it can scroll or zoom). A feature with more than 30 tasks is drawn 30 floors high and its label shows the true task count (see FR-003).
 - Two buildings or houses with the same label: both are shown and told apart (for example by number).
 - An agent definition file that is malformed: the house is shown as unreadable and the ticker says so; the other houses are not affected.
 - The model reports an object kind the map has no drawing for: a plain placeholder shape with its kind name is drawn, and a test fails.
@@ -125,7 +126,7 @@ The developer can show a sample sheet: every map-object kind (feature building a
 
 - **FR-001**: The game MUST show the colony as an isometric map, derived only from the headless colony model (003). The map keeps no private state.
 - **FR-002**: Every feature (spec) MUST appear as a labeled building. Without tasks, the building has a low placeholder height.
-- **FR-003**: A building's height MUST follow its number of tasks: the solid part is the completed tasks, an outline above it is the remaining tasks, and a faint line marks each task's floor.
+- **FR-003**: A building's height MUST follow its number of tasks: the solid part is the completed tasks, an outline above it is the remaining tasks, and a faint line marks each task's floor. Up to 30 tasks each task is one floor; above 30 tasks the height stops at 30 floors and the label shows the true task count (feature 012 owns the rule).
 - **FR-004**: Each building MUST show a progress bar that draws the construction progress number from the model. The map MUST NOT compute progress itself.
 - **FR-005**: Each named agent (from its definition file) MUST have a labeled house. Watney MUST NOT have a house.
 - **FR-006**: Watney's data core MUST be on the map from the start, in every project folder.
@@ -162,7 +163,7 @@ The developer can show a sample sheet: every map-object kind (feature building a
 ## Assumptions
 
 - DECIDED: the game writes ticker lines from templates; Watney's own lines are a report kind stored by feature 2.
-- The UI technology is not decided. MonoGame with isometric 2D is recommended, not confirmed. See the clarification below.
+- DECIDED: the UI technology is MonoGame with isometric 2D (see the open points).
 - The final look is set by the style guide (feature 001's tree, not yet written). This spec uses the approved mockup (the whole-colony scene, concept with sample data) as the target for the sample sheet.
 - Agent places other than houses and feature buildings (farm, alien site, trash area, research facility) are not drawn here. Their features add them.
 - The model's map-object kind list (003) is the source for the sample sheet.

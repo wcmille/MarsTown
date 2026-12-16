@@ -17,7 +17,7 @@ Output error: `{"status":"error","message":"no git repository found"}`.
 ## `marstown query`
 
 Options (combine filters with AND; all optional):
-- `--view <name>`: `agents-now` (latest per agent), `on-feature`, `in-worktree`, `spec-status`.
+- `--view <name>`: `agents-now` (latest per agent), `on-feature`, `in-worktree`, `spec-status` (with `--status Draft|Planned` to filter, answering "which specs are Planned?").
 - `--on-feature <feature>`: is anyone on this feature.
 - `--in-worktree <path>`: is anyone in this worktree.
 - `--history` with `--agent`, `--worktree`, `--branch`, `--feature`, `--since`, `--until`, `--limit`: events oldest first.

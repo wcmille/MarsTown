@@ -28,7 +28,7 @@ All items resolved; none left as NEEDS CLARIFICATION.
 - **Alternatives**: Semantic version strings (no need yet).
 
 ## R6 "On this" semantics and expiry
-- **Decision**: Views compute "latest event per (agent, feature)" and "latest event per agent". On-this = latest event for that agent and feature is not `done` and `recorded_at` is within the expiry age. Expiry is read from `settings` at query time (default 30 minutes).
+- **Decision**: Views compute "latest event per (agent, feature)" and "latest event per agent". On-this = latest event for that agent and feature is not `done` and `recorded_at` is less than the expiry age old (an age equal to the expiry is expired). Expiry is read from `settings` at query time (default 30 minutes).
 - **Rationale**: Matches US4 scenarios 1-4. Done by view so any front end gets the same answer.
 - **Alternatives**: Materialized state table (violates append-only/derived principle); locks or claims (heavier, out of scope).
 

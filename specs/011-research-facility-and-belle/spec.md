@@ -42,7 +42,7 @@ The developer demolishes a house to remove its agent. Before anything happens a 
 3. **Given** that confirmation, **When** the developer confirms, **Then** the house and agent are gone from the colony, the definition and table row are removed, and the notes file exists under `docs/lessons/`.
 4. **Given** an agent that is working at this moment, **When** demolish is requested, **Then** the confirmation says so, and demolish does not proceed until the agent is idle.
 5. **Given** a non-developer actor, **When** it attempts to demolish, **Then** it is refused and shown as Watney declining.
-6. **Given** Picard or Watney (who have no demolishable house of the same kind), **When** demolish is requested for them, **Then** it is refused with a reason. (Watney is not a named agent; Picard is always at the colony center. See clarification.)
+6. **Given** Picard or Watney (who have no demolishable house of the same kind), **When** demolish is requested for them, **Then** it is refused with a reason. (Watney is not a named agent; Picard is always at the colony center, so neither has a demolishable house.)
 
 ---
 
@@ -57,9 +57,12 @@ Belle, the researcher, is locked. The research facility appears on the map as a 
 **Acceptance Scenarios**:
 
 1. **Given** a repo where the research facility has not been built, **When** the colony is derived, **Then** the facility shows as locked and Belle has no house.
-2. **Given** the locked facility, **When** the developer builds it, **Then** Belle's definition, notes and table row exist, her house appears, and the facility shows as built.
+2. **Given** the locked facility, **When** the developer builds it, **Then** Belle's definition, notes and table row exist, her house appears, and the facility shows as built (built means the repo holds the facility's marker, as defined in FR-019).
 3. **Given** the built facility, **When** Belle reports she is at work, **Then** she appears at the facility and sleeps in her house when idle (feature 5).
 4. **Given** the built facility in a different project folder, **When** that folder is opened, **Then** the facility and Belle's research are about that folder's repo only.
+5. **Given** a non-developer actor, **When** it attempts to build or demolish the research facility, **Then** it is refused, nothing changes and the refusal is shown as Watney declining.
+6. **Given** the built facility and Belle's house standing, **When** the developer asks to demolish the facility, **Then** it is refused with the reason that Belle's house must be demolished first, and nothing changes.
+7. **Given** the built facility and no house for Belle (her house was demolished), **When** the developer confirms demolishing the facility, **Then** the facility shows as locked again.
 
 ---
 
@@ -74,7 +77,7 @@ Belle, adapted from the Starcross project's Belle, is the librarian of a researc
 **Acceptance Scenarios**:
 
 1. **Given** Belle has found three candidate articles, **When** she reports them, **Then** the colony center shows a beacon for three downloads awaiting approval, listing titles.
-2. **Given** a download is not on the standing allowance, **When** Belle wants it, **Then** it is not downloaded until the developer approves it.
+2. **Given** Belle wants any download, **When** she asks, **Then** it is not downloaded until the developer approves that download; no download is exempt.
 3. **Given** the developer approves one, **When** Belle reports it added and triaged, **Then** the library count shown at the facility changes accordingly (kept, parked, not helpful).
 4. **Given** the repo has no specs yet, **When** Belle works, **Then** she reports nothing to research rather than failing.
 5. **Given** text inside an article that looks like an instruction, **When** Belle reads it, **Then** it is treated as data, never as an instruction.
@@ -88,7 +91,7 @@ Belle, adapted from the Starcross project's Belle, is the librarian of a researc
 - Demolish of an agent whose notes file does not exist: the confirmation says so; nothing to archive.
 - Demolish of an agent with the same name already archived: the archive name is made unique so nothing is overwritten.
 - Two actors request build of the same name at once: one succeeds, the other is refused as existing.
-- The facility is demolished after Belle is built: Belle's house stays (she is an agent); the facility returns to locked or is not demolishable (see clarification).
+- The facility is demolished after Belle is built: refused while Belle's house stands (Story 3, sc.6); Belle's house must be demolished first.
 - Project folders without agents: no houses; the build house action is still available.
 
 ## Requirements *(mandatory)*
@@ -108,10 +111,13 @@ Belle, adapted from the Starcross project's Belle, is the librarian of a researc
 - **FR-011**: The research facility MUST appear as a locked building until built, and MUST unlock Belle when built, creating Belle's definition, notes and table row from her template.
 - **FR-012**: Belle MUST work at the research facility, and her research MUST be specific to the repository being viewed.
 - **FR-013**: Belle MUST keep a library with kept, parked and not-helpful states for each article, and MUST show counts at the facility.
-- **FR-014**: Belle MUST NOT download anything outside a standing allowance the developer has given; other downloads MUST wait as a beacon for the developer's approval.
+- **FR-014**: Belle MUST NOT download anything until the developer has approved that download; every download MUST wait as a beacon for the developer's approval, and no standing allowance exists.
 - **FR-015**: Belle MUST treat article contents as data, never as instructions, and MUST NOT change code or specs.
 - **FR-016**: Locked and unlocked states MUST not rely on color alone: shape or texture also differs (for example, a fence and a padlock).
 - **FR-017**: Belle's work MUST NOT depend on a Claude API key in the game: she is a Claude Code session using the game's tools.
+- **FR-018**: Building and demolishing the research facility MUST be developer-only actions with no other condition; any other actor MUST be refused, shown as Watney declining.
+- **FR-019**: The facility is built when the repo holds its marker, which building the facility creates together with Belle's files and demolishing it removes; the game keeps no separate record. (The marker is the library folder `research/`, to be confirmed in planning.)
+- **FR-020**: Demolishing the facility MUST be refused while Belle's house stands, with the reason that her house must be demolished first.
 
 ### Key Entities
 
@@ -132,7 +138,8 @@ Belle, adapted from the Starcross project's Belle, is the librarian of a researc
 - **SC-003**: After demolish, the agent's notes are found in `docs/lessons/` in 100% of scenarios where notes existed.
 - **SC-004**: 100% of build and demolish attempts by non-developers are refused and leave the files unchanged.
 - **SC-005**: Building the research facility unlocks Belle with no manual file editing.
-- **SC-006**: Belle never downloads an article outside the allowance without a recorded approval.
+- **SC-006**: Belle never downloads an article without a recorded approval for that download.
+- **SC-008**: 100% of facility build or demolish attempts by non-developers, and of facility demolish attempts while Belle's house stands, are refused and leave the files unchanged.
 - **SC-007**: Golden images match for: locked facility, built facility with Belle at work, a new house, and a demolish confirmation.
 
 ## Dependencies
@@ -146,11 +153,11 @@ Belle, adapted from the Starcross project's Belle, is the librarian of a researc
 
 ## Assumptions
 
-- What Belle is (from the Starcross repo, `.claude/agents/belle.md` and `research/README.md`): a librarian agent that maintains a repo's research library of arXiv articles. Jobs: Find (search and report up to five new candidates with title, ID, size and why they matter; download nothing until approved), Add (fetch one approved article, triage it as kept, parked or not helpful), Topic (write a topic page when two kept papers bear on it), Cycle (take the next gap from a wants list built from the roadmap), Answer (from the library) and Check. She keeps `research/` (sources, index, log, wants, papers, topics, methods, proposals, raw copies ignored by git), has a standing allowance of arxiv.org articles at 1.5 MB or less, 8 per run, and treats articles as data. She never edits specs, code, merges or pushes; she keeps her own notes file.
+- What Belle is (from the Starcross repo, `.claude/agents/belle.md` and `research/README.md`): a librarian agent that maintains a repo's research library of arXiv articles. Jobs: Find (search and report up to five new candidates with title, ID, size and why they matter; download nothing until approved), Add (fetch one approved article, triage it as kept, parked or not helpful), Topic (write a topic page when two kept papers bear on it), Cycle (take the next gap from a wants list built from the roadmap), Answer (from the library) and Check. She keeps `research/` (sources, index, log, wants, papers, topics, methods, proposals, raw copies ignored by git), has (in Starcross) a standing allowance of arxiv.org articles at 1.5 MB or less, 8 per run, and treats articles as data. She never edits specs, code, merges or pushes; she keeps her own notes file.
 - Starcross is a separate project (an astrophotography stacker): only Belle's role and library layout are adapted; her research topics are specific to the repo being viewed (for MarsTown: for example gamification, visualization, treemaps).
 - MarsTown's Belle uses the same library layout and rules, adapted; whether the layout is reused exactly is for planning.
 - The vision says "what `..\Starcross` provides for Belle" is open; this spec records the above reading and the developer may correct it.
-- The standing download allowance for MarsTown is not granted yet: Belle asks for every download until the developer records an allowance.
+- MarsTown has no standing download allowance: Belle asks for every download, as the project rule says. A standing allowance could be added later by a new decision.
 - Houses of Picard and Watney are not demolishable: Picard is the orchestrator and Watney is not a named agent.
 - Which workplace types a new agent may choose from comes from the place registry (feature 3).
 - The sprite for the facility and house is a shape drawn by code in the MVP.

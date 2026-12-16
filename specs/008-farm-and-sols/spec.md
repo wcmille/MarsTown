@@ -23,7 +23,7 @@ The developer looks at the farm and sees greenhouses, one per piece of code, for
 **Acceptance Scenarios**:
 
 1. **Given** a fake report with files A (complexity 40) and B (complexity 10), **When** the farm is derived, **Then** A's plot is larger than B's, in the ratio of their complexity.
-2. **Given** file A with high coverage and file B with low coverage, **When** the farm is derived, **Then** A is marked healthy and B is marked broken.
+2. **Given** the coverage thresholds in FR-017 and files A (line coverage 90 percent), B (30 percent) and C (65 percent), **When** the farm is derived, **Then** A is marked healthy, B is marked broken and C is marked struggling.
 3. **Given** the rendered farm, **When** a plot is healthy it shows crops in green, and when broken it shows weeds and cracked glass in red, so that the two differ by shape or texture, not by color alone.
 4. **Given** a file with no coverage measurement, **When** the farm is derived, **Then** its plot is shown as not measured, never as broken.
 
@@ -31,17 +31,20 @@ The developer looks at the farm and sees greenhouses, one per piece of code, for
 
 ### User Story 2 - Start a new day (Priority: P1)
 
-The developer presses Start new day. The game runs CodeMetrics, re-reads its report, stores a dated snapshot of the derived colony, and advances the sol counter. Only the developer can do this.
+The developer presses Start new day. The game runs CodeMetrics, re-reads its report, runs the project's fast tests itself (the game's own test run), stores a dated snapshot of the derived colony, and advances the sol counter. Only the developer can do this. Features 7 and 9 depend on this feature for the game's own test run.
 
 **Why this priority**: Sols are the game's clock and the source of every later snapshot (including the time-lapse in feature 13).
 
-**Independent Test**: Script a Start new day as the commander with a fake reader that succeeds; check the sol counter and the stored snapshot.
+**Independent Test**: Script a Start new day as the commander with a fake reader and a fake test runner that succeed; check the sol counter, the stored snapshot and the recorded test results.
 
 **Acceptance Scenarios**:
 
 1. **Given** sol 3 and a fake reader that returns a new report, **When** the commander starts a new day, **Then** CodeMetrics is run once, the farm reflects the new report, a dated snapshot of the colony for sol 4 is stored, and the counter reads sol 4.
-2. **Given** a snapshot exists for sol 4, **When** the snapshot is read, **Then** it contains the derived colony as JSON for that sol and its date.
-3. **Given** Watney or a named agent attempts Start new day, **When** the permission table is checked, **Then** it is refused, no run starts and the counter is unchanged.
+2. **Given** no snapshot has ever been stored, **When** the commander starts a new day for the first time, **Then** snapshot 1 is stored and the counter reads sol 1.
+3. **Given** sol 3, a fake reader that succeeds and a fake test runner that reports test T1 failing and T2 passing, **When** the commander starts a new day, **Then** the project's fast tests are run once, the results for T1 and T2 are recorded as of that day for features 7 and 9 to use, and the game's result wins over any earlier agent report that disagrees.
+4. **Given** sol 3, a fake reader that succeeds and a fake test runner that cannot run, **When** the commander starts a new day, **Then** the test results are recorded as unreadable (shown as stale, never as passing), the day still advances to sol 4, and a message says the test run failed.
+5. **Given** a snapshot exists for sol 4, **When** the snapshot is read, **Then** it contains the derived colony as JSON for that sol and its date.
+6. **Given** Watney or a named agent attempts Start new day, **When** the permission table is checked, **Then** it is refused, no CodeMetrics run and no test run starts, and the counter is unchanged.
 
 ---
 
@@ -64,7 +67,7 @@ If CodeMetrics fails, the game keeps the old report, marks the farm stale and do
 
 ### User Story 4 - Snapshots build a history (Priority: P2)
 
-Each new day adds a dated snapshot, so later features can replay the colony. Snapshots are plain data in the repo or database, shared by all worktrees.
+Each new day adds a dated snapshot, so later features can replay the colony. Snapshots are plain JSON files at a fixed path in the repo. Picard commits them; the game never commits. The sol counter follows the main checkout's copy of the snapshots.
 
 **Why this priority**: It feeds time-lapse (feature 13) but is not needed to see the farm today.
 
@@ -74,6 +77,8 @@ Each new day adds a dated snapshot, so later features can replay the colony. Sna
 
 1. **Given** three successful new days, **When** snapshots are listed, **Then** there are three, in sol order, each with its date.
 2. **Given** one failed day between two successful ones, **When** snapshots are listed, **Then** the failed day left no snapshot and the sol numbers stay consecutive.
+3. **Given** a snapshot is stored, **When** the repo is checked, **Then** the file is at the fixed snapshot path, uncommitted, and the game has made no commit, merge or push.
+4. **Given** the main checkout holds snapshots for sols 1 to 5 and a worktree's copy holds sols 1 to 3, **When** the sol counter is read in the worktree, **Then** it follows the main checkout and reads sol 5.
 
 ---
 
@@ -96,22 +101,25 @@ Each new day adds a dated snapshot, so later features can replay the colony. Sna
 - **FR-004**: Plot states MUST also differ by shape or texture (crops versus weeds, cracked glass), never by color alone.
 - **FR-005**: A plot with no coverage measurement MUST be shown as not measured, never as broken.
 - **FR-006**: "Start new day" MUST be available only to the commander. Refusals for any other actor MUST follow the shared permission table.
-- **FR-007**: Start new day MUST run CodeMetrics, re-read its report, store a dated JSON snapshot of the derived colony, and advance the sol counter by one, in that order.
+- **FR-007**: Start new day MUST run CodeMetrics, re-read its report, run the project's fast tests (the game's own test run) and record their results, store a dated JSON snapshot of the derived colony, and advance the sol counter by one, in that order. The first Start new day makes snapshot 1.
+- **FR-016**: The game's own test run at Start new day MUST be owned by this feature, through a small test-runner interface that tests can fake. Its results MUST be recorded per test (red or green) as of that day; when it disagrees with an agent's report, the game's run wins. If the test run cannot be read, the results MUST be recorded as unreadable and shown as stale, and the day MUST still advance. Features 7 and 9 depend on this; until it is built they work from agent reports only.
 - **FR-008**: If CodeMetrics fails, the game MUST keep the old report, mark the farm stale, not advance the day, store no snapshot, and say so in the messages.
 - **FR-009**: A missing or stale report MUST show an empty or stale farm, never an error.
 - **FR-010**: CodeMetrics MUST be read through a small reader interface that tests can fake; no test depends on the real tool.
 - **FR-011**: The game MUST run CodeMetrics as a separate program in its own repository (`..\CodeMetrics`) and MUST NOT include its code.
-- **FR-012**: Snapshots MUST be stored as dated JSON, shared by all worktrees of the repository, so the time-lapse feature can replay them.
-- **FR-013**: The sol counter MUST be derived from stored data, not kept as private game state.
+- **FR-012**: Snapshots MUST be stored as dated JSON files at a fixed path in the repo, so the time-lapse feature can replay them. Picard commits the files; the game MUST NOT commit, merge or push.
+- **FR-013**: The sol counter MUST be derived from stored data, not kept as private game state: it is the highest sol number among the snapshots in the main checkout's copy, whichever worktree the game runs in.
 - **FR-014**: The farm MUST be the place for Wright's code quality work (the farm is Wright's workplace type); this feature shows the farm, not Wright's presence, which is feature 5's concern.
 - **FR-015**: Where the CodeMetrics report gives coverage per file is DECIDED: files with no coverage figure show as a gray fallow plot marked "not measured", never red. Asking CodeMetrics to report coverage for every file is a separate change for the developer to decide.
+- **FR-017**: Coverage thresholds are set in the scenarios, not decided by the developer yet. The values used in the scenarios are suggestions: line coverage below 50 percent is low (broken), 80 percent or more is high (healthy), and between them is struggling. Changing them changes only the scenarios and the constants they use.
 
 ### Key Entities
 
 - **Report**: the CodeMetrics output as read by the reader: per-file complexity, coverage where measured, size, the commit and date of the run, and a staleness flag.
 - **Plot**: a farm greenhouse for a file or group of files: size, health state, and a not-measured state.
 - **Sol**: one game day, with a number and a date.
-- **Snapshot**: the derived colony stored for a sol, as dated JSON.
+- **Snapshot**: the derived colony stored for a sol, as dated JSON at a fixed path in the repo.
+- **Test result**: the red, green or unreadable outcome for a named test, from the game's own test run at Start new day.
 - **Farm state**: fresh, stale, or empty.
 
 ## Success Criteria *(mandatory)*
@@ -119,7 +127,7 @@ Each new day adds a dated snapshot, so later features can replay the colony. Sna
 ### Measurable Outcomes
 
 - **SC-001**: For any fixed fake report, the plot sizes are proportional to the reported complexity, and the same report always gives the same farm.
-- **SC-002**: Each successful Start new day adds exactly one snapshot and advances the sol counter by exactly one; each failed one adds none and advances none.
+- **SC-002**: Each successful Start new day adds exactly one snapshot and advances the sol counter by exactly one; each failed CodeMetrics run adds none and advances none. The first successful day makes snapshot 1.
 - **SC-003**: With a failing or absent CodeMetrics, the game shows a farm (stale or empty) and no error screen in 100% of scripted cases.
 - **SC-004**: A viewer can tell a healthy plot from a broken one in a grayscale golden image.
 - **SC-005**: 100% of Start new day attempts by Watney or a named agent are refused with no effect.
@@ -128,7 +136,7 @@ Each new day adds a dated snapshot, so later features can replay the colony. Sna
 
 - DECIDED: sol numbering starts at 1.
 - CodeMetrics is a separate Python program in its own repository, `..\CodeMetrics`. It writes Markdown reports (`summary.md`, `hotspots.md`, `functions.md`, `classes.md`, `coupling.md`, `cycles.md`, `tests.md`) and an `index.html` next to them. The game reads the Markdown, never `index.html`.
-- The report gives, per file among the 40 riskiest, size, complexity, branch coverage, line coverage and fast-test coverage, and lists files with no measurement as "not measured" with a reason. `summary.md` says when coverage was measured and flags it STALE at 30 or more commits old. Whether coverage is available for all files is an open point (see FR-015); this spec does not decide it.
+- The report gives, per file among the 40 riskiest, size, complexity, branch coverage, line coverage and fast-test coverage, and lists files with no measurement as "not measured" with a reason. `summary.md` says when coverage was measured and flags it STALE at 30 or more commits old. Whether CodeMetrics reports coverage for all files is a separate change for the developer (see FR-015); until then files without a figure are shown as not measured.
 - CodeMetrics can be run with options that skip its HTML output; the exact command is a planning matter.
 - The first version relies on the report's own staleness flag and on file age to decide when the farm is stale; the exact limit is chosen in planning.
 - Places for Scrooge, Xavier and Wright's other work are out of scope (feature 14).
@@ -142,4 +150,5 @@ Each new day adds a dated snapshot, so later features can replay the colony. Sna
 - **Feature 3, Colony model**: the headless model that derives the farm, the place registry (the farm place), actors and permissions, and the scenario harness.
 - **Feature 4, Map, UI shell and Watney's data core**: the map, the messages ticker, and the stale and missing data display.
 - **Feature 6, Colony center desk**: the Start new day action lives in the colony center as a developer-only action.
+- **Features 7 and 9** depend on this feature (the game's own test run); this feature does not depend on them.
 - **Feature 5, Agent presence** (soft): Wright appears at the farm; the farm works without it.

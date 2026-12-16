@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain (2 remain, FR-015 and FR-016, kept on purpose: open points in the vision)
+- [x] No [NEEDS CLARIFICATION] markers remain (the open points were decided; see the DECIDED lines in the spec)
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,4 +31,4 @@
 
 ## Notes
 
-- The two open markers are decisions for the developer; the status stays Draft.
+- FR-015 and FR-016 are DECIDED in the spec; the status stays Draft.

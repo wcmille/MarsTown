@@ -18,4 +18,4 @@
 
 ## Notes
 
-- Three open points from the vision stay as clarifications for the developer.
+- The three open points are decided in the spec (Open Questions section, DECIDED lines). Status stays Draft.

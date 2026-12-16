@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain (1 remains, Story 2, kept on purpose)
+- [x] No [NEEDS CLARIFICATION] markers remain (the open points were decided; see the DECIDED lines in the spec)
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,4 +31,4 @@
 
 ## Notes
 
-- The look of the places and the shared-building choice are listed as assumptions; the status stays Draft.
+- The Story 2 point is DECIDED (findings at Scrooge's place always, a beacon only when a decision is needed). The look of the places and the shared-building choice stay as assumptions; the status stays Draft.

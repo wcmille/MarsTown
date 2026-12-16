@@ -6,14 +6,14 @@
 
 ## Content Quality
 
-- [x] No implementation details (languages, frameworks, APIs); the UI technology is an open clarification
+- [x] No implementation details (languages, frameworks, APIs); the UI technology is decided (MonoGame, isometric 2D)
 - [x] Focused on user value and business needs
 - [x] Written for non-technical stakeholders
 - [x] All mandatory sections completed
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain (3 remain by design; the developer decides)
+- [x] No [NEEDS CLARIFICATION] markers remain (all points are decided; see the DECIDED lines in the spec)
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic
@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Three open points are the developer's to decide; the vision lists them as open.
+- The three open points (UI technology, scaling for large task counts, sample sheet command) are decided by the developer and recorded as DECIDED lines in the spec.

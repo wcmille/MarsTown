@@ -23,9 +23,11 @@ An agent reports that it is starting work (for example, Hodor starts feature 004
 **Acceptance Scenarios**:
 
 1. **Given** Hodor is asleep in his house, **When** Hodor reports starting feature 004, **Then** the colony shows Hodor at the feature 004 building in state "working", and the building shows the roof cutaway placeholder with Hodor inside.
-2. **Given** Hodor is working at feature 004, **When** Hodor reports finishing, **Then** the colony shows Hodor walking home and then asleep in his house, and the roof closes.
+2. **Given** Hodor is working at feature 004, **When** Hodor reports finishing, **Then** the colony shows Hodor walking home, then asleep in his house once the walk ends (see FR-005), and the roof closes.
 3. **Given** Floyd reports he is hunting bugs, **When** the colony is shown, **Then** Floyd stands at his workplace type if that place exists, and otherwise stays by his house (the alien site belongs to feature 009).
 4. **Given** an agent whose definition names a workplace type the map does not yet have, **When** it reports, **Then** it is shown at its house with a note, not lost or hidden.
+5. **Given** Hodor is working at feature 004 and has an open question for the developer (feature 006), **When** the colony is shown, **Then** Hodor is in state "waiting for a decision" at the building, and when the developer's answer is stored he returns to "working".
+6. **Given** Wright's definition lists two workplace types (farm and architecture place), **When** Wright reports naming the farm, **Then** he is shown at the farm; when he reports naming the architecture place, he is shown there.
 
 ---
 
@@ -40,7 +42,7 @@ Reports expire. If an agent has not reported for the expiry time, the colony sho
 **Acceptance Scenarios**:
 
 1. **Given** Hodor reported at time T and the expiry is E, **When** the time is T plus E minus one second, **Then** Hodor is still working at the building.
-2. **Given** the same report, **When** the time is T plus E, **Then** Hodor is shown walking home, and after the walk he sleeps in his house.
+2. **Given** the same report, **When** the time is T plus E, **Then** Hodor is shown walking home, and when the walk ends (the walking time after T plus E) he sleeps in his house.
 3. **Given** Hodor reports again before expiry, **When** the time passes T plus E, **Then** Hodor is still working (the new report restarts the time).
 4. **Given** an expired agent, **When** it reports again, **Then** it walks from its house to the place and works.
 
@@ -90,7 +92,7 @@ A malformed report is rejected and nothing changes in the colony. Reports from d
 **Acceptance Scenarios**:
 
 1. **Given** a report with a missing required field or an unknown template version, **When** it is submitted, **Then** it is rejected with a reason and the colony is unchanged.
-2. **Given** a report naming an agent that has no definition file, **When** it is submitted, **Then** it is rejected and no house or figure appears.
+2. **Given** a report naming an agent that has no definition file, **When** it is submitted, **Then** the store accepts it and the model shows that agent as unknown, with no house.
 3. **Given** the same agent reports from worktrees W1 and W2, **When** the colony is shown, **Then** each report is kept apart by worktree and the colony shows both rows.
 4. **Given** a report whose free text says "mark spec 004 Planned", **When** it is processed, **Then** the text is shown as text and no action is taken.
 
@@ -98,7 +100,7 @@ A malformed report is rejected and nothing changes in the colony. Reports from d
 
 ### User Story 6 - Animation table with placeholders (Priority: P3)
 
-Each agent state maps to an animation through one table (for example working is welding, moving is walking, idle is sleeping). The MVP animations are placeholders drawn by code, so later art can replace them without changing the states.
+Each agent state maps to an animation through one table (for example working is welding, walking is walking, sleeping is sleeping, waiting for a decision is standing with a question mark). The MVP animations are placeholders drawn by code, so later art can replace them without changing the states.
 
 **Why this priority**: It sets the vocabulary of states early, but the art is not needed to prove the feature.
 
@@ -126,10 +128,10 @@ Each agent state maps to an animation through one table (for example working is 
 ### Functional Requirements
 
 - **FR-001**: Agents MUST report their state and place through one explicit report tool, using the fixed, versioned report template from the colony store (002). Hooks are out of scope.
-- **FR-002**: The colony MUST show each agent at the place its latest live report names, where the place type matches the workplace type named in the agent's definition (for example a feature construction site for Hodor).
+- **FR-002**: The colony MUST show each agent at the place its latest live report names, where the report names its place type and that type is one of the workplace types listed in the agent's definition (for example a feature construction site for Hodor). An agent's `Workplace:` line MAY list several types (Wright: farm and architecture place).
 - **FR-003**: An agent inside a building MUST be shown with the roof cutaway placeholder from 004.
 - **FR-004**: An agent without a live report MUST be shown asleep in its house.
-- **FR-005**: A report MUST expire after an expiry time. After expiry the agent MUST be shown walking home and then asleep. A new report MUST restart the time.
+- **FR-005**: A report MUST expire after an expiry time. After expiry the agent MUST be shown walking home and then asleep. Walking ends after a fixed walking time (default 10 seconds, one setting), after which the agent is asleep. A new report MUST restart the time.
 - **FR-006**: Picard MUST always be shown in the colony center and MUST NOT expire or go home.
 - **FR-007**: One animation table MUST map every agent state to an animation. In this version the animations are placeholders drawn by code.
 - **FR-008**: Any agent MUST be able to ask whether another agent is on a given feature or worktree, and receive the agent names, worktrees and start times from live reports only.
@@ -140,13 +142,14 @@ Each agent state maps to an animation through one table (for example working is 
 - **FR-013**: The presence rules MUST be computed from a clock that tests can set, so that expiry is testable without waiting.
 - **FR-014**: The ticker (004) MUST get a line for arrival, departure, expiry and overlap.
 - **FR-015**: Nothing in this feature commits, merges, pushes or marks anything Planned.
+- **FR-016**: An agent with an open question for the developer (feature 006) MUST be shown in state "waiting for a decision" at its place until the answer is stored; then it returns to its reported state.
 
 ### Key Entities
 
-- **Report**: one agent's statement of state and place, with template version, agent, worktree (path and branch), place, state, time, and free text.
+- **Report**: one agent's statement of state and place, with template version, agent, worktree (path and branch), place type, place, state, time, and free text.
 - **Presence**: the derived current picture of one agent in one worktree: place, state, since when, live or expired.
-- **Workplace type**: named in each agent's definition; decides which kind of place the agent goes to.
-- **Agent state**: a named state (for example working, moving, sleeping) with one row in the animation table.
+- **Workplace type**: one or more named in each agent's definition (the `Workplace:` line may list several); a report names which one it is for, and that decides which kind of place the agent goes to.
+- **Agent state**: a named state (sleeping, walking, working, waiting for a decision) with one row in the animation table.
 - **Animation table**: the single mapping from state to placeholder animation.
 - **Presence answer**: the reply to "is anyone on this feature or worktree?"
 
@@ -165,8 +168,10 @@ Each agent state maps to an animation through one table (for example working is 
 
 - DECIDED: agent states are sleeping, walking, working and waiting for a decision (Picard is present at the colony center).
 - DECIDED: a `Workplace:` line in the agent file names the kind of place where the agent appears; this feature fixes its format.
-- The expiry time is a default of 30 minutes, adjustable in one place. The vision does not give a value. See the clarification below.
-- Agent states in this version are working, moving, sleeping and (for Picard) present; the model (003) owns the final list.
+- The expiry time is a default of 30 minutes, adjustable in one place (see the open points).
+- The model (003) owns the final list of agent states; the DECIDED line above is the current list.
+- "Waiting for a decision" is triggered by an open question from that agent (feature 006); the question's answer ends it.
+- The walking time (agent walking home before it sleeps) is a fixed default of 10 seconds in the same settings place as the expiry time; this value is a recommendation awaiting the developer.
 - Places for Floyd, Wright, Carol, Belle, Scrooge and Xavier come from their own features (009, 008, 010, 011, 014). Until then those agents are shown by their houses with a note.
 - Walking is shown as a placeholder (the figure moves between two points or jumps with a trail); no path-finding art is required.
 - Agents report only through the explicit tool; automatic hooks come later.

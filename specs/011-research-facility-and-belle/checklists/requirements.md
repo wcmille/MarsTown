@@ -18,4 +18,4 @@
 
 ## Notes
 
-- The vision's open point on what Starcross provides for Belle is recorded as an assumption.
+- The three open points are decided in the spec. What Starcross provides for Belle is recorded as an assumption for the developer to correct. Status stays Draft.

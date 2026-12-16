@@ -10,7 +10,7 @@
 
 ## Summary
 
-The developer gets two documentation trees written in Markdown under `docs/`: the **wiki** (what the game is and does, written for readers on GitHub) and the **style guide** (how the game looks; it will be the definitive description of the look). Each tree has an HTML mirror generated from it. A check tells the developer when a mirror is missing or out of date. The Markdown is definitive: the HTML mirror and the specs follow it.
+The developer gets two documentation trees written in Markdown under `docs/`: the **wiki** (what the game is and does, written for readers on GitHub) and the **style guide** (how the game looks; it will be the definitive description of the look). Each tree has an HTML mirror generated from it. A check tells the developer when a mirror is missing or out of date. Out of date is judged by a hash of the Markdown stored in each HTML page, not by file times. The Markdown is definitive: the HTML mirror and the specs follow it.
 
 ## Dependencies
 
@@ -53,7 +53,7 @@ The developer adds a Markdown page and forgets to generate. The check fails and 
 
 ### User Story 3 - The check names a stale HTML page (Priority: P1)
 
-The developer edits a Markdown page after generating. The check fails and names the page whose HTML is older than its Markdown.
+The developer edits a Markdown page after generating. The check fails and names the page whose HTML was generated from different Markdown (the hash recorded in the page does not match the Markdown file).
 
 **Why this priority**: Stale HTML silently contradicts the definitive Markdown.
 
@@ -64,6 +64,7 @@ The developer edits a Markdown page after generating. The check fails and names 
 1. **Given** a generated mirror, **When** the developer edits `style-guide/colors.md` and runs the check, **Then** the check fails and names that page as stale.
 2. **Given** that failure, **When** the developer runs the generator, **Then** the check passes and only the stale page was rewritten.
 3. **Given** a generated mirror, **When** nothing changes, **Then** the check passes and names nothing.
+4. **Given** a generated mirror, **When** every file's modification time is reset (as in a fresh clone) and no Markdown changed, **Then** the check passes.
 
 ---
 
@@ -93,7 +94,7 @@ The constitution states that the Markdown trees are definitive and that the HTML
 
 **Acceptance Scenarios**:
 
-1. **Given** the constitution at version 1.0.0, **When** this feature is built, **Then** it contains the line and its version and "Last Amended" date are updated according to its governance rule.
+1. **Given** the constitution, **When** this feature is accepted, **Then** it contains the line (added in version 1.1.0, principle IV, approved by the developer) and its version and "Last Amended" date were updated according to its governance rule.
 
 ---
 
@@ -102,10 +103,10 @@ The constitution states that the Markdown trees are definitive and that the HTML
 - A tree with no Markdown files: the generator produces no pages and the check passes.
 - A Markdown file in a nested folder several levels deep: the HTML page appears at the same relative path.
 - A Markdown file that is empty: an HTML page is still produced, so the check does not report it missing.
-- A Markdown link to a page that does not exist: the generator reports it (assumption: as a warning or failure, see Assumptions).
+- A Markdown link to a page that does not exist: the generator reports it (a warning or a failure is a plan-level choice, see Assumptions).
 - Non-Markdown files in a tree (for example an image): not mirrored and not reported.
 - File names with spaces or capitals: mirrored with the same name apart from the extension.
-- The check run in a fresh clone, where file times may all be equal or reset: the result must not be a false failure (see Assumptions on staleness).
+- The check run in a fresh clone, where file times may all be equal or reset: no false failure, because staleness uses a content hash, not file times (User Story 3, scenario 4).
 - The developer edits an HTML page by hand: the next generator run overwrites it; the check does not treat hand edits as authoritative.
 
 ## Requirements *(mandatory)*
@@ -114,14 +115,14 @@ The constitution states that the Markdown trees are definitive and that the HTML
 
 - **FR-001**: The repository MUST contain a wiki tree under `docs/wiki/` and a style guide tree under `docs/style-guide/`, each made of several Markdown files with an index page that links to all other pages of the tree.
 - **FR-002**: The wiki MUST be written to explain the game and what it does to a reader on GitHub; the style guide MUST be written to explain how the game looks and MUST be stated as the definitive description of the look.
-- **FR-003**: Both trees MUST start as skeletons: headings and one-line purpose statements for each page, ready to be filled in by later features.
+- **FR-003**: Both trees MUST start as skeletons: headings and one-line purpose statements for each page, ready to be filled in by later features. The style guide MUST have a named placeholder page for each of: map, buildings, agents, farm, aliens, trash. The wiki MUST have placeholder pages for its overview and how-to-use pages.
 - **FR-004**: A generator MUST produce, for each Markdown file in a tree, an HTML page at the matching relative path in a mirror tree, and keep the relative links between pages working.
 - **FR-005**: The generator MUST be repeatable: running it twice on unchanged Markdown gives the same pages.
-- **FR-006**: The generator MUST rewrite only pages whose Markdown changed, or all pages; either way the result matches a full rebuild.
+- **FR-006**: The generator MUST rewrite only pages whose Markdown changed (a page whose Markdown did not change is left byte-for-byte as it was); the result MUST match a full rebuild.
 - **FR-007**: A check MUST fail, and name each offending page, when a Markdown file has no matching HTML page.
-- **FR-008**: The check MUST fail, and name each offending page, when an HTML page is older than its Markdown file.
+- **FR-008**: The check MUST fail, and name each offending page, when an HTML page is stale: the hash of the Markdown source recorded in the page differs from the hash of the Markdown file. File modification times MUST NOT be used.
 - **FR-009**: The check MUST fail, and name each offending page, when an HTML page has no Markdown file.
-- **FR-010**: The check MUST pass, naming nothing, when every Markdown file has a current HTML page and no HTML page is orphaned.
+- **FR-010**: The check MUST pass, naming nothing, when every Markdown file has a current HTML page and no HTML page is orphaned. Each generated page MUST carry the hash of its Markdown source, and the generated HTML MUST be committed to git beside the Markdown.
 - **FR-011**: The generator and the check MUST be runnable from the command line by the developer and by agents, with an exit status that distinguishes pass from fail, and MUST need no network access and no downloads.
 - **FR-012**: The check MUST be usable as part of the project's normal checks, so a stale or missing mirror is found before work is accepted.
 - **FR-013**: The constitution MUST gain a line stating that the Markdown trees are definitive and that the HTML mirror and the specs follow them, and its version and amendment date MUST be updated per its governance rule.
@@ -135,6 +136,7 @@ The constitution states that the Markdown trees are definitive and that the HTML
 - **Page**: one Markdown file; its identity is its path relative to the tree.
 - **Mirror page**: the generated HTML page that corresponds to a page, at the matching relative path.
 - **Check result**: pass, or fail with a list of pages, each with a reason (missing, stale, orphaned).
+- **Source hash**: the hash of a page's Markdown, stored in its mirror page, used to decide staleness.
 
 ## Success Criteria *(mandatory)*
 
@@ -151,8 +153,8 @@ The constitution states that the Markdown trees are definitive and that the HTML
 - The skeleton page list is chosen by the developer later; this spec only requires an index and placeholder pages for the main topics (map, buildings, agents, farm, aliens, trash, plus the wiki's overview and how-to-use pages).
 - How the HTML looks (styling) is not decided here; a plain readable default is enough until the style guide says otherwise.
 - Whether the generator and check become subcommands of the `marstown` command is not decided here; they are standalone tools for now and may be folded in later.
-- How staleness is determined (file modification times, or a stored hash of the Markdown content) is not decided here. Modification times are the working assumption, since the developer's wording says "older"; a content hash would avoid false results in fresh clones. DECIDED: staleness uses a content hash. Each generated page carries a hash of its Markdown source, since a fresh clone resets file times.
-- Whether generated HTML is committed to the repository or built on demand is not decided; the check assumes it exists on disk beside the Markdown. DECIDED: the generated HTML is committed to git beside the Markdown.
+- DECIDED: staleness uses a content hash. Each generated page carries a hash of its Markdown source, since a fresh clone resets file times. (The developer's original wording said "older"; the hash replaces it.)
+- DECIDED: the generated HTML is committed to git beside the Markdown.
 - A link to a page that does not exist is reported by the generator; whether that blocks the build is a plan-level choice.
 - The mirror mirrors Markdown pages only; images and other files are out of scope for now.
 - The specs follow the Markdown: when a spec and the style guide disagree, the style guide wins and the spec is corrected. This feature only records the rule; it does not check specs against the guide.

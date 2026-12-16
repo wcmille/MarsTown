@@ -12,7 +12,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain (1 remains, parked for the developer)
+- [x] No [NEEDS CLARIFICATION] markers remain (the expiry question is decided: 30 minutes)
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic
@@ -30,4 +30,4 @@
 
 ## Notes
 
-- Spec stays Draft. The `marstown` command name and the "database" are agreed decisions from the vision, kept as requirements.
+- Spec stays Draft. Every functional requirement now has a scenario (FR-013 in User Story 2, FR-020 in User Story 7). The `marstown` command name and the "database" are agreed decisions from the vision, kept as requirements.

@@ -68,3 +68,16 @@ Nothing in the vision is uncovered, apart from the items above.
 - Item 13: spec 008 owns the game's own test run at Start new day; 007 and 009 depend on 008. Until 008 is built they work from agent reports only.
 - Item 14: snapshot files go at a fixed path in the repo; Picard commits them, the game never does; the sol counter follows the main checkout's copy.
 - Item 28: a Floyd report names the test; an alien with no matching test for a full sol is closed as "lost" by Start new day.
+
+## Standing rule (developer, 2026-12-16)
+
+Picard accepts agents' recommendations without asking, unless the choice is a technology choice, a download, or otherwise a tough decision. Accepted under this rule:
+
+- Coverage thresholds: below 50 percent line coverage broken, 80 percent or more healthy, between them struggling (008).
+- If the game's test run cannot be read, the day still advances and test results show as stale (008).
+- Snapshot path: `data/snapshots/sol-NNNN.json` (008, 013).
+- An alien with no matching test is "lost" at the next Start new day (009).
+- Trash pile cap: 12 items (010).
+- The research facility counts as built when the repo holds its `research/` folder; planning may confirm (011).
+- Walking home takes 10 seconds, kept in the same settings place as the expiry (005).
+- Buildings show done and not-done tasks only; solid means at least one task done; an "underway" state waits for a task marker (012).

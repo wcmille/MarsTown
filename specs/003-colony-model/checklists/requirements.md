@@ -12,7 +12,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain (1 remains, parked for the developer)
+- [x] No [NEEDS CLARIFICATION] markers remain (decided: MonoGame UI; 30-floor height cap; status sync by game and Scrooge)
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic
@@ -30,4 +30,4 @@
 
 ## Notes
 
-- Spec stays Draft.
+- Spec stays Draft. Scenarios added for unknown agents, several workplace types and the sync at game open. The Wright and unknown-agent rules also need feature 5's scenarios to agree (feature 5 owns the `Workplace:` format).

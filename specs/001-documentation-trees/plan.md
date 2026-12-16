@@ -53,7 +53,7 @@ Each step is: write the test, run it, see it fail for the right reason, then wri
 7. Checker (US2 and US3 scenarios, orphans, non-Markdown files ignored, no false failure after fresh copy with reset file times).
 8. Command line (arguments, exit codes, output text that names the file and the command to run, SC-004).
 9. Repository test: the real `docs/` passes `check` after `generate` (US4), plus index-links-every-page test.
-10. Constitution line test (US5): a test that reads the constitution and asserts the line and a changed version.
+10. Constitution line test (US5; the constitution already holds the line at 1.1.0, so this test starts green and must be shown able to fail by running it once against a copy without the line): a test that reads the constitution and asserts the line and a changed version.
 
 ## Project Structure
 
@@ -93,7 +93,7 @@ docs/
     └── style-guide/               # generated, committed
 ```
 
-**Structure Decision**: library plus thin console project plus one test project, in `src/` and `tests/`, matching the project names `tools/check.ps1` expects (`MarsTown.*.Tests`). If feature 2 creates the solution file first, this feature adds its three projects to it; otherwise this feature creates `MarsTown.sln`. The HTML mirror is a separate `docs/html/` root so GitHub readers of `docs/` see the Markdown first.
+**Structure Decision**: library plus thin console project plus one test project, in `src/` and `tests/`, matching the project names `tools/check.ps1` expects (`MarsTown.*.Tests`). Feature 2 (task T001 of its tasks.md) owns creating `MarsTown.sln`; this feature adds its three projects to it. Feature 1 has no spec dependency on feature 2, so if feature 1 is built first its setup task creates nothing itself: it waits for, or is preceded by, feature 2's solution task (reported as an ordering note, not a spec dependency). The HTML mirror is a separate `docs/html/` root so GitHub readers of `docs/` see the Markdown first.
 
 ## Assumptions
 

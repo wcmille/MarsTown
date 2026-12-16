@@ -12,7 +12,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain (2 remain, parked for the developer)
+- [x] No [NEEDS CLARIFICATION] markers remain (both clarifications are decided: staleness uses a content hash; generated HTML is committed)
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic
@@ -30,4 +30,4 @@
 
 ## Notes
 
-- Two clarifications are open (staleness basis; HTML committed or not). Spec stays Draft.
+- Both clarifications are decided and written into the Assumptions (content hash; HTML committed). Spec stays Draft until the developer marks it Planned.

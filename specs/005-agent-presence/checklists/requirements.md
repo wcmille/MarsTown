@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain (2 remain by design; the developer decides)
+- [x] No [NEEDS CLARIFICATION] markers remain (all points are decided; see the DECIDED lines in the spec)
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic
@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Two open points (expiry time, same-building overlap) are the developer's to decide.
+- The two open points (expiry time, same-building overlap) are decided by the developer and recorded as DECIDED lines. The 10-second walking time is a recommendation awaiting the developer.

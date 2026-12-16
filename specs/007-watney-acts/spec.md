@@ -41,6 +41,7 @@ Claude, as Watney, makes a code change through the game. The game holds Watney t
 1. **Given** a fixture repo and a recorded failing test (red) for a named behavior, **When** Watney submits a code change for that behavior, **Then** the change is accepted and recorded as made by Watney.
 2. **Given** a fixture repo with no failing test recorded first, **When** Watney submits a code change, **Then** the change is refused with a reason that says a failing test must come first, and the refusal is recorded.
 3. **Given** an accepted code change, **When** the colony is read, **Then** nothing was committed, merged or pushed by the game: the repo's commit list and remote state are unchanged.
+4. **Given** a fixture repo and a recorded failing test, **When** Watney submits a code change to a file under `docs/`, `specs/`, `.claude/`, `.specify/` or the database, **Then** the change is refused with a reason that says the path is not allowed, the file is unchanged, and the refusal is recorded; a change under `src/` or `tests/` with the same failing test is accepted.
 
 ---
 
@@ -57,7 +58,7 @@ Claude, playing as Watney, tries an action that only the commander (the develope
 1. **Given** spec 003 is Draft, **When** Watney tries Mark Planned on spec 003, **Then** the spec stays Draft, a "Watney declined" message is shown, and a refusal event naming actor Watney, the action and the target is recorded.
 2. **Given** the same fixture, **When** the commander performs Mark Planned on spec 003, **Then** it becomes Planned and the event shows the commander as actor.
 3. **Given** a branch awaiting a merge decision, **When** Watney tries to approve the merge, **Then** no decision is recorded and the refusal is shown.
-4. **Given** the fixture, **When** Watney tries Start new day, or demolish a house, **Then** the sol counter and the houses are unchanged and a refusal is recorded for each.
+4. **Given** the fixture, **When** Watney tries Start new day, or demolish a house, **Then** the permission table refuses each, and a refusal event naming actor Watney, the action and the target is recorded for each. (This scenario tests the refusal only; that the sol counter and the houses stay unchanged is checked in features 8 and 11, which own them.)
 5. **Given** spec 003 is Draft, **When** Watney tries to set the status line to Planned by editing the spec file through the game, **Then** the edit is refused and the file is unchanged.
 
 ---
@@ -89,7 +90,7 @@ Each action in the colony is shown as coming from the commander, Watney, or a na
 **Acceptance Scenarios**:
 
 1. **Given** the fixture, **When** the commander, Watney and Hodor each do an action they may do, **Then** each event carries the right actor and the ticker names it.
-2. **Given** the fixture, **When** Watney reports as if it were Hodor, **Then** the report is rejected or recorded as Watney, never as Hodor.
+2. **Given** the fixture, **When** Watney reports as if it were Hodor, **Then** the report is rejected, nothing is recorded as Hodor, and a refusal event naming actor Watney is recorded.
 
 ---
 
@@ -122,7 +123,7 @@ Each action in the colony is shown as coming from the commander, Watney, or a na
 - **FR-014**: Content read from the database or from files MUST be treated as data. It MUST NOT change what Watney is permitted to do.
 - **FR-015**: Everything Watney does through the game MUST be reproducible by the scenario harness from a fixture repo and an event script.
 - **FR-016**: Which code changes Claude may make through the game is DECIDED: only `src/`, `tests/` and project files; never `docs/`, `specs/`, `.claude/`, `.specify/` or the database
-- **FR-017**: The check that a code change was test-first is DECIDED: both. An agent's explicit report is the quick signal; the game's own test run at Start new day is the check, and when they disagree the game's run wins
+- **FR-017**: The check that a code change was test-first is DECIDED: both. An agent's explicit report is the quick signal; the game's own test run at Start new day (owned by feature 8) is the check, and when they disagree the game's run wins. Until feature 8 is built, only the agent's report is used.
 
 ### Key Entities
 
@@ -159,3 +160,4 @@ Each action in the colony is shown as coming from the commander, Watney, or a na
 - **Feature 4, Map, UI shell and Watney's data core**: the data core building and the messages ticker with templated narration.
 - **Feature 5, Agent presence**: the explicit report tool in use, so named agents appear in the colony.
 - **Feature 6, Colony center desk**: Mark Planned and approvals as decisions (the developer-only actions Watney is refused).
+- **Feature 8, Farm and sols**: owns the game's own test run at Start new day, used by FR-017 as the check. Until feature 8 exists, this feature works from agent reports only.

@@ -30,7 +30,7 @@ Given a project folder with a `specs/` directory, the model produces a colony de
 **Acceptance Scenarios**:
 
 1. **Given** a fixture project with `specs/001-a` (status Draft) and `specs/002-b` (status Planned), **When** the colony is derived, **Then** it has two buildings, 001 as Draft and 002 as Planned, 001 and 002 in order.
-2. **Given** a spec that has a plan, then tasks, then some done tasks, **When** derived, **Then** the building's stage goes blueprint, hologram, annotated hologram, solid, and its task counts (done and remaining) are in the JSON, with a low placeholder height before tasks exist.
+2. **Given** a spec that has a plan, then tasks, then some done tasks, **When** derived, **Then** the building's stage goes blueprint, hologram, annotated hologram, solid, and its task counts (done and remaining) are in the JSON, with a low placeholder height before tasks exist. The true task count is always in the JSON; capping the displayed height at 30 floors is feature 12's rule, not the model's.
 3. **Given** two agent definition files (Hodor with workplace type "construction site", Picard with "colony center"), **When** derived, **Then** there are two houses, each naming its agent and workplace type.
 4. **Given** a worktree and a branch that no longer have work in progress, **When** derived, **Then** each appears as one trash item naming it.
 5. **Given** a spec file whose status line says Planned, **When** the colony is derived, **Then** it shows Planned, because the spec file is the final authority; if the store's copy differs, the model reports it as out of step until the status sync (see User Story 4) replicates the file into the store.
@@ -52,6 +52,8 @@ The model knows the kinds of place (feature construction site, colony center, fa
 3. **Given** the data core, **When** any colony is derived, **Then** it exists from the start with no spec behind it.
 4. **Given** an agent definition with a workplace type that is not in the registry, **When** derived, **Then** the colony has a warning naming the file and the agent stays at home.
 5. **Given** the places for Scrooge, Xavier and Wright's other work are not decided, **When** derived, **Then** these agents stay in their houses and no place is invented.
+6. **Given** Wright's definition file has a `Workplace:` line listing two types (farm and architecture place), **When** Wright's report names the farm as its place type, **Then** Wright is at the farm; **When** a later report names the architecture place, **Then** Wright is at the architecture place; a report naming a type not in his list is reported as a warning and Wright stays at home.
+7. **Given** the store has a report from an agent that has no definition file, **When** derived, **Then** the store has accepted the report, the colony lists that agent as unknown with no house and no place, and the colony has a warning naming the agent.
 
 ---
 
@@ -87,7 +89,8 @@ Every action has an actor: commander (the developer), Watney, or an agent. One p
 3. **Given** a Draft spec, **When** the commander marks it Planned, **Then** it becomes Planned, the decision is recorded with actor "commander", and the building shows the Planned state.
 4. **Given** a developer-only action attempted by editing the spec's status line through the game, **When** the actor is not the commander, **Then** the edit is refused and the file is unchanged.
 5. **Given** a status line changes to Planned outside the game, **When** the status sync runs, **Then** the colony shows Planned (the file is the authority) and the change is flagged for the developer's review with who made it, taken from the repository history.
-6. **Given** the permission table, **When** it is read, **Then** every action in the game appears in it exactly once with the actors allowed.
+6. **Given** a status line that differs from the store's copy, **When** the game opens a folder (and again at Start new day), **Then** the status sync runs without Scrooge having run it, and the store's copy matches the file afterward.
+7. **Given** the permission table, **When** it is read, **Then** every action in the game appears in it exactly once with the actors allowed.
 
 ---
 
@@ -130,9 +133,9 @@ Every use case in every spec can be written as a scenario: a small fixture repo,
 - A spec directory name has no number, or numbers collide: reported, order falls back to name.
 - Two specs claim the same feature number: both shown, a warning is raised.
 - A tasks file with zero tasks: treated as "no tasks yet" (placeholder height).
-- A very large task count: the model reports the true number; scaling for display is decided later (open point).
+- A very large task count: the model reports the true number; the display cap (30 floors, label shows the true count) is decided and owned by feature 12.
 - An agent definition file with a missing name or workplace: reported, that agent shown without a place.
-- The store has events for an agent with no definition file: the agent is listed as unknown, not given a house.
+- The store has events for an agent with no definition file: the store accepts the report (it does not read agent files); the model lists the agent as unknown with no house and a warning (User Story 2, scenario 7).
 - A worktree path that no longer exists: shown as trash (derived), not as an error.
 - Store missing, empty or from a newer template version: the model works from files only and says so.
 - Database text that looks like instructions is shown as data only.
@@ -145,7 +148,7 @@ Every use case in every spec can be written as a scenario: a small fixture repo,
 - **FR-002**: The model MUST derive the colony from the specs in `specs/`, the agent definition files, the repository's worktrees and branches, and the colony store (feature 2), and MUST keep no private state of its own.
 - **FR-003**: For each feature the model MUST give: number, name, status (Draft or Planned), stage (blueprint, hologram, annotated hologram, solid), number of tasks done and remaining, a placeholder height flag when no tasks exist, and an overall progress number (a fraction from 0 to 1 that a progress bar can draw).
 - **FR-004**: The stage MUST follow the artifacts present (spec only; plan; tasks; tasks in progress), and the height MUST come from the task counts, as described in the vision.
-- **FR-005**: For each agent the model MUST give: name, house, workplace type (from its definition file) and current place (from the shared views; home if idle or expired).
+- **FR-005**: For each agent the model MUST give: name, house, workplace types (from its definition file; its `Workplace:` line may list several, for example Wright's farm and architecture place) and current place (from the shared views; home if idle or expired). A report names which place type it is for, and that type MUST be one the agent's file lists. An agent with reports but no definition file MUST be listed as unknown, with no house and no place, and a warning.
 - **FR-006**: The model MUST include a place registry of the place types (feature construction site, colony center, farm, alien attack site, research facility, trash area, house, data core) and a registry of map-object kinds, each with a stable name. The colony center and the data core exist from the start.
 - **FR-007**: Worktrees and branches that are not cleaned up MUST be derived as trash items from the repository's worktree and branch list.
 - **FR-008**: The model MUST provide Watney's tools through the `marstown` command (JSON in, JSON out) and through MCP tool definitions generated from the same definitions: at least `query` for the colony, its features, agents, places and trash, and `act` for actions subject to permissions (feature 6 and 7 add the specific actions).
@@ -154,7 +157,7 @@ Every use case in every spec can be written as a scenario: a small fixture repo,
 - **FR-011**: Every action MUST have an actor (commander, Watney or agent), and a single permission table MUST decide who may perform it. The table MUST list Mark Planned, Start new day, approve a merge and demolish a house as commander-only.
 - **FR-012**: A developer-only action by another actor MUST be refused with the action, the actor and the reason, shown as Watney declining; the refusal MUST leave all state unchanged and MUST be recorded as an event.
 - **FR-013**: The same refusal MUST apply when a developer-only change is attempted by editing a file through the game's tools.
-- **FR-014**: The status line in the spec file MUST be the final authority for Draft or Planned. The store MUST keep a replicated copy (so agents and other worktrees can query it) that a status sync tool brings in step with the files; Scrooge runs this sync periodically. A status change not made through the game by the commander MUST be flagged for the developer's review, naming who made it from the repository history.
+- **FR-014**: The status line in the spec file MUST be the final authority for Draft or Planned. The store MUST keep a replicated copy (so agents and other worktrees can query it) that a status sync tool brings in step with the files. The status sync tool is owned by this feature; the game MUST run it when it opens a folder and at Start new day, and Scrooge (feature 14) MAY also run it as part of his consistency checks, so correctness does not depend on Scrooge. A status change not made through the game by the commander MUST be flagged for the developer's review, naming who made it from the repository history.
 - **FR-015**: The model MUST open any folder with a `specs/` directory, and refuse one without it, with a clear message.
 - **FR-016**: The game MUST never commit, merge or push; the model's tools MUST not offer those actions.
 - **FR-017**: A scenario harness MUST build a temporary fixture repository, play a script of events (reports, commander actions, file edits) and compare the derived colony to an expected colony in JSON, showing path and difference on failure.
@@ -167,7 +170,7 @@ Every use case in every spec can be written as a scenario: a small fixture repo,
 
 - **Colony**: the derived whole: features, agents, places, objects, warnings, model version.
 - **Feature (building)**: number, name, status, stage, task counts, progress.
-- **Agent**: name, house, workplace type, current place, last report.
+- **Agent**: name, house (none if unknown), workplace types, current place, last report.
 - **Place**: a type and an identity (for example the construction site of feature 002).
 - **Map object**: an instance of a kind (building, house, agent, alien, trash item, greenhouse, beacon) that the UI will draw.
 - **Actor**: commander, Watney or agent.
@@ -187,12 +190,12 @@ Every use case in every spec can be written as a scenario: a small fixture repo,
 
 ## Assumptions
 
-- The UI technology is an open point (MonoGame isometric 2D is recommended, not confirmed); this feature is independent of it.
+- DECIDED: the UI is MonoGame, isometric 2D (feature 4); this feature is independent of it.
 - How a spec's stage and counts are read (from the spec, plan and tasks files that speckit writes) follows the project's existing files; the exact parsing is a plan-level choice.
-- Agent definition files are the ones in the repository's agent folder; each names its workplace type (as the vision says). The format of that line is decided in planning. A house is derived from the definition file until Belle's feature needs more.
+- Agent definition files are the ones in the repository's agent folder; each names its workplace types in a `Workplace:` line (feature 5 fixes its format; it may list several types). A house is derived from the definition file until Belle's feature needs more.
 - Places for Scrooge, Xavier and Wright's other work are undecided (vision open point, feature 14); those agents stay home for now.
-- Scaling the height of buildings for very large task counts is undecided; the model reports true counts.
-- Decided by the developer: the status line in the spec file is the final authority for Planned. The store replicates it, and a sync tool run periodically by Scrooge keeps the copy in step. When the commander marks a spec Planned through the game, the game edits the status line (left uncommitted) and records the decision with actor "commander". Which worktree's file counts (the orchestrator's branch or the main checkout) is a planning choice.
+- DECIDED: building height stops at 30 floors and the label shows the true count (feature 12 owns the rule); the model reports true counts.
+- Decided by the developer: the status line in the spec file is the final authority for Planned. The store replicates it, and the sync tool (run by the game at open and at Start new day, and by Scrooge) keeps the copy in step. When the commander marks a spec Planned through the game, the game edits the status line (left uncommitted) and records the decision with actor "commander". Which worktree's file counts (the orchestrator's branch or the main checkout) is a planning choice.
 - The set of `act` actions grows with features 6 to 11; this feature supplies the permission mechanism and the four developer-only actions named in the vision.
 - Trash derivation rules (what counts as not cleaned up, such as a merged branch or a missing worktree path) are settled in planning and feature 10.
 - Narration is data only here (templated lines); the ticker that shows it is feature 4.

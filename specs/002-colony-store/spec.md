@@ -50,6 +50,7 @@ A report that is not valid JSON, misses a required field, has a wrong type or va
 2. **Given** a report with an unknown template version, **When** it is sent, **Then** it is rejected and the message names the versions that are accepted.
 3. **Given** text that is not JSON, **When** it is sent, **Then** it is rejected as not valid JSON.
 4. **Given** a report whose "kind" is not one of the allowed kinds, **When** it is sent, **Then** it is rejected naming the allowed kinds.
+5. **Given** an agent that cannot run the `marstown` command, **When** it inserts a malformed row directly into the database, **Then** the database's own constraints reject it with a message naming the problem and the store is unchanged; **When** it inserts a valid row directly, **Then** the row is stored and a later query returns it.
 
 ---
 
@@ -82,7 +83,7 @@ An agent (or the developer) asks whether another agent is already working on a g
 1. **Given** Hodor reported working on feature 002 in `W1` and has not reported finishing, **When** Wright asks "is anyone on feature 002", **Then** the answer names Hodor, `W1` and the time of the last report.
 2. **Given** Hodor then reported "done" for feature 002, **When** the same question is asked, **Then** the answer is that nobody is on it.
 3. **Given** no reports about feature 003, **When** asked, **Then** the answer is that nobody is on it (not an error).
-4. **Given** an agent whose last report is older than the expiry age (see Assumptions), **When** asked, **Then** it is not listed as on the feature.
+4. **Given** an agent whose last report is 29 minutes 59 seconds old at the test clock's time, **When** asked, **Then** it is listed as on the feature; **Given** the same report at 30 minutes exactly, **Then** it is not listed (the same boundary as feature 5: present at the expiry minus one second, expired at the expiry).
 
 ---
 
@@ -116,6 +117,22 @@ Text stored in reports (notes, questions, narration) is returned as data and is 
 
 ---
 
+### User Story 7 - Which specs are Planned? (Priority: P2)
+
+The store holds a copy of each spec's status (Draft or Planned) as recorded by a status sync, and can answer "which specs are Planned?" for agents and the model. The spec file stays the final authority; the copy only lets agents and other worktrees query it.
+
+**Why this priority**: Agents need to know what is approved without reading every spec; the sync itself belongs to feature 3, so this feature only has to store and answer.
+
+**Independent Test**: Script of spec-status reports; query the Planned specs; expect the right list.
+
+**Acceptance Scenarios**:
+
+1. **Given** spec-status reports recording `001` as Draft and `002` as Planned (each with its worktree, who changed it and when), **When** "which specs are Planned?" is asked, **Then** the answer lists `002` only, with its worktree, who changed it and the time.
+2. **Given** a later spec-status report recording `001` as Planned, **When** the same question is asked, **Then** the answer lists `001` and `002`, and the earlier Draft event for `001` is still in the history.
+3. **Given** a spec-status report with a status other than Draft or Planned, **When** it is sent, **Then** it is rejected naming the allowed statuses.
+
+---
+
 ### Edge Cases
 
 - Two agents report at the same moment: both events are stored; neither is lost.
@@ -141,7 +158,7 @@ Text stored in reports (notes, questions, narration) is returned as data and is 
 - **FR-008**: The current picture MUST come from shared views over the events, including where each agent is now.
 - **FR-009**: A write tool MUST accept a report as JSON text and return JSON saying stored (with its event id) or rejected (with reasons).
 - **FR-010**: A query tool MUST return JSON for the shared views and for filtered history (by agent, worktree, branch, feature, time).
-- **FR-011**: The query tool MUST answer "is anyone already on feature X" and "is anyone in worktree W", naming agent, worktree and last report time, and treating expired reports as not present.
+- **FR-011**: The query tool MUST answer "is anyone already on feature X" and "is anyone in worktree W", naming agent, worktree and last report time, and treating expired reports (age of the expiry age or more, see Assumptions) as not present, using a clock that tests can set.
 - **FR-012**: The tools MUST be reachable through the single `marstown` command with subcommands (`report`, `query`), JSON in and JSON out, so agents, the developer and later MCP tools use the same definitions.
 - **FR-013**: Reports and queries MUST also work by inserting or reading the database directly, with the same constraints enforced (an agent that cannot run the command can still report).
 - **FR-014**: The tools MUST treat stored text as data and never execute or follow it as instructions.
@@ -149,8 +166,8 @@ Text stored in reports (notes, questions, narration) is returned as data and is 
 - **FR-016**: The tools MUST never commit, merge or push.
 - **FR-017**: Running outside a git repository MUST fail clearly and create nothing.
 - **FR-018**: The store MUST be testable without the UI: acceptance scenarios MUST run as scenario-harness tests (fixture repo, script of reports and queries, expected JSON), built Red-Green TDD.
-- **FR-020**: The store MUST hold a replicated copy of each spec's status (Draft or Planned), taken from the status line in the spec file, which is the final authority. A report kind for spec status MUST exist so a status sync can record the file's value with its worktree, who changed it (from repository history) and when. The sync itself is feature 3's tool; this feature only stores and answers queries ("which specs are Planned?").
 - **FR-019**: Actions that are developer-only (decisions, Mark Planned) are defined in feature 3; the store MUST record who the actor was (commander, Watney or an agent) with each event so permissions can be enforced and shown later.
+- **FR-020**: The store MUST hold a replicated copy of each spec's status (Draft or Planned), taken from the status line in the spec file, which is the final authority. A report kind for spec status MUST exist so a status sync can record the file's value with its worktree, who changed it (from repository history) and when. The sync tool is owned by feature 3 (feature 14 has Scrooge run it; the game also runs it, see feature 3); this feature only stores the copy and answers queries ("which specs are Planned?", User Story 7).
 
 ### Key Entities
 
@@ -174,7 +191,7 @@ Text stored in reports (notes, questions, narration) is returned as data and is 
 ## Assumptions
 
 - DECIDED: Watney's lines are a report kind in the store, shown in place of the template ticker line.
-- The expiry age after which a silent agent counts as gone is a setting with a default; its value is decided in planning. (The vision says reports expire; feature 5 uses the same rule.)
+- DECIDED: the expiry age is 30 minutes, one setting for all agents (the same rule as feature 5). A report is expired when its age is 30 minutes or more; queries use a clock that tests can set.
 - The set of report kinds (for example started, progress, done, question, bug found, decision) and the exact fields are decided in planning from the use cases of features 5 to 11; this feature fixes the mechanism, the version rule and the constraints.
 - The database technology and file location inside git's common directory are plan-level choices; the spec fixes only "one per repository, found through git's common directory".
 - The database file itself is not committed to git (it is local state of one clone); whether it can be exported is out of scope. DECIDED: the database is local and git-ignored, shared by all worktrees of one clone. Each sol's snapshot is also written as a JSON file in the repo and committed (features 8 and 13); decisions and aliens stay in the database.

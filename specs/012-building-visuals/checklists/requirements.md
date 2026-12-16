@@ -11,11 +11,11 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain (3 open, by design; Draft)
+- [x] No [NEEDS CLARIFICATION] markers remain (the open points were decided; see the DECIDED lines in the spec)
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable and technology-agnostic
 - [x] Acceptance scenarios, edge cases, dependencies and assumptions defined
 
 ## Notes
 
-- The scaling of tall buildings is an open point in the vision.
+- Scaling is decided: 30-floor cap, true count in the label. One question remains in the spec (QUESTION line: the data source for "underway"); the status stays Draft.

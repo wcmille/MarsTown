@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain (2 open, for the developer to decide)
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- The open markers are the developer's decisions and are listed in the spec; they are not guessed.
+- No [NEEDS CLARIFICATION] markers remain; the developer's decisions are written into the spec as DECIDED lines.
 - The spec stays Draft until the developer marks it Planned.

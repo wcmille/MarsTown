@@ -13,7 +13,7 @@ docs-mirror check    [--docs <folder>]
 
 ```text
 FAIL wiki/new-page.md: no HTML page (run: docs-mirror generate)
-FAIL style-guide/colors.md: HTML is older than the Markdown (run: docs-mirror generate)
+FAIL style-guide/colors.md: HTML is stale: its Markdown changed (run: docs-mirror generate)
 FAIL wiki/old.md: HTML page has no Markdown file (run: docs-mirror generate)
 ```
 

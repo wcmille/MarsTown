@@ -50,9 +50,10 @@ Every task list for this feature MUST put the test task before its code task and
 4. **US3 shared store** tests (two real worktrees, third location, outside repo creates nothing), red, then repository locator, green.
 5. **US4 "is anyone on this"** tests (on it, finished, never started, expired), red, then views and query, green.
 6. **US5 views and history filters** tests, red, then filters and JSON output, green.
-7. **US6 data-not-instructions** test, red (if it passes at once, strengthen it until it can fail), then green.
-8. **Cross-cutting tests**: append-only byte-for-byte (SC-005), concurrent writers, direct-insert path enforcing the same constraints (FR-013), unknown newer version read (Edge Cases), 10,000-event timing (SC-004), no network use. Each red first.
-9. **Documentation**: template documentation (`docs/colony-report-template.md`) and `marstown --help` text, checked by a test that every kind and field in the validator appears in the document (SC-006).
+7. **US7 spec status** tests (Planned list, later change keeps history, bad status rejected), red, then `spec_status` kind handling and the `spec-status` view with a status filter, green. (Feature 3 owns the sync tool.)
+8. **US6 data-not-instructions** test, red (if it passes at once, strengthen it until it can fail), then green.
+9. **Cross-cutting tests**: append-only byte-for-byte (SC-005), concurrent writers, direct-insert path enforcing the same constraints (FR-013), unknown newer version read (Edge Cases), 10,000-event timing (SC-004), no network use. Each red first.
+10. **Documentation**: template documentation (`docs/colony-report-template.md`) and `marstown --help` text, checked by a test that every kind and field in the validator appears in the document (SC-006).
 
 ## Project Structure
 
@@ -88,7 +89,7 @@ src/
 tests/
 └── MarsTown.Store.Tests/
     ├── Harness/                   # FixtureRepo, ScenarioScript
-    ├── Scenarios/                 # US1..US6 acceptance tests
+    ├── Scenarios/                 # US1..US7 acceptance tests
     └── Constraints/               # direct-insert, append-only, concurrency
 docs/
 └── colony-report-template.md      # human template documentation (FR-004)
@@ -99,7 +100,7 @@ docs/
 ## Assumptions (decided in planning, with the spec's open points)
 
 - **A1**: .NET 10 (the installed SDK, and what tools/check.ps1 expects), `Microsoft.Data.Sqlite`. The spec leaves the database technology to the plan. Recommendation: accept.
-- **A2**: Expiry age default 30 minutes (decided for spec 005), stored in a `settings` table row `expiry_minutes` (the setting) and overridable per query with `--expiry-minutes`. Recommendation: accept; feature 5 reuses it.
+- **A2**: DECIDED in the spec: expiry is 30 minutes, one setting for all agents (the same rule as feature 5). Stored in a `settings` table row `expiry_minutes` and overridable per query with `--expiry-minutes`. Boundary: a report is on at an age of 29 minutes 59 seconds and expired at exactly 30 minutes (age >= expiry is expired), so the 002 and 005 boundaries agree. The expiry comparison is made against an injected clock (`IClock`, tests set it); direct SQL readers get the same rule from the views using the database's current time.
 - **A3**: Report size limit 64 KiB of JSON text. Recommendation: accept.
 - **A4**: Report kinds in template v1: `started`, `progress`, `done`, `question`, `bug_found`, `decision`, `narration` (Watney's lines, per the DECIDED assumption), `spec_status` (FR-020). Features 9 (alien states) and 10 use `bug_found` with a `detail` object; new kinds need a new template version.
 - **A5**: Actors: `commander`, `watney`, `agent` (FR-019). The store records the actor claimed in the report and does not enforce permissions (feature 3 owns the permission table).

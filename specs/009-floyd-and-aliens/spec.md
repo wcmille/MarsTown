@@ -26,6 +26,7 @@ Floyd leaves his house and wanders the town looking for bugs. When he reports th
 2. **Given** Floyd hunting, **When** Floyd reports that he found 3 bugs, **Then** 3 aliens exist with state open, each tied to one bug, and Floyd is at the alien attack site.
 3. **Given** Floyd reports that he found 0 bugs, **When** the colony is read, **Then** no alien exists and Floyd goes home.
 4. **Given** 3 open aliens, **When** the scene is rendered, **Then** three alien shapes appear at the attack site and match the golden image.
+5. **Given** Floyd reports that he found 20 bugs, **When** the scene is rendered, **Then** exactly 12 alien shapes appear at the attack site with a label reading 20, the data holds 20 aliens, and the render matches the golden image.
 
 ---
 
@@ -49,7 +50,7 @@ An alien is wounded when its test is written and fails (red), and it dies when t
 
 ### User Story 3 - Failing tests are aliens too (Priority: P1)
 
-Failing tests in the repo also show as aliens, so unfixed bugs do not vanish when a session ends. When a new session starts, the aliens from earlier sessions are still there.
+Failing tests in the repo also show as aliens, so unfixed bugs do not vanish when a session ends. When a new session starts, the aliens from earlier sessions are still there. Failing-test aliens are current as of the last Start new day or the last agent report, whichever is later.
 
 **Why this priority**: Without this, a bug would disappear from view as soon as Floyd's session ended.
 
@@ -60,7 +61,9 @@ Failing tests in the repo also show as aliens, so unfixed bugs do not vanish whe
 1. **Given** a fixture repo whose test run has one failing test and no Floyd report, **When** the colony is derived, **Then** one wounded alien exists for that test (it is red, so it is wounded).
 2. **Given** that alien and the test later goes green, **When** the colony is derived, **Then** the alien is dead.
 3. **Given** an alien from a Floyd report in an earlier session and a new session, **When** the colony is read, **Then** the alien is still there with the same state.
-4. **Given** a failing test that matches an alien Floyd already reported, **When** the colony is derived, **Then** there is one alien, not two.
+4. **Given** a failing test that matches an alien Floyd already reported, **When** the colony is derived, **Then** there is one alien, not two. The match is by the test name that Floyd's report gives.
+5. **Given** a failing test added after the last Start new day, **When** the colony is read before the next Start new day or report, **Then** no alien exists for it yet; after the next Start new day it does.
+6. **Given** an open alien from a Floyd report that names no test and no matching test appears for a full sol (until the next Start new day), **When** the commander starts a new day, **Then** the alien is closed as "lost" and shown as closed, and the close is an event in its history.
 
 ---
 
@@ -98,7 +101,7 @@ Aliens are stored events with a state (open, wounded, dead). The history shows w
 - **FR-004**: An alien MUST die when its test goes green.
 - **FR-005**: When none of Floyd's aliens is open or wounded, Floyd MUST go home.
 - **FR-006**: Failing tests in the repo MUST also show as aliens, so unfixed bugs persist across sessions.
-- **FR-007**: A failing test and a Floyd-reported bug that refer to the same test MUST be one alien.
+- **FR-007**: A failing test and a Floyd-reported bug that refer to the same test MUST be one alien. A Floyd report MUST name the test for each bug once a test exists, and that name is how the two are matched. An open alien that has no matching test for a full sol MUST be closed as "lost" by Start new day.
 - **FR-008**: Aliens MUST be stored as events with a state (open, wounded, dead); the current picture MUST come from a shared view over the events, and events MUST be append-only.
 - **FR-009**: An alien's state MUST be shown by shape or posture as well as color, so that open, wounded and dead differ in a grayscale image.
 - **FR-010**: The alien attack site MUST be the place for Floyd's work.
@@ -106,12 +109,13 @@ Aliens are stored events with a state (open, wounded, dead). The history shows w
 - **FR-012**: Alien reports MUST use the fixed, versioned report template; malformed reports MUST be rejected.
 - **FR-013**: The game MUST NOT run Floyd or fix bugs itself; it only shows what Floyd and the tests report. It MUST NOT commit, merge or push.
 - **FR-014**: When test results are missing or cannot be read, aliens MUST show as stale, never as an error and never as dead by default.
-- **FR-015**: How the game learns of failing tests and green tests is DECIDED: both. An agent's explicit report is the quick signal; the game's own test run at Start new day is the check, and when they disagree the game's run wins.
+- **FR-015**: How the game learns of failing tests and green tests is DECIDED: both. An agent's explicit report is the quick signal; the game's own test run at Start new day (owned by feature 8) is the check, and when they disagree the game's run wins. Failing-test aliens are current as of the last Start new day or report. Until feature 8 is built, only agent reports are used.
+- **FR-016**: The alien attack site MUST show at most 12 alien shapes, with a count label giving the exact number of open and wounded aliens; the data MUST hold every alien..
 
 ### Key Entities
 
 - **Alien**: one open bug: id, link to its bug and test, worktree, branch, source (Floyd report or failing test), and state.
-- **Alien state**: open (reported, no failing test yet), wounded (its test is written and red), dead (its test is green).
+- **Alien state**: open (reported, no failing test yet), wounded (its test is written and red), dead (its test is green), or closed as lost (no matching test for a full sol).
 - **Hunt**: Floyd's search: a start, a report with N, and an end when he goes home.
 - **Bug report**: Floyd's report of N bugs with a description of each.
 - **Test result**: the red or green outcome for a named test, used to move an alien.
@@ -122,7 +126,7 @@ Aliens are stored events with a state (open, wounded, dead). The history shows w
 
 - **SC-001**: For any scripted Floyd report of N bugs, the colony has exactly N open aliens, for N from 0 to 20.
 - **SC-002**: In scripted scenarios, 100% of aliens go open to wounded on red and wounded to dead on green, and never skip a rule.
-- **SC-003**: After a session ends, 100% of failing tests still show as aliens in the next session.
+- **SC-003**: After a session ends, 100% of tests that failed at the last Start new day or in the last agent report still show as aliens in the next session.
 - **SC-004**: The open, wounded and dead aliens can be told apart in a grayscale golden image.
 - **SC-005**: The developer can read the number of unfixed bugs from the attack site at a glance, with no report.
 
@@ -143,3 +147,4 @@ Aliens are stored events with a state (open, wounded, dead). The history shows w
 - **Feature 3, Colony model**: the headless model, the place registry (the alien attack site), map-object kinds and the scenario harness.
 - **Feature 4, Map, UI shell and Watney's data core**: the map, the houses and the messages ticker.
 - **Feature 5, Agent presence**: Floyd leaves his house, appears at the site and goes home.
+- **Feature 8, Farm and sols**: owns the game's own test run at Start new day, which sets when failing-test aliens are current and closes lost aliens. Until feature 8 is built, this feature works from agent reports only.
