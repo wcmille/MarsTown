@@ -37,6 +37,19 @@ Stakes and flag are exclusive by construction (`Stakes` needs `!Finished`, `Flag
 
 `SpritePrimitive(ObjectId, Kind, Part, SpriteKey Key, Point2 TopLeft, int Width, int Height, string Path)`: a `Primitive` like the others. `SpriteKey` has nine values (research R8). `ISpriteSet.TryGet(SpriteKey)` returns `SpriteRef(Path)` or null. `EmptySpriteSet` always returns null.
 
+## Lot and body (US6, 2026-12-16)
+
+| Fact | Rule |
+|---|---|
+| `Lot` | the building's tile area: `Diamond(tile, BuildingSize = 2, 0)`, part `lot`, first primitive of the object, plain edge |
+| `Body` | the same diamond with each side moved in by `Layout.BuildingInset` = 1/4 tile (a 1.5 by 1.5 tile foot; 16 px by 8 px at the sides, 8 px down at the top); all floors, roof, blueprint, hologram, tags, windows, flag and sprite bounds stand on it |
+| Heights | unchanged: `Layout.FloorHeight` = 4 px per floor, cap 30, placeholder and hologram heights |
+| Stakes | at the lot corners; the blueprint grid on the inset blueprint |
+| Hit area | lot plus body (same object id); agent spot = lot center (`MapPlaces.BuildingSpot`) |
+| Not inset | houses, colony center, offices, data core, farm, alien sites |
+
+New part: `lot`. No new input field; `FeatureView` is unchanged.
+
 ## State transitions
 
 A feature moves blueprint, hologram, annotated hologram, solid, finished as its files and tasks change; each change gives a different primitive list. Stakes appear when the status clears the spec and vanish when the last task is done, when the flag and windows appear. Nothing is stored between builds.

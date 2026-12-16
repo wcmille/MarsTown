@@ -55,7 +55,7 @@ A building's height is its number of tasks, up to a cap of 30 floors. The solid 
 
 ### User Story 3 - See which specs are cleared for construction (Priority: P1)
 
-A Draft spec and a Planned spec look different. Planned means the developer approved it as ready to build; it is shown by survey stakes ("cleared for construction"): a stake with a small flag at each corner of the footprint, and a grid on a flat blueprint. Only the developer marks a spec Planned; the picture always follows the spec's status line as the colony model supplies it (the file is the final authority, see feature 3) and never decides it. The stakes disappear when the last task is done.
+A Draft spec and a Planned spec look different. Planned means the developer approved it as ready to build; it is shown by survey stakes ("cleared for construction"): a stake with a small flag at each corner of the footprint (the lot, since 2026-12-16, US6), and a grid on a flat blueprint. Only the developer marks a spec Planned; the picture always follows the spec's status line as the colony model supplies it (the file is the final authority, see feature 3) and never decides it. The stakes disappear when the last task is done.
 
 **Why this priority**: The developer needs to see which specs they approved and which await their decision.
 
@@ -110,6 +110,30 @@ The MVP draws shapes by code with no asset files. This feature adds the pipeline
 
 ---
 
+### User Story 6 - A building stands on its lot, not edge to edge (Priority: P2, added 2026-12-16)
+
+The developer: "The feature buildings are 2x2 and go all the way to the edge. I don't want them to go all the way to the edge." Today a building's walls and roof fill the whole 2 by 2 tile area (`Layout.BuildingSize = 2`; buildings at (3, 6) in rows of four at pitch 3, Watney coordinates), so neighbors in a row look like one wall with a 1-tile alley. After this story each feature has a **lot**, the 2 by 2 tile area, drawn as a flat patch of ground, and the **body** (the walls, floors, roof, blueprint and hologram) stands inset on it with a margin of bare ground all round. Nothing else moves: the tile, the layout, the pitch, the heights and the floors are as before.
+
+**Why this priority**: it is the developer's request and it changes how every building reads; the stage, height and progress rules (US1 to US5) are untouched.
+
+**Independent Test**: scene tests on the primitives' coordinates (the body's ground corners are the lot's corners moved in by the margin; the lot is the full 2 by 2); a hover test on the margin; unchanged-height tests; golden candidates.
+
+**Already built**: nothing. 004 draws the body on the whole footprint and no lot.
+
+**Acceptance Scenarios**:
+
+1. **Given** any feature building, **When** drawn, **Then** a `lot` polygon covers exactly its 2 by 2 tile area at ground level, drawn first (under the body), and the body's ground diamond (the foot of the floors, or the blueprint, or the hologram box) is the lot's diamond moved in by 1/4 tile on every side, so it is 1.5 by 1.5 tiles (16 px along x and 8 px along y in from each lot corner, and 8 px down at the top corner). No wall, floor, roof, flag or window primitive reaches a lot edge.
+2. **Given** two buildings side by side in a row (1 tile apart) and two rows (1 tile apart), **When** drawn, **Then** the bare ground between their bodies is 1.5 tiles wide along each axis (1/4 + 1 + 1/4), and the two bodies never touch.
+3. **Given** any stage (blueprint, hologram, annotated hologram, solid, finished), **When** drawn, **Then** the body is inset the same way and its height is unchanged: 4 px per floor, the 30-floor cap, the placeholder and hologram heights, so the same colony gives the same floor count and the same top-corner height above the ground as before.
+4. **Given** a Planned spec, **When** drawn, **Then** the survey stakes stand at the four corners of the lot (the surveyed plot) and the blueprint grid covers the inset blueprint; with the last task done the stakes are gone and the flag shows, as in US3.
+5. **Given** a building with an agent inside, **When** drawn, **Then** the agent stands at the middle of the lot (the same point as before, the lot's center is the body's center) and the cutaway outline follows the body's roof.
+6. **Given** the mouse over the lot but outside the body (the margin), **When** hover is read, **Then** it names the building, and so does the mouse over the body; a click there selects the same object. The hit area is the whole 2 by 2 lot plus the body's raised walls (D3).
+7. **Given** the building's label, progress bar, STALE mark, finding or beacon tags (014, 006) that sit above the building, **When** drawn, **Then** they stay where they are: centered over the lot's center and above the roof as before (the body's top and the margin change by at most the 8 px the top corner moves down, and no tag overlaps the roof).
+8. **Given** the same colony, **When** drawn with and without a sprite set, **Then** a sprite's bounds follow the body (not the lot), the lot is always a shape, and the derived colony view is identical.
+9. **Given** the house row, the colony center, the offices, Watney's data core, the farm and the alien sites, **When** drawn, **Then** they are unchanged by this story (only feature buildings are inset; D5).
+
+---
+
 ### Edge Cases
 
 - A very large number of tasks: height stops at 30 floors, the label shows the true count, and the floor lines stay readable (built in 004).
@@ -119,6 +143,10 @@ The MVP draws shapes by code with no asset files. This feature adds the pipeline
 - A feature that is deleted: its building disappears (the scene is rebuilt from the model, built in 004).
 - A building with an agent and a progress of 0: the roof is cut away over an outline floors (annotated hologram).
 - A feature with tasks all merged done is finished only when the merged done count equals the total; tentative floors never count.
+- A building at the end of a row or the first row (tile (3, 6)): the lot is still the full 2 by 2 and the margin stays inside it, so nothing is drawn nearer the data core, the offices, the farm or an alien site than before (clearances only grow).
+- A building with 30 floors and a flag: the body is 1.5 by 1.5 tiles at the foot and 120 px tall; the flag and windows are placed on the body's walls, not on the old walls.
+- A blueprint (flat) sits inset on its lot, so the lot and the dashed blueprint edge are both visible and distinguishable (the lot has a plain thin edge, the blueprint a dashed one).
+- A stale building's shade and a hovered building's highlight cover the body, and the lot keeps its own color, so STALE and hover do not hide the margin.
 - A feature whose stage disagrees with its counts (for example stage `solid` with no done tasks): the floors follow the counts as in 004; the stage only picks blueprint or hologram for a feature with no tasks.
 
 ## Requirements *(mandatory)*
@@ -144,8 +172,14 @@ Each line says whether it is built. "Built" requirements stay as regression cove
 - **FR-015**: A building at the annotated hologram stage (tasks, none done) MUST show task tags on its wall, so it differs from the plain hologram. *Not built (new in this re-scope: `stages.png` shows it).*
 - **FR-016**: This feature MUST add no second drawing path: every new element is drawn by `MarsTown.Scene` through the same primitives, with a part name, so the sample sheet, the hover and the golden images see it. *New.*
 
+- **FR-017** (added 2026-12-16): A feature building MUST be drawn as a body inset on a lot: a `lot` polygon covers its whole 2 by 2 tile area at ground level (drawn under everything else of the building), and every body primitive (floors, floor lines, roof, cutaway, blueprint, hologram box, tags, windows, flag, sprites) sits on the 1.5 by 1.5 tile diamond that is the lot moved in by `Layout.BuildingInset` = 1/4 tile on each side. The tile, the layout, the pitch, `BuildingSize` as the map object's footprint and every height and floor rule are unchanged. *Not built.*
+- **FR-018** (added 2026-12-16): Survey stakes MUST stand at the corners of the lot; the blueprint grid MUST cover the inset blueprint. *Not built.*
+- **FR-019** (added 2026-12-16): The hover and click area of a feature building MUST be the whole lot plus the body (the margin is part of the building), the agent's spot MUST stay the lot's center, and labels, bars, marks and tags MUST stay where they are. *Not built.*
+- **FR-020** (added 2026-12-16): Only feature buildings are inset; houses, the colony center, the offices, the data core, the farm and the alien sites are unchanged by this requirement. *Not built (nothing to build; a regression test pins it).*
+
 ### Key Entities
 
+- **Lot**: the building's 2 by 2 tile area drawn as flat ground (part `lot`); the body stands on it inset by 1/4 tile.
 - **Building**: the picture of one feature, built by `SceneBuilder` from a `FeatureView`: stage, floors (solid, tentative, outline), stakes (yes/no), roof flag and windows (yes/no), roof state (closed or cutaway), label. No new class holds these; they are decided in `SceneBuilder` from the view.
 - **Stage**: blueprint, hologram, annotated hologram or solid, as the model's `stage` field.
 - **Sprite set**: optional images that replace shapes, with a shape fallback (US5).
@@ -162,6 +196,10 @@ Each line says whether it is built. "Built" requirements stay as regression cove
 - **SC-006**: Golden images match for the six stages, stakes, floor lines, roof flag, windows, roof cutaway, the 30-floor cap and a sprite fallback. *Floor lines, the cap and the placeholder cutaway are in 004's approved goldens; the rest are new candidates that wait for the developer's approval.*
 - **SC-007**: Swapping shapes for sprites changes no colony view and, with no sprite set, no primitive. *Not built.*
 - **SC-008**: No image in `tests/MarsTown.Game.Tests/Golden/` is edited by this feature. A golden whose picture changes keeps its approved file and gets a candidate in `Golden/candidates/` until the developer approves it. *New.*
+
+- **SC-009** (added 2026-12-16): For every fixture (all six stages, 1 to 30 floors, a blueprint, a finished building), the body's lowest points are the lot's corners moved in by exactly 1/4 tile, no body primitive has a point outside that diamond at ground level, and every `lot` polygon is the full 2 by 2 diamond. Floors, heights and primitive counts of the body are the same as before the change. *Not built.*
+- **SC-010** (added 2026-12-16): The mouse in the margin of a lot names the building; the agent's spot, the label anchor and every other map object's primitives are unchanged (tests compare them with the values before the change). *Not built.*
+- **SC-011** (added 2026-12-16): No image in `Golden/` is edited for this change; every image that shows a feature building is a candidate (see "Images that change" in plan.md) and the developer's "no approval wait" rule applies. *New.*
 
 ## Dependencies
 
@@ -194,12 +232,25 @@ Each line says whether it is built. "Built" requirements stay as regression cove
 - DECIDED (2026-12-16, developer's standing rule): the real roof cutaway for a solid building has no mockup (`agents.png` shows only an unfinished building with an open top). Decision: this feature fixes the rule now (US4 sc.1, sc.2) and keeps 004's dashed placeholder as the cutaway; the real drawing (US4 sc.3, T018-T021) waits for a new mockup that the developer approves.
 - DECIDED (2026-12-16, developer's standing rule): task tags are T1 and T2 only, on the lowest two floors, as the mockup shows (research R11).
 
+### Decisions for the lot and inset (added 2026-12-16; recommendation first; defaults taken, the developer's "no approval wait" rule)
+
+| # | Question | Decision (default taken) | Alternatives |
+|---|---|---|---|
+| D1 | Margin size | **1/4 tile on each side** (body 1.5 by 1.5 tiles; 16 px along x and 8 px along y at the left and right corners, 8 px down at the top corner). A fraction of a tile, so it scales with the tile and is one constant, `Layout.BuildingInset`, in quarter-tile fixed point (the projection stays integer: 1 quarter tile = 16 px by 8 px). | 1/8 tile (8 by 4 px): too thin to read at zoom 0.5; 1/2 tile (body 1 by 1): too small to read floors and tags |
+| D2 | Draw the ground lot | **Yes**: a flat `lot` polygon of the full 2 by 2 area, a slightly darker ground tone with a plain thin edge, under the body. It makes the margin read as the lot with the building standing on it, gives the stakes and hover a visible area, and is the same for every stage. | No lot (bare ground only; the margin would be invisible and the 2 by 2 would be a guess) |
+| D3 | Hit and hover area | **The whole lot plus the body.** The lot is a polygon of the same object (kind `building`), so the existing topmost-polygon rule applies unchanged, and the mouse in the margin still names the building (a small target would be fiddly). | The body only (the margin shows the ground, but a click just beside a wall misses) |
+| D4 | Stakes and agent | Stakes at the **lot corners** (a survey marks the plot, not the walls); the agent at the **lot's center** (same point as today); the cutaway follows the body. | Stakes at the body's corners |
+| D5 | Which objects | **Feature buildings only**, as the developer said. The colony center and the offices (also 2 by 2) and the houses are unchanged; if the developer wants them inset too that is a follow-up in 004/014, which this change does not edit. | All 2 by 2 objects |
+| D6 | Sprites | A sprite replaces a body part and its bounds follow the body; the lot is always a shape and has no `SpriteKey`. | A lot sprite key |
+| D7 | Mockup | **No gating mockup.** The developer waived mockup approval. The first implementation task renders the `stages` fixture at the default margin to a candidate image so he can see it; the margin is one constant, so changing it is one line plus the candidates. | Wait for an approved mockup |
+
 ## History
 
 - 2026-12-16: Created (Draft).
 - 2026-12-16: Re-scope (below).
 - 2026-12-16: Four open questions DECIDED by the developer's standing rule (golden candidates, In progress is cleared, placeholder cutaway until a mockup, tags T1 and T2 only). In progress.
 - 2026-12-16: Built T001-T017 and T022-T032 (Hodor, branch `hodor/012-building-visuals`): at least one solid floor above 30 tasks; flat blueprint, hologram box, task tags, lit windows and roof flag; stakes and the blueprint grid from the status line; no cutaway on a blueprint or hologram; sprite sets (`MarsTown.Scene/Sprites`, `--sprites <folder>`). 004 tests changed: `Us1ColonyTests` sc.1 (blueprint flat) and `Us2ProgressTests` sc.2 (`floor_hologram`); 005's `FolderPresenceTests` welding test gives its feature a task so the building has a roof. Approved goldens whose render changed, each now a candidate in `tests/MarsTown.Game.Tests/Golden/candidates/` with its test skipped: three-specs, tentative, progress, cutaway, stale, ticker, sample-sheet, presence and farm (all re-rendered after the merge that moved the data core and approved the farm). New candidates: stages, height, sprites. Unchanged: empty and desk-*. No `Golden/*.png` edited. Owed: T018-T021 (real cutaway, needs a mockup), T033 (the developer approves each candidate).
+- 2026-12-16: Amended after the developer's words "The feature buildings are 2x2 and go all the way to the edge. I don't want them to go all the way to the edge" (Hodor amendment agent, docs only): added US6 (a lot with the body inset 1/4 tile), FR-017 to FR-020, SC-009 to SC-011, edge cases, decisions D1 to D7, plan section "Lot and inset (US6)", research R12, data-model and contract additions, tasks T037 to T052 (Red-Green), the style guide page and the list of images that change. Spec 012 owns building drawing (004 draws the body and keeps the 2 by 2 footprint as the object; 005, 006, 008 and 014 only restate it and are not edited). No source or test changed. New tasks owed.
 
 ### Re-scope (2026-12-16)
 

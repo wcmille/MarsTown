@@ -129,3 +129,13 @@ Some 004 fixtures say `stage: solid` with 0 tasks done. Because the floors follo
 ## R11 Task tags (QUESTION, small)
 
 `stages.png` shows tags T1 and T2 only, on the lowest two floors of an 8-floor building. Recommendation: draw exactly those two (one tag per task up to two). If the developer wants a tag per task, say so; the tests are one line to change.
+
+## R12 Lot and inset (decided, 2026-12-16; US6)
+
+- **Need**: the developer sees 2 by 2 buildings fill their whole tile area and wants them off the edge. Cause (code): `BuildingDrawing`, `StageDrawing`, `FinishDrawing` and `SpriteDrawing` all call `Shapes.Diamond(tile, Layout.BuildingSize, lift)`, the full footprint, for the body; the layout has a 1-tile gap between footprints (pitch 3, size 2), so neighbors read as one block.
+- **Margin**: 1/4 tile (16 px by 8 px at the sides). With the gap this leaves 1.5 tiles between two bodies, enough to read each as a separate building at zoom 0.5 to 2, while the body (1.5 by 1.5) keeps room for floor lines, tags (two per wall) and windows. 1/8 tile (8 by 4 px) is under the tag size and vanishes at zoom 0.5; 1/2 tile leaves a 1 by 1 body, too small.
+- **Lot drawn**: yes, a ground-tone `lot` polygon of the 2 by 2. Without it the margin is not visible and stakes and hover have nothing to sit on.
+- **Hit area**: the whole lot and the body; the lot is part of the same object and the hover rule already takes the topmost polygon of the object. A body-only hit leaves a dead strip beside the walls.
+- **Unchanged**: object footprint (2 by 2 in `MapObject`), agent spot, label anchors, findings and beacon anchors, farm and alien clearances, floor and height rules.
+- **Image impact**: see plan.md "Images that change".
+- **Alternatives rejected**: shrinking `Layout.BuildingSize` to 1 (moves the layout, breaks every clearance and 004, 005, 006, 008, 009 and 014 coordinates); increasing the pitch (the same, and the farm and aliens move); insetting inside `Shapes.Diamond` (would inset the lot, the stakes and every other user of the helper).

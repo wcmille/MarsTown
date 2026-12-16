@@ -110,6 +110,20 @@ tests/MarsTown.Game.Tests/
 - **A7**: The sprite set is chosen by the caller; the game reads a folder passed on the command line (`--sprites <folder>`). No sprite files are committed; tests use a temporary folder with a generated PNG.
 - **A8**: Golden images: no file in `Golden/` is edited; changed renders go to `Golden/candidates/` and their golden tests are marked as awaiting approval (spec question; recommendation accepted in the tasks).
 
+## Lot and inset (US6, added 2026-12-16)
+
+Developer request: the feature buildings are 2 by 2 and go all the way to the edge; he does not want that. Spec 012 owns the drawing of a feature building (floors, stage, roof, stakes, cutaway, sprites), so it owns the amendment; 004 owns the map object's footprint (`Layout.BuildingSize` = 2, `MapObject` size) and stays as it is, because the tile area, the layout and every clearance stay the same.
+
+- **Geometry** (D1): `Layout.BuildingInset` = 1/4 tile. The lot is `Shapes.Diamond(tile, 2, 0)`; the body's ground diamond is the same diamond with corners at `tile + 0.25` and `tile + 1.75` (1.5 by 1.5 tiles). In whole pixels on the 64 by 32 tile, one quarter tile is 16 px along x and 8 px along y at the left and right corners and 8 px down at the top, so the math stays integer through a quarter-tile fixed-point `ProjectQuarter` (no float, byte-stable images).
+- **Drawing**: a `lot` polygon is the first primitive of the object (D2); every body drawing (floors, lines, roof, cutaway in `BuildingDrawing.cs`; blueprint, grid, hologram, tags in `StageDrawing.cs`; flag and windows in `FinishDrawing.cs`; sprite bounds in `Sprites/SpriteDrawing.cs`) takes its diamond from one helper, so nothing uses `BuildingSize` for the body. Stakes use the lot (D4). Heights are unchanged (4 px per floor, cap 30).
+- **Hit and hover** (D3): the lot is a polygon of kind `building` of the same object, so `Hover.At` (topmost polygon wins) and the building hit need no new rule; the agent spot is the lot center, `MapPlaces.BuildingSpot` unchanged.
+- **Not changed**: the tile, `BuildingTile`, pitch, the 1-tile gaps, `AgentDrawing`'s object footprint, `FindingsDrawing` anchors (they use the lot's tile and size), the farm depth (008 US5), offices, colony center, houses and alien sites. The insets only add clearance. Specs 005, 006 and 014 and 004's and 008's own text restate "2 x 2" as the object footprint and stay true; they are not edited.
+- **Risk**: another builder is changing drawing files of 004 (hover bars) and 008 (farm depth) at the same time; Phase 9 starts after merging main.
+
+### Images that change (candidates only; never edit an approved golden)
+
+Every image that draws a feature building. Approved goldens, each replaced by a candidate in `tests/MarsTown.Game.Tests/Golden/candidates/` (the existing 012 candidates are re-rendered, the others are new): `three-specs`, `tentative`, `progress`, `cutaway`, `stale`, `ticker`, `sample-sheet`, `presence`, `farm`. New 012 candidates re-rendered: `stages`, `height`, `sprites`. To check by running, because the fixtures decide: the `alien-*` images, the `desk-*` images, `wrights-*` and `workplaces-*` candidates (they change only if their fixture holds a feature building). Unchanged: `empty` and any image with no feature building. Mockup boards under `docs/mockups/` are history and are not redrawn.
+
 ## Complexity Tracking
 
 | Deviation | Why | Simpler option rejected |
