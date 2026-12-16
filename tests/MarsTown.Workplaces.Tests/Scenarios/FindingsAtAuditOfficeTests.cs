@@ -65,6 +65,30 @@ public sealed partial class WorkplaceColonyTests
         Assert.Equal(["F-2"], FindingIds(Colony(), "audit-office"));
     }
 
+    /// <summary>T064: findings do not move Scrooge; he stands at the building his report names, the beacon counts either way.</summary>
+    [Fact]
+    public void T064_with_open_findings_Scrooge_still_stands_at_the_building_his_report_names()
+    {
+        TwoSpecs();
+        Report(Reports.Finding("F-1", "a", feature: "005"));
+        var atBuilding = Reports.Started("Scrooge");
+        atBuilding["feature"] = "004";
+        Report(atBuilding);
+
+        var colony = Colony();
+
+        var scrooge = colony["agents"]!.AsArray().Single(a => (string)a!["name"]! == "Scrooge")!;
+        Assert.Equal(Site004, (string?)scrooge["place"]);
+        Assert.Equal(("audit-office", 1), ((string?)Beacon(colony, "scrooge-finding")?["place"], (int?)Beacon(colony, "scrooge-finding")?["count"]));
+        Assert.All(colony["places"]!.AsArray(), p => Assert.False(p!.AsObject().ContainsKey("findings") && (string)p!["id"]! != "audit-office"));
+
+        Report(Reports.Started("Scrooge"));
+        var later = Colony();
+
+        Assert.Equal("audit-office", (string?)later["agents"]!.AsArray().Single(a => (string)a!["name"]! == "Scrooge")!["place"]);
+        Assert.Equal(["F-1"], FindingIds(later, "audit-office"));
+    }
+
     [Fact]
     public void A1_a_colony_without_findings_is_unchanged_by_the_contributor()
     {
