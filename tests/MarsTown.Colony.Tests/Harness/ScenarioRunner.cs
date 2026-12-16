@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using MarsTown.Colony.Sources;
+using MarsTown.Store;
 using MarsTown.Store.Tests.Harness;
 
 namespace MarsTown.Colony.Tests.Harness;
@@ -11,6 +12,18 @@ public sealed record ScenarioContext(ColonyFixture Fixture, FakeStore Store, Tes
     public string? OpenWorktree { get; init; }
 
     public string Folder => Fixture.PathOf(OpenWorktree);
+
+    /// <summary>True when the scenario uses feature 002's real store in the fixture repository instead of the fake.</summary>
+    public bool RealStore { get; init; }
+
+    /// <summary>The store the model reads: the fake, or the real store of the opened folder's repository.</summary>
+    public IStoreReader Reader => RealStore ? new StoreReader(StoreAt(Folder)) : Store;
+
+    /// <summary>The store the model writes: the fake, or the real store, writing as the opened folder's worktree.</summary>
+    public IStoreWriter Writer => RealStore ? new StoreWriter(StoreAt(Folder)) : Store;
+
+    /// <summary>The real store as seen from <paramref name="path"/>'s worktree, on the scenario clock.</summary>
+    public ColonyStore StoreAt(string path) => new(RepositoryLocator.Locate(path), Clock);
 }
 
 /// <summary>The outcome of one scenario: the derived JSON and the differences from the expected colony.</summary>
@@ -30,7 +43,7 @@ public sealed record ScenarioResult(string Name, string Derived, IReadOnlyList<s
 /// <remarks>
 /// Scenario file: <c>fixture</c> (<c>git</c>, default true; <c>files</c>, a map of relative path to text or to an
 /// array of lines joined with LF, committed as the first commit; <c>store</c>, <c>missing</c> (default),
-/// <c>empty</c> or <c>newer-version</c>), <c>script</c> (steps, played in order), <c>open</c> (optional worktree name
+/// <c>empty</c>, <c>newer-version</c>, or <c>real</c> for feature 002's store in the fixture repository), <c>script</c> (steps, played in order), <c>open</c> (optional worktree name
 /// to open instead of the main folder) and <c>expected</c> (the colony). Steps: <c>write-file</c>, <c>commit</c>,
 /// <c>add-worktree</c>, <c>remove-worktree</c>, <c>delete-worktree-folder</c>, <c>add-branch</c>,
 /// <c>rename-branch</c>, <c>merge</c>, <c>set-clock</c>, <c>advance-clock</c>, <c>report</c> (a report's
@@ -69,7 +82,8 @@ public static class ScenarioRunner
         var fixtureSpec = scenario["fixture"]?.AsObject() ?? [];
         using var fixture = new ColonyFixture(git: fixtureSpec["git"]?.GetValue<bool>() ?? true);
         var clock = new TestClock();
-        var context = new ScenarioContext(fixture, new FakeStore(clock) { State = StoreStateOf(fixtureSpec) }, clock);
+        var real = fixtureSpec["store"]?.GetValue<string>() == "real";
+        var context = new ScenarioContext(fixture, new FakeStore(clock) { State = real ? StoreState.Missing : StoreStateOf(fixtureSpec) }, clock) { RealStore = real };
         WriteFixtureFiles(fixture, fixtureSpec);
         foreach (var step in scenario["script"]?.AsArray() ?? [])
         {
@@ -94,7 +108,7 @@ public static class ScenarioRunner
 
     /// <summary>The model's own derivation, as the command and the UI use it.</summary>
     public static string DeriveColony(ScenarioContext context) =>
-        ColonyJson.Write(ColonyOpener.Open(context.Folder, context.Store));
+        ColonyJson.Write(ColonyOpener.Open(context.Folder, context.Reader));
 
     /// <summary>A deriver that keeps only the named top-level parts of the colony, for scenarios about one part.</summary>
     public static Func<ScenarioContext, string> DeriveParts(params string[] parts) => context =>
@@ -112,7 +126,18 @@ public static class ScenarioRunner
     private static void Report(ScenarioContext context, JsonObject step)
     {
         var report = (JsonObject)(step["report"]?.DeepClone() ?? throw new InvalidOperationException("step 'report' needs a 'report' object"));
-        if (report["worktree"]?.GetValue<string>() is { } worktree)
+        var worktree = report["worktree"]?.GetValue<string>();
+        if (context.RealStore)
+        {
+            // A real report: template version 1, no harness-only fields, made from the named worktree.
+            report.Remove("worktree");
+            report["template_version"] ??= 1;
+            var result = context.StoreAt(context.Fixture.PathOf(worktree)).Report(report.ToJsonString());
+            Assert.True(result is ReportStored, result.ToJson().ToJsonString());
+            return;
+        }
+
+        if (worktree is not null)
         {
             report["worktree"] = context.Fixture.PathOf(worktree);
         }
@@ -125,6 +150,7 @@ public static class ScenarioRunner
         null or "missing" => StoreState.Missing,
         "empty" => StoreState.Available,
         "newer-version" => StoreState.Unreadable,
+        "real" => StoreState.Missing,
         var other => throw new InvalidOperationException($"unknown fixture store '{other}'; known: missing, empty, newer-version"),
     };
 
