@@ -10,6 +10,7 @@
     "agent": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "\\S" },
     "kind": { "enum": ["started", "progress", "done", "question", "bug_found", "decision", "narration", "spec_status"] },
     "feature": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "place_type": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "\\S" },
     "message": { "type": "string", "maxLength": 2000 },
     "detail": { "type": "object" }
   },

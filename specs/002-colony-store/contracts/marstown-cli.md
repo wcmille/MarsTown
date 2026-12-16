@@ -20,8 +20,10 @@ Options (combine filters with AND; all optional):
 - `--view <name>`: `agents-now` (latest per agent), `on-feature`, `in-worktree`, `spec-status` (with `--status Draft|Planned` to filter, answering "which specs are Planned?").
 - `--on-feature <feature>`: is anyone on this feature.
 - `--in-worktree <path>`: is anyone in this worktree.
-- `--history` with `--agent`, `--worktree`, `--branch`, `--feature`, `--since`, `--until`, `--limit`: events oldest first.
+- `--history` with `--agent`, `--worktree`, `--branch`, `--feature`, `--place-type`, `--since`, `--until`, `--limit`: events oldest first.
 - `--expiry-minutes <n>`: override the setting.
+
+Every event row includes `place_type` (null when the report named none).
 
 Output: `{"status":"ok","query":"on-feature","rows":[...],"skipped":[...]}`. For on-feature and in-worktree, `answer` is `"nobody"` or `"on it"` and each row has `agent`, `worktree_path`, `branch`, `last_report_at`. `skipped` lists rows with a newer template version than the tool knows. A missing database returns `rows: []`, never an error.
 

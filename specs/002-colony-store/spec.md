@@ -33,6 +33,8 @@ An agent sends a report (a JSON document in the fixed template) saying who it is
 1. **Given** an empty store in a fixture repo, **When** Hodor reports "building feature 002" from worktree `W1` on branch `b1`, **Then** one event exists, keyed by worktree `W1` and branch `b1`, with the report's content and a timestamp.
 2. **Given** that event, **When** Hodor reports again, **Then** there are two events and the first is unchanged (append-only).
 3. **Given** a report in the template with its version field, **When** it is stored, **Then** the version it was written under is kept with it.
+4. **Given** a report that names a place type (for example Wright reporting the `farm`), **When** it is stored and queried, **Then** the place type is returned with the event; a later report by the same agent naming another place type is a new event with that type.
+5. **Given** a report from an agent that has no definition file (or for a feature that has no spec), **When** it is sent, **Then** it is stored (the store does not read agent files or specs; the model shows such an agent as unknown, feature 3).
 
 ---
 
@@ -137,10 +139,11 @@ The store holds a copy of each spec's status (Draft or Planned) as recorded by a
 
 - Two agents report at the same moment: both events are stored; neither is lost.
 - A worktree is later deleted or its branch renamed: its old events stay (append-only); the current picture can mark it as gone (the model decides, feature 3).
-- A report is very large: rejected over a size limit (limit chosen at plan time).
+- A report is very large: rejected over a size limit of 64 KiB (fixed in the plan).
 - The database file is missing or locked: a clear error; reads never corrupt data.
 - A newer template version appears in the store than the tools know: older tools read what they understand and say what they skipped.
 - A report names a feature that has no spec: accepted (the store does not read specs); the model flags it.
+- A report comes from an agent with no definition file: accepted (the store does not read agent files); the model shows the agent as unknown with no house (features 3 and 5).
 - Clock differences between worktrees: events are ordered by when the store recorded them.
 - No API key is needed or read anywhere.
 
@@ -158,7 +161,7 @@ The store holds a copy of each spec's status (Draft or Planned) as recorded by a
 - **FR-008**: The current picture MUST come from shared views over the events, including where each agent is now.
 - **FR-009**: A write tool MUST accept a report as JSON text and return JSON saying stored (with its event id) or rejected (with reasons).
 - **FR-010**: A query tool MUST return JSON for the shared views and for filtered history (by agent, worktree, branch, feature, time).
-- **FR-011**: The query tool MUST answer "is anyone already on feature X" and "is anyone in worktree W", naming agent, worktree and last report time, and treating expired reports (age of the expiry age or more, see Assumptions) as not present, using a clock that tests can set.
+- **FR-011**: The query tool MUST answer "is anyone already on feature X" and "is anyone in worktree W", naming agent, worktree and last report time, and treating expired reports (a report whose age is the expiry age or more, see Assumptions, is expired) as not present, using a clock that tests can set.
 - **FR-012**: The tools MUST be reachable through the single `marstown` command with subcommands (`report`, `query`), JSON in and JSON out, so agents, the developer and later MCP tools use the same definitions.
 - **FR-013**: Reports and queries MUST also work by inserting or reading the database directly, with the same constraints enforced (an agent that cannot run the command can still report).
 - **FR-014**: The tools MUST treat stored text as data and never execute or follow it as instructions.
@@ -168,10 +171,11 @@ The store holds a copy of each spec's status (Draft or Planned) as recorded by a
 - **FR-018**: The store MUST be testable without the UI: acceptance scenarios MUST run as scenario-harness tests (fixture repo, script of reports and queries, expected JSON), built Red-Green TDD.
 - **FR-019**: Actions that are developer-only (decisions, Mark Planned) are defined in feature 3; the store MUST record who the actor was (commander, Watney or an agent) with each event so permissions can be enforced and shown later.
 - **FR-020**: The store MUST hold a replicated copy of each spec's status (Draft or Planned), taken from the status line in the spec file, which is the final authority. A report kind for spec status MUST exist so a status sync can record the file's value with its worktree, who changed it (from repository history) and when. The sync tool is owned by feature 3 (feature 14 has Scrooge run it; the game also runs it, see feature 3); this feature only stores the copy and answers queries ("which specs are Planned?", User Story 7).
+- **FR-021**: A report MAY name the place type it is for (`place_type`, for example `farm` or `architecture place`), because an agent's `Workplace:` line may list several types (Wright). The store MUST keep it with the event and return it in queries; it MUST NOT check it against agent files or the place registry (feature 3 does that). A report from an agent with no definition file, or for a feature with no spec, MUST be accepted.
 
 ### Key Entities
 
-- **Report**: a JSON document in the template: template version, actor, agent name, kind, feature (optional), message or note, and optional detail.
+- **Report**: a JSON document in the template: template version, actor, agent name, kind, feature (optional), place type (optional), message or note, and optional detail.
 - **Event**: a stored report plus event id, worktree path, branch and the time it was recorded. Append-only.
 - **Worktree key**: worktree path and branch, on every row.
 - **Current picture (view)**: derived rows such as the latest event per agent, and who is on each feature or worktree.

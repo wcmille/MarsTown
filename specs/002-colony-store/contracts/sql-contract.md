@@ -5,8 +5,8 @@ Database: `<git-common-dir>/marstown/colony.db`. An agent that cannot run `marst
 Insert (the only write allowed):
 
 ```text
-INSERT INTO events (worktree_path, branch, template_version, actor, agent, kind, feature, message, detail, report)
-VALUES (:worktree_path, :branch, 1, :actor, :agent, :kind, :feature, :message, :detail, :report_json);
+INSERT INTO events (worktree_path, branch, template_version, actor, agent, kind, feature, place_type, message, detail, report)
+VALUES (:worktree_path, :branch, 1, :actor, :agent, :kind, :feature, :place_type, :message, :detail, :report_json);
 ```
 
 `recorded_at` defaults to the store's current UTC time. The BEFORE INSERT triggers reject, with a message naming the problem: invalid JSON, columns that disagree with `report`, missing fields, unknown kind, actor or template version, oversized report, and per-kind rule failures. UPDATE and DELETE on `events` always abort.

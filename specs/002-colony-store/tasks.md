@@ -28,14 +28,14 @@ description: "Task list for Colony Store (feature 002)"
 
 **Goal**: a valid report is appended as an event with worktree, branch, time and template version.
 
-- [ ] T006 [US1] Write failing scenario tests US1 sc.1 to sc.3 (one event keyed by worktree and branch with content and timestamp; second report leaves the first unchanged; template version stored) and the `report` output JSON `status: stored` with `event_id` in `tests/MarsTown.Store.Tests/Scenarios/Us1ReportTests.cs` (FR-001, FR-002, FR-004, FR-007, FR-009).
+- [ ] T006 [US1] Write failing scenario tests US1 sc.1 to sc.3 (one event keyed by worktree and branch with content and timestamp; second report leaves the first unchanged; template version stored; sc.4 place type kept and returned; sc.5 agent with no definition file and feature with no spec accepted) and the `report` output JSON `status: stored` with `event_id` in `tests/MarsTown.Store.Tests/Scenarios/Us1ReportTests.cs` (FR-001, FR-002, FR-004, FR-007, FR-009, FR-021).
 - [ ] T007 [US1] Run T006; confirm red.
-- [ ] T008 [US1] Implement `Schema/schema.sql` (tables `events`, `template_versions`, `settings`; WAL, busy timeout; data-model.md `Event`, `settings`) and the `ColonyStore.Report` write path in `src/MarsTown.Store/ColonyStore.cs`; T006 green.
+- [ ] T008 [US1] Implement `Schema/schema.sql` (the `place_type` column included; tables `events`, `template_versions`, `settings`; WAL, busy timeout; data-model.md `Event`, `settings`) and the `ColonyStore.Report` write path in `src/MarsTown.Store/ColonyStore.cs`; T006 green.
 - [ ] T009 [US1] Write the failing CLI test for `marstown report` (`--json`, `--file`, stdin; exit 0 stored) in `tests/MarsTown.Store.Tests/CliReportTests.cs`, run it red, then implement `report` in `src/MarsTown.Cli/Program.cs` (contracts/marstown-cli.md).
 
 ## Phase 4: User Story 2 - Malformed reports rejected (P1)
 
-- [ ] T010 [US2] Write failing scenario tests US2 sc.1 to sc.4 (missing agent names the field and the store is unchanged; unknown version names accepted versions; not JSON; unknown kind names allowed kinds), unknown top-level field, wrong type, 64 KiB size limit (plan A3), store byte-unchanged after each rejection (SC-001), in `Scenarios/Us2RejectionTests.cs` (FR-005, FR-006).
+- [ ] T010 [US2] Write failing scenario tests US2 sc.1 to sc.4 (missing agent names the field and the store is unchanged; unknown version names accepted versions; not JSON; unknown kind names allowed kinds), unknown top-level field, wrong type, blank or over-long `place_type`, 64 KiB size limit (plan A3), store byte-unchanged after each rejection (SC-001), in `Scenarios/Us2RejectionTests.cs` (FR-005, FR-006).
 - [ ] T011 [US2] Write failing constraint tests US2 sc.5 for the direct-insert path in `tests/MarsTown.Store.Tests/Constraints/DirectInsertTests.cs`: a malformed row is rejected by the database triggers with a message naming the problem and the store is unchanged; a valid row is stored and a later query returns it (FR-013, contracts/sql-contract.md, `Event` triggers in data-model.md).
 - [ ] T012 [US2] Run T010 and T011; confirm red.
 - [ ] T013 [US2] Implement `ReportValidator` in `src/MarsTown.Store/ReportValidator.cs` (rules of data-model.md `Report`, including per-kind detail rules and actor values) and the rejected-output JSON; T010 green.
@@ -56,9 +56,9 @@ description: "Task list for Colony Store (feature 002)"
 
 ## Phase 7: User Story 5 - Query the current picture (P2)
 
-- [ ] T022 [US5] Write failing scenario tests US5 sc.1 to sc.3 (one row per agent in `agents-now`; history filtered by worktree oldest first; filters by agent, branch, feature, time; JSON output; a newer template version row listed under `skipped`) in `Scenarios/Us5ViewsTests.cs` (FR-008, FR-010, Edge Cases).
+- [ ] T022 [US5] Write failing scenario tests US5 sc.1 to sc.3 (one row per agent in `agents-now`; history filtered by worktree oldest first; filters by agent, branch, feature, place type, time; JSON output; a newer template version row listed under `skipped`) in `Scenarios/Us5ViewsTests.cs` (FR-008, FR-010, Edge Cases).
 - [ ] T023 [US5] Run T022; confirm red.
-- [ ] T024 [US5] Implement `Queries/HistoryQuery.cs`, the `agents-now` view output and `Results/` JSON types; add `--view`, `--history` and its filters to `marstown query`; T022 green.
+- [ ] T024 [US5] Implement `Queries/HistoryQuery.cs`, the `agents-now` view output and `Results/` JSON types; add `--view`, `--history` and its filters (including `--place-type`) to `marstown query`; T022 green.
 
 ## Phase 8: User Story 7 - Which specs are Planned? (P2)
 
@@ -72,10 +72,10 @@ description: "Task list for Colony Store (feature 002)"
 
 ## Phase 10: Cross-cutting (each test red first)
 
-- [ ] T029 [P] Write failing tests in `tests/MarsTown.Store.Tests/Constraints/AppendOnlyTests.cs`: UPDATE and DELETE abort, earlier events byte-for-byte unchanged after any scripted sequence (SC-005, FR-007); run red, then confirm the triggers in `Schema/schema.sql`.
+- [ ] T029 [P] Write failing tests in `tests/MarsTown.Store.Tests/Constraints/AppendOnlyTests.cs`: UPDATE and DELETE abort, earlier events byte-for-byte unchanged after any scripted sequence, old events stay when a worktree is deleted (SC-005, FR-007, Edge Cases); run red, then add the BEFORE UPDATE and BEFORE DELETE triggers in `Schema/schema.sql`.
 - [ ] T030 [P] Write failing tests in `Constraints/ConcurrencyTests.cs`: several writers at once, none lost; run red, then adjust the busy timeout and WAL settings in `ColonyStore.cs`.
-- [ ] T031 [P] Write a failing test in `Constraints/NoNetworkTests.cs` that the library and command reference no network, API-key or git write (commit, merge, push) calls (FR-015, FR-016), and a test that a missing or locked database gives a clear error with reads never corrupting data (Edge Cases); run red, then fix.
-- [ ] T032 Write a timing test with 10,000 events: report stored and query answered in under 1 second (SC-004), tagged Slow if needed; run, then add indexes on `agent`, `feature`, `worktree_path`, `recorded_at` in `Schema/schema.sql`.
+- [ ] T031 [P] Write a failing test in `Constraints/NoNetworkTests.cs` that the library and command reference no network, API-key or git write (commit, merge, push) calls (FR-006, FR-015, FR-016; no call to Claude or any AI), and a test that a missing or locked database gives a clear error with reads never corrupting data (Edge Cases); run red, then fix.
+- [ ] T032 Write a timing test with 10,000 events: report stored and query answered in under 1 second (SC-004), tagged Slow if needed; run it red with the indexes absent (if it passes at once, raise the load until it can fail), then add indexes on `agent`, `feature`, `worktree_path`, `recorded_at` in `Schema/schema.sql`.
 - [ ] T033 Write failing tests that each actor value is stored with its event (FR-019) and that a Watney `narration` report is stored and queryable (spec DECIDED assumption); run red, then fix.
 
 ## Phase 11: Documentation and polish
@@ -83,13 +83,14 @@ description: "Task list for Colony Store (feature 002)"
 - [ ] T034 Write the failing test that every kind and field of the validator appears in `docs/colony-report-template.md` and in `marstown --help` and `marstown query --help` (SC-006, FR-004); run red.
 - [ ] T035 Write `docs/colony-report-template.md` and the help text; T034 green. (Docs trees under `docs/` are Markdown-definitive; add the page to the wiki later via feature 001.)
 - [ ] T036 Run `pwsh tools/check.ps1`, the quickstart steps in `quickstart.md`, and `node tools/check-md-links.mjs specs`.
-- [ ] T037 Confirm every FR (FR-001 to FR-020) and every acceptance scenario maps to a named test (scenario test names quote the story and number).
+- [ ] T037 Confirm every FR (FR-001 to FR-021; FR-003 and FR-019 constrain the later features and are covered here by T031, T033 and the review of those specs) and every acceptance scenario maps to a named test (scenario test names quote the story and number).
 
 ## Dependencies and order
 
 - Setup, Foundational, then US1; US2 needs US1; US3 needs US1; US4, US5 and US7 need US1 and the schema; US6 and cross-cutting need US1 and US2; documentation last.
 - Test, red run, code is binding in every phase.
 - Parallel: T029, T030, T031.
+- FR-012 is covered by T009 and T021; FR-011 by T018 and T021; FR-021 by T006, T010.
 
 ## Implementation strategy
 

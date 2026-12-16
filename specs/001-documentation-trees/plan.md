@@ -37,6 +37,7 @@ Two Markdown trees (`docs/wiki/`, `docs/style-guide/`) start as skeletons. A sma
 | I. What MarsTown is | Serves the visualizer by giving it a definitive description of its look and a wiki. | Pass |
 | II. C# Windows desktop | Tools are C# on .NET, Windows only; no other OS support is planned. | Pass |
 | III. Red-Green TDD | Every task starts with a failing test that is run and seen red; the quickstart lists the order. See Test-First Order below. | Pass |
+| IV. Markdown is definitive | The Markdown trees are the source; the HTML mirror is generated from them and the check fails when a mirror is missing or stale (hash, not file times). The constitution already holds principle IV at 1.1.0; a test asserts it. | Pass |
 
 Post-design re-check: pass. No complexity violations, so Complexity Tracking is empty.
 
@@ -69,7 +70,7 @@ specs/001-documentation-trees/
 │   ├── cli.md
 │   ├── mirror-page-format.md
 │   └── scenario-script.md
-└── tasks.md             # not created here (/speckit-tasks)
+└── tasks.md             # task list (/speckit-tasks)
 ```
 
 ### Source Code (repository root)
@@ -100,9 +101,10 @@ docs/
 - A1: A small in-house Markdown subset converter is used instead of Markdig, because there is no Markdig in the local NuGet cache and no downloads are allowed. Recommendation: accept; swap to Markdig later behind the same `IMarkdownConverter` interface if the developer allows the package.
 - A2: The mirror root is `docs/html/<tree>/`, not beside the Markdown. Recommendation: accept.
 - A3: The tool is standalone (`docs-mirror`), not a `marstown` subcommand, per the spec. Recommendation: accept.
-- A4: A link to a missing page is a warning from `generate` (exit 0) and an error from `check` is not raised for it; a separate `--strict-links` flag turns warnings into a failing exit. Recommendation: keep warnings non-blocking until the skeleton is filled in, then make strict the default.
+- A4: A link to a missing page is a warning from `generate` (exit 0) and `check` does not raise it; a separate `--strict-links` flag turns warnings into a failing exit. Recommendation: keep warnings non-blocking until the skeleton is filled in, then make strict the default.
 - A5: The hash is SHA-256 of the Markdown bytes after normalizing line endings to LF, so Windows checkouts with CRLF do not cause false stale results. Recommendation: accept.
 - A6: "Check usable as part of normal checks" (FR-012) is met by a test in the test project that runs the checker on the real `docs/`, so `tools/check.ps1` fails when the mirror is stale. No change to `tools/check.ps1` is needed. Recommendation: accept.
 - A7: Constitution amendment is a MINOR bump to 1.1.0 dated the day of the change.
 - A8: Skeleton page list: wiki gets `index`, `overview`, `how-to-use`, `map`, `buildings`, `agents`, `farm`, `aliens`, `trash`; style guide gets `index`, `map`, `buildings`, `agents`, `farm`, `aliens`, `trash`, plus `colors-and-shapes`. Recommendation: accept; the developer will rename later.
 - A9: Placeholder HTML styling is a minimal inline stylesheet, no external files.
+- A10: `generate` deletes orphaned mirror pages so one command always brings the mirror to a passing check (spec US2 scenario 3 only requires the check to name them). Recommendation: accept; it keeps SC-004 honest. Also recorded in [data-model.md](data-model.md).

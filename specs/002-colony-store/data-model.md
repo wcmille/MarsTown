@@ -9,6 +9,7 @@
 | `agent` | string | yes | 1-64 chars, non-blank (agent name, for example `Hodor`; Watney uses `Watney`) |
 | `kind` | string | yes | `started`, `progress`, `done`, `question`, `bug_found`, `decision`, `narration`, `spec_status` |
 | `feature` | string | no | spec directory name such as `002-colony-store` (not checked against specs) |
+| `place_type` | string | no | the place type the report is for (for example `farm`); 1-64 chars, non-blank when present; not checked against agent files or the place registry |
 | `message` | string | no | note or line of text, max 2,000 chars; data only |
 | `detail` | object | no | free JSON object; required keys per kind below |
 
@@ -33,6 +34,7 @@ Detail rules by kind:
 | `agent` | text, not null | CHECK non-blank, length |
 | `kind` | text, not null | CHECK in set |
 | `feature` | text, null | |
+| `place_type` | text, null | CHECK non-blank and length when present |
 | `message` | text, null | |
 | `detail` | text, null | CHECK `json_valid` and object |
 | `report` | text, not null | the original report JSON, CHECK `json_valid`, length |

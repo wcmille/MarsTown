@@ -45,8 +45,8 @@ Post-design re-check: still pass. No extra projects beyond library, command and 
 Every task list for this feature MUST put the test task before its code task and a "run, see red for the right reason" step between them. Phases:
 
 1. **Harness first**: fixture-repo builder and script runner, with one failing scenario (US1.1). Red because no store exists.
-2. **US1 report stored** tests (US1.1-1.3), red, then schema and `report` write path, green.
-3. **US2 rejection** tests (US2.1-2.4, size limit, store unchanged), red, then validator and constraints, green.
+2. **US1 report stored** tests (US1.1-1.5, including place type and an agent with no definition file), red, then schema and `report` write path, green.
+3. **US2 rejection** tests (US2.1-2.5, size limit, store unchanged), red, then validator and constraints, green.
 4. **US3 shared store** tests (two real worktrees, third location, outside repo creates nothing), red, then repository locator, green.
 5. **US4 "is anyone on this"** tests (on it, finished, never started, expired), red, then views and query, green.
 6. **US5 views and history filters** tests, red, then filters and JSON output, green.
@@ -109,11 +109,12 @@ docs/
 - **A8**: "Done" ends presence for a feature: an agent is "on" a feature when its latest event for that feature is not `done` and is within expiry. A `question` or `bug_found` event counts as still on it.
 - **A9**: The database lives at `<git-common-dir>/marstown/colony.db`; created on first report, never on query-only runs (a query with no database returns empty results, not an error).
 - **A10**: Spec status (`spec_status` kind) is stored as an event; the "current status per spec" is a view over the latest such event per feature. The sync tool is feature 3's.
+- **A12**: Review decisions (docs/Spec_Review_Picard.md items 10, 11, 22): the store accepts a report from an agent with no definition file (it reads no agent files); a report may name its place type in the optional `place_type` field (FR-021), kept and returned but not checked here; the 30-minute expiry boundary is A2.
 - **A11**: Output is always a single JSON document on stdout; exit code 0 for stored/answered, 1 for rejected, 2 for tool errors (no repo, locked database).
 
 ## Spec changes needed
 
-None required. Suggested small clarification (not blocking): spec Key Entities could name the actor values (A5) and the 64 KiB limit (A3), which the plan now fixes.
+Applied by the analysis: spec FR-021 and US1 sc.4-5 (place type, agent with no definition file) and the 64 KiB limit in Edge Cases. Suggested small clarification (not blocking): spec Key Entities could name the actor values (A5).
 
 ## Complexity Tracking
 
