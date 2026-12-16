@@ -17,10 +17,10 @@ Output error: `{"status":"error","message":"no git repository found"}`.
 ## `marstown query`
 
 Options (combine filters with AND; all optional):
-- `--view <name>`: `agents-now` (latest per agent), `on-feature`, `in-worktree`, `spec-status` (with `--status Draft|Planned` to filter, answering "which specs are Planned?").
+- `--view <name>`: `agents-now` (latest per agent), `on-feature`, `in-worktree`, `spec-status` (with `--status Draft|Planned` to filter, answering "which specs are Planned?"); and from template version 2 `open-questions`, `pending-decisions` (rows add `deferred`), `decisions` and `pending-actions` (rows add `actionable` and `acted_on`), `subject-state` (rows add `subject`, `subject_agent`, `state`); see [template-v2.md](template-v2.md) section 7.
 - `--on-feature <feature>`: is anyone on this feature.
 - `--in-worktree <path>`: is anyone in this worktree.
-- `--history` with `--agent`, `--worktree`, `--branch`, `--feature`, `--place-type`, `--since`, `--until`: events oldest first.
+- `--history` with `--agent`, `--worktree`, `--branch`, `--feature`, `--place-type`, `--kind`, `--since`, `--until`: events oldest first. An unknown `--kind` is a tool error (exit 2).
 - Expiry is the one `settings` value (30 minutes); there is no per-query override.
 
 Every event row includes `place_type` (null when the report named none).

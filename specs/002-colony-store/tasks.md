@@ -124,6 +124,15 @@ MVP: Phases 1 to 4 (report, store, reject). Then shared store, "on this", views,
 - [x] T054 Implement the views in `Schema/schema.sql`, the presence view changes, `--view` additions and `--kind` in `Queries/` and `Program.cs`; T052 green.
 - [x] T055 Write a failing table-driven test that the C# validator and the SQL triggers agree on every case of T037, T040, T043, T046 and T049 (accept or reject, same field named); run red if any case disagrees, then fix.
 - [x] T056 Write the failing documentation test (SC-006): every v2 kind, shape key, convention (contract 4.11) and view appears in `docs/colony-report-template.md`, in `marstown --help` and in `marstown query --help`; run red, then update the document and the help text; green. Also extend `contracts/report-template-v1.schema.json` into a version 2 schema file (`report-template-v2.schema.json`) that the validator test loads, so the JSON contract and the code cannot drift.
-- [ ] T057 Run `pwsh tools/check.ps1 -Only MarsTown.Store.Tests`, the quickstart steps and `node tools/check-md-links.mjs specs`; map every rule of `contracts/template-v2.md` to a named test (the way T036 maps the FRs).
+- [x] T057 Run `pwsh tools/check.ps1 -Only MarsTown.Store.Tests`, the quickstart steps and `node tools/check-md-links.mjs specs`; map every rule of `contracts/template-v2.md` to a named test (the way T036 maps the FRs).
+  - Section 1 (fixed rules, two enforcers agree): `VersionTests.An_unknown_kind_names_every_kind_and_an_unknown_field_is_still_rejected_in_version_2`, `AgreementTests` (193 cases), US6 tests (data only), `AppendOnlyTests`.
+  - Section 2 (versions): `VersionTests` (1 and 2 accepted, v2-only kind in version 1, version 3, skipped newer rows), `MigrationTests` (schema 1 store migrated on write and on read, rows byte-for-byte).
+  - Section 3 (kinds): `VersionTests.A_v2_only_kind_in_a_version_1_report_is_rejected_naming_version_2`.
+  - 4.1, 4.4, 4.9: `DetailOfVersion1KindsTests`, `DetailOfVersion1KindsInsertTests` (narration earlier event: `A_narration_must_replace_an_earlier_event`).
+  - 4.2, 4.3, 4.8: `RecordKindTests`, `RecordKindInsertTests`.
+  - 4.5 to 4.7 and shape 2, first wins and races: `ConversationTests`, `ConversationInsertTests`.
+  - 4.10 shapes 1, 3, 4, 5 and the discriminator order: `DecisionShapeTests`, `DecisionShapeInsertTests`.
+  - 4.11 conventions, section 5 names, section 7 query surface: `DocumentationV2Tests`; JSON contract: `DocumentationV2Tests.The_json_schema_names_the_same_versions_actors_fields_and_kinds_as_the_code` and `Each_detail_key_the_schema_requires_is_required_by_the_validator`.
+  - Section 7 views and presence: `ViewTests`. Section 6: no store change (no `walk_seconds` row is inserted). Sections 8 and 9: no store work (9 is owed by 003).
 
 Dependencies: T037 to T039 first; T040 to T054 may follow in any order after them (T054 needs T045 and T051); T055 to T057 last. Features 006, 009, 011 and 014 may run their store-dependent tasks after T054.
