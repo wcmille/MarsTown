@@ -84,7 +84,17 @@ public static class ColonyDeriver
     {
         foreach (var definition in definitions)
         {
-            var name = definition.Name ?? Path.GetFileNameWithoutExtension(definition.RelativePath);
+            if (definition.Name is null)
+            {
+                colony.Warnings.Add(new Warning("agent-name-missing", definition.RelativePath, "no name: in the front matter; named from the file name"));
+            }
+
+            if (definition.WorkplaceTypes is null)
+            {
+                colony.Warnings.Add(new Warning("agent-workplace-missing", definition.RelativePath, "no Workplace: line; the agent stays at its house"));
+            }
+
+            var name = definition.Name ?? AgentFileReader.Capitalize(Path.GetFileNameWithoutExtension(definition.RelativePath));
             var key = name.ToLowerInvariant();
             var house = $"{PlaceTypes.House}:{key}";
             colony.Agents.Add(new AgentInfo(name, true, house, definition.WorkplaceTypes ?? [], house, null));
