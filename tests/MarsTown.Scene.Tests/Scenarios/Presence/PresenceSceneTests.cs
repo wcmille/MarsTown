@@ -111,6 +111,21 @@ public class PresenceSceneTests
         Assert.Equal(3, Of(scene, "agent:hodor").Count(p => p.Part == "footprint"));
     }
 
+    [Theory]
+    [InlineData("2026-12-16T10:00:02.000Z")]
+    [InlineData("2026-12-16T10:00:08.000Z")]
+    public void A_walking_agent_is_drawn_after_the_building_and_the_house_it_walks_between(string at)
+    {
+        var walk = new WalkView(Site004, "house:hodor", "2026-12-16T10:00:00.000Z", "2026-12-16T10:00:10.000Z");
+        var scene = Build(at, Agent("Hodor", Row("walking", walk: walk)));
+        var list = scene.Primitives.ToList();
+        int LastBody(string id) => list.FindLastIndex(p => p.ObjectId == id && p.Part is not ("label" or "label_box" or "progress_bar" or "progress_fill" or "progress_text"));
+
+        var agent = list.FindIndex(p => p.ObjectId == "agent:hodor");
+        Assert.True(LastBody("building:004-map-ui-shell") < agent, "the building is drawn over the walking agent");
+        Assert.True(LastBody("house:hodor") < agent, "the house is drawn over the walking agent");
+    }
+
     [Fact]
     public void An_agent_walking_in_to_a_building_leaves_its_roof_on_until_it_is_inside()
     {

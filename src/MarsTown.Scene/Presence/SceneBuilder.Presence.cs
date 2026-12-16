@@ -141,7 +141,10 @@ public static partial class SceneBuilder
 
     private static Point2[] Spark(int x, int y) => [new(x, y - 3), new(x + 2, y), new(x, y + 3), new(x - 2, y)];
 
-    /// <summary>The walking figure's spot: from its start toward its end by the time; the nearer end's tile orders it.</summary>
+    /// <summary>
+    /// The walking figure's spot: from its start toward its end by the time. It takes the depth of the deeper end, so
+    /// it is drawn over both the building and the house it walks between.
+    /// </summary>
     private static (Tile, Point2, int)? WalkSpot(ColonyView view, PresenceView row, int houseIndex, Dictionary<string, int> features)
     {
         var ends = WalkEnds(row, houseIndex, features);
@@ -154,8 +157,8 @@ public static partial class SceneBuilder
         var feet = new Point2(
             e.From.Feet.X + (int)Math.Round((e.To.Feet.X - e.From.Feet.X) * f, MidpointRounding.AwayFromZero),
             e.From.Feet.Y + (int)Math.Round((e.To.Feet.Y - e.From.Feet.Y) * f, MidpointRounding.AwayFromZero));
-        var near = f < 0.5 ? e.From : e.To;
-        return (near.Tile, feet, near.Size);
+        var deeper = Depth(e.From) >= Depth(e.To) ? e.From : e.To;
+        return (deeper.Tile, feet, deeper.Size);
     }
 
     private static (double X, double Y) WalkDirection(PresenceView row, int houseIndex, Dictionary<string, int> features)
@@ -171,6 +174,8 @@ public static partial class SceneBuilder
     }
 
     private sealed record End(Tile Tile, Point2 Feet, int Size);
+
+    private static int Depth(End end) => end.Tile.X + end.Tile.Y + end.Size;
 
     /// <summary>The two ends of a walk: a construction site of a drawn feature or the agent's house; an unknown end is the house.</summary>
     private static (End From, End To)? WalkEnds(PresenceView row, int houseIndex, Dictionary<string, int> features)
