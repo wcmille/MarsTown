@@ -93,11 +93,12 @@ public static class TrashSection
         var entries = TrashDeriver.Derive(GitFacts.Read(repoPath));
         var history = CarolEvents.History(store);
         var list = history.Lists.LastOrDefault();
-        var items = entries.Select(e => Classify(e, list, ItemSafety.Of(e, inUseBy: null))).ToList();
+        var working = WorkingAgents.Read(store);
+        var items = entries.Select(e => Classify(e, list, ItemSafety.Of(e, working.In(e.Path)))).ToList();
         var state = ListState.Of(history, GitFacts.Fingerprint(entries), entries.Count);
         var gone = state == ListState.Sweeping ? GoneRemoveItems(list!, entries) : 0;
         var removeCount = items.Count(i => i.Class == ItemSafety.Remove) + gone;
-        var beacon = Beacon(state, removeCount, RestRuleOverrides(history, items), working: []);
+        var beacon = Beacon(state, removeCount, RestRuleOverrides(history, items), working.Agents);
         return new TrashView(items, items.Count + gone, state) { Beacon = beacon, Ticker = Ticker(history, beacon) };
     }
 

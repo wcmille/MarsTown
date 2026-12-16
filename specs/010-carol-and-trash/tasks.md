@@ -72,9 +72,9 @@
 **Goal**: Carol does not start while another agent works; the beacon names who.
 **Independent test**: Hodor reports at a building, approve, expect waiting; Hodor `done`, expect ready.
 
-- [ ] T030 [US4] Write failing tests in `tests/MarsTown.Carol.Tests/Scenarios/Us4WaitTests.cs` for US4 sc.1 to sc.4 (Hodor working: `approved_waiting` with `waiting_for` `["Hodor"]` and no sweep event; Hodor done or his report expired by `TestClock`: `approved_ready`; nobody working: ready at once; only Picard at the colony center and others asleep: ready), the edge case of an agent starting after approval (back to waiting), and Carol and Watney not counting as working (SC-005). Fields: data-model.md `Beacon.waiting_for`.
-- [ ] T031 [US4] Run T030; confirm red for the right reason.
-- [ ] T032 [US4] Implement `src/MarsTown.Carol/WorkingAgents.cs` (store `agents-now` view, not `done`, within expiry, excluding Picard, Carol and Watney; research R7, D6) and the `approved_waiting`, `approved_ready` states and `waiting_for` (data-model.md `Beacon.state`, `Beacon.waiting_for`) in `TrashSection.cs`; T030 green. Also use it for `in_use_by` in `ItemSafety.cs`.
+- [x] T030 [US4] Write failing tests in `tests/MarsTown.Carol.Tests/Scenarios/Us4WaitTests.cs` for US4 sc.1 to sc.4 (Hodor working: `approved_waiting` with `waiting_for` `["Hodor"]` and no sweep event; Hodor done or his report expired by `TestClock`: `approved_ready`; nobody working: ready at once; only Picard at the colony center and others asleep: ready), the edge case of an agent starting after approval (back to waiting), and Carol and Watney not counting as working (SC-005). Fields: data-model.md `Beacon.waiting_for`.
+- [x] T031 [US4] Run T030; confirm red for the right reason.
+- [x] T032 [US4] Implement `src/MarsTown.Carol/WorkingAgents.cs` (store `agents-now` view, not `done`, within expiry, excluding Picard, Carol and Watney; research R7, D6) and the `approved_waiting`, `approved_ready` states and `waiting_for` (data-model.md `Beacon.state`, `Beacon.waiting_for`) in `TrashSection.cs`; T030 green. Also use it for `in_use_by` in `ItemSafety.cs`.
 
 ## Phase 8: Integration and drawing (needs 003 and 004)
 
