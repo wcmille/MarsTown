@@ -17,7 +17,7 @@ description: "Task list for Building Visuals (feature 012), re-scoped 2026-12-16
 
 ## Phase 1: Baseline
 
-- [ ] T001 Run `tools/check.ps1 -Only MarsTown.Scene.Tests` and `-Only MarsTown.Game.Tests` on the clean branch; confirm green (the awaiting-approval tests are skipped), and note the file list of `tests/MarsTown.Game.Tests/Golden/` so SC-008 can be checked with `git diff --stat -- tests/MarsTown.Game.Tests/Golden` at the end.
+- [x] T001 Run `tools/check.ps1 -Only MarsTown.Scene.Tests` and `-Only MarsTown.Game.Tests` on the clean branch; confirm green (the awaiting-approval tests are skipped), and note the file list of `tests/MarsTown.Game.Tests/Golden/` so SC-008 can be checked with `git diff --stat -- tests/MarsTown.Game.Tests/Golden` at the end.
 
 ## Phase 2: User Story 2 - Height rule remainder (P1)
 
@@ -25,9 +25,9 @@ description: "Task list for Building Visuals (feature 012), re-scoped 2026-12-16
 
 **Independent Test**: scene tests for 1 of 40, 1 of 400, 39 of 40, 40 of 40, exactly 30 tasks and a tentative case.
 
-- [ ] T002 [US2] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us2FloorRuleTests.cs` (with a shared `tests/MarsTown.Scene.Tests/FeatureFixture.cs` that builds a one-feature `ColonyView` from stage, status, done, remaining, tentative and progress): 1 of 40 gives 1 solid floor and 29 outline; 1 of 400 gives 1; 39 of 40 gives 29 solid; 40 of 40 gives 30 solid and 0 outline; exactly 30 tasks gives 30 floors with one floor per task (US2 sc.2); with 40 tasks, 5 merged done and 6 reported (tentative) the tentative part shows at least 1 floor (spec US2 sc.1, research R5).
-- [ ] T003 [US2] Run T002; confirm red for the right reason (1 of 40 gives 0 solid floors, an assertion); the exact-30 test passes at once, so break `FloorCap` once on purpose, see it fail, and revert.
-- [ ] T004 [US2] Implement the minimum of 1 floor in both `Floors` overloads in `src/MarsTown.Scene/SceneBuilder.Buildings.cs` (contract "Rules"); T002 green; the existing `Us2ProgressTests` and `Us1TentativeFloorsTests` stay green (10 of 40 still gives 7).
+- [x] T002 [US2] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us2FloorRuleTests.cs` (with a shared `tests/MarsTown.Scene.Tests/FeatureFixture.cs` that builds a one-feature `ColonyView` from stage, status, done, remaining, tentative and progress): 1 of 40 gives 1 solid floor and 29 outline; 1 of 400 gives 1; 39 of 40 gives 29 solid; 40 of 40 gives 30 solid and 0 outline; exactly 30 tasks gives 30 floors with one floor per task (US2 sc.2); with 40 tasks, 5 merged done and 6 reported (tentative) the tentative part shows at least 1 floor (spec US2 sc.1, research R5).
+- [x] T003 [US2] Run T002; confirm red for the right reason (1 of 40 gives 0 solid floors, an assertion); the exact-30 test passes at once, so break `FloorCap` once on purpose, see it fail, and revert.
+- [x] T004 [US2] Implement the minimum of 1 floor in both `Floors` overloads in `src/MarsTown.Scene/SceneBuilder.Buildings.cs` (contract "Rules"); T002 green; the existing `Us2ProgressTests` and `Us1TentativeFloorsTests` stay green (10 of 40 still gives 7).
 
 ## Phase 3: User Story 1 - Read a feature's stage from its building (P1)
 

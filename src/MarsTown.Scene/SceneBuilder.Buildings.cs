@@ -20,8 +20,23 @@ public static partial class SceneBuilder
             return (done, total - done);
         }
 
-        var solid = (int)((long)FloorCap * done / total);
+        var solid = Scaled(done, total, 0);
         return (solid, FloorCap - solid);
+    }
+
+    /// <summary>
+    /// Floors for <paramref name="count"/> of <paramref name="total"/> tasks above the cap: cap x count / total rounded down, at
+    /// least one more than <paramref name="below"/> once count is above it, and below the cap until every task is counted (012 US2).
+    /// </summary>
+    private static int Scaled(int count, int total, int below)
+    {
+        if (count >= total)
+        {
+            return FloorCap;
+        }
+
+        var floors = (int)((long)FloorCap * count / total);
+        return count > 0 && floors <= below ? Math.Min(below + 1, FloorCap - 1) : floors;
     }
 
     /// <summary>
@@ -36,8 +51,8 @@ public static partial class SceneBuilder
             return (done, tentativeDone - done, total - tentativeDone);
         }
 
-        var solid = (int)((long)FloorCap * done / total);
-        var end = (int)((long)FloorCap * tentativeDone / total);
+        var solid = Scaled(done, total, 0);
+        var end = Scaled(tentativeDone, total, solid);
         return (solid, end - solid, FloorCap - end);
     }
 
