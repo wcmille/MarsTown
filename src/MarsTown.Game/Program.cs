@@ -20,7 +20,7 @@ public static class Program
             ["--render", var colony, "--events", var events, var output] => Render(colony, events, null, output, error),
             ["--render", var colony, "--sprites", var sprites, var output] => Render(colony, null, sprites, output, error),
             ["--render", var colony, "--events", var events, "--sprites", var sprites, var output] => Render(colony, events, sprites, output, error),
-            ["--render-sheet", var output] => RenderSheet(output),
+            ["--render-sheet", var output] => RenderSheet(output, error),
             [var folder] when !folder.StartsWith("--", StringComparison.Ordinal) => Open(folder),
             _ => Fail(error, Usage),
         };
@@ -48,15 +48,13 @@ public static class Program
         var view = ColonyReader.Read(colony);
         Scene.Sprites.ISpriteSet sprites = spriteFolder is null ? Scene.Sprites.EmptySpriteSet.Instance : new Scene.Sprites.FolderSpriteSet(spriteFolder);
         var scene = SceneBuilder.Build(view, Ticker.Compose(view, Ticker.Read(events)), null, sprites);
-        File.WriteAllBytes(output, SceneImage.Png(scene));
-        return 0;
+        return TryWrite(output, SceneImage.Png(scene), error) ? 0 : 2;
     }
 
     /// <summary>The sample sheet of every map-object kind in 003's registry (FR-012).</summary>
-    private static int RenderSheet(string output)
+    private static int RenderSheet(string output, TextWriter error)
     {
-        File.WriteAllBytes(output, SceneImage.Png(SampleSheet.Build(ObjectKinds.All)));
-        return 0;
+        return TryWrite(output, SceneImage.Png(SampleSheet.Build(ObjectKinds.All)), error) ? 0 : 2;
     }
 
     /// <summary>Opens the window on a project folder; a folder without specs/ shows the plain message (FR-009).</summary>
@@ -65,6 +63,20 @@ public static class Program
         using var window = new MapWindow(MapSession.ForFolder(folder), Desk.DeskController.ForFolder(folder, new Store.SystemClock()));
         window.Run();
         return 0;
+    }
+
+    private static bool TryWrite(string output, byte[] bytes, TextWriter error)
+    {
+        try
+        {
+            File.WriteAllBytes(output, bytes);
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            error.WriteLine($"marstown-game: cannot write {output}: {e.Message}");
+            return false;
+        }
     }
 
     private static bool TryRead(string path, TextWriter error, out string text)

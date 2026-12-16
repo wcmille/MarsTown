@@ -18,7 +18,7 @@ public partial class ReadOnlyTests
                 var lines = File.ReadAllLines(file);
                 for (var i = 0; i < lines.Length; i++)
                 {
-                    var allowed = Path.GetFileName(file) == "Program.cs" && lines[i].Contains("File.WriteAllBytes(output,", StringComparison.Ordinal);
+                    var allowed = Path.GetFileName(file) == "Program.cs" && lines[i].Contains("File.WriteAllBytes(output, bytes)", StringComparison.Ordinal);
                     if (!allowed && Forbidden().IsMatch(lines[i]))
                     {
                         offenses.Add($"{Path.GetRelativePath(root, file)}:{i + 1}: {lines[i].Trim()}");
@@ -31,11 +31,12 @@ public partial class ReadOnlyTests
     }
 
     [Fact]
-    public void The_render_commands_are_the_only_writes_and_there_are_two()
+    public void The_render_commands_are_the_only_writes_through_one_helper_called_twice()
     {
         var program = File.ReadAllText(Path.Combine(RepoRoot(), "src", "MarsTown.Game", "Program.cs"));
 
-        Assert.Equal(2, Regex.Count(program, @"File\.WriteAllBytes\(output,"));
+        Assert.Equal(1, Regex.Count(program, @"File\.WriteAllBytes\(output,"));
+        Assert.Equal(2, Regex.Count(program, @"TryWrite\(output, SceneImage"));
     }
 
     [GeneratedRegex(@"""git""|Process\.Start|ProcessStartInfo|File\.(Write|Append|Create|Delete|Move|Copy|Replace|Open)|Directory\.(Create|Delete|Move)|StreamWriter|FileStream|FileMode\.")]
