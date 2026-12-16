@@ -110,7 +110,7 @@ Aliens are stored events with a state (open, wounded, dead). The history shows w
 - **FR-013**: The game MUST NOT run Floyd or fix bugs itself; it only shows what Floyd and the tests report. It MUST NOT commit, merge or push.
 - **FR-014**: When test results are missing or cannot be read, aliens MUST show as stale, never as an error and never as dead by default.
 - **FR-015**: How the game learns of failing tests and green tests is DECIDED: both. An agent's explicit report is the quick signal; the game's own test run at Start new day (owned by feature 8) is the check, and when they disagree the game's run wins. Failing-test aliens are current as of the last Start new day or report. Until feature 8 is built, only agent reports are used.
-- **FR-016**: The alien attack site MUST show at most 12 alien shapes, with a count label giving the exact number of open and wounded aliens; the data MUST hold every alien..
+- **FR-016**: The alien attack site MUST show at most 12 alien shapes, with a count label giving the exact number of open and wounded aliens; the data MUST hold every alien.
 
 ### Key Entities
 
