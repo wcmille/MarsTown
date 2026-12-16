@@ -11,8 +11,8 @@ public sealed class MirrorChecker
         var pages = DocsFolder.Pages(docsRoot);
         var known = pages.ToHashSet();
         var problems = pages
-            .Where(page => !File.Exists(page.MirrorFile(docsRoot)))
-            .Select(page => new CheckProblem(page, ProblemReason.Missing))
+            .Select(page => Problem(docsRoot, page))
+            .OfType<CheckProblem>()
             .Concat(DocsFolder.MirrorPages(docsRoot)
                 .Where(page => !known.Contains(page))
                 .Select(page => new CheckProblem(page, ProblemReason.Orphaned)))
@@ -21,5 +21,20 @@ public sealed class MirrorChecker
             .ThenBy(p => p.Reason)
             .ToList();
         return new CheckResult(problems);
+    }
+
+    /// <summary>Missing if the page has no mirror page; stale if the recorded hash is absent or differs. Never file times.</summary>
+    private static CheckProblem? Problem(string docsRoot, PageId page)
+    {
+        var mirror = page.MirrorFile(docsRoot);
+        if (!File.Exists(mirror))
+        {
+            return new CheckProblem(page, ProblemReason.Missing);
+        }
+
+        var current = SourceHash.Of(File.ReadAllText(page.SourceFile(docsRoot)));
+        return SourceHash.ReadMarker(File.ReadAllText(mirror)) == current
+            ? null
+            : new CheckProblem(page, ProblemReason.Stale);
     }
 }
