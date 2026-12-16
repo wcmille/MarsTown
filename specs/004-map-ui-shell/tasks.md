@@ -62,8 +62,8 @@ description: "Task list for Map, UI Shell and Watney's Data Core (feature 004)"
 
 ## Phase 6: User Story 4 - Missing and stale data are not errors (P2)
 
-- [ ] T025 [US4] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us4MissingStaleTests.cs`: sc.1 a view with no features and no agents gives only the data core and a banner "The colony is empty"; sc.2 a stale feature or the agents section (003's `status_synced` false, `store-missing` or `store-unreadable` warnings, see contracts/colony-input.md) gets a hatch polygon and the text "STALE" (not color alone, FR-016); sc.3 `FolderCheck` returns the plain message for a folder without `specs/` and creates and changes nothing (check the folder listing before and after) (FR-008, FR-009); an unreadable agent draws the dashed "?" house and its warning reaches the ticker.
-- [ ] T026 [US4] Run T025; confirm red.
+- [x] T025 [US4] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us4MissingStaleTests.cs`: sc.1 a view with no features and no agents gives only the data core and a banner "The colony is empty"; sc.2 a stale feature or the agents section (003's `status_synced` false, `store-missing` or `store-unreadable` warnings, see contracts/colony-input.md) gets a hatch polygon and the text "STALE" (not color alone, FR-016); sc.3 `FolderCheck` returns the plain message for a folder without `specs/` and creates and changes nothing (check the folder listing before and after) (FR-008, FR-009); an unreadable agent draws the dashed "?" house and its warning reaches the ticker.
+- [x] T026 [US4] Run T025; confirm red.
 - [ ] T027 [US4] Implement `src/MarsTown.Scene/FolderCheck.cs`; **[MOCKUP]** implement the empty banner, stale mark and unreadable house in `SceneBuilder.cs`; T025 green; goldens for empty and stale scenes approved.
 
 ## Phase 7: User Story 5 - Follow events in the ticker (P2)

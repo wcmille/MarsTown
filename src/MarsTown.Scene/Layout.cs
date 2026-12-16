@@ -22,7 +22,7 @@ public static class Layout
     public const int BuildingPitch = 3;
     public const int BuildingFirstX = 3;
     public const int HousePitch = 2;
-    public const int HouseRowY = -3;
+    public const int HouseRowY = -6;
 
     private const string Ellipsis = "...";
 

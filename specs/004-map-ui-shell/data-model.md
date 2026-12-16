@@ -17,7 +17,7 @@ The kind list is 003's registry (`ObjectKinds`: `building`, `house`, `agent`, `a
 ## Geometry constants (Layout)
 
 - Tile: 64 x 32 px (2:1 isometric). Floor height: 4 px (developer decision with the mockup approval, docs/mockups/README.md; the first draft said 12 px). Placeholder height: 1 floor. Floor cap: 30 (FR-003). Building footprint: 2 x 2 tiles; house footprint 1 x 1.
-- Grid placement: data core at tile (0, 0). Buildings in colony order, 4 per row, starting at tile (3, 0), 3-tile pitch. Houses in a row at tile y = -3, pitch 2. Screen origin offsets are fixed constants so the same colony gives the same pixels.
+- Grid placement: data core at tile (0, 0). Buildings in colony order, 4 per row, starting at tile (3, 0), 3-tile pitch. Houses in a row at tile y = -6, pitch 2 (first draft: -3, which put the houses behind the first buildings, so tall buildings hid them and their labels collided). Screen origin offsets are fixed constants so the same colony gives the same pixels.
 - Floors (docs/mockups/README.md): up to 30 tasks, `solidFloors = done` and `outlineFloors = remaining`; above 30 tasks, `solidFloors = floor(30 x done / total)` (rounded down; rounding not yet confirmed by the developer) and `outlineFloors = 30 - solidFloors`; no tasks gives 0 solid, 0 outline, placeholder height 1. The true task count appears in the label ("004 name - 40 tasks"). The progress bar width is `progress * barWidth`, with the percent text `round(progress * 100)`; the scene never computes progress from counts (FR-004).
 
 ## TickerLine

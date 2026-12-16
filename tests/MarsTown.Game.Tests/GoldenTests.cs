@@ -20,6 +20,12 @@ public class GoldenTests
     [Fact(Skip = AwaitingApproval + "cutaway.png")]
     public void An_agent_inside_a_building_with_its_cutaway_matches_the_approved_golden() => AssertGolden("cutaway");
 
+    [Fact(Skip = AwaitingApproval + "empty.png")]
+    public void An_empty_colony_matches_the_approved_golden() => AssertGolden("empty");
+
+    [Fact(Skip = AwaitingApproval + "stale.png")]
+    public void Stale_and_unreadable_marks_match_the_approved_golden() => AssertGolden("stale");
+
     [Fact]
     public void Rendering_the_same_colony_twice_through_the_command_gives_identical_pngs()
     {

@@ -57,8 +57,15 @@ public static class PrimitiveRenderer
                 break;
             case Fill.Outline:
                 break;
+            case Fill.Hatch:
+                foreach (var (from, to) in Hatch.Lines(p.Points, Hatch.Spacing))
+                {
+                    batch.Line(from, to, p.Color);
+                }
+
+                break;
             default:
-                throw new NotSupportedException($"fill {p.Fill} is not drawn yet");
+                throw new NotSupportedException($"fill {p.Fill} is not drawn");
         }
 
         for (var i = 0; i < p.Points.Count; i++)

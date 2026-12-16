@@ -33,9 +33,9 @@ public class LayoutTests
     [InlineData(0, 0)]
     [InlineData(1, 2)]
     [InlineData(5, 10)]
-    public void Houses_stand_in_one_row_at_y_minus_three_with_pitch_two(int index, int tx)
+    public void Houses_stand_in_one_row_at_y_minus_six_with_pitch_two(int index, int tx)
     {
-        Assert.Equal(new Tile(tx, -3), Layout.HouseTile(index));
+        Assert.Equal(new Tile(tx, -6), Layout.HouseTile(index));
     }
 
     [Fact]
