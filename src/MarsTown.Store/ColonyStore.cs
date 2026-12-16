@@ -64,6 +64,9 @@ public sealed class ColonyStore(RepositoryInfo repository, IClock clock)
     /// <summary>Is anyone in this worktree? Null lists everyone in any worktree (FR-011).</summary>
     public QueryResult InWorktree(string? worktreePath) => Read(c => OnThisQuery.InWorktree(c, Clock, worktreePath));
 
+    /// <summary>The latest recorded status of each spec; with <paramref name="status"/>, only specs in that status (FR-020).</summary>
+    public QueryResult SpecStatus(string? status) => Read(c => SpecStatusQuery.Run(c, status));
+
     /// <summary>The event history, oldest first (FR-010).</summary>
     public QueryResult History(HistoryFilter filter) => Read(c => HistoryQuery.History(c, filter));
 

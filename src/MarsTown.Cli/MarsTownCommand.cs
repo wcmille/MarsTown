@@ -94,7 +94,7 @@ public static class MarsTownCommand
                 "agents-now" => store.AgentsNow(),
                 "on-feature" => store.OnFeature(null),
                 "in-worktree" => store.InWorktree(null),
-                _ => throw new StoreException($"view '{view}' is not built yet"),
+                _ => store.SpecStatus(options.Value("--status")),
             },
         };
         Write(stdout, result.ToJson());

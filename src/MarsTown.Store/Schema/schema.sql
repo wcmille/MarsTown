@@ -101,6 +101,22 @@ BEGIN
     SELECT RAISE(ABORT, 'detail: ''detail'' must be an object')
      WHERE json_type(NEW.report, '$.detail') <> 'object';
 
+    -- Kind spec_status (FR-020).
+    SELECT RAISE(ABORT, 'feature: required field ''feature'' is missing for kind ''spec_status''')
+     WHERE json_extract(NEW.report, '$.kind') = 'spec_status' AND json_type(NEW.report, '$.feature') IS NULL;
+    SELECT RAISE(ABORT, 'detail: required field ''detail'' is missing for kind ''spec_status''')
+     WHERE json_extract(NEW.report, '$.kind') = 'spec_status' AND json_type(NEW.report, '$.detail') IS NULL;
+    SELECT RAISE(ABORT, 'detail.status: required field ''detail.status'' is missing for kind ''spec_status''')
+     WHERE json_extract(NEW.report, '$.kind') = 'spec_status' AND json_type(NEW.report, '$.detail.status') IS NULL;
+    SELECT RAISE(ABORT, 'detail.status: ''detail.status'' must be a string')
+     WHERE json_extract(NEW.report, '$.kind') = 'spec_status' AND json_type(NEW.report, '$.detail.status') <> 'text';
+    SELECT RAISE(ABORT, 'detail.status: unknown status ''' || json_extract(NEW.report, '$.detail.status') || '''; allowed statuses: Draft, Planned')
+     WHERE json_extract(NEW.report, '$.kind') = 'spec_status' AND json_extract(NEW.report, '$.detail.status') NOT IN ('Draft', 'Planned');
+    SELECT RAISE(ABORT, 'detail.changed_by: ''detail.changed_by'' must be a string')
+     WHERE json_extract(NEW.report, '$.kind') = 'spec_status' AND json_type(NEW.report, '$.detail.changed_by') <> 'text';
+    SELECT RAISE(ABORT, 'detail.changed_at: ''detail.changed_at'' must be a string')
+     WHERE json_extract(NEW.report, '$.kind') = 'spec_status' AND json_type(NEW.report, '$.detail.changed_at') <> 'text';
+
     -- Direct inserts only: the worktree key, and columns that must repeat the report.
     SELECT RAISE(ABORT, 'worktree_path: ''worktree_path'' must not be blank')
      WHERE NEW.worktree_path IS NULL OR trim(NEW.worktree_path, ' ' || char(9, 10, 13)) = '';
@@ -159,5 +175,16 @@ CREATE VIEW IF NOT EXISTS v_in_worktree AS
 SELECT * FROM v_latest_per_agent_worktree
  WHERE kind <> 'done'
    AND recorded_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-' || (SELECT value FROM settings WHERE key = 'expiry_minutes') || ' minutes');
+
+-- The replicated spec status (FR-020): the latest spec_status event per feature. The spec file stays the authority.
+CREATE VIEW IF NOT EXISTS v_spec_status AS
+SELECT e.id AS event_id, e.template_version, e.feature,
+       json_extract(e.detail, '$.status') AS status,
+       json_extract(e.detail, '$.changed_by') AS changed_by,
+       json_extract(e.detail, '$.changed_at') AS changed_at,
+       e.worktree_path, e.branch, e.agent, e.recorded_at
+  FROM events e
+ WHERE e.kind = 'spec_status'
+   AND e.id = (SELECT max(x.id) FROM events x WHERE x.kind = 'spec_status' AND x.feature = e.feature);
 
 PRAGMA user_version = 1;

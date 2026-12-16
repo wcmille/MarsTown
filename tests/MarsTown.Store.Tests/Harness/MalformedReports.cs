@@ -40,7 +40,18 @@ public static class MalformedReports
         { "message too long", $$"""{{{Head}},"agent":"Hodor","kind":"started","message":"{{new string('m', 2001)}}"}""", "message", "'message' must be at most 2000 characters" },
         { "detail not object", $$"""{{{Head}},"agent":"Hodor","kind":"started","detail":"x"}""", "detail", "'detail' must be an object" },
         { "report too large", OfSize(65537), "$", "report is larger than 65536 bytes" },
+        { "spec status without feature", SpecStatus(null, """{"status":"Planned"}"""), "feature", "required field 'feature' is missing for kind 'spec_status'" },
+        { "spec status without detail", SpecStatus("002-colony-store", null), "detail", "required field 'detail' is missing for kind 'spec_status'" },
+        { "spec status without status", SpecStatus("002-colony-store", """{"changed_by":"developer"}"""), "detail.status", "required field 'detail.status' is missing for kind 'spec_status'" },
+        { "spec status not text", SpecStatus("002-colony-store", """{"status":1}"""), "detail.status", "'detail.status' must be a string" },
+        { "spec status unknown", SpecStatus("002-colony-store", """{"status":"Done"}"""), "detail.status", "unknown status 'Done'; allowed statuses: Draft, Planned" },
+        { "spec status lower case", SpecStatus("002-colony-store", """{"status":"planned"}"""), "detail.status", "unknown status 'planned'; allowed statuses: Draft, Planned" },
+        { "spec status changed_by not text", SpecStatus("002-colony-store", """{"status":"Draft","changed_by":7}"""), "detail.changed_by", "'detail.changed_by' must be a string" },
+        { "spec status changed_at not text", SpecStatus("002-colony-store", """{"status":"Draft","changed_at":null}"""), "detail.changed_at", "'detail.changed_at' must be a string" },
     };
+
+    private static string SpecStatus(string? feature, string? detail) =>
+        Reports.Make(agent: "Scrooge", kind: "spec_status", feature: feature, detailJson: detail);
 
     /// <summary>Reports exactly at each limit; all must be accepted.</summary>
     public static TheoryData<string, string> AtTheLimit => new()

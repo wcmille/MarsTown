@@ -62,9 +62,9 @@ description: "Task list for Colony Store (feature 002)"
 
 ## Phase 8: User Story 7 - Which specs are Planned? (P2)
 
-- [ ] T025 [US7] Write failing scenario tests US7 sc.1 to sc.3 (Draft and Planned reports; `--view spec-status --status Planned` lists only Planned with worktree, who changed it and when; a later report keeps the earlier event in history; a status other than Draft or Planned is rejected naming the allowed statuses) in `Scenarios/Us7SpecStatusTests.cs` (FR-020, A10).
-- [ ] T026 [US7] Run T025; confirm red.
-- [ ] T027 [US7] Add the `spec_status` detail rules (feature required, `detail.status`, optional `changed_by`, `changed_at`) to the validator and triggers, the `v_spec_status` view in `Schema/schema.sql` and the `--status` filter in `src/MarsTown.Store/Queries/SpecStatusQuery.cs`; T025 green. The sync tool itself belongs to feature 003.
+- [x] T025 [US7] Write failing scenario tests US7 sc.1 to sc.3 (Draft and Planned reports; `--view spec-status --status Planned` lists only Planned with worktree, who changed it and when; a later report keeps the earlier event in history; a status other than Draft or Planned is rejected naming the allowed statuses) in `Scenarios/Us7SpecStatusTests.cs` (FR-020, A10).
+- [x] T026 [US7] Run T025; confirm red.
+- [x] T027 [US7] Add the `spec_status` detail rules (feature required, `detail.status`, optional `changed_by`, `changed_at`) to the validator and triggers, the `v_spec_status` view in `Schema/schema.sql` and the `--status` filter in `src/MarsTown.Store/Queries/SpecStatusQuery.cs`; T025 green. The sync tool itself belongs to feature 003.
 
 ## Phase 9: User Story 6 - Data, never instructions (P2)
 

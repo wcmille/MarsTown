@@ -76,6 +76,10 @@ public static class ReportValidator
             var placeType = CheckText("place_type", required: false, ReportTemplate.MaxPlaceTypeLength, nonBlank: true);
             var message = CheckText("message", required: false, ReportTemplate.MaxMessageLength, nonBlank: false);
             var detail = CheckDetail();
+            if (kind == "spec_status")
+            {
+                CheckSpecStatus();
+            }
 
             return reasons.Count > 0
                 ? new ReportValidation(reasons, null)
@@ -168,6 +172,48 @@ public static class ReportValidator
             }
 
             return value.GetRawText();
+        }
+
+        /// <summary>Kind <c>spec_status</c>: feature and <c>detail.status</c> required; optional who and when (FR-020).</summary>
+        private void CheckSpecStatus()
+        {
+            const string Kind = "for kind 'spec_status'";
+            if (Find("feature", required: false) is null)
+            {
+                Add("feature", $"required field 'feature' is missing {Kind}");
+            }
+
+            if (Find("detail", required: false) is not { } detail)
+            {
+                Add("detail", $"required field 'detail' is missing {Kind}");
+                return;
+            }
+
+            if (detail.ValueKind != JsonValueKind.Object)
+            {
+                return;
+            }
+
+            if (!detail.TryGetProperty("status", out var status))
+            {
+                Add("detail.status", $"required field 'detail.status' is missing {Kind}");
+            }
+            else if (status.ValueKind != JsonValueKind.String)
+            {
+                Add("detail.status", "'detail.status' must be a string");
+            }
+            else if (!ReportTemplate.SpecStatuses.Contains(status.GetString()!))
+            {
+                Add("detail.status", $"unknown status '{status.GetString()}'; allowed statuses: {List(ReportTemplate.SpecStatuses)}");
+            }
+
+            foreach (var name in new[] { "changed_by", "changed_at" })
+            {
+                if (detail.TryGetProperty(name, out var value) && value.ValueKind != JsonValueKind.String)
+                {
+                    Add($"detail.{name}", $"'detail.{name}' must be a string");
+                }
+            }
         }
 
         /// <summary>The first property of that name; a missing required field is a reason.</summary>
