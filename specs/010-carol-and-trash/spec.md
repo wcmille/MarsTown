@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Planned (2026-12-16)
+**Status**: Planned (2026-12-16); in progress (2026-12-16): T001-T024 built in `src/MarsTown.Carol`, paused at T025
 
 **Input**: Vision feature 10, "Carol and trash" (`docs/MarsTown_Vision.md`).
 

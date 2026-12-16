@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Test code only: a git.exe that logs each call and refuses every subcommand that is not read-only (010 T008). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>git</AssemblyName>
+    <RootNamespace>MarsTown.Carol.GitShim</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+
+</Project>

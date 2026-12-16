@@ -1,6 +1,6 @@
 # Contract: Carol's events in the colony store
 
-All are ordinary template v1 reports (feature 2). Place type is `trash-area` (003's registry name; Carol's `Workplace:` line may spell it `trash area`, the parser joins the words) (the workplace type in Carol's definition file; the exact words are copied from that file by the plan's first task, not invented). `feature` is not set. Event text is data only.
+All are template version 2 reports (feature 2; the store checks the `decision` detail of shape 3 only under version 2, [template-v2.md](../../002-colony-store/contracts/template-v2.md) 4.10). Place type is `trash-area`, 003's registry name and Carol's workplace in `docs/Agent_Workplaces.md`. `feature` is not set. Event text is data only.
 
 ## 1. Carol's list
 
@@ -8,7 +8,7 @@ All are ordinary template v1 reports (feature 2). Place type is `trash-area` (00
 
 ```json
 {
-  "template_version": 1, "actor": "agent", "agent": "Carol", "kind": "decision",
+  "template_version": 2, "actor": "agent", "agent": "Carol", "kind": "decision",
   "place_type": "trash-area",
   "message": "list ready",
   "detail": {

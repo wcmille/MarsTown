@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="10.1.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MarsTown.Carol\MarsTown.Carol.csproj" />
+    <ProjectReference Include="..\..\src\MarsTown.Store\MarsTown.Store.csproj" />
+    <ProjectReference Include="..\MarsTown.Carol.GitShim\MarsTown.Carol.GitShim.csproj" ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+
+  <!-- The shim git.exe of NoGitWriteTests (Doubles/GitShim.cs): built by its own project, found through this attribute. -->
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>GitShimDirectory</_Parameter1>
+      <_Parameter2>$(MSBuildThisFileDirectory)..\MarsTown.Carol.GitShim\bin\$(Configuration)\$(TargetFramework)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <!-- Feature 002's harness, linked rather than referenced, as 003's test project does (003 research R13). -->
+  <ItemGroup>
+    <Compile Include="..\MarsTown.Store.Tests\Harness\FixtureRepo.cs" Link="Harness\Linked\FixtureRepo.cs" />
+    <Compile Include="..\MarsTown.Store.Tests\Harness\JsonAssert.cs" Link="Harness\Linked\JsonAssert.cs" />
+    <Compile Include="..\MarsTown.Store.Tests\Harness\TestClock.cs" Link="Harness\Linked\TestClock.cs" />
+  </ItemGroup>
+
+</Project>

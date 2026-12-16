@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>MarsTown.Carol</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MarsTown.Carol.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MarsTown.Store\MarsTown.Store.csproj" />
+    <ProjectReference Include="..\MarsTown.Colony\MarsTown.Colony.csproj" />
+  </ItemGroup>
+
+</Project>

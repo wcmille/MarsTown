@@ -5,6 +5,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Feature 010 runs its read-only git calls through GitReader.Run. -->
+    <InternalsVisibleTo Include="MarsTown.Carol" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\MarsTown.Store\MarsTown.Store.csproj" />
   </ItemGroup>
 
