@@ -168,14 +168,63 @@ public sealed class DeskActions(string folder, ColonyStore store, PermissionTabl
             : new DeskResult(DeskResult.Done, null, actor.Name, $"{actor.Name} answered {(string?)question["agent"]}'s question") { EventId = id };
     }
 
+    /// <summary>Records the commander's approval of Picard's merge request; Picard merges, the game never does (FR-004).</summary>
     public DeskResult ApproveMerge(DeskActor actor, long requestId, string? reason, bool confirmed) =>
-        Guard(DeskPermissions.ApproveMerge, actor, null, Request(requestId)) ?? throw Owed("T022");
+        DecideMerge(DeskPermissions.ApproveMerge, "approve", actor, requestId, reason, confirmed);
 
+    /// <summary>Records a rejection; the reason, if any, is the decision's message, for Picard.</summary>
     public DeskResult RejectMerge(DeskActor actor, long requestId, string? reason, bool confirmed) =>
-        Guard(DeskPermissions.RejectMerge, actor, null, Request(requestId)) ?? throw Owed("T022");
+        DecideMerge(DeskPermissions.RejectMerge, "reject", actor, requestId, reason, confirmed);
 
+    /// <summary>Records a deferral: not actionable, the item stays on the beacon marked deferred.</summary>
     public DeskResult DeferMerge(DeskActor actor, long requestId, string? reason, bool confirmed) =>
-        Guard(DeskPermissions.DeferMerge, actor, null, Request(requestId)) ?? throw Owed("T022");
+        DecideMerge(DeskPermissions.DeferMerge, "defer", actor, requestId, reason, confirmed);
+
+    /// <summary>
+    /// A merge choice (data-model.md <c>decision.choice</c>, <c>decision.request_id</c>): permission, the request must
+    /// be a pending merge request, confirmation, then a <c>decision</c> event. Only a decision is stored; the desk runs
+    /// no git (SC-004). The store's first-wins trigger refuses a second approve or reject (research R3).
+    /// </summary>
+    private DeskResult DecideMerge(string action, string choice, DeskActor actor, long requestId, string? reason, bool confirmed)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+        if (Guard(action, actor, null, Request(requestId)) is { } refused)
+        {
+            return refused;
+        }
+
+        var request = store.History(new HistoryFilter { Kind = "decision_request" }).Rows
+            .FirstOrDefault(r => r["event_id"]!.GetValue<long>() == requestId && (string?)r["detail"]?["subject_kind"] == "merge");
+        if (request is null)
+        {
+            return Rejected(actor, $"{Request(requestId)} is unknown");
+        }
+
+        if (!store.PendingDecisions().Rows.Any(r => r["event_id"]!.GetValue<long>() == requestId))
+        {
+            return Rejected(actor, $"{Request(requestId)} is already handled");
+        }
+
+        var branch = (string?)request["detail"]?["subject"] ?? string.Empty;
+        if (!confirmed)
+        {
+            return Confirm(actor, $"{choice} the merge of {branch}? This records a decision for Picard to act on; the game never merges.");
+        }
+
+        var (id, rejected) = TryStore(Choice(null, new JsonObject { ["choice"] = choice, ["request_id"] = requestId }, reason));
+        if (id is null)
+        {
+            return Rejected(actor, Handled(rejected) ? $"{Request(requestId)} is already handled" : $"the store refused the decision: {rejected}");
+        }
+
+        var line = choice switch
+        {
+            "approve" => $"{actor.Name} approved merging {branch}",
+            "reject" => $"{actor.Name} rejected {branch}",
+            _ => $"{actor.Name} deferred {branch}",
+        };
+        return new DeskResult(DeskResult.Done, null, actor.Name, line) { EventId = id };
+    }
 
     /// <summary>
     /// The spec folder named by <paramref name="feature"/> and its status (Draft or Planned as the model reads it);
@@ -260,6 +309,4 @@ public sealed class DeskActions(string folder, ColonyStore store, PermissionTabl
         var reason = refused.Reason ?? row.RefusalReason;
         return new DeskResult(DeskResult.Refused, reason, DeskTicker.Watney, DeskTicker.Declined(actor, action, item, reason));
     }
-
-    private static NotImplementedException Owed(string task) => new($"the allowed path of this action is built by 006 {task}");
 }
