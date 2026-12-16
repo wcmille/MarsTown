@@ -115,9 +115,49 @@ public sealed class MapSession
     private IReadOnlyList<Scene.TickerLine> WithPresence(IReadOnlyList<Scene.TickerLine> lines) =>
         presenceLines.Count == 0 ? lines : [.. lines.Concat(presenceLines).OrderBy(l => l.Time, StringComparer.Ordinal).TakeLast(Ticker.MaxLines)];
 
-    public void Key(Direction direction) => Camera = Camera.Pan(direction);
+    /// <summary>An arrow key pans one step, within the pan limit (FR-018).</summary>
+    public void Key(Direction direction) => Camera = Limited(Camera.Pan(direction));
 
-    public void Wheel(int steps) => Camera = Camera.Zoom(steps);
+    /// <summary>Wheel steps about the screen center, as before the mouse position was known; the window uses <see cref="Wheel(int, Point2)"/>.</summary>
+    public void Wheel(int steps) => Camera = Limited(Camera.Zoom(steps));
+
+    /// <summary>True while the colony center desk is open: the map ignores drags, the wheel and hover (D3).</summary>
+    public bool DeskOpen { get; set; }
+
+    /// <summary>True while a middle-button drag is in progress.</summary>
+    public bool IsDragging => dragFrom is not null;
+
+    private Point2? dragFrom;
+
+    /// <summary>A button pressed on the map; only the middle button starts a drag (FR-017).</summary>
+    public void BeginDrag(MouseButton button, Point2 at) =>
+        dragFrom = button == MouseButton.Middle && !DeskOpen ? at : null;
+
+    /// <summary>The mouse moved during a drag: the map follows it, within the pan limit.</summary>
+    public void DragTo(Point2 at)
+    {
+        if (dragFrom is Point2 from && !DeskOpen)
+        {
+            Camera = Limited(Camera.Drag(from, at));
+            dragFrom = at;
+        }
+    }
+
+    public void EndDrag() => dragFrom = null;
+
+    /// <summary>The window lost focus: a drag in progress ends.</summary>
+    public void FocusLost() => dragFrom = null;
+
+    /// <summary>Wheel steps about the mouse (FR-019).</summary>
+    public void Wheel(int steps, Point2 mouse)
+    {
+        if (!DeskOpen)
+        {
+            Camera = Camera.ZoomAt(steps, mouse, Scene);
+        }
+    }
+
+    private Camera Limited(Camera camera) => Scene.BoardBounds is Bounds board ? camera.Limit(board, Scene.MapArea) : camera;
 
     /// <summary>The full name under a screen point, for the tooltip.</summary>
     public string? HoverAt(Point2 screen) => Hover.At(Scene, View, Camera.ToWorld(screen));

@@ -15,6 +15,7 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
     private readonly Desk.DeskController? desk;
     private KeyboardState lastKeys;
     private ButtonState lastButton;
+    private ButtonState lastMiddle;
     private readonly WheelSteps wheelSteps = new();
     private bool wasActive;
 
@@ -54,6 +55,36 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
         }
 
         base.Update(gameTime);
+    }
+
+    /// <summary>The middle button drags the map, the wheel zooms about the mouse; losing focus ends a drag (US7, US8).</summary>
+    private void UpdateMouse()
+    {
+        var mouse = Mouse.GetState();
+        var at = new Point2(mouse.X, mouse.Y);
+        session.DeskOpen = desk is { IsOpen: true };
+        if (!IsActive)
+        {
+            session.FocusLost();
+        }
+        else if (mouse.MiddleButton == ButtonState.Pressed && lastMiddle == ButtonState.Released)
+        {
+            session.BeginDrag(MouseButton.Middle, at);
+        }
+        else if (mouse.MiddleButton == ButtonState.Released)
+        {
+            session.EndDrag();
+        }
+        else
+        {
+            session.DragTo(at);
+        }
+
+        lastMiddle = mouse.MiddleButton;
+        if (wheelSteps.Take(mouse.ScrollWheelValue) is not 0 and var steps)
+        {
+            session.Wheel(steps, at);
+        }
     }
 
     /// <summary>D opens or closes the colony center desk, Escape closes it, a left click goes to it (T028).</summary>
