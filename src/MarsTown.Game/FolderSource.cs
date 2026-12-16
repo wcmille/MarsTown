@@ -12,7 +12,7 @@ namespace MarsTown.Game;
 
 /// <summary>
 /// Reads a project folder for the window: 003's colony with the folder's store, and presence (feature 005) and the
-/// aliens (feature 009) added through their contributors. Without a git repository there is no store, so neither.
+/// aliens (feature 009) and the findings (feature 014) added through their contributors. Without a git repository there is no store, so neither.
 /// It only reads.
 /// </summary>
 public sealed class FolderSource
@@ -21,6 +21,7 @@ public sealed class FolderSource
     private readonly ColonyStore? store;
     private readonly PresenceContributor? presence;
     private readonly AlienContributor? aliens;
+    private readonly Workplaces.WorkplaceContributor? workplaces;
     private readonly IClock clock;
 
     /// <summary>The folder's colony; a dead alien's body leaves when its fix is on the folder's main (009 US6).</summary>
@@ -40,6 +41,7 @@ public sealed class FolderSource
             store = new ColonyStore(RepositoryLocator.Locate(folder), clock);
             presence = new PresenceContributor(store, clock);
             aliens = new AlienContributor(store, main);
+            workplaces = new Workplaces.WorkplaceContributor(store);
         }
         catch (RepositoryNotFoundException)
         {
@@ -56,7 +58,7 @@ public sealed class FolderSource
         {
             var colony = store is null
                 ? ColonyOpener.Open(folder, store: null)
-                : ColonyOpener.Open(folder, new StoreReader(store), [presence!, aliens!]);
+                : ColonyOpener.Open(folder, new StoreReader(store), [presence!, aliens!, workplaces!]);
             return new ColonySnapshot(ColonyJson.Write(colony), HistoryJson()) { Farm = Farm() };
         }
         catch (NoSpecsException)

@@ -40,6 +40,15 @@ public static class DeskPanel
         ["draft-spec"] = "Draft specs",
         ["question"] = "Question",
         ["merge"] = "Merge decision",
+        ["scrooge-finding"] = "Scrooge findings",
+        ["xavier-suggestion"] = "Xavier suggestions",
+    };
+
+    /// <summary>List titles for kinds whose JSON label is a short count or title (014: "Xavier: 2"); others use the label.</summary>
+    private static readonly Dictionary<string, string> ListTitles = new(StringComparer.Ordinal)
+    {
+        ["scrooge-finding"] = "Scrooge findings awaiting a decision",
+        ["xavier-suggestion"] = "Xavier suggestions",
     };
 
     public static Scene.Scene Build(JsonNode desk, DeskPanelState state)
@@ -95,7 +104,10 @@ public static class DeskPanel
         }
     }
 
-    /// <summary>A diamond for Draft specs, a circle for questions, a hexagon for merges, a square for later kinds.</summary>
+    /// <summary>
+    /// A diamond for Draft specs, a circle for questions, a hexagon for merges, a triangle for Scrooge's findings and a
+    /// pentagon for Xavier's suggestions (014, workplaces.png panel 4), a square for later kinds.
+    /// </summary>
     private static (Point2[] Points, Rgba Color) Shape(string kind, Point2 c)
     {
         const int r = BeaconRadius;
@@ -104,12 +116,17 @@ public static class DeskPanel
             "draft-spec" => ([new(c.X, c.Y - r), new(c.X + r, c.Y), new(c.X, c.Y + r), new(c.X - r, c.Y)], Palette.InProgress),
             "question" => (Circle(c, r - 2), Palette.Hologram),
             "merge" => (Hexagon(c, r), Palette.Done),
+            "scrooge-finding" => ([new(c.X, c.Y - r), new(c.X + r, c.Y + r - 4), new(c.X - r, c.Y + r - 4)], Palette.Cutaway),
+            "xavier-suggestion" => (Pentagon(c, r), Palette.Agent("Xavier", 0)),
             _ => ([new(c.X - r + 4, c.Y - r + 4), new(c.X + r - 4, c.Y - r + 4), new(c.X + r - 4, c.Y + r - 4), new(c.X - r + 4, c.Y + r - 4)], Palette.LabelBorder),
         };
     }
 
     private static Point2[] Circle(Point2 c, int r) =>
         [.. Enumerable.Range(0, 16).Select(k => new Point2(c.X + (int)Math.Round(r * Math.Cos(2 * Math.PI * k / 16)), c.Y + (int)Math.Round(r * Math.Sin(2 * Math.PI * k / 16))))];
+
+    private static Point2[] Pentagon(Point2 c, int r) =>
+        [.. Enumerable.Range(0, 5).Select(k => new Point2(c.X + (int)Math.Round(r * Math.Cos((2 * Math.PI * k / 5) - (Math.PI / 2))), c.Y + (int)Math.Round(r * Math.Sin((2 * Math.PI * k / 5) - (Math.PI / 2)))))];
 
     private static Point2[] Hexagon(Point2 c, int r) =>
         [.. Enumerable.Range(0, 6).Select(k => new Point2(c.X + (int)Math.Round(r * Math.Cos((Math.PI * k / 3) + (Math.PI / 6))), c.Y + (int)Math.Round(r * Math.Sin((Math.PI * k / 3) + (Math.PI / 6)))))];
@@ -137,7 +154,7 @@ public static class DeskPanel
 
     private static void List(Draw draw, JsonObject beacon, string? selected)
     {
-        var header = $"{Str(beacon, "label")} ({(int?)beacon["count"] ?? 0})";
+        var header = $"{ListTitles.GetValueOrDefault(Str(beacon, "kind") ?? string.Empty) ?? Str(beacon, "label")} ({(int?)beacon["count"] ?? 0})";
         draw.Text("list", "list_header", header, new Point2(ListLeft, ListTop), 2, Palette.LabelText);
         var y = ListTop + 30;
         var kind = Str(beacon, "kind") ?? string.Empty;

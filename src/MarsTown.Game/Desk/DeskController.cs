@@ -42,6 +42,15 @@ public sealed class DeskController
     public Scene.Scene Scene => DeskPanel.Build(current, State);
 
     /// <summary>The desk of a project folder, acting as the commander; null when the folder is not a project (FR-009).</summary>
+    /// <summary>The desk's beacon kinds: 006's three, then Xavier's suggestions and Scrooge's findings (014 T034).</summary>
+    internal static BeaconRegistry Beacons()
+    {
+        var registry = DeskBeacons.Default();
+        registry.Register(new Workplaces.XavierSuggestionBeaconKind());
+        registry.Register(new Workplaces.ScroogeFindingBeaconKind());
+        return registry;
+    }
+
     public static DeskController? ForFolder(string folder, IClock clock)
     {
         if (FolderCheck.Check(folder) is not null)
@@ -60,7 +69,7 @@ public sealed class DeskController
         }
 
         var actions = store is null ? null : new DeskActions(folder, store, DeskPermissions.Register(PermissionTable.Default), clock);
-        return new DeskController(() => DeskView.Section(DeskBeacons.Default(), DeskContext.Open(folder, store)), actions);
+        return new DeskController(() => DeskView.Section(Beacons(), DeskContext.Open(folder, store)), actions);
     }
 
     public void Toggle()
