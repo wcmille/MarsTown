@@ -81,8 +81,8 @@ description: "Task list for Colony Store (feature 002)"
 
 - [x] T033 Write the failing test that every kind and field of the validator appears in `docs/colony-report-template.md` and in `marstown --help` and `marstown query --help` (SC-006, FR-004); run red.
 - [x] T034 Write `docs/colony-report-template.md` and the help text; T033 green. (Docs trees under `docs/` are Markdown-definitive; add the page to the wiki later via feature 001.)
-- [ ] T035 Run `pwsh tools/check.ps1`, the quickstart steps in `quickstart.md`, and `node tools/check-md-links.mjs specs`.
-- [ ] T036 Confirm every FR (FR-001 to FR-021; FR-003 and FR-019 constrain the later features and are covered here by T031, T032 and the review of those specs) and every acceptance scenario maps to a named test (scenario test names quote the story and number).
+- [x] T035 Run `pwsh tools/check.ps1`, the quickstart steps in `quickstart.md`, and `node tools/check-md-links.mjs specs`.
+- [x] T036 Confirm every FR (FR-001 to FR-021; FR-003 and FR-019 constrain the later features and are covered here by T031, T032 and the review of those specs) and every acceptance scenario maps to a named test (scenario test names quote the story and number).
 
 ## Dependencies and order
 
@@ -94,3 +94,8 @@ description: "Task list for Colony Store (feature 002)"
 ## Implementation strategy
 
 MVP: Phases 1 to 4 (report, store, reject). Then shared store, "on this", views, spec status, hardening.
+
+## Phase 12: Convergence
+
+- [ ] T037 Document in `data-model.md` and `contracts/sql-contract.md` the view `v_latest_per_agent_worktree`, the presence kinds behind `v_latest_per_agent_feature`, and the id and order checks of the insert triggers per plan: data model (unrequested)
+- [ ] T038 Make `quickstart.md` step 3 work from Windows PowerShell 5.1 (pipe the report on standard input) per SC-006 (partial)
