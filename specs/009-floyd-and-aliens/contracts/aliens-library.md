@@ -6,7 +6,7 @@ Headless; no UI types, no MonoGame. References `MarsTown.Store` and `MarsTown.Co
 StoreEventReader.Read(ColonyStore store)            -> IReadOnlyList<EventRow>   (history, oldest first; Floyd's started and done, every bug_found, test_result and alien_closed; newer template versions skipped)
 AlienProjector.Project(IEnumerable<EventRow> rows)  -> AlienColony                (pure fold; same rows give the same result)
 AlienSiteLayout.Build(AlienColony colony)           -> AlienSitesView             (at most 6 sites, each at most 12 shapes plus its count label, and the hidden-site totals; see aliens-colony-json.md; amended 2026-12-16)
-AlienSiteLayout.SiteIndex                            site k -> tile (15, 6 + 5k) is the scene's (Layout.AlienSiteTile(k)); the library gives only the index
+AlienSiteLayout.SiteIndex                            site k -> tile (15, 8 + 5k) (was 6 + 5k before 2026-12-16) is the scene's (Layout.AlienSiteTile(k)); the library gives only the index
 AlienContributor(ColonyStore store) : IColonyContributor                           (top-level `aliens` key and `alien` objects; reads only)
 new LostAlienCloser(ColonyStore store, IClock clock).Close()  -> IReadOnlyList<string>   (ids closed; appends one alien_closed event each)
 ```

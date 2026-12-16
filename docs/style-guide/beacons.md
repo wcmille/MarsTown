@@ -8,8 +8,8 @@ Developer decision, 2026-12-16: the desk screen goes away. A beacon floats over 
 
 | Beacon | Floats over | Shape |
 |---|---|---|
-| Xavier's suggestions | the review office, tile (4, 2) | pentagon |
-| Scrooge's findings (all open findings) | the audit office, tile (0, 2) | triangle |
+| Xavier's suggestions | the review office, tile (8, 2) | pentagon |
+| Scrooge's findings (all open findings) | the audit office, tile (4, 2) | triangle |
 | Draft specs awaiting Planned | Watney's data core, tile (0, 0) | diamond |
 | Questions from agents | Watney's data core | circle |
 | Merge decisions | Watney's data core | hexagon |

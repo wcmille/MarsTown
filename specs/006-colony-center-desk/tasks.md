@@ -129,3 +129,5 @@ Developer decision (see spec): the beacons float over their places on the map an
 
 MVP is US1, US3 and US2 (see, guard, Mark Planned), then US4 and US5, then ticker, then the panel after mockup approval.
 - Phase 12: T031 gates T036-T048; T032-T035 need nothing. T042 needs spec 004's colony center (US10). T037 after T036, T039 after T038, T041 after T040, T043 after T042 and T037, T045 after T044, T046 after T037-T045, T048 after T046-T047, T049 after T048. 014's T060-T061 need T035.
+
+- [ ] T062 **Waits for 004 T081**. After it is merged: the beacon tests that anchor over an office compute from `Layout.WorkplaceTile` and the click test from `Layout.ColonyCenterTile`; run them (a literal that fails is refreshed and named); check in the render that no beacon (including the count) overlaps the colony center's walls or the data core's label; re-render the beacon candidates (`desk-scrooge-beacon`, `desk-xavier-beacon` if they show the map, and 006's map beacon images of T065) as `*.firstrow.png` via 004 T082's procedure. No constant is changed here.

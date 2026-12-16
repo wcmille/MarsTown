@@ -170,6 +170,38 @@ public sealed class WorkplaceFigureTests
         Assert.Equal(FarmFeet(0), Feet(with, "agent:wright"));
     }
 
+    /// <summary>Five features: two building rows, so the farm is 7 tiles deep (008 US5).</summary>
+    private static readonly FeatureView[] Five = [.. Enumerable.Range(1, 5).Select(i => A with { Id = $"10{i}-f", Number = 100 + i })];
+
+    private static Point2 FeetOn(Tile tile)
+    {
+        var top = Layout.Project(tile.X, tile.Y);
+        return top with { Y = top.Y + (Layout.TileHeight / 2) };
+    }
+
+    [Fact]
+    public void T043_on_the_7_deep_farm_the_seventeenth_Wright_stands_on_the_fifth_row()
+    {
+        // 008 T043, FR-021: with five buildings the farm has 28 tiles; row 16 takes tile (-3, 8), not tile 0.
+        var rows = Enumerable.Range(0, 17).Select(i => Working("farm", $"C:/w/{i:00}", $"Wright (b{i:00})")).ToArray();
+        var scene = SceneBuilder.Build(ColonyView.Empty with { Features = Five, Agents = [Agent("Wright", ["farm"], rows)], PresenceAt = Halfway });
+
+        Assert.Equal(FeetOn(new Tile(-3, 8)), Feet(scene, "agent:wright:16"));
+        Assert.Equal(FarmFeet(15), Feet(scene, "agent:wright:15"));
+    }
+
+    [Fact]
+    public void T043_Wrights_on_the_7_deep_farm_leave_the_farms_own_primitives_unchanged()
+    {
+        var farm = new FarmLayer(null, [new FarmMark(FarmMarkKind.Pane, [new UnitPoint(0, 0), new UnitPoint(1, 0), new UnitPoint(1, 1), new UnitPoint(0, 1)], Palette.Done, null)]);
+        Scene With(params AgentView[] agents) => SceneBuilder.Build(ColonyView.Empty with { Features = Five, Agents = agents, PresenceAt = Halfway }, [], farm);
+
+        var without = With(Agent("Wright", ["farm"], Sleeping()));
+        var with = With(Agent("Wright", ["farm"], Enumerable.Range(0, 20).Select(i => Working("farm", $"C:/w/{i:00}")).ToArray()));
+
+        Assert.Equal(without.Primitives.Where(p => p.ObjectId == "farm"), with.Primitives.Where(p => p.ObjectId == "farm"));
+    }
+
     [Fact]
     public void T053_Scrooge_working_at_a_features_building_stands_at_its_spot_and_Hodor_beside_him_draws_too()
     {
