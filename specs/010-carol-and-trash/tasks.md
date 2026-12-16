@@ -28,10 +28,10 @@
 **Goal**: one pile, exact count, items from git, same from any worktree.
 **Independent test**: scenario tests below with the colony trash section compared as JSON.
 
-- [ ] T010 [US1] Write failing scenario tests in `tests/MarsTown.Carol.Tests/Scenarios/Us1TrashTests.cs` for US1 sc.1 (only `main`: `count` 0, empty items, no beacon), sc.2 (two merged branches and one stale worktree: `count` 3, three names with kind), sc.3 (same section when built from the main checkout and from another worktree), sc.5 (13 and 20 items: `pile_size` 12, `count` exact) and sc.6 (items present, no list: `list_state` `none`, every `class` `not_yet_listed`, no remove/keep/ask word) against contracts/trash-colony-json.md; include the Antigravity exclusion and a branch checked out in a worktree counted once (research R2).
-- [ ] T011 [US1] Run T010; confirm red for the right reason (wrong or missing values, not only a missing type).
-- [ ] T012 [P] [US1] Implement `src/MarsTown.Carol/PileSizer.cs` (cap 12, `pile_size` of data-model.md `Pile`) and `src/MarsTown.Carol/TrashDeriver.cs` (items per data-model.md `TrashItem.kind`, `TrashItem.name`, `TrashItem.branch`, `TrashItem.head`; order per data-model.md); T010 sc.1, sc.2, sc.3, sc.5 green.
-- [ ] T013 [US1] Implement `src/MarsTown.Carol/TrashSection.cs` skeleton building the `trash` JSON section (`count`, `pile_size`, `cap`, `list_state`, `items`) with `not_yet_listed` items when there is no list; T010 sc.6 green.
+- [x] T010 [US1] Write failing scenario tests in `tests/MarsTown.Carol.Tests/Scenarios/Us1TrashTests.cs` for US1 sc.1 (only `main`: `count` 0, empty items, no beacon), sc.2 (two merged branches and one stale worktree: `count` 3, three names with kind), sc.3 (same section when built from the main checkout and from another worktree), sc.5 (13 and 20 items: `pile_size` 12, `count` exact) and sc.6 (items present, no list: `list_state` `none`, every `class` `not_yet_listed`, no remove/keep/ask word) against contracts/trash-colony-json.md; include the Antigravity exclusion and a branch checked out in a worktree counted once (research R2).
+- [x] T011 [US1] Run T010; confirm red for the right reason (wrong or missing values, not only a missing type).
+- [x] T012 [P] [US1] Implement `src/MarsTown.Carol/PileSizer.cs` (cap 12, `pile_size` of data-model.md `Pile`) and `src/MarsTown.Carol/TrashDeriver.cs` (items per data-model.md `TrashItem.kind`, `TrashItem.name`, `TrashItem.branch`, `TrashItem.head`; order per data-model.md); T010 sc.1, sc.2, sc.3, sc.5 green.
+- [x] T013 [US1] Implement `src/MarsTown.Carol/TrashSection.cs` skeleton building the `trash` JSON section (`count`, `pile_size`, `cap`, `list_state`, `items`) with `not_yet_listed` items when there is no list; T010 sc.6 green.
 
 ## Phase 4: User Story 3 - Nothing risky is swept (P1)
 

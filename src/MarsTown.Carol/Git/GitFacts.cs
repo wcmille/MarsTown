@@ -7,7 +7,7 @@ public sealed record LinkedWorktree(string Path, string? Branch, string? Head, s
 
 /// <summary>
 /// What Carol reads from git (research R3). <see cref="MainCheckout"/> is the repository's main worktree, the same
-/// from every worktree; <see cref="Merged"/> holds the local branches merged into <see cref="DefaultBranch"/>.
+/// from every worktree, on <see cref="MainBranch"/>; <see cref="Merged"/> holds the local branches merged into <see cref="DefaultBranch"/>.
 /// </summary>
 public sealed record RepoFacts(
     bool IsRepository,
@@ -15,7 +15,8 @@ public sealed record RepoFacts(
     string? DefaultBranch,
     IReadOnlyList<LinkedWorktree> Linked,
     IReadOnlyList<BranchEntry> Branches,
-    IReadOnlySet<string> Merged)
+    IReadOnlySet<string> Merged,
+    string? MainBranch = null)
 {
     public static RepoFacts NotARepository { get; } = new(false, null, null, [], [], new HashSet<string>(StringComparer.Ordinal));
 }
@@ -36,7 +37,7 @@ public static class GitFacts
         var linked = state.Worktrees.Skip(1)
             .Select(w => new LinkedWorktree(w.Path, w.Branch, w.Head, w.Locked, w.Prunable))
             .ToList();
-        return new RepoFacts(true, state.Worktrees[0].Path, state.DefaultBranch, linked, state.Branches, state.Merged);
+        return new RepoFacts(true, state.Worktrees[0].Path, state.DefaultBranch, linked, state.Branches, state.Merged, state.Worktrees[0].Branch);
     }
 
     /// <summary>Commits reachable from <paramref name="head"/> and not from the default branch, as "short-sha subject".</summary>
