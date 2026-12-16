@@ -84,3 +84,12 @@ Actors: `commander`, `watney`, `agent`. Actions and who may do each (the one tab
 ## State transitions
 
 Spec status: Draft to Planned only by the commander through the game (file edit plus event), or by an outside edit replicated by the sync and flagged. Planned back to Draft is not offered.
+
+## Template v2 additions
+
+- `Place.locked`: boolean, true only for the `research-facility` whose latest subject state is `destroyed`.
+- Place registry adds `audit-office` and `review-office` (eleven types).
+- `Agent.house`: null while the house's latest subject state is `destroyed`.
+- Reserved names (`Commander`, `Watney`, `StatusSync`, `MarsTown`) are never agents.
+- Warning code added: `contributor-failed`.
+- `PermissionTable` is registrable; extra actions come from other features (research R15).

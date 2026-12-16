@@ -24,3 +24,7 @@ Single document, compact, UTF-8, LF, properties in the order shown, lists ordere
 ```
 
 `progress` is rounded to four decimals. `last_report` is null when there is none. A feature, agent or place with no value for an optional field emits `null`, never omits it. A newer `model_version` than a reader knows must be refused by that reader.
+
+## Contributor slots (template v2 asks)
+
+Contributors may add: a top-level property (for example `desk`), extra properties on items of `agents[]` (for example `presence`), `places[]` (`locked`, `findings`) and `trash[]`, and extra `objects[]` of registered kinds. Contributor output follows the core properties, in registration order, so a colony with no contributors is unchanged. `places[].locked` is emitted by the model for the facility (true when destroyed). Reserved agent names never appear in `agents[]`.
