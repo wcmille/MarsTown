@@ -212,3 +212,5 @@ Cross-feature to merge into ONE store template v2 after 002 is done: 006 (answer
 - 2026-12-16 20:30 Spec 008 amended (US5, FR-018 to FR-021, T038-T047): farm depth = max(4, 3 x ceil(buildings/4) + 1), width 4, no cap; merged to main, check ok 2085. Hodor 008 (ae40ece5935819d67) started. Running: Hodor 004, 005, 008.
 
 - 2026-12-16 20:45 Developer: feature buildings are 2x2 and go all the way to the edge; he does not want that; amend via speckit. Amendment agent a229ab66d43029c53 started (finds the owning spec, likely 012; inset margin; docs only).
+
+- 2026-12-16 21:00 Spec 012 amended (US6, FR-017-020, SC-009-011, T037-T052): buildings inset 1/4 tile on a drawn lot; docs only, check ok 2085; merged to main. Hodor 012 build is QUEUED until Hodors 004, 005, 008 report (all edit drawing files). Colony center and offices not inset (possible follow-up).
