@@ -85,6 +85,8 @@ public sealed class CarolDouble(FixtureRepo repo, IClock clock)
             .Select(i => (Kind: i!["kind"]!.GetValue<string>(), Name: i["name"]!.GetValue<string>()))
             .ToList();
         var current = Items();
+        var facts = GitFacts.Read(repo.MainPath);
+        var lockedBy = facts.Linked.ToDictionary(w => System.IO.Path.GetFileName(w.Path), w => w.Locked, StringComparer.Ordinal);
         var removed = new List<string>();
         var failed = new JsonArray();
         foreach (var (kind, name) in removeNames)
@@ -98,6 +100,13 @@ public sealed class CarolDouble(FixtureRepo repo, IClock clock)
             if (failOn.Contains(name))
             {
                 failed.Add(new JsonObject { ["name"] = name, ["reason"] = "git refused the removal" });
+                continue;
+            }
+
+            // Carol rechecks each item just before removing it (research R4) and keeps what is no longer safe.
+            if (Classify(facts, item, lockedBy) is { Class: not "remove" } recheck)
+            {
+                failed.Add(new JsonObject { ["name"] = name, ["reason"] = "not safe to remove: " + recheck.Reason });
                 continue;
             }
 

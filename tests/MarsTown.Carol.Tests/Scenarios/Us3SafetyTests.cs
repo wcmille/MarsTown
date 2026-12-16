@@ -115,6 +115,28 @@ public sealed class Us3SafetyTests : IDisposable
         Assert.Equal(string.Empty, items[3]["class_reason"]!.GetValue<string>());
     }
 
+    [Fact]
+    public void Sc5_an_approved_sweep_removes_only_the_remove_items_and_the_count_drops_to_the_number_left()
+    {
+        Fixture();
+        var carol = new CarolDouble(repo, clock);
+        var listId = carol.MakeList(
+            new ListedItem("worktree", "busy", "remove", "looks done"),
+            new ListedItem("worktree", "dirty", "ask", "notes.txt"),
+            new ListedItem("worktree", "locked", "keep", "in use"),
+            new ListedItem("worktree", "stale", "remove", "merged, clean"));
+        var store = new ColonyStore(RepositoryLocator.Locate(repo.MainPath), clock);
+        Assert.Equal(ApprovalOutcome.Recorded, ApprovalService.Approve(repo.MainPath, store, "commander", listId, confirmedRestOverride: false).Outcome);
+
+        carol.StartSweep(listId);
+        var (removed, _) = carol.Sweep(listId);
+
+        Assert.Equal(["stale"], removed);
+        var after = TrashSection.Build(repo.MainPath, store, clock);
+        Assert.Equal(["busy", "dirty", "locked"], after.Items.Select(i => i.Entry.Name));
+        Assert.Equal(3, after.Count);
+    }
+
     /// <summary>stale: merged and clean; busy: one commit not in main; dirty: an untracked file; locked: locked.</summary>
     private void Fixture()
     {

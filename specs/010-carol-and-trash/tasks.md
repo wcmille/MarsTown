@@ -55,7 +55,7 @@
 - [x] T022 [US2] Implement the fingerprint (SHA-256 of sorted `kind|name|head` lines, research R4) in `src/MarsTown.Carol/Git/GitFacts.cs` and `src/MarsTown.Carol/ListState.cs` (data-model.md `ListState.state`: none, awaiting_approval, stale, approved, sweeping, swept); T020 green.
 - [x] T023 [US2] Implement `src/MarsTown.Carol/ApprovalService.cs`: `Approve(repoPath, store, actor, listId, confirmedRestOverride)` returning `recorded`, `needs_confirmation`, `refused`, `stale` or `not_awaiting` (contracts/carol-events.md library interface); the 48-hour rule of research R8 using the earlier Carol list event and the injected `IClock`; it writes only the `carol_approval` event through `ColonyStore`; T018 sc.2, sc.5, sc.6, sc.7 green.
 - [x] T024 [US2] Extend `TrashSection.cs`: `desk.beacons[]` entry (006's shape; data-model.md `Beacon.kind` = `carol-list` (the event `detail.type` stays `carol_list`), `Beacon.state`, `Beacon.remove_count`, `Beacon.approvable`, `Beacon.rest_rule_overrides`) and ticker line templates for feature 004 (data-model.md Ticker lines; no `ticker` colony JSON key), `Pile.count` and `Pile.pile_size`, the sweeping display rule of research R6, `swept` reading from git, failures in `ticker` from the `done` event's `failed`; T018 sc.1, sc.3, sc.4, sc.8 green. Built (2026-12-16): the beacon's `approved_waiting` state and `waiting_for` wait for `WorkingAgents` (T032); until then nobody counts as working.
-- [ ] T025 [US2] Run T017's sc.5 (US3) now; confirm green.
+- [x] T025 [US2] Run T017's sc.5 (US3) now; confirm green.
 
 ## Phase 6: User Story 5 - Only the developer approves (P1)
 
