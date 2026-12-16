@@ -29,17 +29,17 @@ The developer builds a new house at the colony center. Building it creates a new
 
 ### User Story 2 - Demolish a house after confirming (Priority: P1)
 
-The developer demolishes a house to remove its agent. Before anything happens a confirmation names exactly what will be removed: the agent, the definition file, the notes file (archived, not lost), the table row, and any current work. Only after the developer confirms is the house removed; the agent's notes are archived to `docs/lessons/`.
+The developer demolishes a house to hide its agent. Nothing is deleted. Before anything happens a confirmation names exactly what will be hidden: the agent, its house and any current work, and states that the definition file, the notes file and the table row stay on disk. Only after the developer confirms does the game record the house as destroyed in the database, and the house then no longer appears.
 
-**Why this priority**: Removal destroys files; it must be deliberate and reversible where possible.
+**Why this priority**: Hiding an agent is deliberate; it changes the colony, though it destroys no files and building it again restores it.
 
-**Independent Test**: Event script: request demolish, see the confirmation text, cancel (nothing changes), request again and confirm (house gone, notes archived).
+**Independent Test**: Event script: request demolish, see the confirmation text, cancel (nothing changes), request again and confirm (house hidden, files byte-identical, rebuilding brings it back).
 
 **Acceptance Scenarios**:
 
-1. **Given** a house for agent Ada, **When** the developer asks to demolish it, **Then** a confirmation lists the agent's name, the files to be removed, the table row, and states that the notes will be archived to `docs/lessons/`.
+1. **Given** a house for agent Ada, **When** the developer asks to demolish it, **Then** a confirmation lists the agent's name, says the house will be destroyed and hidden, says no file is deleted, and lists the definition, notes and table row as kept.
 2. **Given** that confirmation, **When** the developer cancels, **Then** nothing changes.
-3. **Given** that confirmation, **When** the developer confirms, **Then** the house and agent are gone from the colony, the definition and table row are removed, and the notes file exists under `docs/lessons/`.
+3. **Given** that confirmation, **When** the developer confirms, **Then** the house is recorded as destroyed in the database and no longer appears, and every file is unchanged on disk.
 4. **Given** an agent that is working at this moment, **When** demolish is requested, **Then** the confirmation says so, and demolish does not proceed until the agent is idle.
 5. **Given** a non-developer actor, **When** it attempts to demolish, **Then** it is refused and shown as Watney declining.
 6. **Given** Picard or Watney (who have no demolishable house of the same kind), **When** demolish is requested for them, **Then** it is refused with a reason. (Watney is not a named agent; Picard is always at the colony center, so neither has a demolishable house.)
@@ -57,7 +57,7 @@ Belle, the researcher, is locked. The research facility appears on the map as a 
 **Acceptance Scenarios**:
 
 1. **Given** a repo where the research facility has not been built, **When** the colony is derived, **Then** the facility shows as locked and Belle has no house.
-2. **Given** the locked facility, **When** the developer builds it, **Then** Belle's definition, notes and table row exist, her house appears, and the facility shows as built (built means the repo holds the facility's marker, as defined in FR-017).
+2. **Given** the locked facility, **When** the developer builds it, **Then** Belle's definition, notes and table row exist, her house appears, and the facility shows as built (built is defined in FR-017).
 3. **Given** the built facility, **When** Belle reports she is at work, **Then** she appears at the facility and sleeps in her house when idle (feature 5).
 4. **Given** the built facility in a different project folder, **When** that folder is opened, **Then** the facility and Belle's research are about that folder's repo only.
 5. **Given** a non-developer actor, **When** it attempts to build or demolish the research facility, **Then** it is refused, nothing changes and the refusal is shown as Watney declining.
@@ -85,8 +85,8 @@ Belle works at the research facility. She asks the developer's approval for ever
 
 - Building a house when the characters table or agents folder is missing: refused with a reason, nothing partially created.
 - A build that fails partway: nothing partial is left, or the colony shows the real state of the files.
-- Demolish of an agent whose notes file does not exist: the confirmation says so; nothing to archive.
-- Demolish of an agent with the same name already archived: the archive name is made unique so nothing is overwritten.
+- Demolish of an agent whose notes file does not exist: the confirmation says so; nothing else changes.
+- Building again a house that was destroyed: it is recorded as built again and reappears; no file is rewritten.
 - Two actors request build of the same name at once: one succeeds, the other is refused as existing.
 - The facility is demolished after Belle is built: refused while Belle's house stands (Story 3, sc.6); Belle's house must be demolished first.
 - Project folders without agents: no houses; the build house action is still available.
@@ -98,11 +98,11 @@ Belle works at the research facility. She asks the developer's approval for ever
 - **FR-001**: The developer MUST be able to build a house by giving the agent a name, a job and a workplace type; building MUST create a definition file, a notes file and a row in the characters table from a template.
 - **FR-002**: Building a house MUST be refused if the name is in use, empty, or not valid as a file name, with a reason.
 - **FR-003**: A new house MUST appear on the map with the agent's name, and the agent MUST sleep in it until a report places it elsewhere.
-- **FR-004**: The developer MUST be able to demolish a house, which removes the agent's definition file and table row and archives the notes file to `docs/lessons/`.
-- **FR-005**: Demolish MUST show a confirmation naming everything that will be removed and everything that will be kept or archived, and MUST do nothing until the developer confirms.
+- **FR-004**: The developer MUST be able to demolish a house, which records it as destroyed in the database so it no longer appears. Demolish MUST NOT delete or move any file.
+- **FR-005**: Demolish MUST show a confirmation naming what will be hidden and stating that every file is kept, and MUST do nothing until the developer confirms.
 - **FR-006**: Demolish MUST NOT proceed while the agent is working.
 - **FR-007**: Build and demolish MUST be developer-only; any other actor MUST be refused, shown as Watney declining.
-- **FR-008**: Houses MUST remain derived from the agent definition files; the game keeps no separate list of houses.
+- **FR-008**: A house exists when its agent definition file exists and its latest recorded state is not destroyed; a recorded state (built or destroyed) in the database overrides, and with no recorded state the house counts as built.
 - **FR-009**: Build, demolish and refusals MUST each store an event.
 - **FR-010**: The game MUST NOT commit, merge or push the files it creates or removes; the changes stay in the working tree for the developer or Picard.
 - **FR-011**: The research facility MUST appear as a locked building until built, and MUST unlock Belle when built, creating Belle's definition, notes and table row from her template.
@@ -111,14 +111,14 @@ Belle works at the research facility. She asks the developer's approval for ever
 - **FR-014**: Locked and unlocked states MUST not rely on color alone: shape or texture also differs (for example, a fence and a padlock).
 - **FR-015**: Belle's work MUST NOT depend on a Claude API key in the game: she is a Claude Code session using the game's tools.
 - **FR-016**: Building and demolishing the research facility MUST be developer-only actions with no other condition; any other actor MUST be refused, shown as Watney declining.
-- **FR-017**: The facility is built when the repo holds its marker, which building the facility creates together with Belle's files and demolishing it removes; the game keeps no separate record. (The marker is the library folder `research/`, to be confirmed in planning.)
+- **FR-017**: The facility is built when its latest recorded state is built; with no recorded state, a `research/` folder in the repo counts as built (to be confirmed in planning). Demolishing the facility records it as destroyed and deletes nothing.
 - **FR-018**: Demolishing the facility MUST be refused while Belle's house stands, with the reason that her house must be demolished first.
 
 ### Key Entities
 
 - **House**: the home of one named agent, derived from the agent's definition file.
 - **Agent template**: the definition file, notes file and characters row created when a house is built.
-- **Demolition confirmation**: the developer-facing statement of what will be removed or archived.
+- **Demolition confirmation**: the developer-facing statement of what will be hidden and what is kept.
 - **Research facility**: a place with state locked or built.
 - **Belle**: the research agent; her definition says her workplace type is the research facility.
 
@@ -128,7 +128,7 @@ Belle works at the research facility. She asks the developer's approval for ever
 
 - **SC-001**: After building a house, the three agent artifacts exist and the house appears in the next colony update, in 100% of fixture scenarios.
 - **SC-002**: No demolish ever removes anything without a prior confirmation naming the agent and each file.
-- **SC-003**: After demolish, the agent's notes are found in `docs/lessons/` in 100% of scenarios where notes existed.
+- **SC-003**: After demolish, every file the house had (definition, notes, table row) is unchanged on disk in 100% of scenarios.
 - **SC-004**: 100% of build and demolish attempts by non-developers are refused and leave the files unchanged.
 - **SC-005**: Building the research facility unlocks Belle with no manual file editing.
 - **SC-006**: Belle never downloads an article without a recorded approval for that download.

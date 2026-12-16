@@ -6,7 +6,7 @@
 
 ## Summary
 
-A small headless library, `MarsTown.Houses`, creates and removes the files that define an agent (definition file, notes file, row in `docs/Characters.md`), so a house is built or demolished from the game while houses stay derived from the files (feature 3). Demolish is a two-call, stateless confirmation. The research facility is built when the `research/` folder exists; building it also creates Belle's three artifacts, and it cannot be demolished while her house stands. Belle's downloads wait as a beacon until a recorded developer approval for that exact download exists. Everything is a developer-only action, refused as Watney declining, stored as events through feature 2's existing `decision` kind. UI parts are gated on an approved mockup. Built Red-Green throughout. Open choices are PROPOSALS in [research.md](research.md).
+A small headless library, `MarsTown.Houses`, creates the files that define an agent (definition file, notes file, row in `docs/Characters.md`) on a first build and records `built` and `destroyed` state events in the store. Nothing is ever deleted: demolishing records `destroyed`, the game hides the house, the files stay, and building again records `built` (developer decision, research.md). Houses stay derived (feature 3) from the files and the latest state event. Demolish is a two-call, stateless confirmation. The research facility's state is its latest event, or built when a `research/` folder exists with no event; building it also creates Belle's three artifacts if missing, and it cannot be demolished while her house stands. Belle's downloads wait as a beacon until a recorded developer approval for that exact download exists. Everything is a developer-only action, refused as Watney declining, stored as events through feature 2's existing `decision` kind. UI parts are gated on an approved mockup. Built Red-Green throughout. Open choices are PROPOSALS in [research.md](research.md).
 
 ## Technical Context
 
@@ -14,7 +14,7 @@ A small headless library, `MarsTown.Houses`, creates and removes the files that 
 
 **Primary Dependencies**: `MarsTown.Store` (project reference, feature 2); the framework only. UI phase: feature 4's drawing layer (MonoGame.Framework.DesktopGL 3.8.6.1, approved and cached). No new packages.
 
-**Storage**: Files in the project folder (`.claude/agents/`, `docs/`, `research/`); events in the colony store. No database or list of its own (FR-008, FR-017).
+**Storage**: Files in the project folder (`.claude/agents/`, `docs/`, `research/`), written only by a first build; state events in the colony store. No database or list of its own (FR-008, FR-017).
 
 **Testing**: xunit. Scenario tests use feature 3's harness (fixture repo, event script, expected colony JSON); unit tests cover name rules, table editing, templates and the file transaction. Tests use temporary folders and a fake `IClock`.
 
@@ -42,9 +42,9 @@ Post-design re-check: pass. Two new projects (library and its tests), each justi
 ## Red-Green order (binding on tasks.md)
 
 1. **Setup and interface pinning** (no behavior).
-2. **Foundational units**: name rules, characters table editing, templates, file transaction. Each: tests, run red for the right reason, code.
+2. **Foundational units**: name rules, characters table editing, templates, file transaction, house and facility states from events. Each: tests, run red for the right reason, code.
 3. **US1 Build a house** scenario tests, red, then `HouseBuilder` and the `build-house` handler.
-4. **US2 Demolish a house** tests, red, then `HouseDemolisher` and `demolish-house`.
+4. **US2 Demolish a house** tests (state event recorded, no file touched), red, then `HouseDemolisher` and `demolish-house`.
 5. **US3 Research facility** tests, red, then `ResearchFacility`, Belle's template, `build-facility` and `demolish-facility`, and the facility in the colony JSON.
 6. **US4 Download approvals** tests, red, then `DownloadApprovals`, `approve-download` and the beacon source.
 7. **Cross-cutting**: no commit and no network or key (FR-010, FR-015). Event storage (FR-009) is tested with US1 and reused by the other actions.
@@ -72,12 +72,13 @@ specs/011-research-facility-and-belle/
 src/
 └── MarsTown.Houses/                 # headless library (new)
     ├── AgentNames.cs                # name rules (R3)
-    ├── CharactersTable.cs           # find table, add, remove, read rows
+    ├── CharactersTable.cs           # find table, add, read rows
     ├── AgentTemplates.cs            # renders definition, notes, Belle, README
     ├── FileTransaction.cs           # staged writes with rollback (R4)
     ├── HouseBuilder.cs              # build-house
-    ├── HouseDemolisher.cs           # demolish-house (plan and execute)
-    ├── ResearchFacility.cs          # state, build, demolish
+    ├── HouseStates.cs               # latest built/destroyed per house and facility from events
+    ├── HouseDemolisher.cs           # demolish-house (plan, then record destroyed)
+    ├── ResearchFacility.cs          # state, build, demolish (events)
     ├── DownloadApprovals.cs         # pending, approve, beacon source
     ├── HouseActions.cs              # handlers registered with 003's act, event recording
     ├── Results/                     # ActionResult, DemolitionPlan
