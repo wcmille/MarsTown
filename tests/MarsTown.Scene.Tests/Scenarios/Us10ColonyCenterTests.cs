@@ -31,7 +31,7 @@ public sealed class Us10ColonyCenterTests
     [InlineData("empty.json")]
     [InlineData("three-specs.json")]
     [InlineData("agents.json")]
-    public void Sc1_sc4_every_colony_draws_the_center_on_its_tile_even_without_a_colony_center_object(string fixture)
+    public void Sc4_every_colony_draws_the_center_on_its_tile_even_without_a_colony_center_object(string fixture)
     {
         var scene = SceneBuilder.Build(ColonyReader.Read(Fixture.Text(fixture)));
 

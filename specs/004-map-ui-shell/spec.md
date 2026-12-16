@@ -112,7 +112,7 @@ The developer can show a sample sheet: every map-object kind (feature building a
 
 ---
 
-### Amended Story 7 - Pan the view with the middle mouse (Priority: P2) (amended 2026-12-16)
+### User Story 7 - Pan the view with the middle mouse (Priority: P2) (amended 2026-12-16)
 
 The developer presses the middle mouse button on the map and drags; the map follows the mouse. The view can never be moved so far that the board is no longer visible.
 
@@ -130,7 +130,7 @@ The developer presses the middle mouse button on the map and drags; the map foll
 
 ---
 
-### Amended Story 8 - Zoom about the mouse (Priority: P2) (amended 2026-12-16)
+### User Story 8 - Zoom about the mouse (Priority: P2) (amended 2026-12-16)
 
 The wheel zooms with the point of the map under the mouse staying where it is. If the mouse is not over the board, the view zooms about the center of the map area.
 
@@ -145,7 +145,7 @@ The wheel zooms with the point of the map under the mouse staying where it is. I
 
 ---
 
-### Amended Story 9 - Names appear only on hover (Priority: P1) (amended 2026-12-16)
+### User Story 9 - Names appear only on hover (Priority: P1) (amended 2026-12-16)
 
 At rest the map shows no name labels. When the mouse is over an object (building, house, data core, farm, agent figure, office, or any object a later feature adds), that object's label (white text on a dark box) is drawn, and only that one. The rule is in the style guide for every current and future object, and the sample sheet shows each kind at rest and hovered.
 
@@ -168,7 +168,7 @@ At rest the map shows no name labels. When the mouse is over an object (building
 
 ---
 
-### Amended Story 10 - See the colony center on the map (Priority: P2) (amended 2026-12-16)
+### User Story 10 - See the colony center on the map (Priority: P2) (amended 2026-12-16)
 
 The colony center is drawn on the map from the start, in every project folder, on the free tile next to Watney's data core: tile (-2, 0), 2 by 2 (proposal D5; the developer said "The colony center can be next to Watney"). Picard, who is always at the colony center (005), stands inside it, with the roof cut away because someone is inside. This story holds whichever way the open desk questions go: it fixes the object, its tile and Picard's place only; beacons, the desk screen and where waiting items are shown are not part of it.
 
@@ -184,7 +184,7 @@ The colony center is drawn on the map from the start, in every project folder, o
 
 ---
 
-### Amended Story 11 - Resize, maximize and full screen (Priority: P2) (amended 2026-12-16)
+### User Story 11 - Resize, maximize and full screen (Priority: P2) (amended 2026-12-16)
 
 The developer can resize the window, maximize it, and toggle full screen (F11, suggestion), at any size or aspect ratio. The map uses the whole window: a bigger window shows more of the map at the same scale, a smaller one less; nothing is letterboxed or stretched. The ticker strip and the other screen-anchored parts stay anchored to their edges and fill the width. The default size, 1280 by 720, and so the golden images, do not change.
 

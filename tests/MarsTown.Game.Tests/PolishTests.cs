@@ -63,7 +63,7 @@ public partial class PolishTests
         }
 
         Assert.Empty(missing);
-        Assert.Equal(6, Story().Matches(spec).Count);
+        Assert.Equal(11, Story().Matches(spec).Count);
     }
 
     [GeneratedRegex(@"### User Story (\d+)([\s\S]*?)(?=### |## Requirements)")]
