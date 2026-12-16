@@ -23,7 +23,7 @@ The desk has no tables of its own. It reads and writes the 002 store and the spe
 ## Desk objects (in code, not stored)
 
 - **BeaconKind**: name, label, `List(context)`.
-- **BeaconItem**: kind, subject, raised_by, raised_at (nullable), deferred, text.
+- **BeaconItem**: ref (what an action names), subject, raised_by, raised_at (nullable), deferred, text, note (nullable).
 - **DeskAction**: name (the permission table row), actor, arguments, `confirmed`.
 - **ActionResult**: `status` one of `done`, `unchanged` (already in that state), `refused` (permission; Watney declining), `rejected` (invalid: missing spec, no status line, already handled), `needs_confirmation`; `reason`; `ticker` line text.
 

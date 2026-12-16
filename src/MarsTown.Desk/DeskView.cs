@@ -1,12 +1,13 @@
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using MarsTown.Colony.Sources;
 using MarsTown.Desk.Beacons;
 
 namespace MarsTown.Desk;
 
 /// <summary>
-/// Writes the desk JSON section (contracts/desk-actions.md): <c>{"desk":{"nothing_waiting":..,"beacons":[..]}}</c>,
+/// Writes the desk JSON section (contracts/desk-actions.md): <c>{"desk":{"nothing_waiting":..,"notes":[..],"beacons":[..]}}</c>,
 /// beacons in registration order, kinds with no items omitted, items oldest first (unknown times first, stable).
 /// Until feature 003's colony-JSON contributor hook exists this is a separate document (research R7 fallback).
 /// Compact, LF, one final LF, text written as data (FR-012).
@@ -28,6 +29,13 @@ public static class DeskView
             w.WriteStartObject();
             w.WriteStartObject("desk");
             w.WriteBoolean("nothing_waiting", beacons.Count == 0);
+            w.WriteStartArray("notes");
+            foreach (var note in Notes(context))
+            {
+                w.WriteStringValue(note);
+            }
+
+            w.WriteEndArray();
             w.WriteStartArray("beacons");
             foreach (var (kind, items) in beacons)
             {
@@ -42,6 +50,17 @@ public static class DeskView
         return Encoding.UTF8.GetString(buffer.ToArray()) + "\n";
     }
 
+    public const string StoreMissing = "the colony data is missing: questions and merge decisions cannot be shown";
+    public const string StoreUnreadable = "the colony data cannot be read: questions and merge decisions cannot be shown";
+
+    /// <summary>What the desk says about its sources (spec edge case "the colony store is missing", 004 handling).</summary>
+    private static IEnumerable<string> Notes(DeskContext context) => context.StoreState switch
+    {
+        StoreState.Missing => [StoreMissing],
+        StoreState.Unreadable => [StoreUnreadable],
+        _ => [],
+    };
+
     private static List<BeaconItem> Ordered(IReadOnlyList<BeaconItem> items) =>
         [.. items.OrderBy(i => i.RaisedAt, StringComparer.Ordinal)];
 
@@ -55,11 +74,13 @@ public static class DeskView
         foreach (var item in items)
         {
             w.WriteStartObject();
+            w.WriteString("ref", item.Ref);
             w.WriteString("subject", item.Subject);
             w.WriteString("raised_by", item.RaisedBy);
             w.WriteString("raised_at", item.RaisedAt);
             w.WriteBoolean("deferred", item.Deferred);
             w.WriteString("text", item.Text);
+            w.WriteString("note", item.Note);
             w.WriteEndObject();
         }
 

@@ -35,9 +35,9 @@ description: "Task list for Colony Center Desk (feature 006)"
 
 **Goal**: beacons with counts and openable lists. **Independent test**: fixture with two Draft specs, one open question, one pending merge request gives beacons 2, 1, 1.
 
-- [ ] T011 [US1] Write failing scenario tests in `tests/MarsTown.Desk.Tests/Scenarios/Us1BeaconTests.cs`: US1 sc.1 (three kinds, counts 2, 1, 1, items named), sc.2 (nothing waiting, no beacons, `nothing_waiting` true), sc.3 (each item has what, who raised it, when; Draft spec raised_by from the latest `spec_status` event else "spec file", research R6); edge cases: spec file with no status line shown as Draft with a note, very long question text shortened in the list with full text in `text`, store missing gives no beacons and a "data missing" note, no private state (FR-010: a freshly built desk gives identical JSON and no file or table other than the store and spec files is written), a request for a branch Picard already marked acted on does not return.
-- [ ] T012 [US1] Run T011; confirm red because no beacon kinds exist.
-- [ ] T013 [US1] Implement `DraftSpecBeacon`, `QuestionBeacon` (reads `v_open_questions`), `MergeBeacon` (reads `v_pending_decisions`, deferred items marked) in `src/MarsTown.Desk/Beacons/`; T011 green.
+- [x] T011 [US1] Write failing scenario tests in `tests/MarsTown.Desk.Tests/Scenarios/Us1BeaconTests.cs`: US1 sc.1 (three kinds, counts 2, 1, 1, items named), sc.2 (nothing waiting, no beacons, `nothing_waiting` true), sc.3 (each item has what, who raised it, when; Draft spec raised_by from the latest `spec_status` event else "spec file", research R6); edge cases: spec file with no status line shown as Draft with a note, very long question text shortened in the list with full text in `text`, store missing gives no beacons and a "data missing" note, no private state (FR-010: a freshly built desk gives identical JSON and no file or table other than the store and spec files is written), a request for a branch Picard already marked acted on does not return.
+- [x] T012 [US1] Run T011; confirm red because no beacon kinds exist.
+- [x] T013 [US1] Implement `DraftSpecBeacon`, `QuestionBeacon` (reads `v_open_questions`), `MergeBeacon` (reads `v_pending_decisions`, deferred items marked) in `src/MarsTown.Desk/Beacons/`; T011 green.
 
 ## Phase 4: User Story 3 - Others cannot do developer-only actions (P1)
 
