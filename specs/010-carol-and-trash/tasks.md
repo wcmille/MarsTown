@@ -62,10 +62,10 @@
 **Goal**: any other actor is refused as Watney declining; the game changes nothing in the repo.
 **Independent test**: event script with approval attempts by `agent` and `watney`.
 
-- [ ] T026 [US5] Write failing tests in `tests/MarsTown.Carol.Tests/Scenarios/Us5PermissionTests.cs` for US5 sc.1 (agent and Watney attempts: result `refused`, no event written, beacon unchanged, the Watney-declining line returned) and sc.2 (after a commander approval the repo's branches, worktrees and commits are unchanged; only Carol's later report changes what is shown); also the unknown-actor case (SC-004, FR-007, FR-008).
-- [ ] T027 [US5] Run T026; confirm red for the right reason.
-- [ ] T028 [US5] Implement the actor check in `ApprovalService.cs` (a single check that the actor is `commander`) and the refusal text `"Watney declines: <actor> may not approve Carol's list"`; T026 green.
-- [ ] T029 [US5] After feature 003 exists: write a failing test that the permission table lists the action `approve-carol-list` once, commander only (003 US4 sc.7); run red; add the entry to feature 003's table and call it from `ApprovalService.cs` in place of the single check; green. Refusal recording stays in feature 003 (research R9).
+- [x] T026 [US5] Write failing tests in `tests/MarsTown.Carol.Tests/Scenarios/Us5PermissionTests.cs` for US5 sc.1 (agent and Watney attempts: result `refused`, no event written, beacon unchanged, the Watney-declining line returned) and sc.2 (after a commander approval the repo's branches, worktrees and commits are unchanged; only Carol's later report changes what is shown); also the unknown-actor case (SC-004, FR-007, FR-008).
+- [x] T027 [US5] Run T026; confirm red for the right reason.
+- [x] T028 [US5] Implement the actor check in `ApprovalService.cs` (a single check that the actor is `commander`) and the refusal text `"Watney declines: <actor> may not approve Carol's list"`; T026 green.
+- [x] T029 [US5] After feature 003 exists: write a failing test that the permission table lists the action `approve-carol-list` once, commander only (003 US4 sc.7); run red; add the entry to feature 003's table and call it from `ApprovalService.cs` in place of the single check; green. Refusal recording stays in feature 003 (research R9). Built (2026-12-16) together with T028: `CarolPermissions.Register` adds the row as 006's `DeskPermissions` does, and `ApprovalService` asks the table (no interim single check).
 
 ## Phase 7: User Story 4 - Carol waits while others work (P2)
 
@@ -89,7 +89,7 @@
 
 - [ ] T039 Extend `NoGitWriteTests.cs` to run the whole flow (list, approve, double sweep) with the git shim, asserting the game's own calls (everything except `CarolDouble`) used only read subcommands (FR-008); run it red against a deliberately broken variant, restore, green.
 - [ ] T040 [P] Write the failing data-not-instructions test in `tests/MarsTown.Carol.Tests/Scenarios/DataOnlyTests.cs`: item names, reasons and messages that look like commands or SQL appear only as text in the JSON and the ticker and cause no action; run red or strengthen until it can fail; green.
-- [ ] T041 [P] Write the failing test that the repo state (branch tips, worktree list, status) is identical before and after a commander approval (US5 sc.2, SC-004); red-first by making a temporary broken variant; green.
+- [x] T041 [P] Write the failing test that the repo state (branch tips, worktree list, status) is identical before and after a commander approval (US5 sc.2, SC-004); red-first by making a temporary broken variant; green. Built (2026-12-16) as `Us5PermissionTests.Sc2`: an approval that also ran `git branch` failed it.
 - [ ] T042 [P] Run `powershell -NoProfile -File tools/check.ps1`, `py tools/complexity.py src/MarsTown.Carol`, and `node tools/check-md-links.mjs specs/010-carol-and-trash`; fix findings.
 - [ ] T043 Update `specs/010-carol-and-trash/quickstart.md` if any command or step changed during the build; do not change `Status` (the developer marks Planned).
 

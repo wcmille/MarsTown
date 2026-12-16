@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using MarsTown.Colony.Permissions;
 using MarsTown.Store;
 
 namespace MarsTown.Carol;
@@ -21,8 +22,21 @@ public sealed record ApprovalResult(ApprovalOutcome Outcome, IReadOnlyList<strin
 /// </summary>
 public static class ApprovalService
 {
-    public static ApprovalResult Approve(string repoPath, ColonyStore store, string actor, long listId, bool confirmedRestOverride)
+    public static ApprovalResult Approve(string repoPath, ColonyStore store, string actor, long listId, bool confirmedRestOverride) =>
+        Approve(CarolPermissions.Default(), repoPath, store, actor, listId, confirmedRestOverride);
+
+    /// <summary>
+    /// Approves with <paramref name="table"/>'s <c>approve-carol-list</c> row. A refusal writes nothing here; 003's
+    /// action path records refusals (research R9). The refusal text is shown as Watney declining.
+    /// </summary>
+    public static ApprovalResult Approve(PermissionTable table, string repoPath, ColonyStore store, string actor, long listId, bool confirmedRestOverride)
     {
+        ArgumentNullException.ThrowIfNull(store);
+        if (!CarolPermissions.MayApprove(table, actor))
+        {
+            return new(ApprovalOutcome.Refused, [], $"Watney declines: {actor} may not approve Carol's list");
+        }
+
         var view = TrashSection.Build(repoPath, store, store.Clock);
         var latest = CarolEvents.Lists(store).LastOrDefault();
         if (latest?.Id != listId)
