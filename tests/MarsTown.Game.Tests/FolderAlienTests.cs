@@ -50,9 +50,27 @@ public sealed class FolderAlienTests : IDisposable
         session.Update(TimeSpan.Zero, focused: false);
 
         Assert.Equal(3, colony["aliens"]!["count"]!.GetValue<int>());
+        Assert.Single(colony["aliens"]!["sites"]!.AsArray());
         Assert.Equal(3, colony["objects"]!.AsArray().Count(o => (string)o!["kind"]! == "alien"));
-        Assert.Equal(3, session.View.Alien!.Shapes.Count);
-        Assert.Equal("at_site", session.View.Alien.Floyd);
+        Assert.Equal(3, session.View.Alien!.Sites[0].Shapes.Count);
+        Assert.Equal("at_site", session.View.Alien.Sites[0].Floyd);
+    }
+
+    [Fact]
+    public void A_second_Floyd_in_a_second_worktree_adds_a_second_site()
+    {
+        Report(BugFound(3));
+        var second = repo.AddWorktree("second", "fix-second");
+        clock.Advance(TimeSpan.FromSeconds(1));
+        Assert.IsType<ReportStored>(new ColonyStore(RepositoryLocator.Locate(second), clock).Report(BugFound(2).ToJsonString()));
+
+        var session = MapSession.ForFolder(repo.MainPath, clock);
+        session.Update(TimeSpan.Zero, focused: false);
+
+        var sites = session.View.Alien!.Sites;
+        Assert.Equal([0, 1], sites.Select(s => s.Index));
+        Assert.Equal(3, sites.Single(s => s.Worktree == RepositoryLocator.Locate(repo.MainPath).WorktreePath).Count);
+        Assert.Equal(2, sites.Single(s => s.Worktree == RepositoryLocator.Locate(second).WorktreePath).Count);
     }
 
     [Fact]
