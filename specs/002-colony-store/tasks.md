@@ -97,5 +97,5 @@ MVP: Phases 1 to 4 (report, store, reject). Then shared store, "on this", views,
 
 ## Phase 12: Convergence
 
-- [ ] T037 Document in `data-model.md` and `contracts/sql-contract.md` the view `v_latest_per_agent_worktree`, the presence kinds behind `v_latest_per_agent_feature`, and the id and order checks of the insert triggers per plan: data model (unrequested)
-- [ ] T038 Make `quickstart.md` step 3 work from Windows PowerShell 5.1 (pipe the report on standard input) per SC-006 (partial)
+- [x] T037 Document in `data-model.md` and `contracts/sql-contract.md` the view `v_latest_per_agent_worktree`, the presence kinds behind `v_latest_per_agent_feature`, and the id and order checks of the insert triggers per plan: data model (unrequested)
+- [x] T038 Make `quickstart.md` step 3 work from Windows PowerShell 5.1 (pipe the report on standard input) per SC-006 (partial)
