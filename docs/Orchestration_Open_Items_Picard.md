@@ -90,3 +90,15 @@ Claude Code ignores unknown keys in `.claude/agents/*.md` without an error (docs
 - Developer approved the MonoGame.Framework.DesktopGL 3.8.6.1 download. It is restored in the local NuGet cache with MonoGame.Library.SDL and MonoGame.Library.OpenAL (about 49 MB in all). Spec 004 may use it.
 - Developer asked for all possible speckit work in parallel. Running now: Hodor 002 (hodor/002-colony-store), Hodor 001 (worktree hodor-001, branch hodor/001-documentation-trees, cut from d872266), one plan/tasks/analyze agent per spec 003 to 014 (each writes only its own folder; specs stay Draft), and one mockup agent (building heights, detail mockups).
 - Picard commits and merges when each reports. Hodor 002's uncommitted task ticks (T003 to T005) landed in the orchestrator worktree by mistake; the copy is in the scratchpad (tasks-002-wrongtree.md) and the file was reset. Hodor 002 re-ticks on its branch.
+
+## Plan agents, 2026-12-16 (kept alive; resume with SendMessage by id)
+Reported so far (plan, tasks and a read-through analyze; specs stay Draft): 004 map-ui-shell (a855fecafe4d6f63c), 005 agent-presence (a5a2aad1c35dc0f7b), 006 colony-center-desk (a51ba37452848a0a2), 007 watney-acts (a9788a2239d849fa9), 012 building-visuals (ae6d19adc33cbe4e8), 013 time-lapse (acafa5a2d800640bc), 014 remaining-workplaces (a910f9e00ce1d047c).
+Still running: 003 (a8becb72bf3ef7ab2), 008 (a1e4ad9e007f0fff0), 009 (a8ce0a935f90b3787), 010 (a2f13a56719cde8be), 011 (ade913d6a1d2802f3), Hodor 001 (a1abf1104d2d8200d), Hodor 002 (ac772ce8dbeb30c60), mockups (a6f6ae548c8b2f151).
+Lesson: the speckit scripts read `.specify/feature.json` (points at 002), so the agents wrote plans by hand and analyzed by reading. Fix: re-run a real speckit-analyze per feature after pointing feature.json at it.
+Accepted under the standing rule: each agent's small proposals (see each research.md).
+Open for the developer:
+- 007 R6: report and direct SQL can claim any actor name (only `act report` checks). Recommend accepting.
+- 012 P1 / 004 P1: if hidden-window headless rendering fails (004 T001), a software rasterizer is a technology choice.
+- 012 changed spec SC-005 (cutaway only for buildings with a roof); developer to confirm.
+- First golden images and all new-UI mockups need developer approval.
+Cross-feature to merge into ONE store template v2 after 002 is done: 006 (answer, decision_request, decision, decision_acted), 014 (suggestion, finding, resolved), 004 P4 (replaces_event_id), 009 (alien fields, if any), and 003 needs a permission-table hook and a `desk` JSON section hook. 013 wants an optional IActionGate in the dispatcher.

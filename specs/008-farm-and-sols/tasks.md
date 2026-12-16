@@ -1,0 +1,88 @@
+---
+
+description: "Task list for Farm and Sols (feature 008)"
+---
+
+# Tasks: Farm and Sols
+
+**Input**: Design documents from `specs/008-farm-and-sols/` (plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md)
+
+**Tests**: REQUIRED (constitution III). Every code task is preceded by its test task and a "run, see red for the right reason" step. A test that is red only because a type or member is missing does not count: add a compiling stub that returns a wrong answer first. Run with `powershell -NoProfile -File tools/check.ps1 -Only MarsTown.Farm.Tests`. No fast test runs the real CodeMetrics or the real `dotnet test`.
+
+**Prerequisites**: feature 002 built (`IClock`, `RepositoryLocator`, `ColonyStore.Report`, the harness). Tasks marked BLOCKED wait for feature 003 or 004.
+
+## Format: `[ID] [P?] [Story] Description`
+
+## Phase 1: Setup
+
+- [ ] T001 Create `src/MarsTown.Farm/MarsTown.Farm.csproj` (net10.0, project reference to `MarsTown.Store`, no other packages) and `tests/MarsTown.Farm.Tests/MarsTown.Farm.Tests.csproj` (xUnit, references `MarsTown.Farm` and the harness types of `MarsTown.Store.Tests`); add both to `MarsTown.sln`.
+- [ ] T002 [P] Create `src/MarsTown.Farm/FarmSettings.cs` holding the plan constants (coverage thresholds 50 and 80, staleness 7 days, small-plot group 1 percent, CodeMetrics timeout 30 minutes, `SnapshotFolder` = `snapshots`, reserved agent name `MarsTown`); confirm `tools/check.ps1 -Only MarsTown.Farm.Tests` builds clean.
+
+## Phase 2: Foundational (harness first)
+
+- [ ] T003 Write the failing smoke scenario in `tests/MarsTown.Farm.Tests/Scenarios/FarmHarnessSmokeTests.cs`: `FakeReportFolder` (writes a `summary.md` and `hotspots.md` from a list of files with cx, line coverage and not-measured rows) in `tests/MarsTown.Farm.Tests/Harness/`, plus `FakeCodeMetricsRunner`, `FakeFastTestRunner`, `FakePermissionGate`, `FakeColonySource`, `FakeGameEvents` implementing the ports of [contracts/ports.md](contracts/ports.md). Port interfaces are declared in `src/MarsTown.Farm/Ports.cs`, and `ReportReader` is a compiling stub that returns null; the smoke test reads a fake folder and asserts the run date.
+- [ ] T004 Run T003; confirm it fails on the assertion (the stub reader returns null), not for a missing type.
+- [ ] T005 Make the harness smoke test green with the smallest reader that reads the run date from `summary.md` (T008 completes the reader); the fakes stay in `tests/MarsTown.Farm.Tests/Harness/`.
+
+## Phase 3: User Story 1 - The farm shows code health (P1)
+
+**Goal**: a fixed report gives plots sized by complexity, states by coverage, and a draw list.
+
+- [ ] T006 [US1] Write failing report-reader tests in `tests/MarsTown.Farm.Tests/Scenarios/Us1ReportReaderTests.cs` against folders from `FakeReportFolder`: run date, commit and the STALE flag from `summary.md`; hotspot rows with `n/a` as no figure; the "Not measured" table; a missing folder gives null, never an exception; only Markdown is read (data-model.md `Report`, `ReportFile`).
+- [ ] T007 [US1] Run T006; confirm red (stub reader returns an empty report).
+- [ ] T008 [US1] Implement `src/MarsTown.Farm/Report/ReportReader.cs` (table splitter) and the `Report` and `ReportFile` types; T006 green.
+- [ ] T009 [US1] Write failing plot tests in `tests/MarsTown.Farm.Tests/Scenarios/Us1PlotTests.cs`: A (cx 40) and B (cx 10) get areas in ratio 4 to 1 (sc.1, SC-001); coverage 90, 30 and 65 give healthy, broken and struggling, with the 50 and 80 boundaries tested exactly (sc.2, FR-017, data-model.md `Plot.state`); no figure and a "Not measured" row give `not_measured`, never broken (sc.4, FR-005, FR-015); zero or missing cx gets weight 1 and the label `no complexity` (data-model.md `Plot.weight`, `Plot.label`); plots under 1 percent of total weight are grouped into one `N small files` plot with the worst member's state (data-model.md `Plot.members`); a file missing from the repo gets no plot and is listed in `gone_files`; a very large report still fits the area; the same report gives the same farm twice.
+- [ ] T010 [US1] Run T009; confirm red (stub deriver returns no plots).
+- [ ] T011 [US1] Implement `src/MarsTown.Farm/Farm/Treemap.cs` (squarified, deterministic order), `PlotState.cs`, `Plot.cs`, `FarmDeriver.cs`; T009 green.
+- [ ] T012 [US1] Write failing farm-state tests in `tests/MarsTown.Farm.Tests/Scenarios/Us1FarmStateTests.cs`: no report is `empty` with a "no data" label and no error (US3 sc.2, FR-009); a report older than 7 days is `stale` and keeps its plots (US3 sc.3); a report with the STALE flag is `stale` (data-model.md "Farm state").
+- [ ] T013 [US1] Run T012; confirm red, then implement the state rule in `FarmDeriver.cs`; T012 green.
+- [ ] T014 [US1] Write failing draw-list tests in `tests/MarsTown.Farm.Tests/Scenarios/Us1DrawListTests.cs`: healthy yields `crops` shapes, struggling `sparse_crops`, broken `weeds_cracks` (triangles and crack lines), not measured `fallow` with a "not measured" label; the shape sets differ so states differ without color (sc.3, FR-004); a grayscale reduction of the fill colors still leaves healthy and broken distinguishable by shape (SC-004); same farm gives the same list.
+- [ ] T015 [US1] Run T014; confirm red, then implement `src/MarsTown.Farm/Farm/FarmDrawList.cs`; T014 green.
+- [ ] T016 [US1] BLOCKED on feature 004 and on the developer's approval of a farm mockup (Hodor's rule): write the golden-image test for the farm in `tests/MarsTown.Farm.Tests/Scenarios/Us1GoldenImageTests.cs` through feature 4's headless renderer (FR-014 of 004), run it red with no stored image, have the developer approve the image, store it as golden, then green.
+
+## Phase 4: User Story 2 - Start a new day (P1)
+
+**Goal**: the commander's Start new day runs CodeMetrics, the fast tests, stores a snapshot and advances the sol.
+
+- [ ] T017 [US2] Write failing snapshot and counter tests in `tests/MarsTown.Farm.Tests/Scenarios/Us2SolTests.cs`: no snapshots gives counter 0 and the first day writes `snapshots/sol-0001.json` (sc.2); snapshots 1 to 3 give next 4; the file has the keys of [contracts/snapshot-v1.md](contracts/snapshot-v1.md) with the clock's date (sc.5); the same inputs give identical bytes; a write goes through a temp file so a failed write leaves no file (edge case); the main checkout's folder holding 1 to 5 and the worktree's 1 to 3 reads 5 (US4 sc.4, FR-013), and the next number is max of both plus one (research R7). Uses `FixtureRepo` with a real second worktree.
+- [ ] T018 [US2] Run T017; confirm red, then implement `src/MarsTown.Farm/Sols/MainCheckout.cs` (via `RepositoryLocator`), `SnapshotStore.cs`, `SolCounter.cs`; T017 green.
+- [ ] T019 [US2] Write failing new-day tests in `tests/MarsTown.Farm.Tests/Scenarios/Us2NewDayTests.cs` with all fakes: at sol 3 a commander's day runs the runner once, re-reads the report, writes sol 4 and the counter reads 4 (sc.1); the first day is sol 1 (sc.2); the fast tests run once after the report and results T1 red and T2 green are stored in the snapshot as of that day, as the authoritative run (sc.3, FR-016; data-model.md `Test result.name`, `Test result.outcome`, `Test result.status`; the precedence over agent reports is applied by features 7 and 9 reading `ITestResults`); a test runner that cannot run records `Test result.status` = `unreadable`, the day still advances to sol 4, and a message says the test run failed (sc.4); Watney and a named agent are refused by the gate, no runner starts, the counter is unchanged and no file is written (sc.6, SC-005; the refusal event is the gate's, not this feature's); a second `StartAsync` while the first is held open returns `AlreadyRunning`, starts nothing, and `IsRunning` is true while the first runs (edge cases); a snapshot write failure does not advance the day and gives a message; files in the report that are gone from the repo appear in `gone_files` of the snapshot; success and failure are recorded through `IGameEvents`; the order is runner, re-read, tests, snapshot, advance (FR-007).
+- [ ] T020 [US2] Run T019; confirm red, then implement `src/MarsTown.Farm/NewDay/NewDay.cs` (gate, `Interlocked` guard, order of steps, outcomes) and `NewDayOutcome.cs`; T019 green.
+- [ ] T021 [P] [US2] Write failing tests for `ITestResults.Latest` in `tests/MarsTown.Farm.Tests/Scenarios/Us2TestResultsTests.cs` (latest snapshot's results; none gives null; `Test result.status` `unreadable` is reported as unreadable, never as passing; data-model.md `Test result.status`), run red, then implement `src/MarsTown.Farm/Sols/TestResultsReader.cs`; green. Feature 7 and 9 use this.
+
+## Phase 5: User Story 3 - A failed run leaves a stale farm (P1)
+
+**Goal**: a failed CodeMetrics run changes nothing but the stale mark.
+
+- [ ] T022 [US3] Write failing scenarios in `tests/MarsTown.Farm.Tests/Scenarios/Us3FailedRunTests.cs`: at sol 3 a failing runner keeps the old report, the farm is `stale`, the counter reads 3, no snapshot is written, no test run starts, and a message says the run failed (sc.1, FR-008, SC-002; the "tests are not run when CodeMetrics fails" reading is research R9's order); the failure is recorded as `new_day_failed`; after a failed day a later successful day clears the stale mark and advances by one (sc.4); a runner that throws or times out counts as a failure; in every scripted case a farm (stale or empty) is returned and no error (SC-003).
+- [ ] T023 [US3] Run T022; confirm red, then implement the failure path and the stale rule from `IGameEvents.LatestNewDay` in `NewDay.cs` and `FarmDeriver.cs`; T022 green.
+
+## Phase 6: User Story 4 - Snapshots build a history (P2)
+
+- [ ] T024 [US4] Write failing scenarios in `tests/MarsTown.Farm.Tests/Scenarios/Us4HistoryTests.cs`: three successful days give three snapshots in sol order, each with its date (sc.1); a failed day between two good ones leaves no snapshot and the numbers stay consecutive (sc.2); after a snapshot the file sits at the fixed path, `git status` shows it untracked and `git log` shows no new commit, merge or push (sc.3, FR-012); a source scan test asserts `src/MarsTown.Farm` contains no call to `git commit`, `merge` or `push`.
+- [ ] T025 [US4] Run T024; confirm red (or, if it passes at once, strengthen the test until it can fail), then adjust `SnapshotStore.cs`; green.
+
+## Phase 7: Real tools and the store
+
+- [ ] T026 [P] Write failing parser tests in `tests/MarsTown.Farm.Tests/Scenarios/TrxParserTests.cs` with a small TRX sample string: `Passed` gives green, `Failed` gives red, other outcomes ignored, empty or invalid XML gives unreadable (research R4); run red; implement `src/MarsTown.Farm/Runners/TrxParser.cs`; green.
+- [ ] T027 Implement `src/MarsTown.Farm/Runners/CodeMetricsRunner.cs` and `FastTestRunner.cs` (the plan's command lines, resolved from the main checkout, timeout, exit code mapping) with `Category=Slow` tests in `tests/MarsTown.Farm.Tests/Slow/RealToolTests.cs` written first and seen red (stub returns Ok without running); they run a tiny fixture project once and are not part of the fast suite. List them as owed in the report.
+- [ ] T028 Write a failing scenario in `tests/MarsTown.Farm.Tests/Scenarios/GameEventsTests.cs` against a real `FixtureRepo` store: a day's outcome is stored as a template v1 report (actor `commander`, agent `MarsTown`, `place_type` `farm`, `detail.event`), `LatestNewDay` returns it, and the store rejects nothing; run red; implement `src/MarsTown.Farm/NewDay/StoreGameEvents.cs` over `ColonyStore`; green.
+
+## Phase 8: Feature 003 and 004 hooks (BLOCKED until those features are built)
+
+- [ ] T029 BLOCKED on 003: write a failing test that `start_new_day` is commander-only through feature 3's real permission table and that a refusal is recorded once; run red; implement the `IPermissionGate` adapter in `src/MarsTown.Farm/Adapters/PermissionGateAdapter.cs`; green.
+- [ ] T030 BLOCKED on 003: write a failing test that the snapshot's `colony` equals feature 3's derived colony JSON for a fixture and that agent `MarsTown` raises no unknown-agent warning (research R5, P2); run red; implement `Adapters/ColonySourceAdapter.cs`; green.
+- [ ] T031 BLOCKED on 004 and 006: expose `NewDay.StartAsync`, `IsRunning` and the farm state to the UI (a run-in-progress indicator, the stale and empty labels, the messages); tests are 004's and 006's scenarios; list the hand-off in the report.
+
+## Phase 9: Polish
+
+- [ ] T032 [P] Run `tools/check.ps1 -Only MarsTown.Farm.Tests`, `dotnet format --verify-no-changes`, and `py tools/complexity.py src/MarsTown.Farm`; fix findings test-first.
+- [ ] T033 [P] Run `powershell -NoProfile -File tools/tdd_check.ps1` before reporting; list owed slow tests (T027) and blocked tasks (T016, T029 to T031).
+
+## Dependencies
+
+Phase 1, then 2, then US1 (T006 to T015) and the sol tasks T017 to T018 can run in parallel; T019 needs T008, T011 and T018; US3 needs T020; US4 needs T018 and T020; Phase 7 needs T020; Phase 8 needs features 003, 004, 006.
+
+## Implementation strategy
+
+MVP is US1 plus US2 with fakes (T001 to T021). Then US3, US4, the real tools and the store events, and last the blocked adapters.

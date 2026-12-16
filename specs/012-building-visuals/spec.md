@@ -144,7 +144,7 @@ The MVP draws shapes by code with no asset files. This feature adds the pipeline
 - **SC-002**: For every fixture of up to 30 tasks, the count of drawn floors equals the number of tasks, and the solid floors equal the done count; above 30 tasks, 30 floors are drawn and the label shows the true count.
 - **SC-003**: Completing one task changes the picture by exactly one floor in the next draw.
 - **SC-004**: Planned and Draft specs are distinguishable in 100% of fixtures.
-- **SC-005**: A cutaway appears if and only if an agent is inside.
+- **SC-005**: On a building that has a roof (annotated hologram or solid), a cutaway appears if and only if an agent is inside.
 - **SC-006**: Golden images match for the four stages, stakes, floor lines, roof flag, roof cutaway, the 30-floor cap and a sprite fallback.
 - **SC-007**: Swapping shapes for sprites changes no colony JSON.
 

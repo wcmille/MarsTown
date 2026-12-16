@@ -39,7 +39,7 @@ Given a project folder with a `specs/` directory, the model produces a colony de
 
 ### User Story 2 - Place registry and map-object kinds (Priority: P1)
 
-The model knows the kinds of place (feature construction site, colony center, farm, alien attack site, research facility, trash area, house, data core) and the kinds of map object (building, house, agent, alien, trash item, greenhouse, beacon, and so on), and says which agent works where, from each agent's definition file.
+The model knows the kinds of place (feature construction site, colony center, farm, alien attack site, research facility, architecture place, trash area, house, data core) and the kinds of map object (building, house, agent, alien, trash item, greenhouse, beacon, and so on), and says which agent works where, from each agent's definition file.
 
 **Why this priority**: The UI and the presence feature need a fixed vocabulary to draw and to place agents.
 

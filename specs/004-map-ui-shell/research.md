@@ -1,0 +1,71 @@
+# Research: Map, UI Shell and Watney's Data Core
+
+Each item: decision, rationale, alternatives. Items marked PROPOSAL need the developer; the recommendation is what the tasks assume.
+
+## R1. Headless golden-PNG rendering with MonoGame DesktopGL (verified first, T001)
+
+**Decision**: Create a `Game` subclass with a hidden SDL window (`Window.IsBorderless`, `IsMouseVisible=false`; SDL hint to start hidden, or position off-screen if hidden windows cannot make a GL context), draw into a `RenderTarget2D` of fixed size, read it with `GetData`, write PNG with `Texture2D.SaveAsPng` or a small own writer. Run one frame via `Game.RunOneFrame()` or construct `GraphicsDevice` directly with `GraphicsAdapter`. T001 is a spike test that renders a known triangle twice and compares bytes.
+
+**Rationale**: The spec says MonoGame can render without a window; it needs verifying on this machine before any other UI work.
+
+**Alternatives / fallback (PROPOSAL P1)**: If DesktopGL cannot give a context without a visible window (for example on a machine with no GPU or in a service session), use the SDL software renderer path via the `SDL_VIDEODRIVER=dummy` and `LIBGL_ALWAYS_SOFTWARE`; if that also fails, render the primitive list with a small own software rasterizer in `MarsTown.Scene` for golden tests and keep MonoGame for the window only. Recommendation: try hidden window first; adopt the own rasterizer only if T001 fails; this needs no new package.
+
+## R2. Test seam: a primitive list
+
+**Decision**: `SceneBuilder` returns an ordered list of primitives (polygon with fill and outline style, line with dash style, text with position and size), each tagged with the map object kind and an id. Most acceptance scenarios assert on this list (floors, bar fill, stale mark present). Golden PNGs assert on the final pixels for a few scenes (SC-001).
+
+**Rationale**: Fast, exact, no graphics device; meets FR-014 (same JSON, same list) cheaply.
+
+**Alternatives**: Golden-only tests (slow, brittle, hard to say why one failed).
+
+## R3. Text without assets (PROPOSAL P2)
+
+**Decision**: A built-in 5x7 pixel font, glyph table in code, drawn as filled rectangles; scaled by an integer. Covers A-Z, a-z, 0-9 and the punctuation the templates use. Recommendation: accept.
+
+**Rationale**: FR-013 forbids asset files; MonoGame SpriteFont needs the content pipeline (an `.spritefont` file and the MGCB tool, which is also an asset and a download). The final look from the style guide may later replace it (feature 001, 012).
+
+**Alternatives**: Windows system fonts through System.Drawing (not portable across test machines, breaks identical PNGs); SpriteFont (asset files).
+
+## R4. Colony input is a JSON contract
+
+**Decision**: The scene reads the colony JSON text; see `contracts/colony-input.md`. Fields not listed are ignored; missing fields mean "not present" (FR-008). The contract is written from the 003 spec, because 003 is not yet planned. The game process links the 003 model library in a later task (T-end) and passes its JSON string to the scene.
+
+**Rationale**: Keeps FR-001 (derived only from the model) testable now and keeps the scene free of 003 internals.
+
+**Risk**: 003's plan may name fields differently. Reconciling is task T-reconcile: when 003 is planned, diff its colony schema against `contracts/colony-input.md` and fix this feature's contract and fixtures. PROPOSAL P3: the developer (through Picard) should have 003's plan publish its colony JSON schema as a contract file; recommendation: yes.
+
+## R5. Ticker
+
+**Decision**: Input is the 002 event list (`marstown query --history` rows: `agent`, `kind`, `feature`, `recorded_at`, `place_type`, `actor`, and the narration text when kind is `narration`) plus 003's refusal events. One template per kind, American spelling, for example `started`: "{who} started work on feature {feature}". A `narration` event from Watney replaces the template line for the event it references (FR-010); a narration with no referenced event is shown as its own line. Source is `commander`, `Watney` or the agent name (FR-011); a refusal event is shown as "Watney declined: {action}, asked by {who}".
+
+**Rationale**: Straight from the DECIDED assumptions; no Claude session needed.
+
+**Open detail (resolved by recommendation)**: how a narration points at the event it replaces. Recommendation: an optional `replaces_event_id` field in the narration report, which is a template v2 matter for 002; until then a narration is its own line. PROPOSAL P4: ask Picard to have 002 or 007 add `replaces_event_id`; this feature works without it. Not blocking.
+
+## R6. Golden image comparison (PROPOSAL P5)
+
+**Decision**: Compare PNG pixels exactly on the same machine; store goldens under `tests/MarsTown.Game.Tests/Golden/`. On mismatch write `<name>.actual.png` and `<name>.diff.png` beside the test output and fail. Approving means the developer copies actual over golden. Recommendation: exact compare first; if T001 shows GPU or driver variance, switch to a per-pixel channel tolerance of at most 2 and a limit of 0.1 percent of pixels, and record it here.
+
+**Rationale**: SC-001 needs identical images for repeated rendering; cross-machine variance is a risk that T001 measures.
+
+## R7. Moved-to-plan items (checklist notes)
+
+**Decision**: (a) A label shortened with an ellipsis shows its full name when the mouse hovers over the building or house (a tooltip drawn by the same primitives). (b) With many features the map scrolls with the arrow keys and zooms with the mouse wheel (a camera offset and a scale applied to the layout; clamp scale to 0.5 to 2). Both are shell behavior, tested through a `Camera` and `Hover` unit in the scene library; not golden-tested. These are small, last-phase, mockup-gated tasks.
+
+**Rationale**: The spec moved them to the plan; this is the least that settles them.
+
+**Alternatives**: Not doing them (leaves the checklist items open); a minimap (scope creep).
+
+## R8. Stale data marks and unreadable houses
+
+**Decision**: A stale section gets a diagonal hatch overlay and the word "STALE" in text; an unreadable agent file gives a house drawn with a dashed outline and "?" with the label "unreadable". Neither uses color alone (FR-016). A duplicate label is suffixed " (2)", " (3)" in colony order.
+
+## R9. Game process and the real model
+
+**Decision**: `marstown-game <folder>` opens the window; the folder is checked first (`FolderCheck`): no `specs/` gives a plain message window and no change (FR-009). The model is asked again on a timer (every 2 seconds) and on window focus; the scene is rebuilt from scratch each time (no private state). Linking 003 is the last phase.
+
+**Alternative**: file watching (more moving parts; not needed).
+
+## R10. Test command for the sample sheet
+
+**Decision (DECIDED in spec)**: `marstown-game --render-sheet <out.png>` renders the sample sheet; `--render <colony.json> <out.png>` renders any colony JSON. No menu item.

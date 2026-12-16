@@ -1,0 +1,99 @@
+# Implementation Plan: Colony Center Desk
+
+**Branch**: not applicable (spec directory `specs/006-colony-center-desk`; no branch per spec) | **Date**: 2026-12-16 | **Spec**: [spec.md](spec.md)
+
+**Input**: Feature specification from `specs/006-colony-center-desk/spec.md`
+
+## Summary
+
+A headless desk library (`MarsTown.Desk`) that lists what is waiting on the developer (beacons from a registry of beacon kinds) and performs the developer-only actions: Mark Planned, move back to Draft, answer a question, approve, reject or defer a merge. It adds no state of its own. Questions, answers, merge-decision requests, decisions and "acted on" marks are append-only events in the colony store; the open and acted-on states are derived by SQL views. Mark Planned and back to Draft edit the status line of `spec.md` (the file is the authority, decided by the developer) and also store a `spec_status` event. Every action is checked against the one permission table of feature 003 and refused as Watney declining when the actor is not the commander. The desk panel (a MonoGame scene in the app of feature 004) draws the beacons and lists; its tasks wait for an approved mockup. Everything is built Red-Green, scenario-harness tests first.
+
+## Technical Context
+
+**Language/Version**: C# 14 on .NET 10 (`net10.0`).
+
+**Primary Dependencies**: `MarsTown.Store` (002), `MarsTown.Model` (003: colony model, permission table, `act`, file-edit guard), `MarsTown.App` (004: scene and ticker, MonoGame.Framework.DesktopGL 3.8.6.1 with MonoGame.Library.SDL and OpenAL, approved and cached). No new package is added by this feature.
+
+**Storage**: the 002 SQLite store (new kinds and views, template v2: see research R2) and the `Status` line of `specs/<n>/spec.md`. No private desk state (FR-010).
+
+**Testing**: xUnit, the scenario harness from 002 and 003 (fixture repo, event script, expected JSON), and golden-image checks from 004 for the panel.
+
+**Target Platform**: Windows 10/11 desktop (constitution II).
+
+**Project Type**: headless library plus a panel in the existing desktop app.
+
+**Performance Goals**: none stated; no timing test.
+
+**Constraints**: never commits, merges or pushes (FR-004, SC-004); all text is data (FR-012); no network.
+
+**Scale/Scope**: one developer, tens of waiting items.
+
+## Constitution Check
+
+| Principle | Check | Result |
+|---|---|---|
+| I. Gamified visualizer of building software | The desk shows the developer what the build process needs from them | Pass |
+| II. Windows desktop app in C# | C#/.NET 10 library and a MonoGame panel; no other target | Pass |
+| III. Red-Green TDD (non-negotiable) | Every phase below starts with failing scenario tests that are run and seen red for the right reason before code | Pass |
+| IV. Markdown is definitive | The desk edits only the `Status` line of spec files; it changes nothing in `docs/` | Pass |
+
+Post-design re-check: still pass. One new project (`MarsTown.Desk`) plus one test project; Complexity Tracking is empty.
+
+## Red-Green order (binding on tasks.md)
+
+Each phase: failing tests, run and seen red for the right reason, then code, then green.
+
+1. **Project, store additions and registry**: `MarsTown.Desk`; template v2 kinds, first-wins triggers and views in the 002 store (constraint tests first); beacon-kind registry and permission rows with fake beacon kind and fake developer-only action tests (moved-to-plan note).
+2. **US1 beacons**: three initial beacon kinds, counts, item lists, empty desk, desk JSON section.
+3. **US3 permission refusals** (before the actions, so no action exists without its guard): desk actions registered in the 003 permission table (commander only), refusal for agent and Watney, refusal through file editing, fake developer-only action test.
+4. **US2 Mark Planned and back to Draft**: status line editor, `spec_status` event, confirmation, already Planned, missing spec, missing status line.
+5. **US4 questions**: store template v2 additions (question answer), views, ask, answer, only commander answers, text as data.
+6. **US5 merge decisions**: decision request (Picard), approve, reject, defer, acted-on, no commit, first recorded wins.
+7. **Ticker lines** for every action (FR-011).
+8. **Panel** (BLOCKED until the developer approves a desk mockup): beacon drawings, list view, confirmation dialog, golden images.
+
+## Project Structure
+
+### Documentation (this feature)
+
+```text
+specs/006-colony-center-desk/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/
+│   ├── store-additions-v2.md      # events kinds, views, triggers added to the 002 store
+│   └── desk-actions.md            # actions, results, permission rows, CLI form
+└── tasks.md
+```
+
+### Source Code (repository root)
+
+```text
+src/
+├── MarsTown.Desk/                     # headless desk library (new)
+│   ├── Beacons/                       # IBeaconKind, BeaconRegistry, DraftSpecBeacon, QuestionBeacon, MergeBeacon
+│   ├── Actions/                       # DeskActions (MarkPlanned, BackToDraft, Ask, Answer, DecideMerge), ActionResult
+│   ├── SpecStatusFile.cs              # read and rewrite the Status line only
+│   └── DeskView.cs                    # desk JSON section
+├── MarsTown.Store/                    # 002: template v2 kinds, views, triggers (schema additions)
+└── MarsTown.App/Desk/                 # 004's app: desk panel (after mockup approval)
+tests/
+├── MarsTown.Desk.Tests/               # scenarios US1..US5, ticker, fakes
+└── MarsTown.Store.Tests/              # constraint tests for the v2 additions
+```
+
+**Structure Decision**: one new headless library so the desk is usable by tests, the `marstown` command and the UI. Store additions belong in the 002 project (it owns the schema); the panel belongs in 004's app project.
+
+## Interfaces with other features (assumed, to confirm when 003 and 004 are planned)
+
+- **002**: template v2 (kinds `answer`, `decision_request`, `decision`, `decision_acted`), views and a first-wins trigger. Proposal P1 in research.md.
+- **003**: a registrable permission table (`Register(actionName, allowedActors)`), `act` registration for desk actions, the file-edit guard that refuses a developer-only status change by a non-commander, refusal recorded as an event, a colony-JSON contributor hook for the `desk` section. Proposal P2.
+- **004**: ticker templates registry (desk adds templates for the new kinds), scene renderer for golden images, app project for the panel.
+- **005**: reads `v_open_questions` to show "waiting for a decision".
+- **008, 010, 011, 014**: add beacon kinds and actions through the registries here; no change to this plan.
+
+## Complexity Tracking
+
+Empty.
