@@ -116,9 +116,9 @@ MVP: Phases 1 to 4 (report, store, reject). Then shared store, "on this", views,
 - [x] T046 [P] Write failing tests for the other `decision` shapes (contract 4.10): the discriminator order (`refused`, `choice`, `type`, `approval`, `state`); required keys of each shape (refusal: `action`, `actor`, `reason`; Carol: `type` values and their keys; approval: `download_id`; state: `state`, `subject`, `agent` for a house, `action`, `result`); a `decision` with none of the keys still stored; a body that mixes two shapes is read as the first one in order.
 - [x] T047 Run T046; confirm red.
 - [x] T048 Implement the shape checks in the validator and triggers; T046 green.
-- [ ] T049 [P] Write failing tests for `test_result`, `alien_closed`, `suggestion`, `finding` and `resolved` (contract 4.2, 4.3, 4.8): valid reports stored; each missing or malformed required key rejected naming the key; `unreadable` with non-empty `results` rejected; `bug` only with `red`; `reason` other than `lost` rejected; `resolved` naming no open item stored.
-- [ ] T050 Run T049; confirm red.
-- [ ] T051 Implement the five kinds in the validator and triggers; T049 green.
+- [x] T049 [P] Write failing tests for `test_result`, `alien_closed`, `suggestion`, `finding` and `resolved` (contract 4.2, 4.3, 4.8): valid reports stored; each missing or malformed required key rejected naming the key; `unreadable` with non-empty `results` rejected; `bug` only with `red`; `reason` other than `lost` rejected; `resolved` naming no open item stored.
+- [x] T050 Run T049; confirm red.
+- [x] T051 Implement the five kinds in the validator and triggers; T049 green.
 - [ ] T052 [P] Write failing view and query tests (contract section 7): `v_open_questions` (answered question gone; typed request never listed), `v_pending_decisions` (deferred flag), `v_decisions`, `v_pending_actions`, `v_subject_state` (build, destroy, build again: the latest wins, files untouched, history keeps all three); the presence views skip `answer`, `decision_acted`, `test_result`, `alien_closed`, `resolved` and count `suggestion`, `finding`, `decision_request`; `--view` names and `--kind` history filter; output JSON shape and `skipped`.
 - [ ] T053 Run T052; confirm red.
 - [ ] T054 Implement the views in `Schema/schema.sql`, the presence view changes, `--view` additions and `--kind` in `Queries/` and `Program.cs`; T052 green.

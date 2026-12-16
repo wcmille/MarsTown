@@ -136,6 +136,58 @@ public static class V2Cases
         { "approval ignores a bad state", Commanded("""{"approval":"download","download_id":"x","state":"burnt"}""") },
     };
 
+    private static string Results(string results, string outcome = "ok") =>
+        Make("test_result", $$"""{"source":"agent","outcome":"{{outcome}}","results":{{results}}}""", agent: "Floyd");
+
+    /// <summary>Contract 4.2, 4.3, 4.8: test results, closed aliens, suggestions, findings and their resolution.</summary>
+    public static TheoryData<string, string, string, string> RecordKindsRejected => new()
+    {
+        { "test result without detail", Make("test_result", null), "detail", "required field 'detail' is missing for kind 'test_result'" },
+        { "source missing", Make("test_result", """{"outcome":"ok","results":[]}"""), "detail.source", "required field 'detail.source' is missing for kind 'test_result'" },
+        { "source unknown", Make("test_result", """{"source":"human","outcome":"ok","results":[]}"""), "detail.source", "unknown value 'human' for 'detail.source'; allowed: agent, game" },
+        { "outcome missing", Make("test_result", """{"source":"game","results":[]}"""), "detail.outcome", "required field 'detail.outcome' is missing for kind 'test_result'" },
+        { "outcome unknown", Make("test_result", """{"source":"game","outcome":"fine","results":[]}"""), "detail.outcome", "unknown value 'fine' for 'detail.outcome'; allowed: ok, unreadable" },
+        { "sol negative", Make("test_result", """{"source":"game","outcome":"ok","sol":-1,"results":[]}"""), "detail.sol", "'detail.sol' must be a whole number of 0 or more" },
+        { "results missing", Make("test_result", """{"source":"game","outcome":"ok"}"""), "detail.results", "required field 'detail.results' is missing for kind 'test_result'" },
+        { "results not array", Make("test_result", """{"source":"game","outcome":"ok","results":"all green"}"""), "detail.results", "'detail.results' must be an array" },
+        { "unreadable with results", Results("""[{"test":"t","result":"red"}]""", "unreadable"), "detail.results", "'detail.results' must be empty when 'detail.outcome' is 'unreadable'" },
+        { "result not object", Results("[\"t\"]"), "detail.results[0]", "'detail.results[0]' must be an object" },
+        { "test missing", Results("""[{"result":"red"}]"""), "detail.results[0].test", "required field 'detail.results[0].test' is missing for kind 'test_result'" },
+        { "test blank", Results("""[{"test":"","result":"red"}]"""), "detail.results[0].test", "'detail.results[0].test' must not be blank" },
+        { "test too long", Results($$"""[{"test":"{{Pad('t', 257)}}","result":"red"}]"""), "detail.results[0].test", "'detail.results[0].test' must be at most 256 characters" },
+        { "result missing", Results("""[{"test":"t"}]"""), "detail.results[0].result", "required field 'detail.results[0].result' is missing for kind 'test_result'" },
+        { "result unknown", Results("""[{"test":"t","result":"yellow"}]"""), "detail.results[0].result", "unknown value 'yellow' for 'detail.results[0].result'; allowed: red, green" },
+        { "bug blank", Results("""[{"test":"t","result":"red","bug":" "}]"""), "detail.results[0].bug", "'detail.results[0].bug' must not be blank" },
+        { "bug too long", Results($$"""[{"test":"t","result":"red","bug":"{{Pad('b', 65)}}"}]"""), "detail.results[0].bug", "'detail.results[0].bug' must be at most 64 characters" },
+        { "bug on a green result", Results("""[{"test":"t","result":"red"},{"test":"u","result":"green","bug":"B1"}]"""), "detail.results[1].bug", "'detail.results[1].bug' is allowed only when the result is 'red'" },
+        { "alien missing", Make("alien_closed", """{"reason":"lost"}""", agent: "MarsTown", actor: "commander"), "detail.alien", "required field 'detail.alien' is missing for kind 'alien_closed'" },
+        { "alien blank", Make("alien_closed", """{"alien":" ","reason":"lost"}""", agent: "MarsTown", actor: "commander"), "detail.alien", "'detail.alien' must not be blank" },
+        { "alien too long", Make("alien_closed", $$"""{"alien":"{{Pad('a', 129)}}","reason":"lost"}""", agent: "MarsTown", actor: "commander"), "detail.alien", "'detail.alien' must be at most 128 characters" },
+        { "reason missing", Make("alien_closed", """{"alien":"a1"}""", agent: "MarsTown", actor: "commander"), "detail.reason", "required field 'detail.reason' is missing for kind 'alien_closed'" },
+        { "reason not lost", Make("alien_closed", """{"alien":"a1","reason":"won"}""", agent: "MarsTown", actor: "commander"), "detail.reason", "unknown value 'won' for 'detail.reason'; allowed: lost" },
+        { "suggestion without id", Make("suggestion", """{"title":"t"}""", agent: "Xavier"), "detail.id", "required field 'detail.id' is missing for kind 'suggestion'" },
+        { "suggestion id too long", Make("suggestion", $$"""{"id":"{{Pad('i', 65)}}","title":"t"}""", agent: "Xavier"), "detail.id", "'detail.id' must be at most 64 characters" },
+        { "suggestion without title", Make("suggestion", """{"id":"x1"}""", agent: "Xavier"), "detail.title", "required field 'detail.title' is missing for kind 'suggestion'" },
+        { "suggestion title blank", Make("suggestion", """{"id":"x1","title":""}""", agent: "Xavier"), "detail.title", "'detail.title' must not be blank" },
+        { "suggestion title too long", Make("suggestion", $$"""{"id":"x1","title":"{{Pad('t', 201)}}"}""", agent: "Xavier"), "detail.title", "'detail.title' must be at most 200 characters" },
+        { "finding without id", Make("finding", """{"title":"t"}""", agent: "Scrooge"), "detail.id", "required field 'detail.id' is missing for kind 'finding'" },
+        { "finding needs_decision as text", Make("finding", """{"id":"s1","title":"t","needs_decision":"yes"}""", agent: "Scrooge"), "detail.needs_decision", "'detail.needs_decision' must be true or false" },
+        { "resolved without ref", Make("resolved", "{}"), "detail.ref", "required field 'detail.ref' is missing for kind 'resolved'" },
+        { "resolved ref blank", Make("resolved", """{"ref":" "}"""), "detail.ref", "'detail.ref' must not be blank" },
+        { "resolved ref too long", Make("resolved", $$"""{"ref":"{{Pad('r', 65)}}"}"""), "detail.ref", "'detail.ref' must be at most 64 characters" },
+    };
+
+    public static TheoryData<string, string> RecordKindsAccepted => new()
+    {
+        { "red and green results", Results("""[{"test":"t","result":"red","bug":"B1"},{"test":"u","result":"green"}]""") },
+        { "unreadable without results", Results("[]", "unreadable") },
+        { "the game's run on a sol", Make("test_result", """{"source":"game","outcome":"ok","sol":3,"results":[]}""", agent: "MarsTown", actor: "commander") },
+        { "alien lost", Make("alien_closed", """{"alien":"alien-7","reason":"lost"}""", agent: "MarsTown", actor: "commander") },
+        { "suggestion at a place", Reports.Make(agent: "Xavier", kind: "suggestion", version: 2, placeType: "review-office", detailJson: """{"id":"x1","title":"Cheaper notes"}""") },
+        { "finding that needs a decision", Make("finding", """{"id":"s1","title":"Status drift","needs_decision":true}""", agent: "Scrooge") },
+        { "resolved naming nothing open", Make("resolved", """{"ref":"nothing-open"}""") },
+    };
+
     public static TheoryData<string, string> DetailOfVersion1KindsAccepted => new()
     {
         { "no bugs", Bugs(0, "[]") },

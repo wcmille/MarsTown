@@ -61,13 +61,52 @@ internal sealed class DetailRules
 
     private void Build()
     {
-        DetailRequired("bug_found", "answer", "decision_request", "decision_acted");
+        DetailRequired(
+            "bug_found", "answer", "decision_request", "decision_acted", "test_result", "alien_closed", "suggestion", "finding", "resolved");
         BugFound();
         Text(Top("question", "request"), required: false, max: 64);
         Whole(Top("narration", "replaces_event_id"), required: false, min: 1);
         Conversation();
         OtherDecisionShapes();
+        TestResult();
+        Text(Top("alien_closed", "alien"), required: true, max: 128);
+        Enum(Top("alien_closed", "reason"), required: true, null, "lost");
+        Text(Top("suggestion", "id"), required: true, max: 64);
+        Text(Top("suggestion", "title"), required: true, max: 200);
+        Text(Top("finding", "id"), required: true, max: 64);
+        Text(Top("finding", "title"), required: true, max: 200);
+        Boolean(Top("finding", "needs_decision"));
+        Text(Top("resolved", "ref"), required: true, max: 64);
     }
+
+    /// <summary>Contract 4.2.</summary>
+    private void TestResult()
+    {
+        Enum(Top("test_result", "source"), required: true, null, "agent", "game");
+        Enum(Top("test_result", "outcome"), required: true, null, "ok", "unreadable");
+        Whole(Top("test_result", "sol"), required: false, min: 0);
+        var results = Top("test_result", "results");
+        IsArray(results, required: true);
+        Rule(
+            $"{results.Gate} AND {results.Type} = 'array' AND json_extract({report}, '$.detail.outcome') = 'unreadable' "
+            + $"AND json_array_length({report}, '$.detail.results') > 0",
+            results.Field,
+            Literal("'detail.results' must be empty when 'detail.outcome' is 'unreadable'"));
+        ElementsAreObjects(results, "results");
+        Text(Element(results, "results", "test"), required: true, max: 256);
+        Enum(Element(results, "results", "result"), required: true, null, "red", "green");
+        var bug = Element(results, "results", "bug");
+        Text(bug, required: false, max: 64);
+        Rule(
+            $"{bug.Gate} AND {bug.Type} IS NOT NULL AND json_extract(e.value, '$.result') IS NOT 'red'",
+            bug.Field,
+            $"'''' || {bug.Field} || ''' is allowed only when the result is ''red'''",
+            bug.From,
+            bug.Sub);
+    }
+
+    private void Boolean(Key key) =>
+        Rule($"{key.Gate} AND {key.Type} NOT IN ('true', 'false')", key.Field, Must(key, "must be true or false"), key.From, key.Sub);
 
     /// <summary>Contract 4.10: refusal (1), Carol's list and approval (3), download approval (4), state event (5).</summary>
     private void OtherDecisionShapes()
