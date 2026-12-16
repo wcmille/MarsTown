@@ -27,8 +27,11 @@ public static class ColonyOpener
         return Open(folder, store);
     }
 
-    /// <summary>Opens <paramref name="folder"/> read-only; <paramref name="store"/> null means no store was found.</summary>
-    public static ColonyModel Open(string folder, IStoreReader? store)
+    /// <summary>
+    /// Opens <paramref name="folder"/> read-only; <paramref name="store"/> null means no store was found.
+    /// <paramref name="contributors"/> add their parts after derivation, in order (research R17).
+    /// </summary>
+    public static ColonyModel Open(string folder, IStoreReader? store, IReadOnlyList<Contributors.IColonyContributor>? contributors = null)
     {
         if (!Directory.Exists(Path.Combine(folder, "specs")))
         {
@@ -41,6 +44,7 @@ public static class ColonyOpener
             AgentFileReader.ReadAll(folder),
             git,
             git.IsRepository ? StoreSnapshot.Read(store) : StoreSnapshot.Empty(StoreState.Missing));
-        return ColonyDeriver.Derive(sources);
+        var colony = ColonyDeriver.Derive(sources);
+        return contributors is { Count: > 0 } ? ColonyDeriver.Contribute(colony, store, contributors) : colony;
     }
 }

@@ -1,4 +1,5 @@
 using System.Globalization;
+using MarsTown.Colony.Contributors;
 using MarsTown.Colony.Model;
 using MarsTown.Colony.Registry;
 using MarsTown.Colony.Sources;
@@ -23,6 +24,36 @@ public static class ColonyDeriver
         AddTrash(colony, sources);
         colony.Warnings.AddRange(SourceWarnings(sources));
         return colony.Build();
+    }
+
+    /// <summary>
+    /// Runs the contributors in registration order on the derived colony (research R17). A contributor that throws
+    /// adds warning <c>contributor-failed</c> and nothing else.
+    /// </summary>
+    public static ColonyModel Contribute(ColonyModel colony, IStoreReader? store, IReadOnlyList<IColonyContributor> contributors)
+    {
+        var extensions = ColonyExtensions.Empty;
+        var failures = new List<Warning>();
+        foreach (var contributor in contributors)
+        {
+            try
+            {
+                var own = new ColonyExtensions();
+                contributor.Contribute(new ColonyContext(colony, store), own);
+                extensions = extensions.Then(own);
+            }
+            catch (Exception e)
+            {
+                failures.Add(new Warning("contributor-failed", contributor.Name, e.Message));
+            }
+        }
+
+        return (colony with
+        {
+            Objects = [.. colony.Objects, .. extensions.Objects],
+            Warnings = [.. colony.Warnings, .. failures],
+            Extensions = extensions,
+        }).Ordered();
     }
 
     private static void AddTrash(Builder colony, ColonySources sources)
