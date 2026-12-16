@@ -78,10 +78,10 @@ description: "Task list for Floyd and Aliens (feature 009)"
 
 - [ ] T028 [P] Add failing tests in `tests/MarsTown.Aliens.Tests/ProjectorTests.cs` for edge cases not yet covered: a second hunt while hunting is ignored; a report of 20 keeps 20 aliens in the data; an unreadable store gives an empty colony and no exception; Floyd's presence expires per feature 5 (no expiry logic here). Add a test that `MarsTown.Aliens` references no process-starting or git-writing API (FR-013: it never runs Floyd, commits, merges or pushes; reflection over the assembly's referenced types). Run red, fix, green.
 - [ ] T029 [P] Write the grayscale test (SC-004) in `tests/MarsTown.Aliens.Tests/Golden/GrayscaleTests.cs`: render open, wounded, dead and closed aliens, convert to grayscale and check the four shapes differ pixel-wise; run it, make it fail by drawing two states the same (deliberate break), revert, green.
-- [ ] T030 Run `py tools/complexity.py src/MarsTown.Aliens`; split any method over 15.
-- [ ] T031 Run `tools/check.ps1` (whole fast suite), then `tools/tdd_check.ps1`; every `feat:` commit needs a `Red:` line.
-- [ ] T033 [P] Write a failing test in `tests/MarsTown.Aliens.Tests/Scenarios/FloydPlaceTests.cs` for FR-001, FR-005 and FR-010 using feature 3's place registry and feature 5's presence: `Hunting` puts Floyd out of his house wandering the town, `AtSite` puts him at the place of type alien attack site, `Home` puts him asleep in his house; run red; add the mapping from `FloydState` to feature 5's presence input (the smallest edit in feature 5's files, named in the report); green.
-- [ ] T032 Walk through [quickstart.md](quickstart.md) against a fixture repo.
+- [ ] T030 [P] Write a failing test in `tests/MarsTown.Aliens.Tests/Scenarios/FloydPlaceTests.cs` for FR-001, FR-005 and FR-010 using feature 3's place registry and feature 5's presence: `Hunting` puts Floyd out of his house wandering the town, `AtSite` puts him at the place of type alien attack site, `Home` puts him asleep in his house; run red; add the mapping from `FloydState` to feature 5's presence input (the smallest edit in feature 5's files, named in the report); green.
+- [ ] T031 Run `py tools/complexity.py src/MarsTown.Aliens`; split any method over 15.
+- [ ] T032 Run `tools/check.ps1` (whole fast suite), then `tools/tdd_check.ps1`; every `feat:` commit needs a `Red:` line.
+- [ ] T033 Walk through [quickstart.md](quickstart.md) against a fixture repo.
 
 ## Phase 8: Wiring to feature 008 (owed until 008 is built)
 
