@@ -39,11 +39,15 @@ public static class TrashDeriver
         }
 
         var entries = new List<TrashEntry>();
+        var seen = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var item in TrashRules.Derive(facts.State))
         {
             if (item.Kind == TrashEntry.WorktreeKind)
             {
-                var worktree = facts.Linked.First(w => System.IO.Path.GetFileName(w.Path) == item.Name);
+                // Worktrees of one folder name come in git's order, as the rule lists them: the nth item is the nth worktree.
+                var nth = seen.GetValueOrDefault(item.Name);
+                seen[item.Name] = nth + 1;
+                var worktree = facts.Linked.Where(w => System.IO.Path.GetFileName(w.Path) == item.Name).ElementAt(nth);
                 entries.Add(Worktree(facts, worktree, item.Reason));
             }
             else
