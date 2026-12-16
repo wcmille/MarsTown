@@ -83,7 +83,7 @@ public sealed class Us1DrawListTests
     }
 
     [Fact]
-    public void The_not_measured_label_sits_low_in_the_plot_away_from_the_file_label()
+    public void The_not_measured_label_sits_at_the_far_corner_of_the_plot_away_from_the_file_label()
     {
         var farm = FourStates();
         var plot = farm.Plots.Single(p => p.Path == "src/Unmeasured.cs");
@@ -94,6 +94,7 @@ public sealed class Us1DrawListTests
         Assert.True(note.Y >= plot.Rect.Y + (plot.Rect.Height / 2), $"note at {note.Y}, plot {plot.Rect.Y} to {plot.Rect.Y + plot.Rect.Height}");
         Assert.True(note.Y < plot.Rect.Y + plot.Rect.Height, "the note stays inside the plot");
         Assert.True(note.Y - name.Y >= 14, "the note is at least a label height below the name");
+        Assert.True(note.X >= plot.Rect.X + (plot.Rect.Width / 2), $"note x {note.X} is not at the plot's far corner (plot {plot.Rect.X} to {plot.Rect.X + plot.Rect.Width})");
     }
 
     [Fact]
