@@ -12,13 +12,13 @@
 
 - [ ] T001 Create `src/MarsTown.Presence/MarsTown.Presence.csproj` (net10.0, references MarsTown.Store), add it to `MarsTown.sln`, and add a project reference from `tests/MarsTown.Store.Tests/MarsTown.Store.Tests.csproj`. Build with `tools/check.ps1 -Only Store`.
 - [ ] T002 Check whether 003's agent-definition and place-registry types exist. If yes, note their names in the top of `src/MarsTown.Presence/PresenceCalculator.cs` comments and use them; if not, create `IAgentDirectory`, `IPlaceDirectory`, `AgentDefinition`, `PlaceRef` in `src/MarsTown.Presence/Directories.cs` per contracts/presence-library.md.
-- [ ] T003 Create test fakes `FakeAgentDirectory` and `FakePlaceDirectory` (Hodor construction site, Picard colony center only, Wright farm and architecture place, Floyd with no place on the map, one unknown agent) in `tests/MarsTown.Store.Tests/Scenarios/Presence/Fakes.cs`, and a helper that reports through the 002 harness with the `TestClock`.
+- [ ] T003 Create test fakes `FakeAgentDirectory` and `FakePlaceDirectory` (Hodor construction site, Picard `colony-center` only, Wright farm and architecture place, Floyd with no place on the map, one unknown agent) in `tests/MarsTown.Store.Tests/Scenarios/Presence/Fakes.cs`, and a helper that reports through the 002 harness with the `TestClock`.
 
 ## Phase 2: Foundational
 
 - [ ] T004 RED: test the `Workplace:` line parser (one type, several types, missing line, extra spaces, unknown spelling kept as text) per contracts/workplace-line.md in `tests/MarsTown.Store.Tests/Scenarios/Presence/WorkplaceLineTests.cs`; run and see it fail (stub `WorkplaceLine.Parse` returning empty).
 - [ ] T005 GREEN: implement `src/MarsTown.Presence/WorkplaceLine.cs`.
-- [ ] T006 [P] Add the `Workplace:` line to each file in `.claude/agents/` (Picard colony center; Hodor feature construction site; Wright farm, architecture place; others per Characters.md and spec 014 notes, left out where undecided) and document the format in the agent documentation under `docs/` (Markdown definitive, constitution IV). Outside this feature's folder: needs the orchestrator's go-ahead.
+- [ ] T006 [P] Add the `Workplace:` line to each file in `.claude/agents/` (Picard `colony-center`; Hodor `construction-site`; Wright `farm, architecture-place`; others per Characters.md and spec 014 notes, left out where undecided) and document the format in the agent documentation under `docs/` (Markdown definitive, constitution IV). Outside this feature's folder: needs the orchestrator's go-ahead.
 - [ ] T007 RED: test `PresenceSettings` reads expiry from `settings.expiry_minutes` (30) and `walk_seconds` (default 10 when absent, row value when present) in `tests/MarsTown.Store.Tests/Scenarios/Presence/PresenceSettingsTests.cs`; see it fail.
 - [ ] T008 GREEN: implement `src/MarsTown.Presence/PresenceSettings.cs` (data-model.md `PresenceRow.live`, research R4).
 
@@ -30,7 +30,7 @@
 
 **Independent test**: scenarios US1.1 to US1.6 with fixture repo, one report, expected snapshot JSON.
 
-- [ ] T009 [US1] RED: scenario tests US1.1 to US1.6 (Hodor at the feature 004 place working with `inside_building`; Floyd by his house when his place is not on the map; unknown workplace type shows house with note; question then waiting then commander decision back to working (research P1); Wright at farm and then at architecture place by `place_type`; missing `place_type` for several types gives house with note; feature with no spec gives generic spot with note R10) in `tests/MarsTown.Store.Tests/Scenarios/Presence/ArrivalScenarios.cs`, expected snapshot JSON files beside it. See them fail.
+- [ ] T009 [US1] RED: scenario tests US1.1 to US1.6 (Hodor at the feature 004 place working with `inside_building`; Floyd by his house when his place is not on the map; unknown workplace type shows house with note; question then waiting then commander `answer` back to working (research P1, 002 template-v2.md 4.5); Wright at farm and then at architecture place by `place_type`; missing `place_type` for several types gives house with note; feature with no spec gives generic spot with note R10) in `tests/MarsTown.Store.Tests/Scenarios/Presence/ArrivalScenarios.cs`, expected snapshot JSON files beside it. See them fail.
 - [ ] T010 [US1] GREEN: implement `PresenceSnapshot`, `PresenceRow`, `AgentState` (data-model.md `AgentState`, `PresenceRow.agent`, `PresenceRow.worktree_path`, `PresenceRow.branch`, `PresenceRow.state`, `PresenceRow.place`, `PresenceRow.at_house`, `PresenceRow.inside_building`, `PresenceRow.note`) and the place and state rules in `src/MarsTown.Presence/PresenceCalculator.cs` using the 002 history query.
 - [ ] T011 [US1] Add the stable ordered JSON output of the snapshot (data-model.md `PresenceSnapshot`; rows by agent then worktree) in `src/MarsTown.Presence/PresenceCalculator.cs`; the T009 scenarios compare it.
 
@@ -77,7 +77,7 @@
 
 ## Phase 9: Polish
 
-- [ ] T028 Connect 003's colony JSON "current place" to `PresenceCalculator` (research P5) once both exist; RED test on the colony JSON first.
+- [ ] T028 Add `agents[].presence` to 003's colony JSON through its contributor hook (research P5: 003's `place` stays as it is); RED test on the colony JSON first.
 - [ ] T029 Run `tools/check.ps1`, `dotnet format --verify-no-changes`, `tools/tdd_check.ps1`; confirm every acceptance scenario of spec.md ran as a harness or golden test (SC-006); list slow tests owed (none expected).
 
 ## Dependencies

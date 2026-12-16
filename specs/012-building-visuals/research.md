@@ -25,7 +25,7 @@ Items marked PROPOSAL need the developer; each has a recommendation. Everything 
 - Colors are an extra layer taken from the style guide, never the only difference.
 
 ## R5 Height rules (decided)
-- floors = min(total tasks, 30). solid = min(done, floors). wire = floors - solid. So 40 tasks and 12 done gives 12 solid and 18 wire; 40 tasks and 35 done gives 30 solid and 0 wire; progress bar is the model's number (30% and 87.5%), never solid/floors.
+- floors = min(total tasks, 30). solid = done when total <= 30 (one floor per done task); when total > 30 the solid part is 30 x done / total (the developer's rule with the approved mockups, 4 px per floor), taken as whole floors rounded down, at least 1 when done > 0 and at most 29 until done = total. wire = floors - solid. So 40 tasks and 12 done gives 9 solid and 21 wire; 40 tasks and 35 done gives 26 solid and 4 wire; 40 of 40 gives 30 solid and 0 wire; progress bar is the model's number (30% and 87.5%), never solid/floors.
 - No tasks (or a tasks file with zero tasks): placeholder height of 1 floor for hologram, flat for blueprint, no floor lines.
 - Label is `NNN name`, plus the true task count when the feature has tasks, for example `012 Building visuals - 40 tasks`. Shortening a long label is feature 004's edge case and is not repeated here.
 - Floor lines: one per drawn floor, so 30 at most.
@@ -53,6 +53,9 @@ Items marked PROPOSAL need the developer; each has a recommendation. Everything 
 
 ## R11 PROPOSAL P5: underway (spec QUESTION)
 - Recommendation (as in the spec): draw only done and not done; solid when at least one task is done. Plan follows it; no underway state is built. Add one only if 003 adds a marker.
+
+## R13 Mockup gate (decided by the developer)
+- The developer approved the mockups in `docs/mockups/2026-12-16/`, so the mockup gate for the approved scenes is cleared. Golden images still need the developer's approval (R12).
 
 ## R12 PROPOSAL P2: first golden images
 - The first golden images are stored only after the developer approves them against the approved mockup and, once it exists, the style guide (constitution IV, Picard note 4). Tasks stop at an approval step. Until then the golden tests are marked as waiting, not skipped silently.

@@ -17,19 +17,19 @@ description: "Task list for Colony Center Desk (feature 006)"
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `src/MarsTown.Desk` (library, net10.0, references Store and Model) and `tests/MarsTown.Desk.Tests` (xUnit, references the 002 and 003 test harness), add both to `MarsTown.sln`.
+- [ ] T001 Create `src/MarsTown.Desk` (library, net10.0, references Store and Colony (feature 003's library, `MarsTown.Colony`)) and `tests/MarsTown.Desk.Tests` (xUnit, references the 002 and 003 test harness), add both to `MarsTown.sln`.
 - [ ] T002 [P] Confirm `pwsh tools/check.ps1 -Only MarsTown.Desk.Tests` builds clean (warnings as errors, format check) on the empty projects.
 
 ## Phase 2: Foundational (store additions and registries)
 
-- [ ] T003 Write failing constraint tests for template v2 in `tests/MarsTown.Store.Tests/Constraints/DeskKindsTests.cs`: kinds `answer`, `decision_request`, `decision`, `decision_acted` accepted only with `template_version` 2; missing required detail keys rejected naming the key (data-model.md `decision.choice`, `decision.request_id`, `answer.question_id`, `decision_acted.decision_id`, `decision_request.subject_kind`, `decision_request.subject`); direct insert checked the same way (contracts/store-additions-v2.md; proposal P1).
-- [ ] T004 Run T003; confirm red because the kinds are unknown.
-- [ ] T005 Implement the v2 kinds in `src/MarsTown.Store` (schema, `ReportValidator`, triggers, `template_versions` row 2), plus `docs/colony-report-template.md` and `--help` text; T003 green and the 002 documentation test (SC-006) still green.
-- [ ] T006 Write failing tests for the first-wins triggers and the views in `tests/MarsTown.Store.Tests/Constraints/DeskViewsTests.cs`: second `answer` and second approve or reject abort "already handled"; a defer does not close the request; `v_open_questions`, `v_pending_decisions` (deferred flag), `v_decisions` (acted_on, actionable), `v_pending_actions`; `marstown query --view open-questions|pending-decisions|decisions|pending-actions`.
-- [ ] T007 Run T006; confirm red. Then implement the triggers, views and query views in `src/MarsTown.Store` and `src/MarsTown.Cli`; T006 green.
+- [ ] T003 GATE (replaces the old private store tests): confirm 002's block "Template v2 (after T036)" is built, at least T037 to T054 (kinds `answer`, `decision_request`, `decision_acted`, the `decision` choice shape, first-wins triggers, views, `marstown query --view open-questions|pending-decisions|decisions|pending-actions`; contract [002 template-v2.md](../002-colony-store/contracts/template-v2.md)). If not, do only the tasks that do not touch the store and wait. No store code is written in this feature.
+- [ ] T004 Write one failing desk-side smoke scenario in `tests/MarsTown.Desk.Tests/` through the real v2 store: a `question` without `detail.request` appears in `v_open_questions`, a `question` with `detail.request: "download"` does not, an `answer` removes it; run it and confirm red only if the store block is missing.
+- [ ] T005 (merged into T003; keep the number so later references hold) Documentation of the v2 kinds is 002's T056; nothing to do here.
+- [ ] T006 (merged into T003) The first-wins triggers and views are tested by 002's T043 and T052; the desk scenarios in T019 and T021 below cover them from the desk side.
+- [ ] T007 (merged into T003) The query views are 002's T054.
 - [ ] T008 Write a failing test in `tests/MarsTown.Desk.Tests/BeaconRegistryTests.cs`: a fake beacon kind registered in `BeaconRegistry` appears in the desk JSON with its count and items; kinds with no items are omitted; order is registration order (moved-to-plan note, FR-001).
 - [ ] T009 Run T008; confirm red. Implement `IBeaconKind`, `BeaconItem`, `BeaconRegistry`, `DeskView` (desk JSON section per contracts/desk-actions.md, with the 003 contributor hook or the separate-document fallback, research R7) in `src/MarsTown.Desk`; T008 green.
-- [ ] T010 Write a failing test in `BeaconRegistryTests.cs` that a fake developer-only action registered in the 003 permission table is refused for Watney and agents and allowed for the commander, and that every desk action appears in the table exactly once (003 US4 sc.7). Run it red, then add `src/MarsTown.Desk/Actions/DeskPermissions.cs` registering `MarkPlanned`, `BackToDraft`, `AnswerQuestion`, `ApproveMerge`, `RejectMerge`, `DeferMerge` (commander only) and `AskQuestion` (agent, commander) (research R8); green.
+- [ ] T010 Write a failing test in `BeaconRegistryTests.cs` that a fake developer-only action registered in the 003 permission table is refused for Watney and agents and allowed for the commander, and that every desk action appears in the table exactly once (003 US4 sc.7). Run it red, then add `src/MarsTown.Desk/Actions/DeskPermissions.cs` registering `mark-planned`, `back-to-draft`, `answer-question`, `approve-merge`, `reject-merge`, `defer-merge` (commander only) and `ask-question` (agent, commander) (research R8); green.
 
 ## Phase 3: User Story 1 - See what is waiting on me (P1)
 
@@ -76,7 +76,7 @@ Before the actions exist, so none runs without its guard. **Independent test**: 
 
 Do not start these tasks until the developer has approved the colony desk mockup (Picard note 4). All graphics are shapes drawn by code (004 FR-013) and state is never color alone (004 FR-016).
 
-- [ ] T024 Write failing golden-image tests in `tests/MarsTown.App.Tests/Desk/DeskPanelGoldenTests.cs` (the 004 renderer): beacons with counts, an open list, the empty desk ("nothing is waiting"), the confirmation dialog naming what will be removed or changed (FR-009), deferred item mark. Run red (no panel, no approved image), then implement `src/MarsTown.App/Desk/` reading only `DeskView` and calling `DeskActions` (no private state, FR-010); the developer approves the first images and they are stored as golden.
+- [ ] T024 Write failing golden-image tests in `tests/MarsTown.Game.Tests/Desk/DeskPanelGoldenTests.cs` (the 004 renderer): beacons with counts, an open list, the empty desk ("nothing is waiting"), the confirmation dialog naming what will be removed or changed (FR-009), deferred item mark. Run red (no panel, no approved image), then implement `src/MarsTown.App/Desk/` reading only `DeskView` and calling `DeskActions` (no private state, FR-010); the developer approves the first images and they are stored as golden.
 - [ ] T025 Write a failing test that the panel calls `DeskActions` with `confirmed: false` first and `true` only after the dialog is accepted; run red; implement; green.
 
 ## Phase 10: Polish

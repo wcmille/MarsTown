@@ -12,8 +12,8 @@ All items resolved; none left as NEEDS CLARIFICATION. Items marked PROPOSAL are 
   - age >= expiry and age < expiry + walk: `walking` (home bound);
   - age >= expiry + walk, or no report: `sleeping`, in the house;
   - kind `done`: walking from the report time, sleeping after walk seconds (the expiry does not apply);
-  - kind `question`, no later commander `decision` for that agent: `waiting`, at the place;
-  - any other kind (started, progress, decision, bug_found, narration, spec_status): `working` at the place.
+  - kind `question` (no `detail.request`) with no `answer` for it (the question is in `v_open_questions`): `waiting`, at the place;
+  - any other kind (started, progress, decision, bug_found, narration, spec_status, suggestion, finding, decision_request): `working` at the place. The kinds `answer`, `decision_acted`, `test_result`, `alien_closed` and `resolved` are not presence (the store views skip them) and never change an agent's state. Reserved agent names (`Commander`, `Watney`, `StatusSync`, `MarsTown`) have no presence row.
   - an expired agent that reports again is `walking` from the house to the place for walk seconds after the new report, then `working` (US2.4);
   - An agent whose definition lists only the colony center is always `working` there (R5).
 - **Rationale**: Matches US1.2, US2, US3, FR-005, FR-016.
@@ -50,9 +50,9 @@ All items resolved; none left as NEEDS CLARIFICATION. Items marked PROPOSAL are 
 
 ## Proposals for the developer
 
-- **P1 (question and answer link)**: "Waiting for a decision" starts with a `question` report and ends with a later `decision` event whose actor is `commander` and whose `agent` field names the asking agent. Feature 006 should write answers that way. Recommendation: accept; if 006 chooses differently, only the rule in `PresenceCalculator` changes.
+- **P1 (question and answer link)**: SETTLED by the reconciliation (2026-12-16) in favor of feature 006, as this proposal itself allowed. "Waiting for a decision" starts with a `question` report (without `detail.request`) and ends when that question has an `answer` event (`detail.question_id` = the question's event id, actor `commander`), that is, when it leaves the view `v_open_questions` ([002 template-v2.md](../002-colony-store/contracts/template-v2.md) 4.4, 4.5). A `question` with `detail.request` (Belle's download request) is not a developer question and does not make an agent wait. This feature makes no store change and writes no kind.
 - **P2 (walking time storage)**: `walk_seconds` row in the existing `settings` table, default 10, absent by default. Recommendation: accept (no change to 002).
 - **P3 (the "since when" time)**: the time of the agent's latest `started` report for that feature or worktree, else its first report in the window. Recommendation: accept.
 - **P4 (UI waits)**: placeholder drawing and golden-image tasks wait for an approved mockup of agents asleep and at work (Picard note 4). No download is needed: MonoGame is cached.
-- **P5 (who owns "current place")**: 003's agent "current place" calls the `PresenceCalculator` of this feature, so presence logic lives once. If 003 is built first with its own simple version, it is replaced by a call here. Recommendation: accept.
+- **P5 (who owns "current place")**: CHANGED by the reconciliation: 005 depends on 003, so 003 cannot call this feature. 003's `agents[].place` (its rule R6: at the place of a live report, else home) stays as the resting place and the map anchor. This feature adds richer rows (state, walking, since, note) as `agents[].presence` through 003's colony-JSON contributor hook ([002 template-v2.md](../002-colony-store/contracts/template-v2.md) section 9). Where the two differ (walking between place and house), the `presence` row is the one the UI animates and `place` is where the agent is at rest. Recommendation: accept.
 - **P6 (test location)**: see R6. Recommendation: accept now, move the harness to a shared project in a later refactor (Wright).

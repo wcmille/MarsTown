@@ -92,7 +92,7 @@ docs/
 ## Interfaces with 003 and 004
 
 - 003 supplies agent definitions (name, house, workplace types) and the place registry (which place types exist on the map and the identity of a place for a feature). 003 is not built yet: Phase 1 first checks whether 003's types exist and uses them; if not, it defines two small interfaces in `MarsTown.Presence` (`IAgentDirectory`, `IPlaceDirectory`, in [contracts/presence-library.md](contracts/presence-library.md)) that 003 then implements. Tests use fakes either way.
-- 003's colony JSON "current place" for an agent comes from this calculator (proposal P5).
+- 003's colony JSON `agents[].place` is 003's own rule; this calculator adds `agents[].presence` through 003's contributor hook (research P5, changed in the reconciliation). Types: `IAgentDirectory` and `IPlaceDirectory` are thin adapters over 003's agent info and place registry (`PlaceTypes`); place type names are the hyphenated registry names.
 - 004 supplies roof cutaway drawing, the ticker and the PNG render hook; presence only sets `inside_building` and the state.
 - The agent files in `.claude/agents/` have no `Workplace:` lines yet; adding them is a task (outside this folder at build time).
 

@@ -95,6 +95,7 @@ tests/
 - **A2**: Feature 004 supplies the scene builder and the image renderer; 012 plugs its painter into it. If 004 names differ from `contracts/visuals-api.md`, only the integration task changes.
 - **A3**: The model's stage already means: spec only = blueprint, plan = hologram, tasks = annotated hologram, at least one task done = solid. The visuals map stage to drawing and do not re-derive it.
 - **A4**: Underway is not drawn (spec QUESTION; recommendation accepted in the plan as a proposal, research P5).
+- **A6**: The developer approved the mockups in `docs/mockups/2026-12-16/`; the mockup gate is cleared for those scenes. Golden images still need his approval.
 - **A5**: Heights in floors; pixel size per floor is a constant in the painter, set by the style guide later.
 
 ## Complexity Tracking
