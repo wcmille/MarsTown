@@ -1,11 +1,12 @@
 using System.Text.RegularExpressions;
+using MarsTown.Docs.Tests.Harness;
 
 namespace MarsTown.Docs.Tests;
 
 /// <summary>Spec 001 User Story 4: the skeleton trees in the repository's own docs folder (FR-001 to FR-003, FR-012, FR-015).</summary>
 public sealed partial class RepositoryDocsTests
 {
-    private static readonly string Docs = Path.Combine(RepositoryRoot(), "docs");
+    private static readonly string Docs = Path.Combine(RepositoryPaths.Root(), "docs");
 
     public static TheoryData<string> Trees => new(DocsFolder.Trees);
 
@@ -94,18 +95,6 @@ public sealed partial class RepositoryDocsTests
         Assert.True(result.Passed, string.Join("\n", result.Lines));
     }
 
-    private static string RepositoryRoot()
-    {
-        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
-        {
-            if (File.Exists(Path.Combine(dir.FullName, "MarsTown.sln")))
-            {
-                return dir.FullName;
-            }
-        }
-
-        throw new InvalidOperationException("MarsTown.sln not found above the test output folder");
-    }
 
     [GeneratedRegex(@"\]\(([^)#]+)(?:#[^)]*)?\)")]
     private static partial Regex MarkdownLink();
