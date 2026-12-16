@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using MarsTown.Colony.Sources;
 using MarsTown.Desk.Beacons;
 
@@ -49,6 +50,10 @@ public static class DeskView
 
         return Encoding.UTF8.GetString(buffer.ToArray()) + "\n";
     }
+
+    /// <summary>The value of the <c>desk</c> key, for the colony JSON (<see cref="DeskContributor"/>).</summary>
+    public static JsonNode Section(BeaconRegistry registry, DeskContext context) =>
+        JsonNode.Parse(Write(registry, context))!["desk"]!.DeepClone();
 
     public const string StoreMissing = "the colony data is missing: questions and merge decisions cannot be shown";
     public const string StoreUnreadable = "the colony data cannot be read: questions and merge decisions cannot be shown";
