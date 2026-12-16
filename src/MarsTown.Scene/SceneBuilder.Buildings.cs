@@ -118,16 +118,23 @@ public static partial class SceneBuilder
         var o = new MapObject(id, "building", Layout.BuildingTile(index), BuildingSize);
         var (solid, tentative, outline) = BuildingFloors(feature);
         var floors = solid + tentative + outline;
-        var height = floors == 0 ? PlaceholderFloors * FloorHeight : floors * FloorHeight;
-        if (floors == 0)
+        var height = IsFlat(feature) ? 0 : Math.Max(floors, PlaceholderFloors) * FloorHeight;
+        if (IsFlat(feature))
         {
-            var blueprint = new BoxColors(Palette.Blueprint, Palette.Blueprint, Palette.Blueprint, Palette.Blueprint);
-            o.Body.Walls("floor_placeholder", o.Tile, BuildingSize, 0, height, blueprint, Fill.Outline, dashed: true);
-            Roof(o, height, blueprint, Fill.Outline, dashed: true, agentInside);
+            BlueprintOverlay(o, agentInside);
+        }
+        else if (floors == 0)
+        {
+            HologramBox(o, height, agentInside);
         }
         else
         {
             DrawFloors(o, (solid, tentative, outline), agentInside);
+            TaskTags(o, feature);
+            if (IsFinished(feature))
+            {
+                FinishedLook(o, height);
+            }
         }
 
         var roofTop = Shapes.Diamond(o.Tile, BuildingSize, height)[0];

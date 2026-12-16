@@ -46,6 +46,13 @@ public static class Palette
     public static readonly Rgba Helmet = new(0xe8, 0xee, 0xf6);
     public static readonly Rgba Visor = new(0x1b, 0x2a, 0x44);
 
+    // Feature 012, from docs/mockups/2026-12-16/Stages.dc.html.
+    public static readonly Rgba Window = new(0xff, 0xe2, 0x7a);
+    public static readonly Rgba FlagPole = new(0xe8, 0xee, 0xf6);
+    public static readonly Rgba Stake = new(0xff, 0xcf, 0x3d);
+    public static readonly Rgba StakeFlag = new(0xff, 0x9a, 0x3d);
+    public static readonly Rgba BlueprintGrid = new(0x9f, 0xb0, 0xd0, 0x80);
+
     private static readonly Dictionary<string, Rgba> AgentColors = new(StringComparer.OrdinalIgnoreCase)
     {
         ["Hodor"] = new(0x8a, 0xa1, 0xff),

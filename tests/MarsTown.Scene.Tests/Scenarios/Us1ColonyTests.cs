@@ -12,9 +12,10 @@ public class Us1ColonyTests
         Assert.Equal(["001 Alpha", "002 Beta", "003 Gamma"], Labels(scene, "building"));
         for (var i = 0; i < 3; i++)
         {
+            // Spec 012 (T009): a Draft blueprint is flat, so its blueprint overlay lies on the ground in place of a roof at placeholder height.
             var tile = Layout.BuildingTile(i);
-            var roof = Part(scene, ObjectIds(scene, "building")[i], "roof");
-            Assert.Equal(Layout.Project(tile.X, tile.Y).Y - (SceneBuilder.PlaceholderFloors * SceneBuilder.FloorHeight), roof.Points.Min(p => p.Y));
+            var blueprint = Part(scene, ObjectIds(scene, "building")[i], "blueprint");
+            Assert.Equal(Layout.Project(tile.X, tile.Y).Y, blueprint.Points.Min(p => p.Y));
         }
 
         Assert.Equal(["data-core"], ObjectIds(scene, "data-core"));

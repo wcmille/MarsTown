@@ -30,6 +30,14 @@ internal static class FeatureFixture
     public static List<string> Parts(Scene scene, string objectId = Id) =>
         Of(scene, objectId).Select(p => p.Part).ToList();
 
+    /// <summary>The four screen corners (top, right, bottom, left) of the first building's 2-tile footprint raised by <paramref name="lift"/> pixels.</summary>
+    public static Point2[] Diamond(int lift)
+    {
+        var t = Layout.BuildingTile(0);
+        Point2 Up(Point2 p) => p with { Y = p.Y - lift };
+        return [Up(Layout.Project(t.X, t.Y)), Up(Layout.Project(t.X + 2, t.Y)), Up(Layout.Project(t.X + 2, t.Y + 2)), Up(Layout.Project(t.X, t.Y + 2))];
+    }
+
     /// <summary>The height in pixels of a part's first polygon, its left wall; 0 when the part is absent.</summary>
     public static int WallHeight(Scene scene, string part)
     {
@@ -41,9 +49,15 @@ internal static class FeatureFixture
     public static int FloorsOf(Scene scene, string part) => WallHeight(scene, part) / SceneBuilder.FloorHeight;
 
     /// <summary>The object's primitives without colors, positions and its label: type, part, fill, dash and non-label text.</summary>
-    public static string Signature(Scene scene, string objectId = Id) => string.Join(
+    public static string Signature(Scene scene, string objectId = Id) => SignatureOf(scene, objectId, p => p.Part != "label");
+
+    /// <summary>As <see cref="Signature"/>, without the label box and progress bar, so only the building itself is compared.</summary>
+    public static string BodySignature(Scene scene, string objectId = Id) =>
+        SignatureOf(scene, objectId, p => !p.Part.StartsWith("label", StringComparison.Ordinal) && !p.Part.StartsWith("progress", StringComparison.Ordinal));
+
+    private static string SignatureOf(Scene scene, string objectId, Func<Primitive, bool> keep) => string.Join(
         ';',
-        scene.Primitives.Where(p => p.ObjectId == objectId && p.Part != "label").Select(p => p switch
+        scene.Primitives.Where(p => p.ObjectId == objectId && keep(p)).Select(p => p switch
         {
             PolygonPrimitive polygon => $"polygon {polygon.Part} {polygon.Fill} {polygon.Dashed}",
             LinePrimitive line => $"line {line.Part} {line.Dashed} {line.Faint}",

@@ -37,7 +37,8 @@ public class Us2ProgressTests
 
         Assert.Empty(Parts(scene, "floor_solid"));
         Assert.Empty(Parts(scene, "floor_outline"));
-        Assert.Equal(SceneBuilder.PlaceholderFloors * SceneBuilder.FloorHeight, WallHeight(scene, "floor_placeholder"));
+        // Spec 012 (T009): the placeholder of a feature with no tasks and a stage other than blueprint is the hologram box.
+        Assert.Equal(SceneBuilder.PlaceholderFloors * SceneBuilder.FloorHeight, WallHeight(scene, "floor_hologram"));
         Assert.Empty(Parts(scene, "progress_fill"));
         Assert.Single(Parts(scene, "progress_bar"));
         Assert.Equal("0%", Text(scene, "progress_text"));
