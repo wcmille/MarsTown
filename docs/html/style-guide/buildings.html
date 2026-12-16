@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="marstown-source-sha256" content="ee02832e6f28c391dcf7663482bce392c2f1ec5a808f8488722468dbab8eebb8">
+<meta name="marstown-source-sha256" content="92b59bf38b845d374e461ec973116919222024e639cb51c74cbdcb7be9d360b3">
 <title>Buildings</title>
 <style>
 body { font-family: "Segoe UI", sans-serif; max-width: 48em; margin: 2em auto; padding: 0 1em; line-height: 1.5; color: #222; }
@@ -37,13 +37,13 @@ pre { padding: 0.5em; overflow-x: auto; }
 <h2>Cutaway (developer decision 2026-12-16, spec 012 US4, FR-021 and FR-022; images awaiting candidates)</h2>
 <p>The developer: &quot;I think there is a bug where the cutaway cuts away the back walls, not the front walls.&quot; He is right: the first cutaway only took off the roof and kept the two front walls (the faces nearest the viewer), which hid the agent, and never drew the back walls. The cutaway of a building that has a roof (annotated hologram or solid, finished or not) with an agent inside is now drawn as an isometric cutaway.</p>
 <ul>
-<li>The two FRONT walls (the left-front and right-front faces, on the +tx and +ty side) are not drawn. The two BACK walls (the far faces) are drawn from the ground to the building's height as seen from inside, a darker shade (70 percent) of the outer wall colors, with the same floor kinds (solid filled, tentative dashed, outline outline-only), the same 4 px per floor and the faint floor lines on them.</li>
+<li>The two FRONT walls (the left-front and right-front faces, on the +tx and +ty side) are not drawn. The two BACK walls (the far faces) are drawn from the ground to the building's height as seen from inside, in their own interior colors (updated 2026-12-16, the developer: &quot;Interior walls should look different than exterior walls.&quot;; the first version said a 70 percent shade of the outer wall colors, which is replaced): a pale warm panel, #D8C4A0 on the left-back face and #C4B08C on the right-back face, with a dark brown baseboard (#5A4632, 4 px) along the floor and a cream trim line (#F3EAD6, 2 px) along the top, whatever the building's stage color; the outside keeps its stage colors. Solid floors are filled, tentative floors dashed and outline floors outline-only (cream edge), with the same floor kinds (solid filled, tentative dashed, outline outline-only), the same 4 px per floor and the faint floor lines on them.</li>
 <li>The floor inside is drawn as flat ground, and the dashed amber open-roof line stays as the cut edge, on top of the back walls. There is no roof.</li>
 <li>A finished building keeps its lit windows, now on the back walls, and its flag, now on the back top corner. The survey stakes (on the lot corners) are unchanged.</li>
 <li>The agent stands at the middle of the lot, on the floor, in front of the back walls, with nothing in front of it. It is still drawn after the building, so no wall covers it.</li>
 <li>The lot, the label, the progress bar, the stale mark and the tags are unchanged (the building's height is unchanged). Hover and click name the building over the lot, the floor and the back walls; the empty air where the front walls stood is not the building.</li>
 <li>Blueprint and hologram have no cutaway: an agent in one is drawn as before.</li>
-<li>The same rule holds for a house with a sleeper (the floor at ground level, no door because it was on a front wall), an occupied office (two back walls for the box, the three far faces for the hexagon) and the colony center, which already drew its plaza floor, two back walls and the dashed line, and does not change.</li>
+<li>The same rule holds for a house with a sleeper (the floor at ground level, no door because it was on a front wall), an occupied office (two back walls for the box, the three far faces for the hexagon) and the colony center, which already drew its plaza floor, two back walls and the dashed line; its back walls take the same interior colors, baseboard and trim, and the rest does not change.</li>
 <li>Spec 004 FR-007 and FR-024 and spec 005 FR-003 and FR-018 call the cutaway a &quot;placeholder&quot; and describe an open roof line only; they are read as amended by this rule (spec 012 FR-021 and FR-022 is the definitive text).</li>
 </ul>
 <p>Board: <a href="../mockups/2026-12-16/cutaway.png">Cutaway</a> (concept, sample data, awaiting developer approval). The earlier boards <code>agents.png</code>, <code>sleeping.png</code> and <code>workplaces.png</code> still show the old open-roof look; they are history.</p>

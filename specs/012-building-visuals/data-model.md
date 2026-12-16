@@ -59,11 +59,11 @@ A feature moves blueprint, hologram, annotated hologram, solid, finished as its 
 | Fact | Rule |
 |---|---|
 | Front walls | the body diamond's edges `[3]-[2]` and `[2]-[1]` (left-front and right-front); never drawn while the roof is open |
-| Back walls | the edges `[3]-[0]` and `[0]-[1]`, ground to the building's height, 70 percent shade of the outer wall colors; per floor kind (solid, tentative dashed, outline) |
+| Back walls | the edges `[3]-[0]` and `[0]-[1]`, ground to the building's height, 70 percent shade of the outer wall colors (SUPERSEDED 2026-12-16 by FR-023: `Palette.InteriorPanelLeft` #D8C4A0 and `InteriorPanelRight` #C4B08C, edge `InteriorEdge` #6B5A40, plus a 4 px baseboard `InteriorBaseboard` #5A4632 and a 2 px trim `InteriorTrim` #F3EAD6 along each back face); per floor kind (solid, tentative dashed, outline) |
 | Interior floor | `cutaway_floor`: the body diamond at ground level |
 | Cut edge | `cutaway`: the body diamond at the building's height, dashed amber outline, drawn after the back walls |
 | Windows, flag | on the back walls and the back top corner while open |
 | Houses, offices | the same rule (a house: floor at ground level, no door; hexagon office: far faces `k = 3..5`); the colony center already conforms |
 | Unchanged | height, lot, label, bar, stale mark, stakes, agent spot, figure draw order (after the building) |
 
-New parts: `back_wall`, `cutaway_floor`, `office_floor`. No new input field.
+New parts: `back_wall`, `cutaway_floor`, `office_floor`, `back_baseboard`, `back_trim` (interior look, 2026-12-16). No new input field.

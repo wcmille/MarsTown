@@ -34,6 +34,8 @@ Rule: every body part (`floor_*`, `floor_line`, `roof`, `cutaway`, `blueprint`, 
 | Part | Primitive | Drawn when |
 |---|---|---|
 | `back_wall` | polygons on the two back ground edges (three far faces for the hexagon office), ground to the building's height; fill and dash by floor kind; one name for every roofed type (the colony center already uses it) | a body with a roof and an agent inside |
+| `back_baseboard` | polygon per back face, 4 px tall along the floor, fill `Palette.InteriorBaseboard` #5A4632; the back faces' own fill is `Palette.InteriorPanelLeft` #D8C4A0 or `InteriorPanelRight` #C4B08C (edge `InteriorEdge` #6B5A40; outline floors: no fill, edge `InteriorTrim`), replacing the 70 percent shade of the outer colors (SUPERSEDED 2026-12-16, FR-023) | with every `back_wall`, including the colony center's |
+| `back_trim` | polygon per back face, 2 px tall along the top edge, fill `Palette.InteriorTrim` #F3EAD6 | with every `back_wall` |
 | `cutaway_floor` | polygon, the body diamond at ground level | feature building with the cutaway |
 | `office_floor` | polygon, the office footprint at ground level | occupied office |
 | `house_floor` | now at ground level (was at the eaves) | house with a sleeper |
