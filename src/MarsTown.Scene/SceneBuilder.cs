@@ -1,7 +1,7 @@
 namespace MarsTown.Scene;
 
 /// <summary>Builds the scene for one colony state; a pure function of its input (FR-001, FR-014).</summary>
-public static partial class SceneBuilder
+public static class SceneBuilder
 {
     public const int Width = 1280;
     public const int Height = 720;
@@ -16,7 +16,7 @@ public static partial class SceneBuilder
     public const string WeldingTag = PresenceDrawing.WeldingTag;
     public const string WaitingTag = PresenceDrawing.WaitingTag;
     public const string FarmTitle = FarmDrawing.Title;
-    public const string EmptyColonyBanner = "The colony is empty.";
+    public const string EmptyColonyBanner = ColonyView.EmptyColonyText;
 
     private const int CorePlinthHeight = 8;
     private const int CoreHeight = 30;

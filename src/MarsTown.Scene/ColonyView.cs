@@ -36,6 +36,9 @@ public sealed record ColonyView(
     IReadOnlyList<string> ObjectKinds,
     string? Refusal)
 {
+    /// <summary>What the map's banner and Watney's ticker line say for an empty colony.</summary>
+    internal const string EmptyColonyText = "The colony is empty.";
+
     public static ColonyView Empty { get; } = new(0, [], [], [], [], null);
 
     /// <summary>The time the presence rows were derived at (<c>presence_at</c>), used to place walking agents; null when absent.</summary>
