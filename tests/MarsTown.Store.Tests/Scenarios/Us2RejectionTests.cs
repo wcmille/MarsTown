@@ -26,7 +26,7 @@ public sealed class Us2RejectionTests
 
         var result = s.Report("W1", Reports.Make(version: 7));
 
-        s.Expect("""{"status":"rejected","reasons":[{"field":"template_version","message":"unknown template version 7; accepted versions: 1"}]}""", result);
+        s.Expect("""{"status":"rejected","reasons":[{"field":"template_version","message":"unknown template version 7; accepted versions: 1, 2"}]}""", result);
     }
 
     [Fact]

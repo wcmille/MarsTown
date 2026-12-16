@@ -12,14 +12,14 @@ How agents, Watney and the commander tell the colony store what they are doing, 
 
 ## Report
 
-One JSON object, `template_version` 1, with only these fields:
+One JSON object, `template_version` 1 or `template_version` 2, with only these fields:
 
 | Field | Type | Required | Rule |
 |---|---|---|---|
-| `template_version` | integer | yes | an accepted version; now only 1 |
+| `template_version` | integer | yes | an accepted version: 1 or 2. Version 2 adds kinds and `detail` rules (below) and keeps every version 1 rule |
 | `actor` | string | yes | `commander`, `watney` or `agent` |
 | `agent` | string | yes | the agent's name, 1 to 64 characters, not blank (Watney uses `Watney`) |
-| `kind` | string | yes | `started`, `progress`, `done`, `question`, `bug_found`, `decision`, `narration`, `spec_status` |
+| `kind` | string | yes | `started`, `progress`, `done`, `question`, `bug_found`, `decision`, `narration`, `spec_status`; and, in version 2 only, `answer`, `decision_request`, `decision_acted`, `test_result`, `alien_closed`, `suggestion`, `finding`, `resolved` |
 | `feature` | string | no | the spec folder, such as `002-colony-store`; 1 to 128 characters, not blank; not checked against the specs |
 | `place_type` | string | no | the place type the report is for, such as `farm`; 1 to 64 characters, not blank; not checked against agent files |
 | `message` | string | no | a note or line of text, at most 2000 characters |

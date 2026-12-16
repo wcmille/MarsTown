@@ -48,6 +48,20 @@ public static class DirectSql
         command.ExecuteNonQuery();
     }
 
+    /// <summary>Every column of every event, as hex of its stored bytes and its storage type, one line per event.</summary>
+    public static string Snapshot(Func<SqliteConnection> open)
+    {
+        using var db = open();
+        return (string?)Scalar(db, """
+            SELECT group_concat(line, char(10)) FROM (
+              SELECT id || ':' || hex(recorded_at) || ':' || hex(worktree_path) || ':' || hex(branch) || ':'
+                     || typeof(template_version) || template_version || ':' || hex(actor) || ':' || hex(agent) || ':' || hex(kind) || ':'
+                     || typeof(feature) || hex(feature) || ':' || typeof(place_type) || hex(place_type) || ':'
+                     || typeof(message) || hex(message) || ':' || typeof(detail) || hex(detail) || ':' || hex(report) AS line
+                FROM events ORDER BY id);
+            """) ?? string.Empty;
+    }
+
     public static object? Scalar(SqliteConnection db, string sql)
     {
         using var command = db.CreateCommand();

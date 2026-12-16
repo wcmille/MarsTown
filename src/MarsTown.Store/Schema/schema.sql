@@ -1,10 +1,13 @@
--- Colony store schema, version 1 (specs/002-colony-store/data-model.md).
+-- Colony store schema, version 2 (specs/002-colony-store/data-model.md, contracts/template-v2.md).
 -- Applied once per database inside one IMMEDIATE transaction; every statement is idempotent.
+-- The tables come before the line '-- @derived'; everything after it is derived (triggers, indexes, views) and is
+-- dropped and created again when an older store is migrated.
 
 CREATE TABLE IF NOT EXISTS template_versions (
     version INTEGER PRIMARY KEY
 );
 INSERT OR IGNORE INTO template_versions (version) VALUES (1);
+INSERT OR IGNORE INTO template_versions (version) VALUES (2);
 
 CREATE TABLE IF NOT EXISTS settings (
     key   TEXT PRIMARY KEY,
@@ -21,13 +24,17 @@ CREATE TABLE IF NOT EXISTS events (
     template_version INTEGER NOT NULL REFERENCES template_versions (version),
     actor            TEXT NOT NULL CONSTRAINT actor CHECK (actor IN ('commander', 'watney', 'agent')),
     agent            TEXT NOT NULL CONSTRAINT agent CHECK (length(agent) BETWEEN 1 AND 64),
-    kind             TEXT NOT NULL CONSTRAINT kind CHECK (kind IN ('started', 'progress', 'done', 'question', 'bug_found', 'decision', 'narration', 'spec_status')),
+    kind             TEXT NOT NULL CONSTRAINT kind CHECK (kind IN ('started', 'progress', 'done', 'question', 'bug_found', 'decision', 'narration', 'spec_status',
+                                                    'answer', 'decision_request', 'decision_acted', 'test_result', 'alien_closed',
+                                                    'suggestion', 'finding', 'resolved')),
     feature          TEXT,
     place_type       TEXT,
     message          TEXT,
     detail           TEXT CONSTRAINT detail CHECK (detail IS NULL OR json_valid(detail)),
     report           TEXT NOT NULL CONSTRAINT report CHECK (json_valid(report) AND length(CAST(report AS BLOB)) <= 65536)
 );
+
+-- @derived
 
 -- Template version 1 rules, in the same order and with the same messages as ReportValidator (FR-005, FR-013).
 -- Each message starts with the field it names.
@@ -80,8 +87,14 @@ BEGIN
     SELECT RAISE(ABORT, 'kind: ''kind'' must be a string')
      WHERE json_type(NEW.report, '$.kind') <> 'text';
     SELECT RAISE(ABORT, 'kind: unknown kind ''' || json_extract(NEW.report, '$.kind')
-                        || '''; allowed kinds: started, progress, done, question, bug_found, decision, narration, spec_status')
-     WHERE json_extract(NEW.report, '$.kind') NOT IN ('started', 'progress', 'done', 'question', 'bug_found', 'decision', 'narration', 'spec_status');
+                        || '''; allowed kinds: started, progress, done, question, bug_found, decision, narration, spec_status, answer, decision_request, decision_acted, test_result, alien_closed, suggestion, finding, resolved')
+     WHERE json_extract(NEW.report, '$.kind') NOT IN ('started', 'progress', 'done', 'question', 'bug_found', 'decision', 'narration', 'spec_status',
+                                                    'answer', 'decision_request', 'decision_acted', 'test_result', 'alien_closed',
+                                                    'suggestion', 'finding', 'resolved');
+    SELECT RAISE(ABORT, 'kind: kind ''' || json_extract(NEW.report, '$.kind') || ''' needs template_version 2')
+     WHERE json_extract(NEW.report, '$.template_version') < 2
+       AND json_extract(NEW.report, '$.kind') IN ('answer', 'decision_request', 'decision_acted', 'test_result', 'alien_closed',
+                                                'suggestion', 'finding', 'resolved');
 
     SELECT RAISE(ABORT, 'feature: ''feature'' must be a string')
      WHERE json_type(NEW.report, '$.feature') <> 'text';
@@ -209,4 +222,4 @@ SELECT e.id AS event_id, e.template_version, e.feature,
  WHERE e.kind = 'spec_status'
    AND e.id = (SELECT max(x.id) FROM events x WHERE x.kind = 'spec_status' AND x.feature = e.feature);
 
-PRAGMA user_version = 1;
+PRAGMA user_version = 2;

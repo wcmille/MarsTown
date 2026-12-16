@@ -118,11 +118,11 @@ public sealed class Us5ViewsTests
         using var s = ThreeAgents();
         using (var db = s.OpenDatabase())
         {
-            DirectSql.Execute(db, "INSERT INTO template_versions (version) VALUES (2);");
-            DirectSql.Insert(db, s.Repo.PathOf("W1"), "b1", Reports.Make(agent: "Hodor", feature: "002-colony-store", version: 2));
+            DirectSql.Execute(db, "INSERT INTO template_versions (version) VALUES (3);");
+            DirectSql.Insert(db, s.Repo.PathOf("W1"), "b1", Reports.Make(agent: "Hodor", feature: "002-colony-store", version: 3));
         }
 
-        const string skipped = """[{"event_id":7,"template_version":2}]""";
+        const string skipped = """[{"event_id":7,"template_version":3}]""";
         var history = s.History();
         var now = s.Query("main", q => q.AgentsNow());
         s.Clock.UtcNow = DateTimeOffset.UtcNow; // the direct insert is stamped with the database's own time

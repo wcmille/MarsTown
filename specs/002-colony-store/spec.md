@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Template v1 built (2026-12-16); owed: template v2 block T037 to T057
+**Status**: Template v1 built (2026-12-16); template v2 in progress (T037 to T057)
 
 **Input**: User description: "Colony store (MarsTown feature 2): the shared database keyed by worktree, the JSON report template with constraints, and the write and query tools, including 'is anyone already on this?'."
 

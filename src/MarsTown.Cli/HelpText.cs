@@ -24,7 +24,7 @@ internal static class HelpText
             Exit codes: 0 stored or answered, 1 report rejected (with reasons), 2 tool error (no git repository found,
             database locked or invalid, bad arguments).
 
-            Report template (`template_version` {{string.Join(", ", ReportTemplate.Versions)}}): one JSON object with only these fields.
+            Report template ({{string.Join(" or ", ReportTemplate.Versions.Select(v => $"`template_version` {v}"))}}): one JSON object with only these fields.
               `template_version`  integer, required; accepted: {{string.Join(", ", ReportTemplate.Versions)}}
               `actor`             required: {{Quoted(ReportTemplate.Actors)}}
               `agent`             string, required, 1 to {{ReportTemplate.MaxAgentLength}} characters, not blank

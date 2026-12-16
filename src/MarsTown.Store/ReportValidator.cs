@@ -72,6 +72,12 @@ public static class ReportValidator
             var actor = CheckChoice("actor", ReportTemplate.Actors, "actors");
             var agent = CheckText("agent", required: true, ReportTemplate.MaxAgentLength, nonBlank: true);
             var kind = CheckChoice("kind", ReportTemplate.Kinds, "kinds");
+            if (kind is not null && version < 2 && ReportTemplate.Version2Kinds.Contains(kind))
+            {
+                Add("kind", $"kind '{kind}' needs template_version 2");
+                kind = null;
+            }
+
             var feature = CheckText("feature", required: false, ReportTemplate.MaxFeatureLength, nonBlank: true);
             var placeType = CheckText("place_type", required: false, ReportTemplate.MaxPlaceTypeLength, nonBlank: true);
             var message = CheckText("message", required: false, ReportTemplate.MaxMessageLength, nonBlank: false);
