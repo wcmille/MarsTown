@@ -19,7 +19,11 @@ public sealed partial class ReportReader : IReportReader
             return null;
         }
 
-        var runDate = DateTime.ParseExact(match.Groups["date"].Value, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+        if (!DateTime.TryParseExact(match.Groups["date"].Value, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var runDate))
+        {
+            return null;
+        }
+
         var hotspots = ReadText(Path.Combine(reportFolder, "hotspots.md")) ?? string.Empty;
         var lines = hotspots.Replace("\r", string.Empty, StringComparison.Ordinal).Split('\n');
         return new CodeReport(
