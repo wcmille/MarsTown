@@ -9,6 +9,9 @@ var read = args switch
     ["for-each-ref" or "merge-base" or "status" or "log" or "rev-parse", ..] => true,
     ["worktree", "list", ..] => true,
     ["branch", "--merged" or "--show-current", ..] => true,
+
+    // The store's RepositoryLocator (002) reads the current branch this way; with a second ref it would write.
+    ["symbolic-ref", "--short", "-q", "HEAD"] => true,
     _ => false,
 };
 

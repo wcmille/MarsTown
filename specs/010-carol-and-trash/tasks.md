@@ -87,7 +87,7 @@
 
 ## Phase 9: Polish and cross-cutting
 
-- [ ] T039 Extend `NoGitWriteTests.cs` to run the whole flow (list, approve, double sweep) with the git shim, asserting the game's own calls (everything except `CarolDouble`) used only read subcommands (FR-008); run it red against a deliberately broken variant, restore, green.
+- [x] T039 Extend `NoGitWriteTests.cs` to run the whole flow (list, approve, double sweep) with the git shim, asserting the game's own calls (everything except `CarolDouble`) used only read subcommands (FR-008); run it red against a deliberately broken variant, restore, green.
 - [ ] T040 [P] Write the failing data-not-instructions test in `tests/MarsTown.Carol.Tests/Scenarios/DataOnlyTests.cs`: item names, reasons and messages that look like commands or SQL appear only as text in the JSON and the ticker and cause no action; run red or strengthen until it can fail; green.
 - [x] T041 [P] Write the failing test that the repo state (branch tips, worktree list, status) is identical before and after a commander approval (US5 sc.2, SC-004); red-first by making a temporary broken variant; green. Built (2026-12-16) as `Us5PermissionTests.Sc2`: an approval that also ran `git branch` failed it.
 - [ ] T042 [P] Run `powershell -NoProfile -File tools/check.ps1`, `py tools/complexity.py src/MarsTown.Carol`, and `node tools/check-md-links.mjs specs/010-carol-and-trash`; fix findings.

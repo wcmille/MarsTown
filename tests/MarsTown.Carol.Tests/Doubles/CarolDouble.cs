@@ -112,15 +112,15 @@ public sealed class CarolDouble(FixtureRepo repo, IClock clock)
 
             if (kind == "worktree")
             {
-                FixtureRepo.Git(repo.MainPath, "worktree", "remove", item.Path!);
+                Write(repo.MainPath, "worktree", "remove", item.Path!);
                 if (item.Branch is not null)
                 {
-                    FixtureRepo.Git(repo.MainPath, "branch", "-d", item.Branch);
+                    Write(repo.MainPath, "branch", "-d", item.Branch);
                 }
             }
             else
             {
-                FixtureRepo.Git(repo.MainPath, "branch", "-d", name);
+                Write(repo.MainPath, "branch", "-d", name);
             }
 
             removed.Add(name);
@@ -151,6 +151,32 @@ public sealed class CarolDouble(FixtureRepo repo, IClock clock)
             : dirty.Count > 0
                 ? new ListedItem(item.Kind, item.Name, "ask", $"uncommitted files: {string.Join(", ", dirty)}")
                 : new ListedItem(item.Kind, item.Name, "remove", "merged, clean");
+    }
+
+    /// <summary>Carol's own git writes: past the shim to the real git when one is installed (T039), so only the game's calls are checked.</summary>
+    private static void Write(string folder, params string[] args)
+    {
+        var psi = new System.Diagnostics.ProcessStartInfo(Environment.GetEnvironmentVariable(GitShim.RealGitVariable) ?? "git")
+        {
+            WorkingDirectory = folder,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+        };
+        foreach (var arg in args)
+        {
+            psi.ArgumentList.Add(arg);
+        }
+
+        using var process = System.Diagnostics.Process.Start(psi)!;
+        var stdout = process.StandardOutput.ReadToEndAsync();
+        var stderr = process.StandardError.ReadToEnd();
+        process.WaitForExit();
+        _ = stdout.Result;
+        if (process.ExitCode != 0)
+        {
+            throw new InvalidOperationException($"git {string.Join(' ', args)} failed: {stderr}");
+        }
     }
 
     private static bool IsAntigravity(string path) =>

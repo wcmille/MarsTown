@@ -36,6 +36,29 @@ public sealed class NoGitWriteTests : IDisposable
         Assert.Equal(["worktree remove --force " + work], shim.Refused);
     }
 
+    [Fact]
+    public void The_whole_flow_list_approve_sweep_and_view_uses_only_read_only_git_from_the_game()
+    {
+        repo.AddWorktree("stale", "stale-b");
+        FixtureRepo.Git(repo.MainPath, "branch", "old-x");
+        var clock = new TestClock();
+        var carol = new CarolDouble(repo, clock);
+
+        using var shim = GitShim.Install();
+        var listId = carol.MakeList();
+        var approval = ApprovalService.Approve(repo.MainPath, carol.Store, "commander", listId, confirmedRestOverride: false);
+        var waiting = TrashSection.Build(repo.MainPath, carol.Store, clock);
+        carol.StartSweep(listId);
+        carol.Sweep(listId);
+        var after = TrashSection.Build(repo.MainPath, carol.Store, clock);
+
+        Assert.Equal(ApprovalOutcome.Recorded, approval.Outcome);
+        Assert.Equal("approved_ready", waiting.Beacon!.State);
+        Assert.Equal(0, after.Count);
+        Assert.NotEmpty(shim.Calls);
+        Assert.Equal([], shim.Refused);
+    }
+
     [Theory]
     [InlineData("worktree", "remove", "--force")]
     [InlineData("branch", "-D", "feature-a")]
