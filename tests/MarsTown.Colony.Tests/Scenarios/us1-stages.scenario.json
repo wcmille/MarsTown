@@ -1,0 +1,54 @@
+{
+  "description": "US1 sc.2 and the zero-tasks edge case: stage blueprint, hologram, annotated hologram, solid; task counts, placeholder height and progress.",
+  "fixture": {
+    "files": {
+      "specs/001-blue/spec.md": ["# Feature Specification: Blue", "", "**Status**: Draft"],
+      "specs/002-holo/spec.md": ["# Feature Specification: Holo", "", "**Status**: Draft"],
+      "specs/002-holo/plan.md": ["# Plan"],
+      "specs/003-annot/spec.md": ["# Feature Specification: Annot", "", "**Status**: Draft"],
+      "specs/003-annot/plan.md": ["# Plan"],
+      "specs/003-annot/tasks.md": ["# Tasks", "- [ ] T001 one", "- [ ] T002 two", "- [ ] T003 three"],
+      "specs/004-solid/spec.md": ["# Feature Specification: Solid", "", "**Status**: Draft"],
+      "specs/004-solid/plan.md": ["# Plan"],
+      "specs/004-solid/tasks.md": ["# Tasks", "- [x] T001 one", "- [ ] T002 two", "- [ ] T003 three", "- [ ] T004 four"],
+      "specs/005-empty/spec.md": ["# Feature Specification: Empty", "", "**Status**: Draft"],
+      "specs/005-empty/plan.md": ["# Plan"],
+      "specs/005-empty/tasks.md": ["# Tasks", "", "None yet."]
+    }
+  },
+  "expected": {
+    "model_version": 1,
+    "features": [
+      { "id": "001-blue", "number": 1, "name": "Blue", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
+      { "id": "002-holo", "number": 2, "name": "Holo", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "hologram", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
+      { "id": "003-annot", "number": 3, "name": "Annot", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "annotated-hologram", "tasks_done": 0, "tasks_remaining": 3, "placeholder_height": false, "progress": 0 },
+      { "id": "004-solid", "number": 4, "name": "Solid", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "solid", "tasks_done": 1, "tasks_remaining": 3, "placeholder_height": false, "progress": 0.25 },
+      { "id": "005-empty", "number": 5, "name": "Empty", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "annotated-hologram", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 }
+    ],
+    "agents": [],
+    "places": [
+      { "id": "colony-center", "type": "colony-center" },
+      { "id": "construction-site:001-blue", "type": "construction-site" },
+      { "id": "construction-site:002-holo", "type": "construction-site" },
+      { "id": "construction-site:003-annot", "type": "construction-site" },
+      { "id": "construction-site:004-solid", "type": "construction-site" },
+      { "id": "construction-site:005-empty", "type": "construction-site" },
+      { "id": "data-core", "type": "data-core" }
+    ],
+    "objects": [
+      { "id": "building:001-blue", "kind": "building", "place": "construction-site:001-blue", "label": "001" },
+      { "id": "building:002-holo", "kind": "building", "place": "construction-site:002-holo", "label": "002" },
+      { "id": "building:003-annot", "kind": "building", "place": "construction-site:003-annot", "label": "003" },
+      { "id": "building:004-solid", "kind": "building", "place": "construction-site:004-solid", "label": "004" },
+      { "id": "building:005-empty", "kind": "building", "place": "construction-site:005-empty", "label": "005" },
+      { "id": "colony-center", "kind": "colony-center", "place": "colony-center", "label": "Colony Center" },
+      { "id": "data-core", "kind": "data-core", "place": "data-core", "label": "Data Core" }
+    ],
+    "trash": [],
+    "messages": [],
+    "review_flags": [],
+    "warnings": [
+      { "code": "store-missing", "subject": "store", "message": "no colony store found; store-backed parts are empty" }
+    ]
+  }
+}

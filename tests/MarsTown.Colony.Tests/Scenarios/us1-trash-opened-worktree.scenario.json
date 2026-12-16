@@ -1,0 +1,18 @@
+{
+  "description": "Research R5: opened on a linked worktree whose branch is merged with its own tip, neither that worktree nor its branch is trash, and the main worktree on the default branch is not trash either.",
+  "fixture": {
+    "files": {
+      "specs/001-a/spec.md": ["# Feature Specification: A", "", "**Status**: Draft"]
+    }
+  },
+  "script": [
+    { "step": "add-worktree", "name": "mine", "branch": "mine-b" },
+    { "step": "write-file", "worktree": "mine", "path": "mine.txt", "text": "mine\n" },
+    { "step": "commit", "worktree": "mine", "message": "my work" },
+    { "step": "merge", "branch": "mine-b" }
+  ],
+  "open": "mine",
+  "expected": {
+    "trash": []
+  }
+}

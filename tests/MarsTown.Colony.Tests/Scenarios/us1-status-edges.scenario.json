@@ -1,0 +1,60 @@
+{
+  "description": "Edge cases (FR-003, research R2): missing and unrecognized status lines, In progress counts as Planned, duplicate numbers, a folder with no number, a folder with no spec.md.",
+  "fixture": {
+    "files": {
+      "specs/001-nostatus/spec.md": ["# Feature Specification: No Status"],
+      "specs/002-inprog/spec.md": ["# Feature Specification: In Progress", "", "**Status**: In progress (2026-12-16)"],
+      "specs/003-y/spec.md": ["# Feature Specification: Y", "", "**Status**: Draft"],
+      "specs/003-x/spec.md": ["# Feature Specification: X", "", "**Status**: Draft"],
+      "specs/004-odd/spec.md": ["# Feature Specification: Odd", "", "**Status**: Shelved"],
+      "specs/005-nospec/plan.md": ["# Plan"],
+      "specs/notes/spec.md": ["# Feature Specification: Notes", "", "**Status**: Draft"]
+    }
+  },
+  "expected": {
+    "model_version": 1,
+    "features": [
+      { "id": "001-nostatus", "number": 1, "name": "No Status", "status": "Draft", "status_text": null, "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
+      { "id": "002-inprog", "number": 2, "name": "In Progress", "status": "Planned", "status_text": "In progress (2026-12-16)", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
+      { "id": "003-x", "number": 3, "name": "X", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
+      { "id": "003-y", "number": 3, "name": "Y", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
+      { "id": "004-odd", "number": 4, "name": "Odd", "status": "Draft", "status_text": "Shelved", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
+      { "id": "005-nospec", "number": 5, "name": "nospec", "status": "Draft", "status_text": null, "status_synced": null, "stage": "hologram", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
+      { "id": "notes", "number": null, "name": "Notes", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 }
+    ],
+    "agents": [],
+    "places": [
+      { "id": "colony-center", "type": "colony-center" },
+      { "id": "construction-site:001-nostatus", "type": "construction-site" },
+      { "id": "construction-site:002-inprog", "type": "construction-site" },
+      { "id": "construction-site:003-x", "type": "construction-site" },
+      { "id": "construction-site:003-y", "type": "construction-site" },
+      { "id": "construction-site:004-odd", "type": "construction-site" },
+      { "id": "construction-site:005-nospec", "type": "construction-site" },
+      { "id": "construction-site:notes", "type": "construction-site" },
+      { "id": "data-core", "type": "data-core" }
+    ],
+    "objects": [
+      { "id": "building:001-nostatus", "kind": "building", "place": "construction-site:001-nostatus", "label": "001" },
+      { "id": "building:002-inprog", "kind": "building", "place": "construction-site:002-inprog", "label": "002" },
+      { "id": "building:003-x", "kind": "building", "place": "construction-site:003-x", "label": "003" },
+      { "id": "building:003-y", "kind": "building", "place": "construction-site:003-y", "label": "003" },
+      { "id": "building:004-odd", "kind": "building", "place": "construction-site:004-odd", "label": "004" },
+      { "id": "building:005-nospec", "kind": "building", "place": "construction-site:005-nospec", "label": "005" },
+      { "id": "building:notes", "kind": "building", "place": "construction-site:notes", "label": "notes" },
+      { "id": "colony-center", "kind": "colony-center", "place": "colony-center", "label": "Colony Center" },
+      { "id": "data-core", "kind": "data-core", "place": "data-core", "label": "Data Core" }
+    ],
+    "trash": [],
+    "messages": [],
+    "review_flags": [],
+    "warnings": [
+      { "code": "spec-file-missing", "subject": "005-nospec", "message": "no spec.md in the spec folder; shown as Draft" },
+      { "code": "spec-number-duplicate", "subject": "003", "message": "feature number 3 is used by 003-x, 003-y" },
+      { "code": "spec-number-missing", "subject": "notes", "message": "the spec folder name has no number prefix; ordered by name after the numbered specs" },
+      { "code": "status-missing", "subject": "001-nostatus", "message": "no **Status**: line in spec.md; shown as Draft" },
+      { "code": "status-unrecognized", "subject": "004-odd", "message": "status 'Shelved' is not Draft, Planned, In progress or Done; shown as Draft" },
+      { "code": "store-missing", "subject": "store", "message": "no colony store found; store-backed parts are empty" }
+    ]
+  }
+}

@@ -1,0 +1,169 @@
+using System.Globalization;
+using MarsTown.Colony.Model;
+using MarsTown.Colony.Registry;
+using MarsTown.Colony.Sources;
+
+namespace MarsTown.Colony;
+
+/// <summary>Turns the read sources into the colony. Pure: no input or output, no clock (SC-004).</summary>
+public static class ColonyDeriver
+{
+    public static ColonyModel Derive(ColonySources sources)
+    {
+        var colony = new Builder();
+        colony.AddPlace(PlaceTypes.ColonyCenter, PlaceTypes.ColonyCenter);
+        colony.AddPlace(PlaceTypes.DataCore, PlaceTypes.DataCore);
+        colony.Objects.Add(new(ObjectKinds.ColonyCenter, ObjectKinds.ColonyCenter, PlaceTypes.ColonyCenter, "Colony Center"));
+        colony.Objects.Add(new(ObjectKinds.DataCore, ObjectKinds.DataCore, PlaceTypes.DataCore, "Data Core"));
+
+        AddFeatures(colony, sources.Specs);
+        AddAgents(colony, sources.Agents);
+        AddTrash(colony, sources);
+        colony.Warnings.AddRange(SourceWarnings(sources));
+        return colony.Build();
+    }
+
+    private static void AddTrash(Builder colony, ColonySources sources)
+    {
+        colony.Trash.AddRange(TrashRules.Derive(sources.Git, sources.LiveWorktrees));
+        if (colony.Trash.Count == 0)
+        {
+            return;
+        }
+
+        colony.AddPlace(PlaceTypes.TrashArea, PlaceTypes.TrashArea);
+        foreach (var item in colony.Trash)
+        {
+            colony.Objects.Add(new MapObject($"{ObjectKinds.TrashItem}:{item.Kind}:{item.Name}", ObjectKinds.TrashItem, PlaceTypes.TrashArea, item.Name));
+        }
+    }
+
+    private static void AddFeatures(Builder colony, IReadOnlyList<SpecFolder> specs)
+    {
+        foreach (var spec in specs)
+        {
+            var feature = DeriveFeature(spec, colony.Warnings);
+            colony.Features.Add(feature);
+            var site = $"{PlaceTypes.ConstructionSite}:{feature.Id}";
+            colony.AddPlace(site, PlaceTypes.ConstructionSite);
+            colony.Objects.Add(new MapObject($"{ObjectKinds.Building}:{feature.Id}", ObjectKinds.Building, site, BuildingLabel(feature)));
+        }
+
+        foreach (var shared in colony.Features.Where(f => f.Number is not null).GroupBy(f => f.Number).Where(g => g.Count() > 1))
+        {
+            var ids = string.Join(", ", shared.Select(f => f.Id).Order(StringComparer.Ordinal));
+            colony.Warnings.Add(new Warning(
+                "spec-number-duplicate",
+                shared.Key!.Value.ToString("000", CultureInfo.InvariantCulture),
+                $"feature number {shared.Key} is used by {ids}"));
+        }
+    }
+
+    private static Feature DeriveFeature(SpecFolder spec, List<Warning> warnings)
+    {
+        var number = SpecReader.NumberOf(spec.Id);
+        if (number is null)
+        {
+            warnings.Add(new Warning("spec-number-missing", spec.Id, "the spec folder name has no number prefix; ordered by name after the numbered specs"));
+        }
+
+        var status = SpecReader.ParseStatus(spec.SpecText);
+        if (spec.SpecText is null)
+        {
+            warnings.Add(new Warning("spec-file-missing", spec.Id, "no spec.md in the spec folder; shown as Draft"));
+        }
+        else if (status.WarningCode == SpecReader.StatusMissing)
+        {
+            warnings.Add(new Warning(SpecReader.StatusMissing, spec.Id, "no **Status**: line in spec.md; shown as Draft"));
+        }
+        else if (status.WarningCode == SpecReader.StatusUnrecognized)
+        {
+            warnings.Add(new Warning(SpecReader.StatusUnrecognized, spec.Id, $"status '{status.Text}' is not Draft, Planned, In progress or Done; shown as Draft"));
+        }
+
+        var tasks = SpecReader.CountTasks(spec.TasksText);
+        return new Feature(
+            spec.Id,
+            number,
+            SpecReader.NameOf(spec),
+            status.Status,
+            status.Text,
+            null,
+            SpecReader.StageOf(spec),
+            tasks.Done,
+            tasks.Remaining,
+            tasks.Total == 0,
+            tasks.Total == 0 ? 0 : (double)tasks.Done / tasks.Total);
+    }
+
+    private static void AddAgents(Builder colony, IReadOnlyList<AgentDefinition> definitions)
+    {
+        foreach (var definition in definitions)
+        {
+            if (definition.Name is null)
+            {
+                colony.Warnings.Add(new Warning("agent-name-missing", definition.RelativePath, "no name: in the front matter; named from the file name"));
+            }
+
+            if (definition.WorkplaceTypes is null)
+            {
+                colony.Warnings.Add(new Warning("agent-workplace-missing", definition.RelativePath, "no Workplace: line; the agent stays at its house"));
+            }
+
+            var name = definition.Name ?? AgentFileReader.Capitalize(Path.GetFileNameWithoutExtension(definition.RelativePath));
+            var key = name.ToLowerInvariant();
+            var house = $"{PlaceTypes.House}:{key}";
+            colony.Agents.Add(new AgentInfo(name, true, house, definition.WorkplaceTypes ?? [], house, null));
+            colony.AddPlace(house, PlaceTypes.House);
+            colony.Objects.Add(new MapObject(house, ObjectKinds.House, house, name));
+            colony.Objects.Add(new MapObject($"{ObjectKinds.Agent}:{key}", ObjectKinds.Agent, house, name));
+        }
+    }
+
+    private static string BuildingLabel(Feature feature) =>
+        feature.Number is { } number ? number.ToString("000", CultureInfo.InvariantCulture) : feature.Id;
+
+    private static IEnumerable<Warning> SourceWarnings(ColonySources sources)
+    {
+        if (!sources.Git.IsRepository)
+        {
+            yield return new Warning("not-a-git-repository", "git", "not a git repository; worktrees, branches and the store are not read");
+            yield break;
+        }
+
+        if (sources.Git.DefaultBranch is null)
+        {
+            yield return new Warning("default-branch-missing", "git", "no main or master branch; branches are not judged as trash");
+        }
+
+        switch (sources.Store)
+        {
+            case StoreState.Missing:
+                yield return new Warning("store-missing", "store", "no colony store found; store-backed parts are empty");
+                break;
+            case StoreState.Unreadable:
+                yield return new Warning("store-unreadable", "store", "the colony store is from a newer template version; store-backed parts are empty");
+                break;
+        }
+    }
+
+    /// <summary>The lists being filled during one derivation.</summary>
+    private sealed class Builder
+    {
+        public List<Feature> Features { get; } = [];
+
+        public List<AgentInfo> Agents { get; } = [];
+
+        public List<Place> Places { get; } = [];
+
+        public List<MapObject> Objects { get; } = [];
+
+        public List<TrashItem> Trash { get; } = [];
+
+        public List<Warning> Warnings { get; } = [];
+
+        public void AddPlace(string id, string type) => Places.Add(new Place(id, type));
+
+        public ColonyModel Build() => new ColonyModel(Features, Agents, Places, Objects, Trash, [], [], Warnings).Ordered();
+    }
+}
