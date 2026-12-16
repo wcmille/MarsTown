@@ -164,7 +164,7 @@ public sealed class ExpiryScenarios
     public void A_long_stint_stays_at_work_and_its_since_is_the_oldest_report_read()
     {
         using var s = HodorAt004At10();
-        for (var i = 0; i < 7; i++)
+        for (var i = 0; i < 4; i++)
         {
             s.Clock.Advance(TimeSpan.FromMinutes(25));
             s.Report("W1", "Hodor", kind: "progress", feature: F004);
@@ -176,8 +176,7 @@ public sealed class ExpiryScenarios
         Assert.Null(row["walk"]);
         Assert.True((bool)row["inside_building"]!);
 
-        // Only reports from twice the expiry plus the walk plus the sleeper window (60 minutes) before now are read
-        // (research R3, FR-020): now is 12:56, so 10:55:50 onwards.
-        Assert.Equal("2026-12-16T11:15:00.000Z", (string?)row["since"]);
+        // Only reports from twice the expiry plus the walk before now are read (research R3): 10:50 onwards.
+        Assert.Equal("2026-12-16T10:50:00.000Z", (string?)row["since"]);
     }
 }
