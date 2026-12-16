@@ -81,8 +81,8 @@ Do not start these tasks until the developer has approved the colony desk mockup
 
 ## Phase 10: Polish
 
-- [ ] T026 Run the full desk and store fast suites and `pwsh tools/check.ps1`; update `quickstart.md` if a command differs; list any slow tests owed.
-- [ ] T027 Run `node tools/check-md-links.mjs specs/006-colony-center-desk` and fix dead links.
+- [x] T026 Run the full desk and store fast suites and `pwsh tools/check.ps1`; update `quickstart.md` if a command differs; list any slow tests owed. Done (2026-12-16): full `tools/check.ps1` ok (6 projects, 1393 tests); quickstart commands corrected; no Slow tests in the Desk or Game test projects, none owed.
+- [x] T027 Run `node tools/check-md-links.mjs specs/006-colony-center-desk` and fix dead links.
 
 ## Dependencies
 
