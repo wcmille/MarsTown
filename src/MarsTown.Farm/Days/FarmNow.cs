@@ -6,8 +6,12 @@ namespace MarsTown.Farm.Days;
 /// <summary>The farm as it stands, read only: for the map and for <see cref="NewDay.CurrentFarm"/>.</summary>
 public static class FarmNow
 {
-    /// <summary>The farm area on the map: square, like the farm's tiles.</summary>
-    public static PlotRect MapArea { get; } = new(0, 0, 400, 400);
+    /// <summary>Area units per farm tile, the same along both sides, so a plot's shape is its shape on the ground.</summary>
+    public const int UnitsPerTile = 100;
+
+    /// <summary>The farm area on the map for a farm of the given tiles (008 FR-020): 4 wide and as deep as the building rows.</summary>
+    public static PlotRect AreaFor(int widthTiles, int depthTiles) =>
+        new(0, 0, widthTiles * UnitsPerTile, depthTiles * UnitsPerTile);
 
     /// <summary>
     /// The current report's farm: stale when the report is flagged or old or the latest Start new day failed

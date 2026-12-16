@@ -73,11 +73,11 @@ public sealed class FolderSource
         var events = store is null ? null : new StoreGameEvents(store);
         try
         {
-            return FarmLayers.From(FarmNow.Read(folder, new ReportReader(), events, clock, FarmNow.MapArea));
+            return FarmLayers.From(FarmNow.Read(folder, new ReportReader(), events, clock, FarmNow.AreaFor(4, 4)));
         }
         catch (StoreException)
         {
-            return FarmLayers.From(FarmNow.Read(folder, new ReportReader(), null, clock, FarmNow.MapArea));
+            return FarmLayers.From(FarmNow.Read(folder, new ReportReader(), null, clock, FarmNow.AreaFor(4, 4)));
         }
     }
 
