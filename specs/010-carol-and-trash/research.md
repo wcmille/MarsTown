@@ -3,7 +3,7 @@
 No `[NEEDS CLARIFICATION]` remains. Items marked PROPOSAL are choices the developer may overrule; each has a recommendation, and the plan follows the recommendation until told otherwise.
 
 ## R1 Where Carol's list, the approval and the sweep report live
-- **Decision**: Existing report kinds of template v1 with a `detail.type` and the place type `trash area`: Carol's list is a `decision` event by agent `Carol`; the developer's approval is a `decision` event with actor `commander`; Carol's sweep start is a `started` and her sweep report a `done` event. Shapes are in contracts/carol-events.md.
+- **Decision**: Existing report kinds of template v1 with a `detail.type` and the place type `trash-area`: Carol's list is a `decision` event by agent `Carol`; the developer's approval is a `decision` event with actor `commander`; Carol's sweep start is a `started` and her sweep report a `done` event. Shapes are in contracts/carol-events.md.
 - **Rationale**: The spec decides "the list is an event in the store". Feature 2 says detail is free JSON for these kinds and that new kinds need a new template version, so no template change is needed.
 - **Alternatives**: A new kind `carol_list` (template v2, wider change in feature 2); a list file in the repo (not shared the same way, and agents may not write it).
 - **PROPOSAL P1** (recommend accept): Feature 6 owns "decision rows" with an acted-on flag. If feature 6 plans a different row shape, the approval event here is changed to match; the detail fields in contracts/carol-events.md are the only coupling.
@@ -43,7 +43,7 @@ No `[NEEDS CLARIFICATION]` remains. Items marked PROPOSAL are choices the develo
 - **PROPOSAL P5** (needs the developer's reading): the spec says "each item whose last Carol run was less than 48 hours ago" and "Carol ran less than 48 hours ago". Since one run lists all items, this plan treats it per run: all remove items or none. A per-item reading (only items that were also in the earlier list) is a one-line change in `ListState`. Recommend the per-run reading.
 
 ## R9 Approval and permission
-- **Decision**: `ApprovalService.Approve(actor, listId, confirmed48h)` checks the permission table of feature 3 (action `approve_carol_list`, commander only; the entry is added there when feature 3 is built, and until then the service holds a one-line check that the actor is `commander`). A refusal writes nothing from this feature (feature 3 records the refusal event, FR-012 there) and returns the Watney-declining text for the ticker. A stale list or a list that is not awaiting approval is refused with a reason. An approval writes one event and nothing else.
+- **Decision**: `ApprovalService.Approve(actor, listId, confirmed48h)` checks the permission table of feature 3 (action `approve-carol-list`, commander only; the entry is added there when feature 3 is built, and until then the service holds a one-line check that the actor is `commander`). A refusal writes nothing from this feature (feature 3 records the refusal event, FR-012 there) and returns the Watney-declining text for the ticker. A stale list or a list that is not awaiting approval is refused with a reason. An approval writes one event and nothing else.
 - **Rationale**: Spec FR-007, FR-008.
 
 ## R10 Drawing
@@ -53,9 +53,16 @@ No `[NEEDS CLARIFICATION]` remains. Items marked PROPOSAL are choices the develo
 - **PROPOSAL P6**: Per feature 4, UI work needs the developer's approved mockup before building. Recommend a detail mockup of the pile (empty, 3, 12+, mixed) and the beacon states before the drawing tasks start; tasks mark that as a gate.
 
 ## R12 Carol's workplace type
-- **Decision**: Carol's definition file has no `Workplace:` line today (feature 5 fixes its format). The plan uses the place type `trash area`.
-- **PROPOSAL P7** (recommend accept): add `Workplace: trash area` to `.claude/agents/carol.md` when feature 5 fixes the format. Outside this folder; Picard applies it.
+- **Decision**: Carol's definition file has no `Workplace:` line today (feature 5 fixes its format). The plan uses the place type `trash-area`.
+- **PROPOSAL P7** (recommend accept): add `Workplace: trash-area` to `.claude/agents/carol.md` when feature 5 fixes the format. Outside this folder; Picard applies it.
 
 ## R11 Test approach
 - **Decision**: A `CarolDouble` in tests plays Carol: it writes a list from real git facts, and on command removes the remove items with real `git worktree remove` and `git branch -d` in the fixture repo and writes `started` and `done`. It is test code only; the game code never does these. Time comes from `TestClock`.
 - **Rationale**: Feature 2's harness is real git; reuse it (research R9 there).
+
+## Reconciliation notes (2026-12-16)
+
+- Carol's list and the approval are `decision` events; their `detail.type` (`carol_list`, `carol_approval`) is shape 3 of `decision` in [002 template-v2.md](../002-colony-store/contracts/template-v2.md) 4.10. No store change is needed. The approval's agent name is `Commander` (reserved name).
+- Permission row `approve-carol-list` (kebab-case) is registered through 003's registrable permission table (template-v2.md section 9).
+- Item definition refines 003 R5 (worktree and its branch are one item); see contracts/trash-colony-json.md.
+- Carol's sweep removes worktrees and branches with git, approved by the developer separately; the game itself only reads (listed for the "nothing is deleted by the game" rule).

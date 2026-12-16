@@ -17,9 +17,9 @@ No new store table, no new report kind, no new project. Everything is built Red-
 
 **Language/Version**: C# 14 on .NET 10 (`net10.0`).
 
-**Primary Dependencies**: none new. Uses `MarsTown.Store` (002), `MarsTown.Model` (003) and `System.Text.Json`.
+**Primary Dependencies**: none new. Uses `MarsTown.Store` (002), `MarsTown.Colony` (003) and `System.Text.Json`.
 
-**Storage**: the colony store of feature 2. No schema change: a test-first record is a `progress` event with a `detail.red` object, a refusal is recorded by feature 3's refusal recorder, a Watney line is a `narration` event with optional `detail.for_event_id` (all allowed by template v1; see data-model.md).
+**Storage**: the colony store of feature 2. No schema change: a test-first record is a `progress` event with a `detail.red` object, a refusal is recorded by feature 3's refusal recorder, a Watney line is a `narration` event with optional `detail.replaces_event_id` (all allowed by template v1; see data-model.md).
 
 **Testing**: xUnit and the scenario harness (fixture repo, event script, expected JSON). The fixture gains a minimal solution file so "a solution to run tests against" exists or not per scenario.
 
@@ -67,7 +67,7 @@ Features 3, 4, 5, 6 and 8 are Draft and have no plan yet, so these are assumptio
 | 002 | `ColonyStore.Report`, `Query` (on-feature, history), `IClock`, report kinds `progress`, `decision`, `narration`, actors `commander`, `watney`, `agent` | all event writes and reads |
 | 003 | the `act` handler registry, `PermissionTable` (`Decide(actor, action, target)`), refusal recorder (event: actor, action, target, reason), the scenario harness | refusals and the two new actions |
 | 003 | `marstown query colony` JSON | expected colony in scenarios |
-| 004 | ticker lines inside the colony JSON, each with the source and Watney's line replacing the template | US4 and US5 expectations |
+| 004 | ticker lines built from the event history (004 `Ticker`, not a colony JSON section), each with the source, and Watney's narration (`detail.replaces_event_id`) replacing the template line | US4 and US5 expectations |
 | 005 | agents reporting through the explicit tool | Hodor on a feature in US1 |
 | 006 | Mark Planned and approve-merge as `act` actions | the refusals in US3 (the table refuses them whether or not 006 is built) |
 | 008 | game's own test results per test (red, green, unreadable) | FR-017 check; until built, a "no result" implementation is used |
@@ -91,7 +91,7 @@ specs/007-watney-acts/
 
 ```text
 src/
-└── MarsTown.Model/                      # created by feature 3
+└── MarsTown.Colony/                      # created by feature 3
     └── Watney/
         ├── CodePathPolicy.cs            # allowed-path decision for a code change
         ├── TestFirstGate.cs             # red evidence from reports, game run wins
@@ -100,7 +100,7 @@ src/
         ├── ActorAttribution.cs          # actor and agent name must agree
         └── ReportAction.cs              # `act report`
 tests/
-└── MarsTown.Model.Tests/
+└── MarsTown.Colony.Tests/
     ├── Harness/                         # adds FixtureRepo.WithSolution(), ScriptedGameTests
     ├── Watney/                          # unit tests: CodePathPolicy, ActorAttribution, act report CLI
     └── Scenarios/Watney/
@@ -122,7 +122,7 @@ tests/
 - **A4**: "Failing for the right reason" is the agent's claim in `detail.red.reason`; this feature checks only that a reason is present. The game's own test run at Start new day (feature 8) is the check. Until feature 8 exists the result source returns "no result" and only the report is used (FR-017).
 - **A5**: When the game's run has a result for the named test and it is green, the change is refused ("the game's own test run shows the test passing"), whatever the report says. A red or unreadable result, or no result, does not refuse.
 - **A6**: A refusal event is the one feature 3 defines for developer-only actions. This feature uses the same recorder for refused code changes and refused report attribution, with action `code-change` or `report`.
-- **A7**: Actor to agent-name rule: actor `watney` must use agent `Watney`; actor `agent` must not use `Watney` or `commander`; actor `commander` must use agent `commander`. Names compare case-insensitively.
+- **A7**: Actor to agent-name rule: actor `watney` must use agent `Watney`; actor `agent` must not use a reserved name (`Watney`, `StatusSync`, `Commander`, `MarsTown`); actor `commander` must use agent `Commander` or `MarsTown`; actor `watney` may also use `StatusSync`. Names compare case-insensitively (reserved names: [002 template-v2.md](../002-colony-store/contracts/template-v2.md) section 5).
 - **A8**: Claude is never launched: there is no `launch` action, and an unknown action returns a JSON error and is not a refusal event. A test scans `src/` for the strings `ANTHROPIC_API_KEY` and a process start of `claude`.
 - **A9**: Output follows 002 and 003: one JSON document on stdout; exit 0 accepted, 1 refused or rejected, 2 tool error.
 

@@ -32,15 +32,15 @@ Each item: decision, rationale, alternatives. Items marked PROPOSAL need the dev
 
 **Rationale**: Keeps FR-001 (derived only from the model) testable now and keeps the scene free of 003 internals.
 
-**Risk**: 003's plan may name fields differently. Reconciling is task T-reconcile: when 003 is planned, diff its colony schema against `contracts/colony-input.md` and fix this feature's contract and fixtures. PROPOSAL P3: the developer (through Picard) should have 003's plan publish its colony JSON schema as a contract file; recommendation: yes.
+**Reconciled (2026-12-16)**: 003 is now planned and published its colony JSON as `specs/003-colony-model/contracts/colony-json.md`; `contracts/colony-input.md` was rewritten to match it (P3 is settled). Fixtures and tests that used the first-draft names (`kinds`, `no_tasks`, `readable`, `stale`, `stale_sections`, string `number`, `feature_construction_site`) must follow the new contract (task T039).
 
 ## R5. Ticker
 
-**Decision**: Input is the 002 event list (`marstown query --history` rows: `agent`, `kind`, `feature`, `recorded_at`, `place_type`, `actor`, and the narration text when kind is `narration`) plus 003's refusal events. One template per kind, American spelling, for example `started`: "{who} started work on feature {feature}". A `narration` event from Watney replaces the template line for the event it references (FR-010); a narration with no referenced event is shown as its own line. Source is `commander`, `Watney` or the agent name (FR-011); a refusal event is shown as "Watney declined: {action}, asked by {who}".
+**Decision**: Input is the 002 event list (`marstown query --history` rows: `agent`, `kind`, `feature`, `recorded_at`, `place_type`, `actor`, and `message` and `detail`; the narration text is `message`) plus 003's refusal events (`decision` rows with `detail.refused`). One template per kind, American spelling, for example `started`: "{who} started work on feature {feature}". A `narration` event from Watney replaces the template line for the event it references (FR-010); a narration with no referenced event is shown as its own line. Source is `commander`, `Watney` or the agent name (FR-011); a refusal event is shown as "Watney declined: {action}, asked by {who}".
 
 **Rationale**: Straight from the DECIDED assumptions; no Claude session needed.
 
-**Open detail (resolved by recommendation)**: how a narration points at the event it replaces. Recommendation: an optional `replaces_event_id` field in the narration report, which is a template v2 matter for 002; until then a narration is its own line. PROPOSAL P4: ask Picard to have 002 or 007 add `replaces_event_id`; this feature works without it. Not blocking.
+**Settled (2026-12-16)**: a narration points at the event it replaces with `detail.replaces_event_id` (an integer naming an earlier event), defined in the consolidated v2, [002 contracts/template-v2.md](../002-colony-store/contracts/template-v2.md) 4.9; it is not a top-level field. Until 002's template v2 block is built, a narration is its own line, so this feature does not block.
 
 ## R6. Golden image comparison (PROPOSAL P5)
 

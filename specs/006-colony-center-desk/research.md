@@ -3,9 +3,9 @@
 Decisions are made unless marked PROPOSAL; proposals are for the developer.
 
 ## R1 Library split
-- **Decision**: new headless `MarsTown.Desk`; panel in `MarsTown.App/Desk/`.
+- **Decision**: new headless `MarsTown.Desk`; panel in `MarsTown.Game/Desk/`.
 - **Rationale**: FR-010 and the vision: headless first, UI reads it. Later features add beacon kinds and actions by registering.
-- **Alternatives**: put desk code in `MarsTown.Model` (003; would grow it with feature-specific actions).
+- **Alternatives**: put desk code in `MarsTown.Colony` (003; would grow it with feature-specific actions).
 
 ## R2 Storage of questions, decisions and acted-on marks (PROPOSAL P1, cross-feature)
 - **Recommendation**: add three kinds to the 002 store (`answer`, `decision_request` (Picard creates the pending item), `decision_acted` (Picard reports the merge done)) and give the existing `decision` kind the commander's-choice detail. `question` already exists in v1. Open, answered, pending and acted-on states are derived by views (`v_open_questions`, `v_pending_decisions`, `v_decisions`, `v_pending_actions`). This is now part of the one consolidated v2, [002 contracts/template-v2.md](../002-colony-store/contracts/template-v2.md) (reconciliation, 2026-12-16); this feature builds none of it.

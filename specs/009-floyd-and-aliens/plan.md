@@ -6,7 +6,7 @@
 
 ## Summary
 
-Aliens are not stored as their own rows. Floyd's reports and test results are stored as events in the colony store (feature 2), and the alien picture is a pure projection over those events: a fold in event order that gives each alien its id, state (open, wounded, dead, closed as lost), source, worktree, branch and history, plus Floyd's own state (home, hunting, at the attack site). A small second step turns the aliens into a drawable layout for the alien attack site: at most 12 shapes and an exact count label. The store gets a template version 2 (the extension feature 2 announced) with the detail rules for `bug_found` and two new kinds, `test_result` and `alien_closed`. The game never runs Floyd, fixes bugs, commits, merges or pushes. Everything is built Red-Green, with the projection tested in memory (fast) and a few scenarios through the real store.
+Aliens are not stored as their own rows. Floyd's reports and test results are stored as events in the colony store (feature 2), and the alien picture is a pure projection over those events: a fold in event order that gives each alien its id, state (open, wounded, dead, closed as lost), source, worktree, branch and history, plus Floyd's own state (home, hunting, at the attack site). A small second step turns the aliens into a drawable layout for the alien attack site: at most 12 shapes and an exact count label. The store gets a template version 2 (the extension feature 2 announced), consolidated with the other features' needs in [002 contracts/template-v2.md](../002-colony-store/contracts/template-v2.md) and built by 002's block "Template v2 (after T036)"; this feature uses its `bug_found` detail rules and the two new kinds, `test_result` and `alien_closed`. The game never runs Floyd, fixes bugs, commits, merges or pushes. Everything is built Red-Green, with the projection tested in memory (fast) and a few scenarios through the real store.
 
 ## Technical Context
 
@@ -42,7 +42,7 @@ Post-design re-check: pass. One new library project and one new test project; th
 ## Red-Green order (binding on tasks.md)
 
 1. **Setup**: the two projects, built clean.
-2. **Store template v2** (US4 sc.2, FR-012): tests for the new kinds and detail rules, through the validator and by direct insert; red; validator, schema, triggers, views; green; documentation test (SC-006 of feature 2) and the document.
+2. **Store template v2** (US4 sc.2, FR-012): built by 002 (tasks T037 to T057 there). This feature only waits for it, then adds scenario tests of its own through the real store (T003 to T008 here are the gate and those scenarios).
 3. **US1** projection of Floyd's reports and hunt (sc.1-3), then the attack site layout (sc.4-5), then the golden-image checks after the developer approves a mockup.
 4. **US2** red and green moves, return home, a dead alien that fails again.
 5. **US3** failing tests as aliens, one alien per test, currency, stale, closed as lost, persistence over sessions.

@@ -6,9 +6,9 @@ No new tables. Everything is an existing 002 event with a documented `detail` sh
 
 | Actor | Allowed `agent` value |
 |---|---|
-| `commander` | `commander` |
-| `watney` | `Watney` |
-| `agent` | any name except `Watney` and `commander` |
+| `commander` | `Commander` or `MarsTown` (the game acting for the developer) |
+| `watney` | `Watney` or `StatusSync` |
+| `agent` | any name except the reserved names `Watney`, `StatusSync`, `Commander`, `MarsTown` |
 
 Names compare case-insensitively. A mismatch rejects the `act report` call and records a refusal (action `report`, target the claimed agent name).
 
@@ -37,7 +37,7 @@ Rules: all three keys non-blank strings; the event id is lower than the change's
 
 ## Game test result (interface, feature 8 implements)
 
-`IGameTestResults.Get(testName)` returns `Red`, `Green`, `Unreadable` or `NoResult`. `Green` refuses the change; the other three do not.
+`IGameTestResults.Get(testName)` returns `Red`, `Green`, `Unreadable` or `NoResult`. It is a thin adapter over feature 008's `ITestResults.Latest(repoRoot)` (008 contracts/ports.md): it looks the test up in the latest recorded run (`status` `ran`, outcome `green` or `red`; `unreadable` or no run gives `Unreadable` or `NoResult`). It is not a second source of test results. `Green` refuses the change; the other three do not.
 
 ## Code change (response)
 
@@ -46,11 +46,11 @@ Rules: all three keys non-blank strings; the event id is lower than the change's
 
 ## Refusal event (feature 3's shape, used here)
 
-Actor, action, target, reason, recorded as an event (kind `decision`, `detail.refused = {action, target, reason}`). It is the single record the ticker turns into "Watney declined".
+Actor, action, target, reason, recorded as an event (kind `decision`, the flat shape of feature 003 and [002 template-v2.md](../002-colony-store/contracts/template-v2.md) 4.10 shape 1: `detail` `{refused: true, action, actor, reason}` plus `target` when the action names one; `actor` `watney`, agent `Watney`). It is the single record the ticker turns into "Watney declined".
 
 ## Watney line
 
-A `narration` event: actor `watney`, agent `Watney`, `message` the text (at most 2,000 characters), optional `detail.for_event_id` (integer, the event it replaces on the ticker). Malformed lines are rejected by the 002 validator and nothing is stored.
+A `narration` event: actor `watney`, agent `Watney`, `message` the text (at most 2,000 characters), optional `detail.replaces_event_id` (integer, the event it replaces on the ticker). Malformed lines are rejected by the 002 validator and nothing is stored.
 
 ## State transitions
 

@@ -12,7 +12,7 @@ The scene keeps no state between builds (FR-001). All types are immutable record
 
 ## Map object kinds drawn in this feature
 
-The kind list comes from the colony JSON (`kinds`, from 003's registry). This feature draws seven: `building` (feature building; its parts are floor_solid, floor_outline, floor_line and roof), `house`, `data_core`, `agent`, `progress_bar`, `stale_mark`, `cutaway`. A kind in the list with no drawing yields a gray box with the kind name and a failing test (spec Edge Cases). Kinds other features draw (alien, trash item, greenhouse, beacon) form an allow-list in `SampleSheet.cs`; the completeness test (SC-004, task T032) fails by name for any kind in the model's list that is neither drawn here nor on the allow-list.
+The kind list is 003's registry (`ObjectKinds`: `building`, `house`, `agent`, `alien`, `trash-item`, `greenhouse`, `beacon`, `colony-center`, `data-core`), hyphenated. This feature draws `building` (its parts are floor_solid, floor_outline, floor_line, roof, the progress bar, a stale mark and a cutaway), `house`, `data-core`, `agent` and `colony-center`. The progress bar, stale mark and cutaway are parts of drawings, not map-object kinds. A kind in the list with no drawing yields a gray box with the kind name and a failing test (spec Edge Cases). Kinds other features draw (alien, trash item, greenhouse, beacon) form an allow-list in `SampleSheet.cs`; the completeness test (SC-004, task T032) fails by name for any kind in the model's list that is neither drawn here nor on the allow-list.
 
 ## Geometry constants (Layout)
 
@@ -24,7 +24,7 @@ The kind list comes from the colony JSON (`kinds`, from 003's registry). This fe
 
 `Source` (`commander`, `Watney`, or an agent name), `Time` (from the event), `Text`, `FromWatney` (bool; true when a Watney narration replaced the template). `Ticker` keeps nothing; it is a function of the event list, last 50 lines, oldest first.
 
-Templates (`kind` to text): started, progress, done, question, bug_found, decision, spec_status, and refusal; each has a test.
+Templates (`kind` to text): started, progress, done, question, bug_found, decision, spec_status, and refusal (a `decision` row whose `detail.refused` is true; the ticker shows the Watney-declining line); each has a test.
 
 ## ColonyView (reader output)
 

@@ -9,7 +9,7 @@ See [contracts/report-template-v2.md](contracts/report-template-v2.md) for the e
 | `started` (Floyd) | Floyd | a hunt starts (no new fields) |
 | `bug_found` (v2) | Floyd | `detail.count` N and `detail.bugs` (N entries: `id`, `description`, optional `test`) |
 | `test_result` (new) | an agent or the game's run | a batch of red or green results, or an unreadable run |
-| `alien_closed` (new) | the game at Start new day | an open alien closed as lost |
+| `alien_closed` (new) | the game at Start new day (actor `commander`, agent `MarsTown`) | an open alien closed as lost |
 | `done` (Floyd) | Floyd | the hunt ends, Floyd goes home |
 
 ## Derived: EventRow

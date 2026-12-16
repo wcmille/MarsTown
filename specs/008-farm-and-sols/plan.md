@@ -104,7 +104,7 @@ FR-014 (the farm is Wright's workplace type) needs no code here: the farm place 
 ## Interfaces with other features
 
 - **Feature 2 (store)**: `IClock`, `RepositoryLocator` (common dir, so the main checkout is the parent of the common directory) and `ColonyStore.Report` for game events (see [contracts/ports.md](contracts/ports.md)). The store's template v1 is not changed: the game's events are `progress` or `done` reports by the reserved agent name `MarsTown`, `place_type` `farm`, with a free `detail` object (research R5).
-- **Feature 3 (model)**: supplies the colony JSON (`IColonySource`), the permission table (`IPermissionGate`, action id `start_new_day`) and the farm place. This plan names those two ports and builds against fakes; the adapters to feature 3's real types are the last tasks and are blocked until feature 3 is built.
+- **Feature 3 (model)**: supplies the colony JSON (`IColonySource`), the permission table (`IPermissionGate`, action id `start-new-day`) and the farm place. This plan names those two ports and builds against fakes; the adapters to feature 3's real types are the last tasks and are blocked until feature 3 is built.
 - **Feature 4 (UI)**: draws the draw list and renders golden images; shows the farm state labels and the messages.
 - **Feature 6 (desk)**: calls `NewDay.StartAsync(actor)`.
 - **Features 7, 9**: read the recorded test results through `ITestResults.Latest()` (see ports).
