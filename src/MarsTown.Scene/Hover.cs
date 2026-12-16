@@ -16,7 +16,7 @@ public static class Hover
 
     private static string? Name(ColonyView view, string objectId)
     {
-        if (SceneBuilder.AlienTooltip(view, objectId) is string alien)
+        if (AlienDrawing.Tooltip(view, objectId) is string alien)
         {
             return alien;
         }

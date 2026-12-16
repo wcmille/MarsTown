@@ -10,6 +10,7 @@ public static partial class SceneBuilder
     public const int FloorCap = BuildingDrawing.FloorCap;
     public const int MaxLabelChars = BuildingDrawing.MaxLabelChars;
     public const int ProgressBarWidth = BuildingDrawing.ProgressBarWidth;
+    public const string AlienAttackSite = AlienDrawing.AttackSite;
     public const string EmptyColonyBanner = "The colony is empty.";
 
     private const int CorePlinthHeight = 8;
@@ -40,7 +41,7 @@ public static partial class SceneBuilder
         var objects = new List<MapObject> { DataCore() };
         objects.AddRange(Houses(housed, agentsStale, Staleness.UnreadableHouses(view)));
         objects.AddRange(BuildingDrawing.Buildings(view, [.. places.Select(p => p.Building).OfType<int>(), .. PresenceOccupied(view, features)], sprites));
-        objects.AddRange(AlienSites(view));
+        objects.AddRange(AlienDrawing.Sites(view));
         objects.AddRange(places.Select(p => AgentFigure(view.Agents[p.AgentIndex], p.AgentIndex, p.Building, p.HouseIndex)));
         objects.AddRange(PresenceFigures(view, housed, features));
 
@@ -69,6 +70,12 @@ public static partial class SceneBuilder
 
     /// <summary>A building's label without shortening, as the hover tooltip shows it.</summary>
     public static string FullLabel(FeatureView feature) => BuildingDrawing.FullLabel(feature);
+
+    /// <summary>Where the shape of <paramref name="slot"/> (0 to 11) stands at site <paramref name="siteIndex"/>: its feet.</summary>
+    public static Point2 AlienSlotSpot(int siteIndex, int slot) => AlienDrawing.SlotSpot(siteIndex, slot);
+
+    /// <summary>Where Floyd stands at site <paramref name="siteIndex"/>: in front of the aliens, on the site.</summary>
+    public static Point2 AlienFloydSpot(int siteIndex) => AlienDrawing.FloydSpot(siteIndex);
 
     private static MapObject DataCore()
     {

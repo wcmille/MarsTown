@@ -232,4 +232,19 @@ public static partial class SceneBuilder
 
         return index;
     }
+
+    /// <summary>
+    /// The standing spot for <paramref name="place"/> when it is the alien attack site and a drawn site has the row's
+    /// worktree (ignoring case, FR-021); null otherwise, so the figure stays at its house.
+    /// </summary>
+    private static End? SiteEnd(ColonyView view, PresenceView row, string? place)
+    {
+        if (place != AlienDrawing.AttackSite || row.WorktreePath is null)
+        {
+            return null;
+        }
+
+        var site = view.Alien?.Sites.FirstOrDefault(s => string.Equals(s.Worktree, row.WorktreePath, StringComparison.OrdinalIgnoreCase));
+        return site is null ? null : new End(Layout.AlienSiteTile(site.Index), AlienDrawing.FloydSpot(site.Index), Layout.AlienSiteSize);
+    }
 }
