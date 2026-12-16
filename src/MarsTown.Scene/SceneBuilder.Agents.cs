@@ -9,32 +9,22 @@ public static partial class SceneBuilder
     private static readonly HashSet<string> NoHouse = new(StringComparer.OrdinalIgnoreCase) { "Watney" };
 
     /// <summary>
-    /// Where each drawn agent is: the index of the feature whose construction site it is at, or null for at its house.
-    /// Agents with no house that are not at a building are not drawn (colony-input.md rules).
+    /// Where each drawn agent without presence rows is: the index of the feature whose construction site it is at, or
+    /// null for at its house. Agents with no house that are not at a building are not drawn (colony-input.md rules).
+    /// Agents with presence rows are drawn by <see cref="PresenceFigures"/>.
     /// </summary>
-    private static List<(int AgentIndex, int? Building, int HouseIndex)> AgentPlaces(ColonyView view, List<AgentView> housed)
+    private static List<(int AgentIndex, int? Building, int HouseIndex)> AgentPlaces(ColonyView view, List<AgentView> housed, Dictionary<string, int> features)
     {
-        var featureIndex = new Dictionary<string, int>(StringComparer.Ordinal);
-        for (var i = 0; i < view.Features.Count; i++)
-        {
-            if (view.Features[i].Id is string id)
-            {
-                featureIndex.TryAdd(id, i);
-            }
-        }
-
         var places = new List<(int, int?, int)>();
         for (var agentIndex = 0; agentIndex < view.Agents.Count; agentIndex++)
         {
             var agent = view.Agents[agentIndex];
-            if (NoHouse.Contains(agent.Name))
+            if (NoHouse.Contains(agent.Name) || agent.Presence.Count > 0)
             {
                 continue;
             }
 
-            const string site = "construction-site:";
-            int? at = agent.Place is string place && place.StartsWith(site, StringComparison.Ordinal)
-                && featureIndex.TryGetValue(place[site.Length..], out var index) ? index : null;
+            var at = BuildingOf(agent.Place, features);
             var houseIndex = housed.FindIndex(h => ReferenceEquals(h, agent));
             if (at is not null || houseIndex >= 0)
             {

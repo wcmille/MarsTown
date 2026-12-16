@@ -42,7 +42,10 @@ public static class ColonyReader
             Objects(root, "agents").Select(ReadAgent).OfType<AgentView>().ToList(),
             Objects(root, "warnings").Select(w => new WarningView(Str(w, "code"), Str(w, "subject"), Str(w, "message"))).ToList(),
             Objects(root, "objects").Select(o => Str(o, "kind")).OfType<string>().Distinct(StringComparer.Ordinal).ToList(),
-            null);
+            null)
+        {
+            PresenceAt = Str(root, "presence_at"),
+        };
     }
 
     private static FeatureView ReadFeature(JsonElement f) => new(
@@ -60,6 +63,24 @@ public static class ColonyReader
     private static AgentView? ReadAgent(JsonElement a)
     {
         var name = Str(a, "name");
-        return string.IsNullOrWhiteSpace(name) || ReservedNames.Contains(name) ? null : new AgentView(name, Str(a, "house"), Str(a, "place"));
+        return string.IsNullOrWhiteSpace(name) || ReservedNames.Contains(name)
+            ? null
+            : new AgentView(name, Str(a, "house"), Str(a, "place")) { Presence = [.. Objects(a, "presence").Select(ReadPresence).OfType<PresenceView>()] };
+    }
+
+    /// <summary>A presence row of feature 005; one without a state or an animation is skipped.</summary>
+    private static PresenceView? ReadPresence(JsonElement p)
+    {
+        var state = Str(p, "state");
+        var animation = Str(p, "animation");
+        if (state is null || animation is null)
+        {
+            return null;
+        }
+
+        var walk = Child(p, "walk") is JsonElement w && Str(w, "started_at") is string started && Str(w, "ends_at") is string ends
+            ? new WalkView(Str(w, "from"), Str(w, "to"), started, ends)
+            : null;
+        return new PresenceView(state, animation, Str(p, "place"), Bool(p, "inside_building") ?? false, walk, Str(p, "label"));
     }
 }
