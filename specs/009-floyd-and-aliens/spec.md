@@ -96,7 +96,7 @@ Aliens are stored events with a state (open, wounded, dead). The history shows w
 
 ### User Story 5 - Each Floyd has his own attack site (Priority: P1)
 
-Several Floyds can work at once, like several Hodors: one shared house, one agent name, told apart by their worktree. Each running Floyd gets his own alien attack site. The first site is at tile (15, 0); each next site is down and left of the one before, so the developer sees at once which worktree's bugs are which.
+Several Floyds can work at once, like several Hodors: one shared house, one agent name, told apart by their worktree. Each running Floyd gets his own alien attack site. The first site is at tile (15, 6) in Watney coordinates (Watney's data core is (0, 0)); each next site is down and left of the one before, so the developer sees at once which worktree's bugs are which.
 
 **Why this priority**: with one shared site, two Floyds' aliens and attacks mix and the label adds them together.
 
@@ -107,10 +107,10 @@ Several Floyds can work at once, like several Hodors: one shared house, one agen
 **Acceptance Scenarios**:
 
 1. **Given** Floyd in worktree W1 reports 3 bugs and Floyd in worktree W2 reports 2, **When** the colony is read, **Then** there are two sites: W1's with 3 aliens and W2's with 2, each with its own count label and its own 12-shape cap, and each Floyd is at his own site.
-2. **Given** two sites, **When** the scene is rendered, **Then** site 1 stands at tile (15, 0) and site 2 at tile (15, 5), down and left of site 1, and both match the golden image candidates.
+2. **Given** two sites, **When** the scene is rendered, **Then** site 1 stands at tile (15, 6) and site 2 at tile (15, 11), down and left of site 1, and both match the golden image candidates.
 3. **Given** three Floyds in three worktrees, **When** the colony is read, **Then** the sites are in worktree path order (the order 005 uses for its rows), the same input always gives the same order, and there is still one Floyd house.
 4. **Given** a Floyd who has started a hunt and found nothing yet, **When** the colony is read, **Then** his site is listed with no shapes and no alien, and he is shown hunting.
-5. **Given** two sites and Floyd in W1 with all his aliens dead and Floyd home, **When** the next Start new day has run, **Then** site 1 is retired and W2's site moves up to tile (15, 0).
+5. **Given** two sites and Floyd in W1 with all his aliens dead and Floyd home, **When** the next Start new day has run, **Then** site 1 is retired and W2's site moves up to tile (15, 6).
 6. **Given** more than six worktrees with aliens, **When** the scene is rendered, **Then** six sites are drawn and the sixth shows a label giving how many more sites there are and how many open and wounded aliens they hold; the data holds all of them.
 
 ---
@@ -175,7 +175,7 @@ Added 2026-12-16 (developer decision: "bug bodies disappear when those bugs have
 - **FR-015**: How the game learns of failing tests and green tests is DECIDED: both. An agent's explicit report is the quick signal; the game's own test run at Start new day (owned by feature 8) is the check, and when they disagree the game's run wins. Failing-test aliens are current as of the last Start new day or report. Feature 8 is built, so both signals exist. The game's run records the red result of every failing test, and the green result of each test that has an active alien (the plan's A2 and A5; this changes what 008 records, see Dependencies).
 - **FR-016**: Each alien attack site MUST show at most 12 alien shapes, with a count label giving the exact number of open and wounded aliens of that site; the data MUST hold every alien.
 - **FR-017**: Each Floyd MUST have his own alien attack site. One Floyd is one worktree path (compared ignoring case); aliens and the hunt state are grouped by it. Several Floyds share one house and the name Floyd, as several Hodors do (005, 003).
-- **FR-018**: Sites MUST be ordered by worktree path (ordinal, as 005 orders its rows), the same input always giving the same order. Site k stands at tile (15, 5k) (4 by 4 tiles and a 1 tile gap), so each next site is down and left of the one before. The first site's tile (15, 0) is the developer's to confirm (D2).
+- **FR-018**: Sites MUST be ordered by worktree path (ordinal, as 005 orders its rows), the same input always giving the same order. Site k stands at tile (15, 6 + 5k) (4 by 4 tiles and a 1 tile gap), so each next site is down and left of the one before. The first site's tile (15, 6) is the developer's to confirm (D2). Tiles are in Watney coordinates (2026-12-16; before that, every ty was 6 less: (15, 5k)).
 - **FR-019**: A site MUST be listed while its worktree has an open or wounded alien or its Floyd is hunting or at the site; with only dead or closed aliens and Floyd home it MUST be listed until the next Start new day after its last alien event, then retired (D11). A colony with no site MUST draw nothing of the sites (R15 still holds).
 - **FR-020**: At most 6 sites MUST be drawn (D10); the sixth MUST show the number of hidden sites and their open and wounded aliens; the data MUST hold every site and alien.
 - **FR-021**: A Floyd MUST be drawn at his own site, found by matching his presence row's worktree to the site's worktree, not by a place id of his own; 003's place type `alien-attack-site` and 005's place id stay as they are. A Floyd whose worktree has no listed site is drawn at his house.
@@ -217,7 +217,7 @@ Added 2026-12-16 (developer decision: "bug bodies disappear when those bugs have
 - Presence, walking and animation come from features 4 and 5; this feature adds the alien kinds and their states.
 - MVP graphics are shapes drawn by code, with no asset files.
 - DECIDED (plan, 2026-12-16, awaiting the developer's reply): the alien site is drawn only while an alien exists or Floyd is out hunting, so the empty colony and every approved golden image stay as they are (the farm is drawn only when it has data, as the precedent).
-- The first alien site goes downward and right of the buildings (`docs/style-guide/map.md`, Growth directions), proposed at tile (15, 0); the next Floyds' sites go down and left of it at (15, 5), (15, 10) and so on (developer decision 2026-12-16; the town grows down and left, and a larger ty is down and left on screen). The concept board `colony.png` draws one site nearer the colony center; the style guide's text is followed, and the exact first tile is the developer's choice in the detail mockup.
+- The first alien site goes downward and right of the buildings (`docs/style-guide/map.md`, Growth directions), proposed at tile (15, 6) (Watney coordinates); the next Floyds' sites go down and left of it at (15, 11), (15, 16) and so on (developer decision 2026-12-16; the town grows down and left, and a larger ty is down and left on screen). The concept board `colony.png` draws one site nearer the colony center; the style guide's text is followed, and the exact first tile is the developer's choice in the detail mockup.
 - Real fast-test runs are separate from slow tests; which tests count for aliens is decided in planning: the fast tests the game's run covers (feature 8 runs `Category!=Slow`).
 
 ## Dependencies
