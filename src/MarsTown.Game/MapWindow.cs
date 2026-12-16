@@ -23,13 +23,31 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
     {
         this.session = session;
         this.desk = desk;
-        _ = new GraphicsDeviceManager(this)
+        graphics = new GraphicsDeviceManager(this)
         {
             PreferredBackBufferWidth = SceneBuilder.Width,
             PreferredBackBufferHeight = SceneBuilder.Height,
+            HardwareModeSwitch = false,
         };
         IsMouseVisible = true;
         Window.Title = "MarsTown";
+        Window.AllowUserResizing = true;
+        Window.ClientSizeChanged += (_, _) => Apply(session.Resize(Window.ClientBounds.Width, Window.ClientBounds.Height));
+    }
+
+    private readonly GraphicsDeviceManager graphics;
+
+    /// <summary>Sets the back buffer to the session's size (US11): the map fills the window at the same scale.</summary>
+    private void Apply(SceneSize size, bool force = false)
+    {
+        if (!force && graphics.PreferredBackBufferWidth == size.Width && graphics.PreferredBackBufferHeight == size.Height)
+        {
+            return;
+        }
+
+        graphics.PreferredBackBufferWidth = size.Width;
+        graphics.PreferredBackBufferHeight = size.Height;
+        graphics.ApplyChanges();
     }
 
     protected override void Update(GameTime gameTime)
@@ -47,12 +65,17 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
             }
         }
 
+        if (keys.IsKeyDown(Keys.F11) && !lastKeys.IsKeyDown(Keys.F11))
+        {
+            var display = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;
+            var size = session.ToggleFullScreen(new SceneSize(display.Width, display.Height));
+            graphics.IsFullScreen = session.FullScreen;
+            Apply(size, force: true);
+        }
+
         UpdateDesk(keys, gameTime.TotalGameTime);
         lastKeys = keys;
-        if (wheelSteps.Take(Mouse.GetState().ScrollWheelValue) is not 0 and var steps)
-        {
-            session.Wheel(steps);
-        }
+        UpdateMouse();
 
         base.Update(gameTime);
     }
@@ -108,19 +131,28 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
         var mouse = Mouse.GetState();
         if (mouse.LeftButton == ButtonState.Pressed && lastButton == ButtonState.Released)
         {
-            desk.Click(new Point2(mouse.X, mouse.Y));
+            var origin = DeskOrigin();
+            desk.Click(new Point2(mouse.X - origin.X, mouse.Y - origin.Y));
         }
 
         lastButton = mouse.LeftButton;
         desk.Update(now);
     }
 
+    /// <summary>The desk keeps its own 1280 by 720 layout, centered in a bigger window (D11).</summary>
+    private Point2 DeskOrigin() =>
+        new(Math.Max(0, (session.Size.Width - SceneBuilder.Width) / 2), Math.Max(0, (session.Size.Height - SceneBuilder.Height) / 2));
+
     protected override void Draw(GameTime gameTime)
     {
         if (desk is { IsOpen: true })
         {
             GraphicsDevice.Clear(Color.Black);
+            var full = GraphicsDevice.Viewport;
+            var origin = DeskOrigin();
+            GraphicsDevice.Viewport = new Viewport(origin.X, origin.Y, Math.Min(desk.Scene.Width, full.Width), Math.Min(desk.Scene.Height, full.Height));
             PrimitiveRenderer.Draw(GraphicsDevice, desk.Scene, Camera.Default);
+            GraphicsDevice.Viewport = full;
             base.Draw(gameTime);
             return;
         }

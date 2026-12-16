@@ -221,6 +221,59 @@ public sealed class MapSessionTests : IDisposable
         Assert.NotEqual(session.Scene, session.SceneAt(mouse));
     }
 
+    [Fact]
+    public void Us11_sc1_a_resize_rebuilds_the_scene_at_the_new_size_and_keeps_the_center()
+    {
+        var session = NewSession();
+        session.Update(TimeSpan.Zero, focused: false);
+        var oldCenter = new Point2(640, (720 - SceneBuilder.TickerStripHeight) / 2);
+        var world = session.Camera.ToWorld(oldCenter);
+
+        session.Resize(1920, 1080);
+        session.Update(TimeSpan.FromSeconds(0.1), focused: false);
+
+        Assert.Equal(new SceneSize(1920, 1080), session.Size);
+        Assert.Equal((1920, 1080), (session.Scene.Width, session.Scene.Height));
+        var at = session.Camera.ToScreen(world);
+        Assert.InRange(at.X, 959, 961);
+        Assert.InRange(at.Y, ((1080 - SceneBuilder.TickerStripHeight) / 2) - 1, ((1080 - SceneBuilder.TickerStripHeight) / 2) + 1);
+    }
+
+    [Fact]
+    public void A_window_smaller_than_the_minimum_is_held_at_640_by_480_and_a_zero_size_is_ignored()
+    {
+        var session = NewSession();
+        session.Update(TimeSpan.Zero, focused: false);
+
+        Assert.Equal(new SceneSize(640, 480), session.Resize(300, 200));
+        Assert.Equal(new SceneSize(640, 480), session.Size);
+        var camera = session.Camera;
+        Assert.Equal(new SceneSize(640, 480), session.Resize(0, 0));
+        Assert.Equal(camera, session.Camera);
+        Assert.Equal(new SceneSize(640, 480), session.Size);
+    }
+
+    [Fact]
+    public void Us11_sc6_F11_goes_full_screen_and_back_to_the_windowed_size()
+    {
+        var session = NewSession();
+        session.Update(TimeSpan.Zero, focused: false);
+        session.Resize(1000, 700);
+
+        Assert.Equal(new SceneSize(2560, 1440), session.ToggleFullScreen(new SceneSize(2560, 1440)));
+        Assert.True(session.FullScreen);
+        Assert.Equal(new SceneSize(2560, 1440), session.Size);
+        Assert.Equal(new SceneSize(1000, 700), session.ToggleFullScreen(new SceneSize(2560, 1440)));
+        Assert.False(session.FullScreen);
+        Assert.Equal(new SceneSize(1000, 700), session.Size);
+    }
+
+    [Fact]
+    public void The_session_starts_at_1280_by_720()
+    {
+        Assert.Equal(SceneSize.Default, NewSession().Size);
+    }
+
     private MapSession NewSession() => new(() =>
     {
         reads++;

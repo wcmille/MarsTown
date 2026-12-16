@@ -75,14 +75,14 @@ public sealed class MapSession
         if (source is null)
         {
             View = ColonyView.Empty with { Refusal = notAProject };
-            Scene = SceneBuilder.Build(View, []);
+            Scene = SceneBuilder.Build(View, [], Size);
             return true;
         }
 
         var snapshot = source();
         View = ColonyReader.Read(snapshot.Colony);
         ReadPresence();
-        Scene = SceneBuilder.Build(View, WithPresence(Ticker.Compose(View, Ticker.Read(snapshot.Events))), snapshot.Farm);
+        Scene = SceneBuilder.Build(View, WithPresence(Ticker.Compose(View, Ticker.Read(snapshot.Events))), snapshot.Farm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size);
         return true;
     }
 
@@ -120,6 +120,51 @@ public sealed class MapSession
 
     /// <summary>Wheel steps about the screen center, as before the mouse position was known; the window uses <see cref="Wheel(int, Point2)"/>.</summary>
     public void Wheel(int steps) => Camera = Limited(Camera.Zoom(steps));
+
+    /// <summary>The smallest window the map is drawn in (US11, D8).</summary>
+    public static readonly SceneSize MinimumSize = new(640, 480);
+
+    /// <summary>The window's size in back-buffer pixels; the scene is built at it (US11). Starts at 1280 by 720 (D10).</summary>
+    public SceneSize Size { get; private set; } = SceneSize.Default;
+
+    /// <summary>True while the window is full screen (F11, D9).</summary>
+    public bool FullScreen { get; private set; }
+
+    private SceneSize windowed = SceneSize.Default;
+
+    /// <summary>The window became <paramref name="width"/> by <paramref name="height"/>: held at the minimum, a zero size (minimized) ignored; returns the size to use.</summary>
+    public SceneSize Resize(int width, int height)
+    {
+        if (width <= 0 || height <= 0)
+        {
+            return Size;
+        }
+
+        var size = new SceneSize(Math.Max(width, MinimumSize.Width), Math.Max(height, MinimumSize.Height));
+        if (size != Size)
+        {
+            Camera = Camera.Resize(MapArea(Size), MapArea(size));
+            Size = size;
+            lastBuilt = null;
+        }
+
+        if (!FullScreen)
+        {
+            windowed = size;
+        }
+
+        return size;
+    }
+
+    /// <summary>F11: full screen at <paramref name="display"/>, or back to the remembered windowed size; returns the size to use.</summary>
+    public SceneSize ToggleFullScreen(SceneSize display)
+    {
+        var back = windowed;
+        FullScreen = !FullScreen;
+        return Resize(FullScreen ? display.Width : back.Width, FullScreen ? display.Height : back.Height);
+    }
+
+    private static Bounds MapArea(SceneSize size) => new(0, 0, size.Width, size.Height - SceneBuilder.TickerStripHeight);
 
     /// <summary>True while the colony center desk is open: the map ignores drags, the wheel and hover (D3).</summary>
     public bool DeskOpen { get; set; }
@@ -173,7 +218,7 @@ public sealed class MapSession
         var world = Camera.ToWorld(mouse);
         var hovered = Scene.WithHover(Hover.ObjectAt(Scene, world));
         return Hover.Chip(Scene, View, world) is string chip
-            ? hovered with { Primitives = [.. hovered.Primitives, .. Tooltip.Primitives(chip, mouse)] }
+            ? hovered with { Primitives = [.. hovered.Primitives, .. Tooltip.Primitives(chip, mouse, Size.Width)] }
             : hovered;
     }
 
