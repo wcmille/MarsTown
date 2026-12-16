@@ -8,7 +8,10 @@ namespace MarsTown.Store.Tests.Harness;
 /// </summary>
 public sealed class FixtureRepo : IDisposable
 {
+    public const string Detached = "(detached)";
+
     private readonly Dictionary<string, string> worktrees = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> branches = new(StringComparer.Ordinal);
 
     public FixtureRepo()
     {
@@ -20,6 +23,7 @@ public sealed class FixtureRepo : IDisposable
         Git(MainPath, "init", "-q", "-b", "main");
         Git(MainPath, "-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "commit", "-q", "--allow-empty", "-m", "init");
         worktrees["main"] = MainPath;
+        branches["main"] = "main";
     }
 
     public string Root { get; }
@@ -36,6 +40,8 @@ public sealed class FixtureRepo : IDisposable
 
     public string PathOf(string worktree) => worktrees[worktree];
 
+    public string BranchOf(string worktree) => branches[worktree];
+
     public IReadOnlyDictionary<string, string> Worktrees => worktrees;
 
     /// <summary>Adds worktree <paramref name="name"/> on a new branch.</summary>
@@ -44,6 +50,7 @@ public sealed class FixtureRepo : IDisposable
         var path = Path.Combine(Root, name);
         Git(MainPath, "worktree", "add", "-q", "-b", branch, path);
         worktrees[name] = path;
+        branches[name] = branch;
         return path;
     }
 
@@ -53,6 +60,7 @@ public sealed class FixtureRepo : IDisposable
         var path = Path.Combine(Root, name);
         Git(MainPath, "worktree", "add", "-q", "--detach", path);
         worktrees[name] = path;
+        branches[name] = Detached;
         return path;
     }
 
