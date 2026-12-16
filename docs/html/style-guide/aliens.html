@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="marstown-source-sha256" content="99d27b9249abc66797e03263a4dbad2ec1cefb04fb7d1d4b0b5821b14ce413e4">
+<meta name="marstown-source-sha256" content="4b244b874cf24ecd281a175ed683ce2e729716eef7c295559ed433a6082e17bb">
 <title>Aliens</title>
 <style>
 body { font-family: "Segoe UI", sans-serif; max-width: 48em; margin: 2em auto; padding: 0 1em; line-height: 1.5; color: #222; }
@@ -27,6 +27,7 @@ pre { padding: 0.5em; overflow-x: auto; }
 <ul>
 <li>A site shows at most 12 alien shapes, in four columns and three rows, left to right and back to front: open first, then wounded, dead and closed, the newest first inside each.</li>
 <li>The label above the site is the bare number of open and wounded aliens, exact even above the 12-shape cap. Dead and closed aliens are not counted. The label shows while any shape is drawn, so a site at rest reads 0.</li>
+<li>A dead alien's body leaves the site when its own fix commit is on main; the other aliens, open, wounded, stale, closed and dead ones whose fix is not on main, stay. A site left with nothing to show and its Floyd home goes away.</li>
 </ul>
 <h2>The states</h2>
 <p>Shape and posture tell the state; color only helps. In a grayscale image the four states still differ.</p>

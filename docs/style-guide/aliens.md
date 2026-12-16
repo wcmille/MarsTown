@@ -17,6 +17,7 @@ How the aliens look: the bugs that Floyd hunts (feature 009). The detail board w
 
 - A site shows at most 12 alien shapes, in four columns and three rows, left to right and back to front: open first, then wounded, dead and closed, the newest first inside each.
 - The label above the site is the bare number of open and wounded aliens, exact even above the 12-shape cap. Dead and closed aliens are not counted. The label shows while any shape is drawn, so a site at rest reads 0.
+- A dead alien's body leaves the site when its own fix commit is on main; the other aliens, open, wounded, stale, closed and dead ones whose fix is not on main, stay. A site left with nothing to show and its Floyd home goes away.
 
 ## The states
 

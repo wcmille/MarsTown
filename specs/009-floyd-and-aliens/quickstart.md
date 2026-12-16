@@ -8,6 +8,7 @@ Prerequisites: Windows, .NET 10 SDK, git on the PATH; features 2 to 6, 8, 10 and
 4. Read the colony JSON with the game's source: the `aliens` key shows `floyd` `at_site`, `count` 2, `open_wounded` 2 and two shapes ([contract](contracts/aliens-colony-json.md)). Start the game on the repo: Floyd stands at the alien site and the label reads 2 (after the mockup is approved and the drawing built).
 4b. Report from a second worktree (another path, same agent name Floyd): the `aliens` key then lists two `sites`, in worktree path order, each with its own `floyd`, counts and shapes; the game draws a second site down and left of the first, each Floyd at his own site, one shared Floyd house (after the drawing is built).
 5. Send a `test_result` with one red entry for a bug's test: that alien is wounded. Send it green: dead. With none left, Floyd goes home.
+5b. Kill two aliens with green results that carry `commit` (`git rev-parse HEAD` after committing each fix on the worktree's branch), then merge only the first fix into `main`: the game draws the second dead body and not the first; the count label is unchanged (US6).
 6. Press Start new day (008): a failing test with no Floyd report becomes a wounded alien; an open alien with no test is closed as lost; an unreadable test run marks aliens stale without changing their state.
 7. The alien golden candidates in `tests/MarsTown.Game.Tests/Golden/candidates/alien-*.png` are the images the developer approves one by one; after approval their tests run.
 

@@ -32,6 +32,7 @@ MarsTown shows the agents at work from reports in the colony store. Every named 
 - The store is local and shared by all worktrees. Never edit the database by hand and never put secrets in a report.
 - Floyd reports each hunt's bugs as one `bug_found` with `template_version` 2: `detail.count` and `detail.bugs` (an `id` and `description` for each, and `test` once the bug has one). Each bug shows as an alien.
 - Floyd then reports `test_result` (`detail.source` `agent`, `detail.outcome` `ok`): `red` when a bug's test is written and fails, naming the bug in `detail.results[].bug` if the report did not give the test, and `green` when it passes.
+- Commit each fix, then report its `green` result with `commit` set to the output of `git rev-parse HEAD`; the game hides the alien's body when that commit is on main.
 - Name each test by its full name, `Namespace.Class.Method`, as the test results file gives it; the game matches tests by that exact name.
 
 ## Tools
