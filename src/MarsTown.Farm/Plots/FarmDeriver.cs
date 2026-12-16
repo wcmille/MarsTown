@@ -7,12 +7,16 @@ public static class FarmDeriver
 {
     public const string NoComplexityLabel = "no complexity";
 
+    public const string NoDataLabel = "no data";
+
+    public const string StaleLabel = "stale";
+
     /// <summary>The farm for <paramref name="report"/> in <paramref name="area"/>; <paramref name="fileExists"/> (repo-relative path) drops gone files.</summary>
     public static FarmView Derive(CodeReport? report, FarmState state, PlotRect area, Func<string, bool>? fileExists = null)
     {
         if (report is null)
         {
-            return new FarmView(state, null, null, [], []);
+            return new FarmView(FarmState.Empty, LabelOf(FarmState.Empty), null, [], []);
         }
 
         var exists = fileExists ?? (_ => true);
@@ -20,8 +24,30 @@ public static class FarmDeriver
         var gone = candidates.Where(c => !exists(c.Path)).Select(c => c.Path).Order(StringComparer.Ordinal).ToList();
         var plots = Group([.. candidates.Where(c => exists(c.Path))]);
         var rects = Treemap.Layout([.. plots.Select(p => p.Weight)], area);
-        return new FarmView(state, null, report, [.. plots.Select((p, i) => p with { Rect = rects[i] })], gone);
+        return new FarmView(state, LabelOf(state), report, [.. plots.Select((p, i) => p with { Rect = rects[i] })], gone);
     }
+
+    /// <summary>
+    /// Empty with no report; stale when the report carries the STALE flag, ran more than
+    /// <see cref="FarmSettings.StaleAfterDays"/> days before <paramref name="today"/>, or the last Start new day failed.
+    /// </summary>
+    public static FarmState FarmStateOf(CodeReport? report, DateOnly today, bool lastDayFailed = false)
+    {
+        if (report is null)
+        {
+            return FarmState.Empty;
+        }
+
+        var age = today.DayNumber - DateOnly.FromDateTime(report.RunDate).DayNumber;
+        return report.FlaggedStale || age > FarmSettings.StaleAfterDays || lastDayFailed ? FarmState.Stale : FarmState.Fresh;
+    }
+
+    private static string? LabelOf(FarmState state) => state switch
+    {
+        FarmState.Empty => NoDataLabel,
+        FarmState.Stale => StaleLabel,
+        _ => null,
+    };
 
     /// <summary>The state for a line coverage figure (FR-017); no figure is not measured (FR-005).</summary>
     public static PlotState StateOf(double? lineCoverage) => lineCoverage switch
