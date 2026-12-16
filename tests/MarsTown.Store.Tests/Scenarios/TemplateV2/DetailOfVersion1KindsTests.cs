@@ -22,9 +22,9 @@ public sealed class DetailOfVersion1KindsTests
     public void A_narration_must_replace_an_earlier_event(long replaces)
     {
         using var s = V2Run.StoreWithOneEvent();
-        s.Report("W1", Reports.Make(agent: "Second"));
+        s.Report(Reports.Make(agent: "Second"));
 
-        var result = s.Report("W1", V2Cases.Make("narration", $$"""{"replaces_event_id":{{replaces}}}""", agent: "Watney", actor: "watney"));
+        var result = s.Report(V2Cases.Make("narration", $$"""{"replaces_event_id":{{replaces}}}""", agent: "Watney", actor: "watney"));
 
         if (replaces == 2)
         {
@@ -32,7 +32,7 @@ public sealed class DetailOfVersion1KindsTests
             return;
         }
 
-        s.Expect(
+        JsonAssert.Equal(
             $$"""{"status":"rejected","reasons":[{"field":"detail.replaces_event_id","message":"'detail.replaces_event_id' names no earlier event: {{replaces}}"}]}""",
             result);
         Assert.Equal(2, s.EventCount());

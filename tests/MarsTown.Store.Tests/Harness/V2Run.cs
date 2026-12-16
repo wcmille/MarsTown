@@ -5,11 +5,11 @@ namespace MarsTown.Store.Tests.Harness;
 /// <summary>Runs a version 2 case through the command path (validator) or a direct insert (trigger).</summary>
 public static class V2Run
 {
-    /// <summary>A store in W1 holding one event (id 1).</summary>
-    public static ScenarioScript StoreWithOneEvent()
+    /// <summary>A store holding one event (id 1); no git repository is needed for rule cases.</summary>
+    public static TempStore StoreWithOneEvent()
     {
-        var s = new ScenarioScript("W1");
-        s.Report("W1", Reports.Make(agent: "First", message: "event 1"));
+        var s = new TempStore();
+        s.Report(Reports.Make(agent: "First", message: "event 1"));
         return s;
     }
 
@@ -17,7 +17,7 @@ public static class V2Run
     {
         using var s = StoreWithOneEvent();
 
-        var result = s.Report("W1", report);
+        var result = s.Report(report);
 
         Assert.True((string?)result["status"] == "rejected", $"{name}: got {result.ToJsonString()}");
         var first = result["reasons"]![0]!;
@@ -30,7 +30,7 @@ public static class V2Run
         using var s = StoreWithOneEvent();
         using var db = s.OpenDatabase();
 
-        var error = Assert.Throws<SqliteException>(() => DirectSql.Insert(db, s.Repo.PathOf("W1"), "b1", report));
+        var error = Assert.Throws<SqliteException>(() => DirectSql.Insert(db, s.WorktreePath, "b1", report));
 
         Assert.True(error.Message.Contains($"'{field}: {message}'", StringComparison.Ordinal), $"{name}: got {error.Message}");
         Assert.Equal(1, s.EventCount());
@@ -40,10 +40,10 @@ public static class V2Run
     {
         using var s = StoreWithOneEvent();
 
-        var result = s.Report("W1", report);
+        var result = s.Report(report);
         using (var db = s.OpenDatabase())
         {
-            DirectSql.Insert(db, s.Repo.PathOf("W1"), "b1", report);
+            DirectSql.Insert(db, s.WorktreePath, "b1", report);
         }
 
         Assert.True((string?)result["status"] == "stored", $"{name}: got {result.ToJsonString()}");
