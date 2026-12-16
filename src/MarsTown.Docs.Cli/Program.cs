@@ -1,1 +1,1 @@
-return 0;
+return MarsTown.Docs.Cli.CommandLine.Run(args, Console.Out, Console.Error);
