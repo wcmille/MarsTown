@@ -18,6 +18,7 @@ public static class ColonyDeriver
 
         AddFeatures(colony, sources.Specs, sources.Store);
         AddReviewFlags(colony, sources.Store);
+        colony.Messages.AddRange(sources.Store.Messages.Select(m => new WatneyMessage("Watney", m.Message ?? string.Empty, m.RecordedAt)));
         AddAgents(colony, sources.Agents, sources.Store.LatestPerAgent);
         AddTrash(colony, sources);
         colony.Warnings.AddRange(SourceWarnings(sources));
@@ -221,6 +222,8 @@ public static class ColonyDeriver
 
         public List<ReviewFlag> ReviewFlags { get; } = [];
 
+        public List<WatneyMessage> Messages { get; } = [];
+
         /// <summary>Adds a place once; a second add of the same id is ignored.</summary>
         public void AddPlace(string id, string type)
         {
@@ -230,6 +233,6 @@ public static class ColonyDeriver
             }
         }
 
-        public ColonyModel Build() => new ColonyModel(Features, Agents, Places, Objects, Trash, [], ReviewFlags, Warnings).Ordered();
+        public ColonyModel Build() => new ColonyModel(Features, Agents, Places, Objects, Trash, Messages, ReviewFlags, Warnings).Ordered();
     }
 }
