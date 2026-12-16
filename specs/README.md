@@ -1,0 +1,20 @@
+# MarsTown specs
+
+All specs are Draft until the developer marks one Planned. Build order is in [roadmap.md](roadmap.md). The shared description is [docs/MarsTown_Vision.md](../docs/MarsTown_Vision.md).
+
+| # | Spec | Status | Depends on |
+|---|---|---|---|
+| 001 | [Documentation trees](001-documentation-trees/spec.md) | Draft | none |
+| 002 | [Colony store](002-colony-store/spec.md) | Draft | none |
+| 003 | [Colony model](003-colony-model/spec.md) | Draft | 002 |
+| 004 | [Map, UI shell and Watney's data core](004-map-ui-shell/spec.md) | Draft | 003 |
+| 005 | [Agent presence](005-agent-presence/spec.md) | Draft | 003, 004 |
+| 006 | [Colony center desk](006-colony-center-desk/spec.md) | Draft | 003, 005 |
+| 007 | [Watney acts](007-watney-acts/spec.md) | Draft | 002 to 006 |
+| 008 | [Farm and sols](008-farm-and-sols/spec.md) | Draft | 002, 003, 004, 006 |
+| 009 | [Floyd and aliens](009-floyd-and-aliens/spec.md) | Draft | 002 to 005 |
+| 010 | [Carol and trash](010-carol-and-trash/spec.md) | Draft | 002 to 006 |
+| 011 | [Research facility, houses and Belle](011-research-facility-and-belle/spec.md) | Draft | 002 to 006 |
+| 012 | [Building visuals](012-building-visuals/spec.md) | Draft | 003 to 006 |
+| 013 | [Time-lapse](013-time-lapse/spec.md) | Draft | 003, 004, 008, 012 |
+| 014 | [Remaining workplaces](014-remaining-workplaces/spec.md) | Draft | 003 to 006, 008, 012 |

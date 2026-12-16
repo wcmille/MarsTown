@@ -33,7 +33,7 @@ Given a project folder with a `specs/` directory, the model produces a colony de
 2. **Given** a spec that has a plan, then tasks, then some done tasks, **When** derived, **Then** the building's stage goes blueprint, hologram, annotated hologram, solid, and its task counts (done and remaining) are in the JSON, with a low placeholder height before tasks exist.
 3. **Given** two agent definition files (Hodor with workplace type "construction site", Picard with "colony center"), **When** derived, **Then** there are two houses, each naming its agent and workplace type.
 4. **Given** a worktree and a branch that no longer have work in progress, **When** derived, **Then** each appears as one trash item naming it.
-5. **Given** a spec file whose status line says Planned, **When** no commander decision is recorded for it, **Then** the model reports the mismatch instead of silently accepting it (see User Story 4).
+5. **Given** a spec file whose status line says Planned, **When** the colony is derived, **Then** it shows Planned, because the spec file is the final authority; if the store's copy differs, the model reports it as out of step until the status sync (see User Story 4) replicates the file into the store.
 
 ---
 
@@ -86,7 +86,7 @@ Every action has an actor: commander (the developer), Watney, or an agent. One p
 2. **Given** a Draft spec, **When** Watney asks to Mark Planned, **Then** it is refused as Watney declining on the commander's behalf only; the spec stays Draft.
 3. **Given** a Draft spec, **When** the commander marks it Planned, **Then** it becomes Planned, the decision is recorded with actor "commander", and the building shows the Planned state.
 4. **Given** a developer-only action attempted by editing the spec's status line through the game, **When** the actor is not the commander, **Then** the edit is refused and the file is unchanged.
-5. **Given** an agent edits the status line by hand outside the game, **When** the colony is derived, **Then** the model shows the spec as Draft with a warning that the Planned mark lacks a recorded commander decision.
+5. **Given** a status line changes to Planned outside the game, **When** the status sync runs, **Then** the colony shows Planned (the file is the authority) and the change is flagged for the developer's review with who made it, taken from the repository history.
 6. **Given** the permission table, **When** it is read, **Then** every action in the game appears in it exactly once with the actors allowed.
 
 ---
@@ -154,7 +154,7 @@ Every use case in every spec can be written as a scenario: a small fixture repo,
 - **FR-011**: Every action MUST have an actor (commander, Watney or agent), and a single permission table MUST decide who may perform it. The table MUST list Mark Planned, Start new day, approve a merge and demolish a house as commander-only.
 - **FR-012**: A developer-only action by another actor MUST be refused with the action, the actor and the reason, shown as Watney declining; the refusal MUST leave all state unchanged and MUST be recorded as an event.
 - **FR-013**: The same refusal MUST apply when a developer-only change is attempted by editing a file through the game's tools.
-- **FR-014**: A spec whose status says Planned with no recorded commander decision MUST be shown as Draft with a warning.
+- **FR-014**: The status line in the spec file MUST be the final authority for Draft or Planned. The store MUST keep a replicated copy (so agents and other worktrees can query it) that a status sync tool brings in step with the files; Scrooge runs this sync periodically. A status change not made through the game by the commander MUST be flagged for the developer's review, naming who made it from the repository history.
 - **FR-015**: The model MUST open any folder with a `specs/` directory, and refuse one without it, with a clear message.
 - **FR-016**: The game MUST never commit, merge or push; the model's tools MUST not offer those actions.
 - **FR-017**: A scenario harness MUST build a temporary fixture repository, play a script of events (reports, commander actions, file edits) and compare the derived colony to an expected colony in JSON, showing path and difference on failure.
@@ -192,7 +192,7 @@ Every use case in every spec can be written as a scenario: a small fixture repo,
 - Agent definition files are the ones in the repository's agent folder; each names its workplace type (as the vision says). The format of that line is decided in planning. A house is derived from the definition file until Belle's feature needs more.
 - Places for Scrooge, Xavier and Wright's other work are undecided (vision open point, feature 14); those agents stay home for now.
 - Scaling the height of buildings for very large task counts is undecided; the model reports true counts.
-- How a Planned decision is recorded: as an event in the store with actor "commander" (assumed); the status line in the spec file is the visible copy. [NEEDS CLARIFICATION: when the commander marks a spec Planned, should the model also edit the status line in `spec.md` (a file change in the repo), or keep Planned only as a store decision and leave the file for the developer to edit?]
+- Decided by the developer: the status line in the spec file is the final authority for Planned. The store replicates it, and a sync tool run periodically by Scrooge keeps the copy in step. When the commander marks a spec Planned through the game, the game edits the status line (left uncommitted) and records the decision with actor "commander". Which worktree's file counts (the orchestrator's branch or the main checkout) is a planning choice.
 - The set of `act` actions grows with features 6 to 11; this feature supplies the permission mechanism and the four developer-only actions named in the vision.
 - Trash derivation rules (what counts as not cleaned up, such as a merged branch or a missing worktree path) are settled in planning and feature 10.
 - Narration is data only here (templated lines); the ticker that shows it is feature 4.

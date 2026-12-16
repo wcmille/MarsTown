@@ -1,0 +1,72 @@
+# Picard open items
+
+Record of the MarsTown design discussion with the developer. No specs are made yet; the developer said to wait until the description is finished, then use cases come first.
+
+## Decisions so far
+
+- Game: visualizes agents and speckit progress as a Mars colony RTS. Features are buildings; each named agent has a house and sleeps there when idle. Agents appear where they work (roof cuts away).
+- One database for the whole repo, shared by all worktrees; rows carry the worktree. Agents report with a fixed versioned JSON template (tool or direct insert, constraints reject bad rows). No AI processes reports.
+- The game and repo share the same data (database or repo files); the game keeps no private state.
+- Game is headless and UI: Claude plays through the same interface. The game is an input/output tool; it never commits, merges or pushes. Claude may make code changes through it, under the same test-first rules.
+- Human-only actions (refused for a Claude actor): Mark Planned, Start new day, approve a merge, demolish a house.
+- Draft = being written; Planned = ready to build, human-marked only.
+- Construction is a progress bar for now (a 0-1 value in the model).
+- Houses: building one creates an agent from a template; demolishing archives notes and removes it. Agent frontmatter fields: verify Claude Code ignores unknown keys, else use a sidecar file.
+- Picard always in the colony center. Colony center is the developer's desk.
+- Farm: CodeMetrics (..\CodeMetrics) treemap. Size = cyclomatic complexity, picture = code coverage; red is broken/weedy, green is healthy; not colour alone. Player starts each new day (a sol), which runs CodeMetrics.
+- Floyd: wanders, reports N bugs, aliens appear and attack, he kills them while writing tests, goes home.
+- Carol: leftover worktrees/branches show as trash; she sweeps in one batch after developer approval, only when no other agent is working.
+- Belle (from ..\Starcross) is a researcher unlocked by building a research facility.
+- Watney is the colony computer: the game's voice and Claude's avatar, not a named agent. No API key: Watney is a Claude Code session using the game's tools; templated narration is the fallback. May change later.
+- Docs: multi-file Markdown style guide (definitive) and wiki under docs/, each with a generated HTML mirror; a check fails if they differ.
+
+## Open
+
+- Technology: MonoGame, isometric 2D (recommended, not confirmed).
+- Floyd's alien: dies at green (recommended) or when the test is written.
+- Does the CodeMetrics report include coverage per file? Check before the farm.
+- Read ..\Starcross before the Belle feature.
+- Places for Scrooge, Xavier and Wright's other work.
+- Watney's building (suggested: data core).
+- Whether launching Claude Code non-interactively from the game is allowed by the terms (unverified).
+- Next step: developer reviews the revised 16-feature breakdown (Watney, no API), then specs (Draft) for approval.
+
+## Revised breakdown (order)
+
+Agreed by the developer (14 features):
+
+1 Documentation trees; 2 Colony store; 3 Colony model, Watney's tools and actor permissions; 4 Map, UI shell, Watney's data core and messages ticker; 5 Agent presence (explicit report tool); 6 Colony center desk and decisions; 7 Watney acts (code changes, refusals, writes messages); 8 Farm and sols (daily snapshots); 9 Floyd and aliens; 10 Carol and trash; 11 Research facility, houses (build/demolish) and Belle; 12 Building visuals; 13 Time-lapse (replays snapshots); 14 Remaining workplaces. Later: hooks, optional direct API client.
+
+First slice: 2, 3, 4. Features 1 and 2 can run in parallel; 9, 10, 11 can run in parallel after 5 to 7.
+
+## Design rules for every spec (agreed)
+
+- Everything on the map is a map object: kind, id, state, progress, source. A table of kinds says how each looks and where it appears.
+- Events are append-only; the current picture comes from SQL views shared by the game, tools and Watney.
+- One `marstown` command (report, query, act), JSON in and out; MCP tools generated from the same definitions.
+- One scenario harness for tests: fixture repo, event script, expected colony JSON. Use cases are the acceptance scenarios.
+- New day stores a JSON snapshot of the derived colony; time-lapse replays snapshots.
+- CodeMetrics is read through a small reader interface that tests can fake.
+- Floyd's alien dies when its test goes green (wounded when the test is red).
+- A building's height is its number of tasks. Solid height = completed tasks; the wireframe above it = remaining tasks. Before tasks exist (spec, plan) the building has no real height: use a fixed low placeholder. Scale for large task counts is undecided (cap or compress).
+- MVP graphics are shapes drawn by code (no asset files); rendered to PNG in tests; a sample sheet is shown to the developer in feature 4.
+
+## Specs 001-014 written (Draft), merged into this branch; not yet committed: vision, notes, open items, specs/README.md, specs/roadmap.md
+
+Method note: only some specs went through the speckit-specify skill (001, 004, 010 and the others' first spec); the rest were written by hand in the template. All have checklists/requirements.md. Not yet read in full by Picard.
+
+### Decisions for the developer (from the agents' reports)
+
+1. DECIDED: the status line in spec.md is the final authority for Planned. The database replicates it; Scrooge runs a status sync tool periodically. Changes made outside the game are flagged with who made them. The sync is a fixed script (no AI) run by the game on open and at Start new day, and by Scrooge in his checks; hooks to report edits at once come later. Specs 002, 003, 006 and 014 amended (012 already followed the file). Which worktree's file counts (main checkout or the orchestrator's branch) is left to planning.
+2. Is the database local to each clone, or must decisions, aliens and snapshots export to repo files (002)? Where are snapshots stored (008, 013)?
+3. Is generated HTML committed or git-ignored, and does staleness use timestamps or a content hash (001)?
+4. How the game learns a test went red or green; who owns it (007, 009). May Claude's code changes touch any file or only src/ and tests/ (007)?
+5. CodeMetrics coverage per file exists only for the top 40 risky files (hotspots.md). Farm behavior for files with no figure and for deleted files (008).
+6. Report expiry (005 assumed 30 minutes); two agents on one feature (005); Planned back to Draft (006); sample sheet shown in game or by test command (004); UI technology (004).
+7. Carol: does her 48-hour rest apply to an approved sweep; where is her list stored; trash scale (010).
+8. Research facility: cost, demolish after unlock, Belle's download allowance (011). Belle is a research-library librarian (arXiv articles), per ..\Starcross.
+9. Building visuals: scaling for large task counts, stakes after completion, done vs solid (012).
+10. Snapshot retention and pruning (013); where Scrooge's findings show (014).
+11. Vision gaps: agent-state list, who writes ticker lines, source of "awaiting merge decision", workplace line format in agent files, sol numbering start, Watney lines as a report kind in 002.
+
+Agent worktrees (agent-*) remain; Carol removes them after the developer approves.

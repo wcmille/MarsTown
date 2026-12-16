@@ -88,6 +88,7 @@ An agent whose definition names a workplace type the game does not know stays at
 - **FR-005**: Xavier's recorded suggestions MUST appear as beacons at the colony center and MUST disappear when dealt with.
 - **FR-006**: Scrooge's recorded findings MUST be visible on the map.
 - **FR-007**: Wright's code quality work MUST still be at the farm; only his other work uses the new place.
+- **FR-011**: Scrooge MUST be able to run the status sync (specs 002 and 003) as part of his consistency checks. The game also runs it when it opens and at Start new day, so correctness does not depend on Scrooge running it. The sync is a fixed script with no AI; it records any spec whose status line differs from the stored copy, and flags changes not made by the developer.
 - **FR-008**: Each new place MUST be a labeled shape in the MVP, drawn by code, with a label that does not depend on color alone.
 - **FR-009**: Every scenario MUST be checkable as a scenario-harness test (fixture repo, event script, expected colony JSON) and as a golden-image check.
 - **FR-010**: Reading or showing these places MUST NOT change data; developer-only actions are unaffected.

@@ -149,6 +149,7 @@ Text stored in reports (notes, questions, narration) is returned as data and is 
 - **FR-016**: The tools MUST never commit, merge or push.
 - **FR-017**: Running outside a git repository MUST fail clearly and create nothing.
 - **FR-018**: The store MUST be testable without the UI: acceptance scenarios MUST run as scenario-harness tests (fixture repo, script of reports and queries, expected JSON), built Red-Green TDD.
+- **FR-020**: The store MUST hold a replicated copy of each spec's status (Draft or Planned), taken from the status line in the spec file, which is the final authority. A report kind for spec status MUST exist so a status sync can record the file's value with its worktree, who changed it (from repository history) and when. The sync itself is feature 3's tool; this feature only stores and answers queries ("which specs are Planned?").
 - **FR-019**: Actions that are developer-only (decisions, Mark Planned) are defined in feature 3; the store MUST record who the actor was (commander, Watney or an agent) with each event so permissions can be enforced and shown later.
 
 ### Key Entities
