@@ -99,6 +99,25 @@ public static partial class SpecReader
             : null;
     }
 
+    /// <summary>True when <paramref name="feature"/> names the spec folder <paramref name="id"/>: its full name or its number (<c>002</c>, <c>2</c>).</summary>
+    public static bool Names(string id, string feature)
+    {
+        if (id == feature)
+        {
+            return true;
+        }
+
+        var number = int.TryParse(feature, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : NumberOf(feature);
+        return number is not null && NumberOf(id) == number;
+    }
+
+    /// <summary>The spec folder <paramref name="feature"/> names in <paramref name="folder"/>: by full name first, then by number.</summary>
+    public static string? FindFolder(string folder, string feature)
+    {
+        var ids = ReadAll(folder).Select(s => s.Id).ToList();
+        return ids.FirstOrDefault(id => id == feature) ?? ids.FirstOrDefault(id => Names(id, feature));
+    }
+
     /// <summary>The title after <c># Feature Specification:</c>; else the folder name without its number prefix.</summary>
     public static string NameOf(SpecFolder spec)
     {

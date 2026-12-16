@@ -1,4 +1,3 @@
-using System.Globalization;
 using MarsTown.Colony.Model;
 using MarsTown.Colony.Registry;
 using MarsTown.Colony.Sources;
@@ -68,15 +67,6 @@ internal sealed class PlaceResolver(IReadOnlyList<Feature> features, List<Warnin
     }
 
     /// <summary>A feature by its folder name, or by number (<c>002</c> or <c>2</c>).</summary>
-    private Feature? FindFeature(string feature)
-    {
-        var exact = features.FirstOrDefault(f => f.Id == feature);
-        if (exact is not null)
-        {
-            return exact;
-        }
-
-        var number = int.TryParse(feature, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : SpecReader.NumberOf(feature);
-        return number is null ? null : features.FirstOrDefault(f => f.Number == number);
-    }
+    private Feature? FindFeature(string feature) =>
+        features.FirstOrDefault(f => f.Id == feature) ?? features.FirstOrDefault(f => SpecReader.Names(f.Id, feature));
 }

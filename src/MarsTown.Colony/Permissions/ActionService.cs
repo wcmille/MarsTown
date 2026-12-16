@@ -1,0 +1,130 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using MarsTown.Colony.Sources;
+using MarsTown.Store;
+
+namespace MarsTown.Colony.Permissions;
+
+/// <summary>An <c>act</c> call: the action, the claimed actor, and the feature or text the action needs.</summary>
+public sealed record ActionRequest(string Action, string Actor, string? Feature = null, string? Text = null);
+
+/// <summary>The answer to an <c>act</c> call (contracts/marstown-cli.md). <see cref="Reason"/> is the refusal reason or the unavailable message.</summary>
+public sealed record ActionResult(string Status, string Action, string Actor, string? Feature, string? Reason)
+{
+    public const string Done = "done";
+    public const string Unavailable = "unavailable";
+    public const string Refused = "refused";
+
+    /// <summary>A refusal is Watney declining on the commander's behalf.</summary>
+    public string? By => Status == Refused ? "Watney" : null;
+
+    public JsonObject ToJson() => Status switch
+    {
+        Refused => new() { ["status"] = Status, ["by"] = By, ["action"] = Action, ["actor"] = Actor, ["reason"] = Reason },
+        Unavailable => new() { ["status"] = Status, ["action"] = Action, ["message"] = Reason },
+        _ when Feature is null => new() { ["status"] = Status, ["action"] = Action },
+        _ => new() { ["status"] = Status, ["action"] = Action, ["feature"] = Feature },
+    };
+}
+
+/// <summary>The action, the actor or the input is not one the game knows; the message lists the known ones.</summary>
+public sealed class ActionInputException(string message) : Exception(message);
+
+/// <summary>
+/// Runs actions under the permission table (FR-011, FR-012): a refusal changes nothing but is recorded as a
+/// <c>decision</c> event by Watney (research R8); an allowed action is done or answers <c>unavailable</c>.
+/// </summary>
+public sealed class ActionService(PermissionTable table, string folder, IStoreWriter writer, IClock clock)
+{
+    public PermissionTable Table { get; } = table;
+
+    /// <exception cref="ActionInputException">Unknown action or actor, or missing input.</exception>
+    public ActionResult Act(ActionRequest request)
+    {
+        var action = Table.Find(request.Action)
+            ?? throw new ActionInputException($"unknown action '{request.Action}'; known actions: {string.Join(", ", Table.Actions.Select(a => a.Name))}");
+        var actor = Actors.Parse(request.Actor)
+            ?? throw new ActionInputException($"unknown actor '{request.Actor}'; known actors: {string.Join(", ", Actors.All.Select(a => a.Name()))}");
+        if (!action.Allows(actor))
+        {
+            return Refuse(action.Name, actor, request.Feature, action.RefusalReason);
+        }
+
+        if (action.OwnedBy is { } owner)
+        {
+            return new ActionResult(ActionResult.Unavailable, action.Name, actor.Name(), request.Feature, $"defined by {owner}");
+        }
+
+        return action.Name switch
+        {
+            PermissionTable.MarkPlanned => MarkPlanned(actor, Required(request.Feature, action.Name, "feature")),
+            PermissionTable.Say => Say(actor, Required(request.Text, action.Name, "text")),
+            _ => new ActionResult(ActionResult.Unavailable, action.Name, actor.Name(), request.Feature, "not built yet (003 T029)"),
+        };
+    }
+
+    private ActionResult MarkPlanned(Actor actor, string feature)
+    {
+        var now = clock.UtcNow;
+        var edit = SpecStatusEditor.SetStatus(folder, feature, actor, $"Planned ({now.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)})");
+        if (edit.RefusedReason is { } reason)
+        {
+            return Refuse(PermissionTable.MarkPlanned, actor, edit.Feature, reason);
+        }
+
+        Write(new JsonObject
+        {
+            ["template_version"] = 1,
+            ["actor"] = "commander",
+            ["agent"] = "Commander",
+            ["kind"] = "spec_status",
+            ["feature"] = edit.Feature,
+            ["detail"] = new JsonObject { ["status"] = "Planned", ["changed_by"] = "commander", ["changed_at"] = ColonyStore.FormatTime(now) },
+        });
+        return new ActionResult(ActionResult.Done, PermissionTable.MarkPlanned, actor.Name(), edit.Feature, null);
+    }
+
+    private ActionResult Say(Actor actor, string text)
+    {
+        Write(new JsonObject
+        {
+            ["template_version"] = 1,
+            ["actor"] = "watney",
+            ["agent"] = "Watney",
+            ["kind"] = "narration",
+            ["message"] = text,
+        });
+        return new ActionResult(ActionResult.Done, PermissionTable.Say, actor.Name(), null, null);
+    }
+
+    /// <summary>Records the refusal as Watney's <c>decision</c> (research R8) and changes nothing else.</summary>
+    private ActionResult Refuse(string action, Actor actor, string? feature, string reason)
+    {
+        var report = new JsonObject
+        {
+            ["template_version"] = 1,
+            ["actor"] = "watney",
+            ["agent"] = "Watney",
+            ["kind"] = "decision",
+        };
+        if (feature is not null)
+        {
+            report["feature"] = feature;
+        }
+
+        report["detail"] = new JsonObject { ["refused"] = true, ["action"] = action, ["actor"] = actor.Name(), ["reason"] = reason };
+        Write(report);
+        return new ActionResult(ActionResult.Refused, action, actor.Name(), feature, reason);
+    }
+
+    private void Write(JsonObject report)
+    {
+        if (writer.Report(report) is { } rejected)
+        {
+            throw new InvalidOperationException($"the store rejected the {report["kind"]} report: {rejected}");
+        }
+    }
+
+    private static string Required(string? value, string action, string field) =>
+        string.IsNullOrWhiteSpace(value) ? throw new ActionInputException($"action '{action}' needs '{field}'") : value;
+}
