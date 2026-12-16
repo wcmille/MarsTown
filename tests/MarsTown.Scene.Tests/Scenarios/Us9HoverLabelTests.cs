@@ -62,6 +62,7 @@ public sealed class Us9HoverLabelTests
     [InlineData("house")]
     [InlineData("agent")]
     [InlineData("data-core")]
+    [InlineData("colony-center")]
     [InlineData("farm")]
     [InlineData("workplace")]
     public void Sc1_each_drawn_kind_is_drawn_at_rest_and_has_a_label_for_hover(string kind)

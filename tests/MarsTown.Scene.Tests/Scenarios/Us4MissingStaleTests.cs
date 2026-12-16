@@ -21,7 +21,7 @@ public sealed class Us4MissingStaleTests : IDisposable
         var scene = SceneBuilder.Build(ColonyReader.Read("""{ "model_version": 1, "features": [], "agents": [] }"""));
 
         var kinds = scene.Primitives.Select(p => p.Kind).Distinct().Order().ToList();
-        Assert.Equal(["background", "banner", "data-core", "ground", "ticker"], kinds);
+        Assert.Equal(["background", "banner", "colony-center", "data-core", "ground", "ticker"], kinds);
         Assert.Contains(scene.Primitives.OfType<TextPrimitive>(), t => t.Kind == "ticker" && t.Text == "The colony is empty.");
         Assert.Equal("The colony is empty.", scene.Banner);
         Assert.Contains(scene.Primitives.OfType<TextPrimitive>(), t => t.Kind == "banner" && t.Text == "The colony is empty.");

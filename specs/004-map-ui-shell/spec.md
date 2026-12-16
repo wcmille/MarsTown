@@ -71,7 +71,7 @@ A folder with a `specs/` directory but no colony data shows an empty colony, not
 
 **Acceptance Scenarios**:
 
-1. **Given** a folder with a `specs/` directory containing no specs and no database, **When** the game opens it, **Then** the map shows only the data core and the ticker says the colony is empty; no error appears.
+1. **Given** a folder with a `specs/` directory containing no specs and no database, **When** the game opens it, **Then** the map shows only the data core (and the colony center, amended 2026-12-16, US10) and the ticker says the colony is empty; no error appears.
 2. **Given** colony JSON that marks a section stale, **When** the map is shown, **Then** that section is drawn with a stale mark that does not depend on color alone.
 3. **Given** a folder without a `specs/` directory, **When** the developer opens it, **Then** the game says plainly that this is not a project folder it can show, and changes nothing.
 

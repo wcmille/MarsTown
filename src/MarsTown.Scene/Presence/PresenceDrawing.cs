@@ -214,6 +214,11 @@ internal static class PresenceDrawing
             return new End(office.Tile, office.Feet, Layout.WorkplaceSize);
         }
 
+        if (place == ColonyCenterDrawing.Place)
+        {
+            return new End(Layout.ColonyCenterTile, ColonyCenterDrawing.Spot, Layout.ColonyCenterSize);
+        }
+
         if (place == FarmPlace)
         {
             var tile = Layout.FarmFigureTile(at.FarmSlot);

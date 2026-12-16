@@ -46,7 +46,7 @@ public static class SceneBuilder
         var features = MapPlaces.FeatureIndex(view);
         var places = AgentDrawing.AgentPlaces(view, housed, features);
         var agentsStale = Staleness.AgentsStale(view);
-        var objects = new List<MapObject> { DataCore() };
+        var objects = new List<MapObject> { ColonyCenterDrawing.Center(view), DataCore() };
         objects.AddRange(AgentDrawing.Houses(housed, agentsStale, Staleness.UnreadableHouses(view)));
         objects.AddRange(BuildingDrawing.Buildings(view, [.. places.Select(p => p.Building).OfType<int>(), .. PresenceDrawing.Occupied(view, features)], sprites));
         objects.AddRange(AlienDrawing.Sites(view));

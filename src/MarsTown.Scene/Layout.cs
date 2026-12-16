@@ -36,6 +36,12 @@ public static class Layout
 
     public const int FarmSize = 4;
 
+    /// <summary>The colony center's footprint in tiles along each side (004 US10, D5).</summary>
+    public const int ColonyCenterSize = 2;
+
+    /// <summary>The colony center: tile (-2, 0), left of Watney's data core on screen (004 US10, FR-024, D5, research R15).</summary>
+    public static Tile ColonyCenterTile => new(-2, 0);
+
     /// <summary>Watney's data core: tile (0, 0), the origin of Watney coordinates and the first spot of the house row (docs/style-guide/map.md, Growth directions).</summary>
     public static Tile DataCoreTile => new(0, 0);
 
