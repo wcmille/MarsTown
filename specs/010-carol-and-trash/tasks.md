@@ -10,8 +10,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `src/MarsTown.Carol/MarsTown.Carol.csproj` (library, `net10.0`, reference `MarsTown.Store` and `MarsTown.Colony`) and `tests/MarsTown.Carol.Tests/MarsTown.Carol.Tests.csproj` (xUnit, same packages and versions as `tests/MarsTown.Store.Tests`, a project reference to `MarsTown.Carol`, and feature 2's harness files `FixtureRepo`, `JsonAssert`, `TestClock` linked as 003's test project does); add both to `MarsTown.sln`.
-- [ ] T002 [P] Run `powershell -NoProfile -File tools/check.ps1 -Only MarsTown.Carol.Tests`; confirm the empty projects build clean (warnings as errors, format check).
+- [x] T001 Create `src/MarsTown.Carol/MarsTown.Carol.csproj` (library, `net10.0`, reference `MarsTown.Store` and `MarsTown.Colony`) and `tests/MarsTown.Carol.Tests/MarsTown.Carol.Tests.csproj` (xUnit, same packages and versions as `tests/MarsTown.Store.Tests`, a project reference to `MarsTown.Carol`, and feature 2's harness files `FixtureRepo`, `JsonAssert`, `TestClock` linked as 003's test project does); add both to `MarsTown.sln`.
+- [x] T002 [P] Run `powershell -NoProfile -File tools/check.ps1 -Only MarsTown.Carol.Tests`; confirm the empty projects build clean (warnings as errors, format check).
 - [ ] T003 [P] Read Carol's workplace from `docs/Agent_Workplaces.md` (`carol: trash-area`; a `Workplace:` line in `.claude/agents/carol.md` would take precedence, and it has none). Use 003's registry name `PlaceTypes.TrashArea` as the place type constant `PlaceType` in `src/MarsTown.Carol/CarolEvents.cs` and in the tests (spec FR-003). Do not edit the definition file.
 
 ## Phase 2: Foundational (blocks every story)
