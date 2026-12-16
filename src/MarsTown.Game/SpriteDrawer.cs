@@ -57,7 +57,7 @@ internal sealed class SpriteDrawer(GraphicsDevice device) : IDisposable
     {
         try
         {
-            using var stream = File.OpenRead(path);
+            using var stream = new MemoryStream(File.ReadAllBytes(path));
             return Texture2D.FromStream(device, stream);
         }
         catch (Exception e) when (e is InvalidOperationException or ArgumentException or IOException or UnauthorizedAccessException or NotSupportedException)

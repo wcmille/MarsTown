@@ -80,6 +80,8 @@ public sealed class FolderPresenceTests : IDisposable
     [Fact]
     public void A_reporting_agent_is_drawn_welding_in_its_building_and_its_expiry_reaches_the_ticker()
     {
+        // Spec 012 FR-008: only a building with tasks has a roof to cut away, so the feature gets a task.
+        Write("specs/004-map-ui-shell/tasks.md", "# Tasks\n\n- [ ] T001 A task\n");
         Report(new JsonObject { ["template_version"] = 1, ["actor"] = "agent", ["agent"] = "Hodor", ["kind"] = "started", ["feature"] = "004" }.ToJsonString());
         clock.UtcNow = clock.UtcNow.AddMinutes(1);
         var session = MapSession.ForFolder(folder, clock);

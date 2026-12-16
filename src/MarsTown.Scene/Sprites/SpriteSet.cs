@@ -60,9 +60,7 @@ public sealed class FolderSpriteSet(string folder) : ISpriteSet
                 return false;
             }
 
-            using var stream = File.OpenRead(path);
-            var head = new byte[PngSignature.Length];
-            return stream.ReadAtLeast(head, head.Length, throwOnEndOfStream: false) == head.Length && head.AsSpan().SequenceEqual(PngSignature);
+            return File.ReadAllBytes(path).AsSpan().StartsWith(PngSignature);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
