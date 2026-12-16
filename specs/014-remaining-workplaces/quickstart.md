@@ -1,8 +1,9 @@
 # Quickstart: Remaining Workplaces
 
-Prerequisites: features 2 to 6 and 8 built; repo restored from the local cache.
+Prerequisites: features 2 to 6 and 8 built (they are); repo restored from the local cache.
 
-1. Fast tests for this feature: `powershell -NoProfile -File tools/check.ps1 -Only MarsTown.Colony.Tests` (and `-Only MarsTown.Store.Tests` for the new kinds).
-2. Scenarios: `tests/MarsTown.Colony.Tests/Scenarios/Workplaces/` hold fixture, event script and expected colony JSON for spec scenarios US1.1-1.5, US2.1-2.4 and US3.1-3.2.
-3. Golden image: run feature 4's golden check on `Golden/workplaces-at-work.png`; the developer approves the first image.
-4. Manual: open the project in the game; report as Scrooge with `marstown report` (kind `started`, `place_type` `audit-office`) and see Scrooge at the AUDIT OFFICE; report a `finding` with `needs_decision` true and see the labeled beacon at the colony center desk.
+1. Fast tests for this feature: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/check.ps1 -Only MarsTown.Workplaces.Tests`, and `-Only MarsTown.Colony.Tests`, `-Only MarsTown.Store.Tests`, `-Only MarsTown.Scene.Tests` and `-Only MarsTown.Game.Tests` for the other tasks.
+2. Scenarios: `tests/MarsTown.Colony.Tests/Scenarios/workplaces-*.scenario.json` hold fixture, event script and expected colony JSON for spec scenarios US1.1-1.5 and US3.1-3.2; `tests/MarsTown.Workplaces.Tests/Scenarios/` hold US2.1-2.4; `tests/MarsTown.Store.Tests/Scenarios/Presence/` hold expiry and several Wrights.
+3. Golden images: the candidates are in `tests/MarsTown.Game.Tests/Golden/candidates/workplaces-*.png`; the developer approves each one individually.
+4. Manual: open the project in the game. Report as Scrooge with `dotnet run --project src/MarsTown.Cli -- report` (kind `started`, `place_type` `audit-office`, `template_version` 2) and see Scrooge at the AUDIT OFFICE; report a `finding` with `needs_decision` true and see the labeled beacon at the colony center desk and the finding at his office.
+5. Several Wrights: report as Wright, `place_type` `farm`, from two worktrees; each stands on his own square at the farm's near edge, in the order of the worktree paths.

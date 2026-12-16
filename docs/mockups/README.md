@@ -9,3 +9,5 @@ Decisions recorded with the approval:
 - A Draft spec that already has a plan is drawn as a hologram without stakes (spec 012 as written).
 
 Detail board for the alien attack site (spec 009, T027): `2026-12-16/Aliens.dc.html`, image `2026-12-16/aliens.png`. Approved by the developer on 2026-12-16 ("Approve the mockup"), including the site tile (15, 0) with a 5-tile step; the guesses on the board (cap of 6 sites with a "+N more sites" chip, retire rule, order by worktree path) stand as drawn. This covers the concept and layout, not golden images. Amended 2026-12-16 for several Floyds: panel 8 shows three sites, one per Floyd, down and left of the first, and panel 1 shows the extra tiles.
+
+Detail board for the remaining workplaces (spec 014, T021): `2026-12-16/Workplaces.dc.html`, image `2026-12-16/workplaces.png`. Awaiting developer approval (not approved); it also asks D1, D2, D3, D12 and D13, and its amber G marks are guesses.
