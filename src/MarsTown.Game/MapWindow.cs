@@ -15,7 +15,7 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
     private readonly Desk.DeskController? desk;
     private KeyboardState lastKeys;
     private ButtonState lastButton;
-    private int lastWheel;
+    private readonly WheelSteps wheelSteps = new();
     private bool wasActive;
 
     public MapWindow(MapSession session, Desk.DeskController? desk = null)
@@ -48,11 +48,9 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
 
         UpdateDesk(keys, gameTime.TotalGameTime);
         lastKeys = keys;
-        var wheel = Mouse.GetState().ScrollWheelValue;
-        if (wheel != lastWheel)
+        if (wheelSteps.Take(Mouse.GetState().ScrollWheelValue) is not 0 and var steps)
         {
-            session.Wheel((wheel - lastWheel) / 120);
-            lastWheel = wheel;
+            session.Wheel(steps);
         }
 
         base.Update(gameTime);
