@@ -49,9 +49,9 @@ description: "Task list for Building Visuals (feature 012), re-scoped 2026-12-16
 
 **Independent Test**: a Draft and a Planned spec at each stage.
 
-- [ ] T012 [US3] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us3StakesTests.cs`: Draft has no `stake` at any stage (a Draft with a plan is a hologram without stakes); Planned blueprint has four `stake` lines and four `stake_flag` polygons at the footprint corners and a `blueprint_grid`; Planned stays staked at hologram, annotated, in progress and 10 of 40 tasks; Planned with the last task done has no stakes and has the `roof_flag`; In progress is staked and Built and Done are not (spec question, recommendation); an unknown or missing status has none; status is compared ignoring case; `status_synced` false changes the stale mark and not the stakes; stakes and flag never appear together; a Planned and a Draft scene differ with colors ignored (US3 sc.1 to sc.6, FR-007, SC-004).
-- [ ] T013 [US3] Run T012; confirm red for the right reason (stub returns nothing; the assertions fail).
-- [ ] T014 [US3] **[MOCKUP]** Implement the stakes and the blueprint grid in `src/MarsTown.Scene/SceneBuilder.Stakes.cs` from `FeatureView.Status` and call them from `Building`; T012 green; re-run T005 to T011, still green.
+- [x] T012 [US3] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us3StakesTests.cs`: Draft has no `stake` at any stage (a Draft with a plan is a hologram without stakes); Planned blueprint has four `stake` lines and four `stake_flag` polygons at the footprint corners and a `blueprint_grid`; Planned stays staked at hologram, annotated, in progress and 10 of 40 tasks; Planned with the last task done has no stakes and has the `roof_flag`; In progress is staked and Built and Done are not (spec question, recommendation); an unknown or missing status has none; status is compared ignoring case; `status_synced` false changes the stale mark and not the stakes; stakes and flag never appear together; a Planned and a Draft scene differ with colors ignored (US3 sc.1 to sc.6, FR-007, SC-004).
+- [x] T013 [US3] Run T012; confirm red for the right reason (stub returns nothing; the assertions fail).
+- [x] T014 [US3] **[MOCKUP]** Implement the stakes and the blueprint grid in `src/MarsTown.Scene/SceneBuilder.Stakes.cs` from `FeatureView.Status` and call them from `Building`; T012 green; re-run T005 to T011, still green.
 
 ## Phase 5: User Story 4 - The agent inside the building (P2)
 

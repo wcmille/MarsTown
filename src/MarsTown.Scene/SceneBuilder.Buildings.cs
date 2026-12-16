@@ -119,22 +119,16 @@ public static partial class SceneBuilder
         var (solid, tentative, outline) = BuildingFloors(feature);
         var floors = solid + tentative + outline;
         var height = IsFlat(feature) ? 0 : Math.Max(floors, PlaceholderFloors) * FloorHeight;
-        if (IsFlat(feature))
+        var stakes = HasStakes(feature);
+        if (stakes)
         {
-            BlueprintOverlay(o, agentInside);
+            Stakes(o, front: false);
         }
-        else if (floors == 0)
+
+        BuildingBody(o, feature, (solid, tentative, outline), height, agentInside);
+        if (stakes)
         {
-            HologramBox(o, height, agentInside);
-        }
-        else
-        {
-            DrawFloors(o, (solid, tentative, outline), agentInside);
-            TaskTags(o, feature);
-            if (IsFinished(feature))
-            {
-                FinishedLook(o, height);
-            }
+            Stakes(o, front: true);
         }
 
         var roofTop = Shapes.Diamond(o.Tile, BuildingSize, height)[0];
@@ -147,6 +141,34 @@ public static partial class SceneBuilder
         }
 
         return o;
+    }
+
+    /// <summary>The building at its stage (012): flat blueprint, hologram box, or floors with tags or the finished look.</summary>
+    private static void BuildingBody(MapObject o, FeatureView feature, (int Solid, int Tentative, int Outline) floors, int height, bool agentInside)
+    {
+        if (IsFlat(feature))
+        {
+            BlueprintOverlay(o, agentInside);
+            if (IsCleared(feature))
+            {
+                BlueprintGrid(o);
+            }
+
+            return;
+        }
+
+        if (floors.Solid + floors.Tentative + floors.Outline == 0)
+        {
+            HologramBox(o, height, agentInside);
+            return;
+        }
+
+        DrawFloors(o, floors, agentInside);
+        TaskTags(o, feature);
+        if (IsFinished(feature))
+        {
+            FinishedLook(o, height);
+        }
     }
 
     private static void DrawFloors(MapObject o, (int Solid, int Tentative, int Outline) floors, bool agentInside)
