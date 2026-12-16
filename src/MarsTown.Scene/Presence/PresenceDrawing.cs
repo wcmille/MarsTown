@@ -7,24 +7,24 @@ namespace MarsTown.Scene;
 /// animation table. Each placeholder differs by shape and by a text tag, never by color alone (research R7). A
 /// walking figure is placed on the straight line between its two ends by the time (research R9).
 /// </summary>
-public static partial class SceneBuilder
+internal static class PresenceDrawing
 {
-    public const string SleepingTag = "zZZ";
-    public const string WalkingTag = ">>";
-    public const string WeldingTag = "*";
-    public const string WaitingTag = "?";
+    internal const string SleepingTag = "zZZ";
+    internal const string WalkingTag = ">>";
+    internal const string WeldingTag = "*";
+    internal const string WaitingTag = "?";
 
     private const int FootprintStep = 6;
 
     /// <summary>The buildings an agent is inside according to its presence rows (FR-003, 005 <c>inside_building</c>).</summary>
-    private static IEnumerable<int> PresenceOccupied(ColonyView view, Dictionary<string, int> features) =>
+    internal static IEnumerable<int> Occupied(ColonyView view, Dictionary<string, int> features) =>
         view.Agents
             .SelectMany(a => a.Presence)
             .Where(row => row.InsideBuilding)
             .Select(row => MapPlaces.BuildingOf(row.Place, features))
             .OfType<int>();
 
-    private static IEnumerable<MapObject> PresenceFigures(ColonyView view, List<AgentView> housed, Dictionary<string, int> features)
+    internal static IEnumerable<MapObject> Figures(ColonyView view, List<AgentView> housed, Dictionary<string, int> features)
     {
         for (var agentIndex = 0; agentIndex < view.Agents.Count; agentIndex++)
         {

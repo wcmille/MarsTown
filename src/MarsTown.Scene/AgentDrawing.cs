@@ -9,7 +9,7 @@ internal static class AgentDrawing
     /// <summary>
     /// Where each drawn agent without presence rows is: the index of the feature whose construction site it is at, or
     /// null for at its house. Agents with no house that are not at a building are not drawn (colony-input.md rules).
-    /// Agents with presence rows are drawn by the presence layer.
+    /// Agents with presence rows are drawn by <see cref="PresenceDrawing"/>.
     /// </summary>
     internal static List<(int AgentIndex, int? Building, int HouseIndex)> AgentPlaces(ColonyView view, List<AgentView> housed, Dictionary<string, int> features)
     {

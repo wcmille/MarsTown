@@ -11,6 +11,10 @@ public static partial class SceneBuilder
     public const int MaxLabelChars = BuildingDrawing.MaxLabelChars;
     public const int ProgressBarWidth = BuildingDrawing.ProgressBarWidth;
     public const string AlienAttackSite = AlienDrawing.AttackSite;
+    public const string SleepingTag = PresenceDrawing.SleepingTag;
+    public const string WalkingTag = PresenceDrawing.WalkingTag;
+    public const string WeldingTag = PresenceDrawing.WeldingTag;
+    public const string WaitingTag = PresenceDrawing.WaitingTag;
     public const string EmptyColonyBanner = "The colony is empty.";
 
     private const int CorePlinthHeight = 8;
@@ -40,10 +44,10 @@ public static partial class SceneBuilder
         var agentsStale = Staleness.AgentsStale(view);
         var objects = new List<MapObject> { DataCore() };
         objects.AddRange(AgentDrawing.Houses(housed, agentsStale, Staleness.UnreadableHouses(view)));
-        objects.AddRange(BuildingDrawing.Buildings(view, [.. places.Select(p => p.Building).OfType<int>(), .. PresenceOccupied(view, features)], sprites));
+        objects.AddRange(BuildingDrawing.Buildings(view, [.. places.Select(p => p.Building).OfType<int>(), .. PresenceDrawing.Occupied(view, features)], sprites));
         objects.AddRange(AlienDrawing.Sites(view));
         objects.AddRange(places.Select(p => AgentDrawing.AgentFigure(view.Agents[p.AgentIndex], p.AgentIndex, p.Building, p.HouseIndex)));
-        objects.AddRange(PresenceFigures(view, housed, features));
+        objects.AddRange(PresenceDrawing.Figures(view, housed, features));
 
         var ordered = objects.OrderBy(o => o.Depth).ThenBy(o => o.Tile.X).ThenBy(o => o.Rank).ToList();
         var banner = view.Refusal ?? (view.IsEmptyColony ? EmptyColonyBanner : null);
