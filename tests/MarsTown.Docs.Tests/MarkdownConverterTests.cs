@@ -2,7 +2,26 @@ namespace MarsTown.Docs.Tests;
 
 public sealed class MarkdownConverterTests
 {
-    private static string Body(string markdown) => new MarkdownConverter().ToBody(markdown, href => href);
+    private static string Body(string markdown) => new MarkdownConverter().ToBody(markdown, href => href, src => src);
+
+    [Fact]
+    public void FR017_an_image_becomes_an_img_with_its_alt_text_escaped_and_its_src_through_the_image_rewriter()
+    {
+        var body = new MarkdownConverter().ToBody(
+            "Look: ![The <b>map</b> & key](../m/a b.png) here.",
+            href => "HREF:" + href,
+            src => "SRC:" + src);
+
+        Assert.Equal("<p>Look: <img src=\"SRC:../m/a b.png\" alt=\"The &lt;b&gt;map&lt;/b&gt; &amp; key\"> here.</p>\n", body);
+    }
+
+    [Fact]
+    public void FR017_an_exclamation_mark_that_does_not_start_an_image_stays_as_text()
+    {
+        Assert.Equal(
+            "<p>Wow! See <a href=\"x.md\">x</a>! And ![draft] stays.</p>\n",
+            Body("Wow! See [x](x.md)! And ![draft] stays."));
+    }
 
     [Fact]
     public void Atx_headings_become_h1_to_h6()
@@ -73,7 +92,7 @@ public sealed class MarkdownConverterTests
     [Fact]
     public void Links_are_converted_and_their_target_goes_through_the_rewriter()
     {
-        var body = new MarkdownConverter().ToBody("see [the *map*](map.md#top).", href => href.Replace(".md", ".html"));
+        var body = new MarkdownConverter().ToBody("see [the *map*](map.md#top).", href => href.Replace(".md", ".html"), src => src);
 
         Assert.Equal("<p>see <a href=\"map.html#top\">the <em>map</em></a>.</p>\n", body);
     }

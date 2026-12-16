@@ -5,20 +5,24 @@ namespace MarsTown.Docs;
 /// <summary>Turns Markdown into the body of an HTML page.</summary>
 public interface IMarkdownConverter
 {
-    /// <summary>The HTML body for <paramref name="markdown"/>; each link target goes through <paramref name="rewriteHref"/>.</summary>
-    string ToBody(string markdown, Func<string, string> rewriteHref);
+    /// <summary>
+    /// The HTML body for <paramref name="markdown"/>; each link target goes through <paramref name="rewriteHref"/> and
+    /// each image path through <paramref name="rewriteSrc"/>.
+    /// </summary>
+    string ToBody(string markdown, Func<string, string> rewriteHref, Func<string, string> rewriteSrc);
 }
 
 /// <summary>
 /// The Markdown subset the documentation trees use (research R1): ATX headings, paragraphs, bullet and numbered lists,
-/// emphasis, strong, inline code, fenced code and links. A table passes through as a preformatted block. Text is escaped.
+/// emphasis, strong, inline code, fenced code, links and images (FR-017). A table passes through as a preformatted
+/// block. Text is escaped.
 /// </summary>
 public sealed class MarkdownConverter : IMarkdownConverter
 {
-    public string ToBody(string markdown, Func<string, string> rewriteHref)
+    public string ToBody(string markdown, Func<string, string> rewriteHref, Func<string, string> rewriteSrc)
     {
         var lines = markdown.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
-        var body = new BlockWriter(new InlineWriter(rewriteHref));
+        var body = new BlockWriter(new InlineWriter(rewriteHref, rewriteSrc));
         for (var i = 0; i < lines.Length; i++)
         {
             if (BlockWriter.IsFence(lines[i]))
@@ -35,8 +39,8 @@ public sealed class MarkdownConverter : IMarkdownConverter
     }
 }
 
-/// <summary>Converts the inline Markdown of one block: code spans, links, strong and emphasis.</summary>
-internal sealed class InlineWriter(Func<string, string> rewriteHref)
+/// <summary>Converts the inline Markdown of one block: code spans, images, links, strong and emphasis.</summary>
+internal sealed class InlineWriter(Func<string, string> rewriteHref, Func<string, string> rewriteSrc)
 {
     public string Convert(string text)
     {
@@ -53,6 +57,7 @@ internal sealed class InlineWriter(Func<string, string> rewriteHref)
     private int Next(string text, int i, StringBuilder sb) => text[i] switch
     {
         '`' => Span(text, i, "`", "code", sb, raw: true),
+        '!' when i + 1 < text.Length && text[i + 1] == '[' => Image(text, i, sb),
         '[' => Link(text, i, sb),
         '*' when i + 1 < text.Length && text[i + 1] == '*' => Span(text, i, "**", "strong", sb, raw: false),
         '*' => Span(text, i, "*", "em", sb, raw: false),
@@ -108,6 +113,23 @@ internal sealed class InlineWriter(Func<string, string> rewriteHref)
         sb.Append("<a href=\"").Append(Html.Escape(href)).Append("\">")
             .Append(Convert(text[(i + 1)..middle]))
             .Append("</a>");
+        return end + 1;
+    }
+
+    /// <summary><c>![alt](path)</c> as an <c>img</c>: the alt text is kept as plain text, the path goes through the image rewriter.</summary>
+    private int Image(string text, int i, StringBuilder sb)
+    {
+        var middle = text.IndexOf("](", i, StringComparison.Ordinal);
+        var end = middle < 0 ? -1 : text.IndexOf(')', middle);
+        if (end < 0)
+        {
+            return Literal("!", i + 1, sb);
+        }
+
+        var src = rewriteSrc(text[(middle + 2)..end].Trim());
+        sb.Append("<img src=\"").Append(Html.Escape(src)).Append("\" alt=\"")
+            .Append(Html.Escape(text[(i + 2)..middle]))
+            .Append("\">");
         return end + 1;
     }
 

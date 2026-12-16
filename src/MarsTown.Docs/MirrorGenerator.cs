@@ -24,7 +24,7 @@ public sealed class MirrorGenerator(IMarkdownConverter converter)
         var warnings = new List<LinkWarning>();
         foreach (var page in pages)
         {
-            var links = new LinkRewriter(page, known);
+            var links = new LinkRewriter(page, known, file => File.Exists(Path.Combine(docsRoot, file)));
             var html = Utf8NoBom.GetBytes(Render(page, File.ReadAllText(page.SourceFile(docsRoot)), links));
             warnings.AddRange(links.Warnings);
             (WriteIfChanged(page.MirrorFile(docsRoot), html) ? written : unchanged).Add(page);
@@ -45,7 +45,7 @@ public sealed class MirrorGenerator(IMarkdownConverter converter)
         return MirrorPage.Render(
             MirrorPage.TitleOf(markdown, fallbackTitle),
             SourceHash.Of(markdown),
-            converter.ToBody(markdown, links.Rewrite));
+            converter.ToBody(markdown, links.Rewrite, links.RewriteImage));
     }
 
     private static bool WriteIfChanged(string file, byte[] html)

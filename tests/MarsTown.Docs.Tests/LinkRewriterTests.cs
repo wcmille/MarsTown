@@ -65,4 +65,48 @@ public sealed class LinkRewriterTests
         Assert.Equal(new LinkWarning(Page("wiki", "index"), href), warning);
         Assert.Equal($"WARN wiki/index.md: link to a missing page: {href}", warning.Line);
     }
+
+    [Theory]
+    [InlineData("index", "../other/pic.png", "../../other/pic.png", "other/pic.png")]
+    [InlineData("index", "pic.png", "../../wiki/pic.png", "wiki/pic.png")]
+    [InlineData("index", "./img/a%20b.png", "../../wiki/img/a%20b.png", "wiki/img/a b.png")]
+    [InlineData("guides/setup", "../../mockups/2026-12-16/map.png", "../../../mockups/2026-12-16/map.png", "mockups/2026-12-16/map.png")]
+    [InlineData("guides/setup", "img/p.png", "../../../wiki/guides/img/p.png", "wiki/guides/img/p.png")]
+    [InlineData("index", "../../outside.png", "../../../outside.png", "../outside.png")]
+    public void FR017_an_image_path_is_rewritten_to_reach_the_same_file_from_the_mirror_page(
+        string page, string src, string expected, string docsRelativeFile)
+    {
+        var asked = new List<string>();
+        var rewriter = new LinkRewriter(Page("wiki", page), Pages, file =>
+        {
+            asked.Add(file);
+            return true;
+        });
+
+        Assert.Equal(expected, rewriter.RewriteImage(src));
+        Assert.Equal([docsRelativeFile], asked);
+        Assert.Empty(rewriter.Warnings);
+    }
+
+    [Theory]
+    [InlineData("https://example.com/pic.png")]
+    [InlineData("/pic.png")]
+    [InlineData("data:image/png;base64,AAAA")]
+    public void FR017_an_absolute_image_path_is_unchanged_and_not_checked(string src)
+    {
+        var rewriter = new LinkRewriter(Page("wiki", "index"), Pages, _ => throw new InvalidOperationException("checked"));
+
+        Assert.Equal(src, rewriter.RewriteImage(src));
+        Assert.Empty(rewriter.Warnings);
+    }
+
+    [Fact]
+    public void FR017_a_missing_image_file_is_rewritten_and_reported_as_a_warning()
+    {
+        var rewriter = new LinkRewriter(Page("wiki", "index"), Pages, _ => false);
+
+        Assert.Equal("../../wiki/gone.png", rewriter.RewriteImage("gone.png"));
+        var warning = Assert.Single(rewriter.Warnings);
+        Assert.Equal("WARN wiki/index.md: image file not found: gone.png", warning.Line);
+    }
 }
