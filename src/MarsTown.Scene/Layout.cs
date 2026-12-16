@@ -101,13 +101,20 @@ public static class Layout
     };
 
     /// <summary>
-    /// The farm tile the k-th figure at the farm stands on (014 research R13): ty ascending, then tx descending, from the
-    /// near corner (<see cref="FarmTile"/>.X + <see cref="FarmSize"/> - 1, <see cref="FarmTile"/>.Y); wraps after every tile.
+    /// The farm tile the k-th figure at the 4 by 4 farm stands on (014 research R13); see <see cref="FarmFigureTile(int, int)"/>.
     /// </summary>
-    public static Tile FarmFigureTile(int k)
+    public static Tile FarmFigureTile(int k) => FarmFigureTile(k, FarmMinDepth);
+
+    /// <summary>
+    /// The farm tile the k-th figure stands on when the farm is <paramref name="depth"/> tiles deep (014 research R13, 008 FR-021):
+    /// ty ascending, then tx descending, from the near corner (<see cref="FarmTile"/>.X + <see cref="FarmWidth"/> - 1,
+    /// <see cref="FarmTile"/>.Y); wraps after every tile. The first 16 tiles do not depend on the depth.
+    /// </summary>
+    public static Tile FarmFigureTile(int k, int depth)
     {
-        var slot = ((k % (FarmSize * FarmSize)) + (FarmSize * FarmSize)) % (FarmSize * FarmSize);
-        return new Tile(FarmTile.X + FarmSize - 1 - (slot % FarmSize), FarmTile.Y + (slot / FarmSize));
+        var tiles = FarmWidth * Math.Max(FarmMinDepth, depth);
+        var slot = ((k % tiles) + tiles) % tiles;
+        return new Tile(FarmTile.X + FarmWidth - 1 - (slot % FarmWidth), FarmTile.Y + (slot / FarmWidth));
     }
 
     /// <summary>The screen point of a tile's top corner.</summary>

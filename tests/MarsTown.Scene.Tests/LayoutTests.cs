@@ -58,7 +58,7 @@ public class LayoutTests
     public void Every_farm_figure_tile_is_inside_the_farm_and_the_first_sixteen_differ()
     {
         var farm = Footprint(Layout.FarmTile, Layout.FarmSize).ToHashSet();
-        var tiles = Enumerable.Range(0, 40).Select(Layout.FarmFigureTile).ToList();
+        var tiles = Enumerable.Range(0, 40).Select(k => Layout.FarmFigureTile(k)).ToList();
 
         Assert.All(tiles, t => Assert.Contains(t, farm));
         Assert.Equal(16, tiles.Take(16).Distinct().Count());
@@ -134,6 +134,40 @@ public class LayoutTests
     {
         Assert.Equal(4, Layout.FarmWidth);
         Assert.Equal(new Tile(-6, 4), Layout.FarmTile);
+    }
+
+    [Fact]
+    public void On_the_4_by_4_farm_the_figure_tiles_are_todays()
+    {
+        // 008 T043, US5 sc.5.
+        Assert.All(Enumerable.Range(0, 41), k => Assert.Equal(Layout.FarmFigureTile(k), Layout.FarmFigureTile(k, 4)));
+    }
+
+    [Theory]
+    [InlineData(7)]
+    [InlineData(13)]
+    public void On_a_deeper_farm_figures_keep_their_first_sixteen_tiles_then_use_the_new_rows_and_wrap(int depth)
+    {
+        // 008 T043, FR-021, D4: ty ascending, then tx descending from (-3, 4); wraps after 4 x depth tiles.
+        var tiles = Enumerable.Range(0, (4 * depth) + 1).Select(k => Layout.FarmFigureTile(k, depth)).ToList();
+
+        Assert.Equal(Enumerable.Range(0, 16).Select(k => Layout.FarmFigureTile(k, 4)), tiles.Take(16));
+        Assert.Equal(Enumerable.Range(0, 4 * depth).Select(s => new Tile(-3 - (s % 4), 4 + (s / 4))), tiles.Take(4 * depth));
+        Assert.Equal(tiles[0], tiles[4 * depth]);
+        Assert.Equal(4 * depth, tiles.Take(4 * depth).Distinct().Count());
+    }
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(7)]
+    [InlineData(13)]
+    public void Every_figure_tile_lies_inside_the_farm_of_that_depth(int depth)
+    {
+        var buildings = ((depth - 1) / 3 * 4) - 1;
+        var farm = FarmFootprint(Math.Max(0, buildings)).ToHashSet();
+
+        Assert.Equal(depth, Layout.FarmDepth(Math.Max(0, buildings)));
+        Assert.All(Enumerable.Range(0, 100).Select(k => Layout.FarmFigureTile(k, depth)), t => Assert.Contains(t, farm));
     }
 
     [Fact]
