@@ -1,3 +1,4 @@
+using MarsTown.Colony.Registry;
 using MarsTown.Scene;
 
 namespace MarsTown.Game;
@@ -5,7 +6,7 @@ namespace MarsTown.Game;
 /// <summary>The marstown-game command (contracts/game-command.md).</summary>
 public static class Program
 {
-    private const string Usage = "marstown-game: usage: marstown-game --render <colony.json> [--events <events.json>] <out.png>";
+    private const string Usage = "marstown-game: usage: marstown-game --render <colony.json> [--events <events.json>] <out.png> | --render-sheet <out.png>";
 
     public static int Main(string[] args) => Run(args, Console.Error);
 
@@ -17,6 +18,7 @@ public static class Program
         {
             ["--render", var colony, var output] => Render(colony, null, output, error),
             ["--render", var colony, "--events", var events, var output] => Render(colony, events, output, error),
+            ["--render-sheet", var output] => RenderSheet(output),
             _ => Fail(error, Usage),
         };
     }
@@ -37,6 +39,13 @@ public static class Program
         var view = ColonyReader.Read(colony);
         var scene = SceneBuilder.Build(view, Ticker.Compose(view, Ticker.Read(events)));
         File.WriteAllBytes(output, SceneImage.Png(scene));
+        return 0;
+    }
+
+    /// <summary>The sample sheet of every map-object kind in 003's registry (FR-012).</summary>
+    private static int RenderSheet(string output)
+    {
+        File.WriteAllBytes(output, SceneImage.Png(SampleSheet.Build(ObjectKinds.All)));
         return 0;
     }
 

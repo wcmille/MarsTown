@@ -66,6 +66,37 @@ public class GoldenTests
         CompareWithGolden("ticker", actual);
     }
 
+    [Fact(Skip = AwaitingApproval + "sample-sheet.png")]
+    public void The_sample_sheet_matches_the_approved_golden()
+    {
+        var output = Path.Combine(Path.GetTempPath(), $"marstown-{Guid.NewGuid():N}.png");
+        try
+        {
+            Assert.Equal(0, Program.Run(["--render-sheet", output], TextWriter.Null));
+            CompareWithGolden("sample-sheet", File.ReadAllBytes(output));
+        }
+        finally
+        {
+            File.Delete(output);
+        }
+    }
+
+    [Fact]
+    public void The_render_sheet_command_writes_the_sheet_of_every_kind_of_the_model()
+    {
+        var output = Path.Combine(Path.GetTempPath(), $"marstown-{Guid.NewGuid():N}.png");
+        try
+        {
+            Assert.Equal(0, Program.Run(["--render-sheet", output], TextWriter.Null));
+            var expected = SceneImage.Png(SampleSheet.Build(MarsTown.Colony.Registry.ObjectKinds.All));
+            Assert.Equal(expected, File.ReadAllBytes(output));
+        }
+        finally
+        {
+            File.Delete(output);
+        }
+    }
+
     [Fact]
     public void Events_given_to_the_render_command_change_the_image()
     {

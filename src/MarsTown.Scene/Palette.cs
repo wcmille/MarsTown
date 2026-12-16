@@ -39,6 +39,9 @@ public static class Palette
     public static readonly Rgba Cutaway = new(0xff, 0x9a, 0x3d);
     public static readonly Rgba Stale = new(0xff, 0xcf, 0x3d);
     public static readonly Rgba TickerStrip = new(0x12, 0x17, 0x2a);
+    public static readonly Rgba Plaza = new(0x46, 0x4b, 0x54);
+    public static readonly Rgba Placeholder = new(0x80, 0x80, 0x80);
+    public static readonly Rgba Caption = new(0xff, 0xe9, 0xa6);
     public static readonly Rgba Shadow = new(0x00, 0x00, 0x00, 0x66);
     public static readonly Rgba Helmet = new(0xe8, 0xee, 0xf6);
     public static readonly Rgba Visor = new(0x1b, 0x2a, 0x44);

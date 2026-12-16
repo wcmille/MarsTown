@@ -75,9 +75,9 @@ description: "Task list for Map, UI Shell and Watney's Data Core (feature 004)"
 
 ## Phase 8: User Story 6 - Approve the look with the sample sheet (P3)
 
-- [ ] T032 [US6] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us6SampleSheetTests.cs`: sc.1 the sheet contains one labeled drawing for each kind in 003's registry (`ObjectKinds`) that is in this feature's list (data-model.md Map object kinds); sc.2 a kind with no drawing and not in the later-features allow-list fails the test naming the kind, and is drawn as a plain gray box with its kind name; the sheet is deterministic (FR-012, SC-004).
-- [ ] T033 [US6] Run T032; confirm red.
-- [ ] T034 [US6] **[MOCKUP]** Implement `src/MarsTown.Scene/SampleSheet.cs` (feature building at each stage this feature has, house, data core, agent, progress bar, stale mark, cutaway) and `--render-sheet <out.png>` in `src/MarsTown.Game/Program.cs`; T032 green.
+- [x] T032 [US6] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us6SampleSheetTests.cs`: sc.1 the sheet contains one labeled drawing for each kind in 003's registry (`ObjectKinds`) that is in this feature's list (data-model.md Map object kinds); sc.2 a kind with no drawing and not in the later-features allow-list fails the test naming the kind, and is drawn as a plain gray box with its kind name; the sheet is deterministic (FR-012, SC-004).
+- [x] T033 [US6] Run T032; confirm red.
+- [x] T034 [US6] **[MOCKUP]** Implement `src/MarsTown.Scene/SampleSheet.cs` (feature building at each stage this feature has, house, data core, agent, progress bar, stale mark, cutaway) and `--render-sheet <out.png>` in `src/MarsTown.Game/Program.cs`; T032 green.
 - [ ] T035 [US6] Write the failing golden test `sample-sheet.png` (sc.3: fails when a drawing changes until a new image is approved), run red against no stored image; the developer approves the sheet against the mockup and the image is stored; green. This is the one manual step (SC-005).
 
 ## Phase 9: Shell and moved-to-plan items
