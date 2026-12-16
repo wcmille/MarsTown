@@ -107,6 +107,8 @@ description: "Task list for Remaining Workplaces (feature 014), re-scoped 2026-1
 
 - [x] T053 [P] [MOCKUP] Characterize the scene for Scrooge at a building (research R14: no scene change is expected): a presence row of Scrooge at `construction-site:<id>` (working, waiting) draws his figure at `BuildingSpot` of that building and not at his house; a walking row between his house and the building is on the line by the time; a sleeping row stays at the house; Hodor and Scrooge at one building both draw with their labels (005's overlap rule); a row at `audit-office` is drawn at the audit office (T026, T027). Run; each test that passes at once is proven by a deliberate break (the `Site` prefix check, `BuildingSpot`), see red, revert. A real gap goes to the report.
 - [x] T054 [MOCKUP] The findings tag at a building (with T030, T031): a building with open findings shows the tag above its label and the "!" and "decision" rows; the building's other drawing is unchanged (primitive for primitive); the audit office shows only the findings that name no feature or no building; a scene with no findings is today's scene. Test first, red, then code in `SceneBuilder.Workplaces.cs`.
+- [ ] T055 [MOCKUP] Amended 2026-12-16 (developer decision, Watney coordinates): the office tiles change to the audit office (0, 2) and the review office (4, 2) in Watney coordinates, which are (0, -4) and (4, -4) in the code's old origin (the conversion to Watney coordinates is a separate task). Blocked on the developer approving the amended `workplaces.png` (new tiles only). Red-Green: first change the expectation in `tests/MarsTown.Scene.Tests/LayoutTests.cs` (`Layout.WorkplaceTile` and the no-overlap test, which must also check the tiles against houses, buildings, the farm and the data core), see it fail for the right reason, then change `Layout.WorkplaceTile` from (8, -4) and (12, -4). The tiles (4, 2) to (5, 3) formerly kept free for 011 are taken by the review office; record it for 011.
+- [ ] T056 [MOCKUP] After T055, re-render the affected golden candidates into `Golden/candidates/` (never over an approved file): `workplaces-at-work`, `workplaces-idle`, `workplaces-fallback`, `workplaces-findings`, and any desk or wrights image that shows an office. They stay candidates and need the developer's individual approval (T043).
 
 
 ## Phase 6: Style guide and polish
@@ -119,7 +121,7 @@ description: "Task list for Remaining Workplaces (feature 014), re-scoped 2026-1
 
 - T001-T003 first. T004-T008 need only the built code. T009 before T010-T017. T018-T020 need T001 only. T047-T050 need T001 only; T051 after T012; T052 after T015 and T051.
 - T021 before T022-T042. T022 before T024, T026, T028 (tiles). T025 before T027 and T029 (the scene objects). T030 before T036.
-- T036-T038 after T025-T034. T043 after T036-T038. T044 after T043.
+- T055 after the developer approves the amended board; T056 after T055; T043 after T056 for the office images. T036-T038 after T025-T034. T043 after T036-T038. T044 after T043.
 - Parallel: T002 with T001; T004, T007, T008; T016 with T013-T015 only after T012; T022, T024, T026, T028, T030, T032, T033 (different files) once T021 is approved.
 - Within a phase the order is test, run red, code, green.
 
