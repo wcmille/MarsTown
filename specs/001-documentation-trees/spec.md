@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Draft
+**Status**: Planned
 
 **Input**: User description: "Documentation trees (MarsTown feature 1): a wiki and a style guide as multi-file Markdown trees under `docs/`, each starting as a skeleton; a generator that mirrors each tree as HTML; a check that fails when a Markdown file has no matching HTML page or the HTML is older; a constitution line that the Markdown is definitive."
 

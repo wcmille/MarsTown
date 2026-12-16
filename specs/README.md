@@ -4,8 +4,8 @@ All specs are Draft until the developer marks one Planned. Build order is in [ro
 
 | # | Spec | Status | Depends on |
 |---|---|---|---|
-| 001 | [Documentation trees](001-documentation-trees/spec.md) | Draft | none |
-| 002 | [Colony store](002-colony-store/spec.md) | Draft | none |
+| 001 | [Documentation trees](001-documentation-trees/spec.md) | Planned (2026-12-16) | none |
+| 002 | [Colony store](002-colony-store/spec.md) | Planned (2026-12-16) | none |
 | 003 | [Colony model](003-colony-model/spec.md) | Draft | 002 |
 | 004 | [Map, UI shell and Watney's data core](004-map-ui-shell/spec.md) | Draft | 003 |
 | 005 | [Agent presence](005-agent-presence/spec.md) | Draft | 003, 004 |

@@ -83,3 +83,5 @@ Claude Code ignores unknown keys in `.claude/agents/*.md` without an error (docs
 - 011 still needs the developer to read `..\Starcross` before Belle's story is expanded again.
 - Carol removes the leftover `agent-*` worktrees only when no other agent works, after the developer approves her list.
 - The `docs/Quality_CSharp.md` link to `../tests/README.md` is dead until the tests folder exists.
+
+- 2026-12-16: the developer told Picard in chat to mark specs 001 and 002 Planned and start their Hodors, after Picard checked them for scope creep (recorded as a commander decision; Picard edited the status lines at the developer's instruction, uncommitted by the game).
