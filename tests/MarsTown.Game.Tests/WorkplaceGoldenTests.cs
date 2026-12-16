@@ -90,25 +90,25 @@ public class WorkplaceGoldenTests
             {"ref":"S-2","subject":"Merge two near-equal notes files","raised_by":"Xavier","raised_at":"2026-12-16T09:20:00.000Z","deferred":false,"text":"Merge two near-equal notes files","note":null}]}]}
         """;
 
-    [Fact(Skip = Awaiting + "workplaces-at-work.hover.png")]
+    [Fact(Skip = Awaiting + "workplaces-at-work.firstrow.png")]
     public void Scrooge_at_a_building_Xavier_at_his_office_and_Wright_at_the_farm_match_the_approved_golden() => Compare("workplaces-at-work");
 
-    [Fact(Skip = GoldenTests.HoverLabels + "workplaces-idle.hover.png")]
+    [Fact(Skip = GoldenTests.HoverLabels + "workplaces-idle.firstrow.png")]
     public void The_two_offices_with_nobody_at_work_match_the_approved_golden() => Compare("workplaces-idle");
 
-    [Fact(Skip = GoldenTests.HoverLabels + "workplaces-fallback.hover.png")]
+    [Fact(Skip = GoldenTests.HoverLabels + "workplaces-fallback.firstrow.png")]
     public void Scrooge_at_the_audit_office_matches_the_approved_golden() => Compare("workplaces-fallback");
 
-    [Fact(Skip = Awaiting + "workplaces-findings.hover.png")]
+    [Fact(Skip = Awaiting + "workplaces-findings.firstrow.png")]
     public void The_findings_tags_on_a_building_and_the_audit_office_match_the_approved_golden() => Compare("workplaces-findings");
 
-    [Fact(Skip = Awaiting + "wrights-one.hover.png")]
+    [Fact(Skip = Awaiting + "wrights-one.firstrow.png")]
     public void One_Wright_on_a_farm_tile_matches_the_approved_golden() => Compare("wrights-one");
 
-    [Fact(Skip = Awaiting + "wrights-three.hover.png")]
+    [Fact(Skip = Awaiting + "wrights-three.firstrow.png")]
     public void Three_Wrights_on_three_farm_tiles_match_the_approved_golden() => Compare("wrights-three");
 
-    [Fact(Skip = Awaiting + "wrights-five.hover.png")]
+    [Fact(Skip = Awaiting + "wrights-five.firstrow.png")]
     public void Five_Wrights_on_five_farm_tiles_match_the_approved_golden() => Compare("wrights-five");
 
     [Fact(Skip = Awaiting + "desk-xavier-beacon.png")]

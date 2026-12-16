@@ -15,24 +15,24 @@ public class GoldenTests
     private const string AwaitingApproval = "awaiting developer approval of the candidate image in Golden/candidates/";
 
     /// <summary>Why a golden test is skipped while its image is redrawn with labels on hover only and the colony center drawn (004 amendment 2026-12-16, D6).</summary>
-    internal const string HoverLabels = "labels show on hover only and the colony center is drawn (004 FR-020, FR-024, FR-028); the old approved image is kept and the new render awaits approval in Golden/candidates/";
+    internal const string HoverLabels = "labels show on hover only, the colony center is drawn and the first building row moved to ty 8 (004 FR-020, FR-024, FR-028, T081); the old approved image is kept and the new render awaits approval in Golden/candidates/";
 
-    [Fact(Skip = AwaitingApproval + "three-specs.hover.png")]
+    [Fact(Skip = AwaitingApproval + "three-specs.firstrow.png")]
     public void Three_specs_match_the_approved_golden() => AssertGolden("three-specs");
 
-    [Fact(Skip = AwaitingApproval + "tentative.hover.png")]
+    [Fact(Skip = AwaitingApproval + "tentative.firstrow.png")]
     public void Tentative_floors_match_the_approved_golden() => AssertGolden("tentative");
 
-    [Fact(Skip = AwaitingApproval + "progress.hover.png")]
+    [Fact(Skip = AwaitingApproval + "progress.firstrow.png")]
     public void Progress_at_none_some_all_and_forty_tasks_matches_the_approved_golden() => AssertGolden("progress");
 
-    [Fact(Skip = AwaitingApproval + "cutaway.hover.png")]
+    [Fact(Skip = AwaitingApproval + "cutaway.firstrow.png")]
     public void An_agent_inside_a_building_with_its_cutaway_matches_the_approved_golden() => AssertGolden("cutaway");
 
-    [Fact(Skip = HoverLabels + "empty.hover.png")]
+    [Fact(Skip = HoverLabels + "empty.firstrow.png")]
     public void An_empty_colony_matches_the_approved_golden() => AssertGolden("empty");
 
-    [Fact(Skip = AwaitingApproval + "stale.hover.png")]
+    [Fact(Skip = AwaitingApproval + "stale.firstrow.png")]
     public void Stale_and_unreadable_marks_match_the_approved_golden() => AssertGolden("stale");
 
     [Fact]
@@ -68,14 +68,14 @@ public class GoldenTests
         Assert.False(File.Exists(output));
     }
 
-    [Fact(Skip = AwaitingApproval + "ticker.hover.png")]
+    [Fact(Skip = AwaitingApproval + "ticker.firstrow.png")]
     public void The_ticker_with_history_events_matches_the_approved_golden()
     {
         var actual = RenderThroughCommand("three-specs.json", "events.json");
         CompareWithGolden("ticker", actual);
     }
 
-    [Fact(Skip = AwaitingApproval + "sample-sheet.hover.png")]
+    [Fact(Skip = AwaitingApproval + "sample-sheet.firstrow.png")]
     public void Us6_sc3_the_sample_sheet_matches_the_approved_golden()
     {
         var output = Path.Combine(Path.GetTempPath(), $"marstown-{Guid.NewGuid():N}.png");
