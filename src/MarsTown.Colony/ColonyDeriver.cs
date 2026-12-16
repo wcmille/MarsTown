@@ -10,61 +10,88 @@ public static class ColonyDeriver
 {
     public static ColonyModel Derive(ColonySources sources)
     {
-        var features = new List<Feature>();
-        var agents = new List<AgentInfo>();
-        var places = new List<Place> { new(PlaceTypes.ColonyCenter, PlaceTypes.ColonyCenter), new(PlaceTypes.DataCore, PlaceTypes.DataCore) };
-        var objects = new List<MapObject>
-        {
-            new(ObjectKinds.ColonyCenter, ObjectKinds.ColonyCenter, PlaceTypes.ColonyCenter, "Colony Center"),
-            new(ObjectKinds.DataCore, ObjectKinds.DataCore, PlaceTypes.DataCore, "Data Core"),
-        };
-        var warnings = new List<Warning>();
+        var colony = new Builder();
+        colony.AddPlace(PlaceTypes.ColonyCenter, PlaceTypes.ColonyCenter);
+        colony.AddPlace(PlaceTypes.DataCore, PlaceTypes.DataCore);
+        colony.Objects.Add(new(ObjectKinds.ColonyCenter, ObjectKinds.ColonyCenter, PlaceTypes.ColonyCenter, "Colony Center"));
+        colony.Objects.Add(new(ObjectKinds.DataCore, ObjectKinds.DataCore, PlaceTypes.DataCore, "Data Core"));
 
-        foreach (var spec in sources.Specs)
+        AddFeatures(colony, sources.Specs);
+        AddAgents(colony, sources.Agents);
+        colony.Warnings.AddRange(SourceWarnings(sources));
+        return colony.Build();
+    }
+
+    private static void AddFeatures(Builder colony, IReadOnlyList<SpecFolder> specs)
+    {
+        foreach (var spec in specs)
         {
-            var feature = DeriveFeature(spec);
-            features.Add(feature);
+            var feature = DeriveFeature(spec, colony.Warnings);
+            colony.Features.Add(feature);
             var site = $"{PlaceTypes.ConstructionSite}:{feature.Id}";
-            places.Add(new Place(site, PlaceTypes.ConstructionSite));
-            objects.Add(new MapObject($"{ObjectKinds.Building}:{feature.Id}", ObjectKinds.Building, site, BuildingLabel(feature)));
+            colony.AddPlace(site, PlaceTypes.ConstructionSite);
+            colony.Objects.Add(new MapObject($"{ObjectKinds.Building}:{feature.Id}", ObjectKinds.Building, site, BuildingLabel(feature)));
         }
 
-        foreach (var definition in sources.Agents)
+        foreach (var shared in colony.Features.Where(f => f.Number is not null).GroupBy(f => f.Number).Where(g => g.Count() > 1))
+        {
+            var ids = string.Join(", ", shared.Select(f => f.Id).Order(StringComparer.Ordinal));
+            colony.Warnings.Add(new Warning(
+                "spec-number-duplicate",
+                shared.Key!.Value.ToString("000", CultureInfo.InvariantCulture),
+                $"feature number {shared.Key} is used by {ids}"));
+        }
+    }
+
+    private static Feature DeriveFeature(SpecFolder spec, List<Warning> warnings)
+    {
+        var number = SpecReader.NumberOf(spec.Id);
+        if (number is null)
+        {
+            warnings.Add(new Warning("spec-number-missing", spec.Id, "the spec folder name has no number prefix; ordered by name after the numbered specs"));
+        }
+
+        var status = SpecReader.ParseStatus(spec.SpecText);
+        if (spec.SpecText is null)
+        {
+            warnings.Add(new Warning("spec-file-missing", spec.Id, "no spec.md in the spec folder; shown as Draft"));
+        }
+        else if (status.WarningCode == SpecReader.StatusMissing)
+        {
+            warnings.Add(new Warning(SpecReader.StatusMissing, spec.Id, "no **Status**: line in spec.md; shown as Draft"));
+        }
+        else if (status.WarningCode == SpecReader.StatusUnrecognized)
+        {
+            warnings.Add(new Warning(SpecReader.StatusUnrecognized, spec.Id, $"status '{status.Text}' is not Draft, Planned, In progress or Done; shown as Draft"));
+        }
+
+        var tasks = SpecReader.CountTasks(spec.TasksText);
+        return new Feature(
+            spec.Id,
+            number,
+            SpecReader.NameOf(spec),
+            status.Status,
+            status.Text,
+            null,
+            SpecReader.StageOf(spec),
+            tasks.Done,
+            tasks.Remaining,
+            tasks.Total == 0,
+            tasks.Total == 0 ? 0 : (double)tasks.Done / tasks.Total);
+    }
+
+    private static void AddAgents(Builder colony, IReadOnlyList<AgentDefinition> definitions)
+    {
+        foreach (var definition in definitions)
         {
             var name = definition.Name ?? Path.GetFileNameWithoutExtension(definition.RelativePath);
             var key = name.ToLowerInvariant();
             var house = $"{PlaceTypes.House}:{key}";
-            agents.Add(new AgentInfo(name, true, house, definition.WorkplaceTypes ?? [], house, null));
-            places.Add(new Place(house, PlaceTypes.House));
-            objects.Add(new MapObject(house, ObjectKinds.House, house, name));
-            objects.Add(new MapObject($"{ObjectKinds.Agent}:{key}", ObjectKinds.Agent, house, name));
+            colony.Agents.Add(new AgentInfo(name, true, house, definition.WorkplaceTypes ?? [], house, null));
+            colony.AddPlace(house, PlaceTypes.House);
+            colony.Objects.Add(new MapObject(house, ObjectKinds.House, house, name));
+            colony.Objects.Add(new MapObject($"{ObjectKinds.Agent}:{key}", ObjectKinds.Agent, house, name));
         }
-
-        warnings.AddRange(SourceWarnings(sources));
-        return new ColonyModel(features, agents, places, objects, [], [], [], warnings).Ordered();
-    }
-
-    private static Feature DeriveFeature(SpecFolder spec)
-    {
-        var lines = (spec.SpecText ?? string.Empty).Split('\n').Select(l => l.TrimEnd('\r')).ToList();
-        const string titlePrefix = "# Feature Specification:";
-        const string statusPrefix = "**Status**:";
-        var title = lines.FirstOrDefault(l => l.StartsWith(titlePrefix, StringComparison.Ordinal));
-        var status = lines.FirstOrDefault(l => l.StartsWith(statusPrefix, StringComparison.Ordinal));
-        var dash = spec.Id.IndexOf('-', StringComparison.Ordinal);
-        int? number = dash > 0 && int.TryParse(spec.Id[..dash], NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : null;
-        return new Feature(
-            spec.Id,
-            number,
-            title is null ? spec.Id : title[titlePrefix.Length..].Trim(),
-            FeatureStatus.Draft,
-            status?[statusPrefix.Length..].Trim(),
-            null,
-            Stage.Blueprint,
-            0,
-            0,
-            true,
-            0);
     }
 
     private static string BuildingLabel(Feature feature) =>
@@ -87,5 +114,25 @@ public static class ColonyDeriver
                 yield return new Warning("store-unreadable", "store", "the colony store is from a newer template version; store-backed parts are empty");
                 break;
         }
+    }
+
+    /// <summary>The lists being filled during one derivation.</summary>
+    private sealed class Builder
+    {
+        public List<Feature> Features { get; } = [];
+
+        public List<AgentInfo> Agents { get; } = [];
+
+        public List<Place> Places { get; } = [];
+
+        public List<MapObject> Objects { get; } = [];
+
+        public List<TrashItem> Trash { get; } = [];
+
+        public List<Warning> Warnings { get; } = [];
+
+        public void AddPlace(string id, string type) => Places.Add(new Place(id, type));
+
+        public ColonyModel Build() => new ColonyModel(Features, Agents, Places, Objects, Trash, [], [], Warnings).Ordered();
     }
 }

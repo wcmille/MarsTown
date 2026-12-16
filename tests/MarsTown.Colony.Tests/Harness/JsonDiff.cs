@@ -1,3 +1,5 @@
+using System.Text.Encodings.Web;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace MarsTown.Colony.Tests.Harness;
@@ -77,5 +79,7 @@ public static class JsonDiff
         }
     }
 
-    private static string Show(JsonNode? node) => node is null ? "null" : node.ToJsonString();
+    private static readonly JsonSerializerOptions Readable = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    private static string Show(JsonNode? node) => node is null ? "null" : node.ToJsonString(Readable);
 }

@@ -3,6 +3,15 @@ namespace MarsTown.Colony.Sources;
 /// <summary>One <c>specs/*/</c> folder as read from disk (data-model.md <c>SpecFolder</c>).</summary>
 public sealed record SpecFolder(string Id, string? SpecText, bool HasPlan, string? TasksText);
 
+/// <summary>A spec's status: Draft or Planned, the raw text, and a warning code when the line is missing or odd.</summary>
+public sealed record StatusLine(string Status, string? Text, string? WarningCode);
+
+/// <summary>Task lines done and not done.</summary>
+public sealed record TaskCounts(int Done, int Remaining)
+{
+    public int Total => Done + Remaining;
+}
+
 /// <summary>
 /// One agent definition file. <see cref="Name"/> is null when the front matter has no name;
 /// <see cref="WorkplaceTypes"/> is null when the file has no <c>Workplace:</c> line.
