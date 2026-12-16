@@ -180,3 +180,5 @@ Cross-feature to merge into ONE store template v2 after 002 is done: 006 (answer
 - 2026-12-16 15:50 Hodor 014 T047-T052 and Hodor 009 US6 (T059-T070) merged to main (check ok, 2023 tests). 009 awaits the developer acceptance of US6. Owed: Floyd definition `commit` line (wording to show); 008 T031 must pass FolderGitHead when it wires Start new day. 014 mockup approval still pending.
 
 - 2026-12-16 16:05 The developer approved the amended 014 workplaces mockup ("Mockup is good"), including tiles (8,-4) and (12,-4), Scrooge at the feature building, Wrights on any farm tile. T021 ticked. Hodor 014 resumed for T022-T043. Defaults taken for unanswered questions (the developer may reverse): Xavier unchanged (D15); Scrooge roof cut away like Hodor (D16); place-feature-missing warning for Scrooge; label "Scrooge: N"; D18 pinned as is. Owed: Floyd definition commit line; 009 US6 acceptance.
+
+- 2026-12-16 16:15 The developer said "I accept your recommendations": scene pin test kept; Floyd commit line added to .claude/agents/floyd.md (wording as shown to the developer). 009 US6 acceptance not yet given (no recommendation was made on it).
