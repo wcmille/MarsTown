@@ -119,17 +119,17 @@ public static partial class SceneBuilder
         var o = new MapObject(id, "building", Layout.BuildingTile(index), Layout.BuildingSize);
         var (solid, tentative, outline) = BuildingFloors(feature);
         var floors = solid + tentative + outline;
-        var height = IsFlat(feature) ? 0 : Math.Max(floors, PlaceholderFloors) * FloorHeight;
-        var stakes = HasStakes(feature);
+        var height = StageDrawing.IsFlat(feature) ? 0 : Math.Max(floors, PlaceholderFloors) * FloorHeight;
+        var stakes = StageDrawing.HasStakes(feature);
         if (stakes)
         {
-            Stakes(o, front: false);
+            StageDrawing.Stakes(o, front: false);
         }
 
         BuildingBody(o, feature, (solid, tentative, outline), height, agentInside);
         if (stakes)
         {
-            Stakes(o, front: true);
+            StageDrawing.Stakes(o, front: true);
         }
 
         var roofTop = Shapes.Diamond(o.Tile, Layout.BuildingSize, height)[0];
@@ -147,12 +147,12 @@ public static partial class SceneBuilder
     /// <summary>The building at its stage (012): flat blueprint, hologram box, or floors with tags or the finished look.</summary>
     private static void BuildingBody(MapObject o, FeatureView feature, (int Solid, int Tentative, int Outline) floors, int height, bool agentInside)
     {
-        if (IsFlat(feature))
+        if (StageDrawing.IsFlat(feature))
         {
-            BlueprintOverlay(o);
-            if (IsCleared(feature))
+            StageDrawing.BlueprintOverlay(o);
+            if (StageDrawing.IsCleared(feature))
             {
-                BlueprintGrid(o);
+                StageDrawing.BlueprintGrid(o);
             }
 
             return;
@@ -160,12 +160,12 @@ public static partial class SceneBuilder
 
         if (floors.Solid + floors.Tentative + floors.Outline == 0)
         {
-            HologramBox(o, height);
+            StageDrawing.HologramBox(o, height);
             return;
         }
 
         DrawFloors(o, floors, agentInside);
-        TaskTags(o, feature);
+        StageDrawing.TaskTags(o, feature);
         if (FinishDrawing.IsFinished(feature))
         {
             FinishDrawing.Draw(o, height);
