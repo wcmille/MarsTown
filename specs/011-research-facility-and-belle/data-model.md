@@ -12,7 +12,7 @@ A house exists when `.claude/agents/<name>.md` exists. Houses are not stored her
 |---|---|---|
 | Definition file | `.claude/agents/<lowercase name>.md` | front matter `name`, `description` (the job), `model`; a `Workplace: <type>` line; short brief |
 | Notes file | `docs/<Job>_Notes_<Name>.md` | empty notes heading |
-| Table row | `docs/Characters.md` (characters table) | `| Name | Job | [file](../.claude/agents/file.md) | `notes path` |` |
+| Table row | `docs/Characters.md` (characters table) | `| Name | Job | [file] (path: ../.claude/agents/file.md) | `notes path` |` |
 
 Input: `name` (R3 rules), `job` (1-100 characters, non-blank, no line breaks, no pipe character), `workplace_type` (a type in feature 3's place registry; not `colony center`, which belongs to Picard).
 

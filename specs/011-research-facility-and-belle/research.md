@@ -11,7 +11,7 @@ Items marked PROPOSAL need the developer's decision; each has a recommendation, 
 - **Decision**: For a house named `Ada` with job `Code review` and workplace type `farm`:
   - definition: `.claude/agents/ada.md` (name lowercased), from `Templates/agent.md` with a front matter `name`, `description` (the job), `model: sonnet`, and a `Workplace: farm` line (the line format is fixed by feature 5; see R9);
   - notes: `docs/<Job>_Notes_<Name>.md`, job words capitalized, stripped to letters and digits and joined by `_` (job `Code review` gives `docs/Code_Review_Notes_Ada.md`), matching the existing names such as `docs/Quality_CSharp_Notes_Floyd.md`; started empty from `Templates/notes.md`;
-  - table row appended after the last row of the table in `docs/Characters.md`: `| Ada | <job> | [ada.md](../.claude/agents/ada.md) | `docs/Code_Review_Notes_Ada.md` |`.
+  - table row appended after the last row of the table in `docs/Characters.md`: `| Ada | <job> | [ada.md] (path: ../.claude/agents/ada.md) | `docs/Code_Review_Notes_Ada.md` |`.
 - **Rationale**: Matches the files the repository already uses (docs/Characters.md, docs/Agent_Standard.md patterns), so the model derives the house with no new reader.
 - **Alternatives**: A separate houses list file (violates FR-008).
 
