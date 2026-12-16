@@ -79,8 +79,8 @@ description: "Task list for Colony Store (feature 002)"
 
 ## Phase 11: Documentation and polish
 
-- [ ] T033 Write the failing test that every kind and field of the validator appears in `docs/colony-report-template.md` and in `marstown --help` and `marstown query --help` (SC-006, FR-004); run red.
-- [ ] T034 Write `docs/colony-report-template.md` and the help text; T033 green. (Docs trees under `docs/` are Markdown-definitive; add the page to the wiki later via feature 001.)
+- [x] T033 Write the failing test that every kind and field of the validator appears in `docs/colony-report-template.md` and in `marstown --help` and `marstown query --help` (SC-006, FR-004); run red.
+- [x] T034 Write `docs/colony-report-template.md` and the help text; T033 green. (Docs trees under `docs/` are Markdown-definitive; add the page to the wiki later via feature 001.)
 - [ ] T035 Run `pwsh tools/check.ps1`, the quickstart steps in `quickstart.md`, and `node tools/check-md-links.mjs specs`.
 - [ ] T036 Confirm every FR (FR-001 to FR-021; FR-003 and FR-019 constrain the later features and are covered here by T031, T032 and the review of those specs) and every acceptance scenario maps to a named test (scenario test names quote the story and number).
 

@@ -16,6 +16,12 @@ public static class MarsTownCommand
 
     public static int Run(IReadOnlyList<string> args, TextReader stdin, TextWriter stdout, string currentDirectory, IClock clock)
     {
+        if (args.Contains("--help") || args.Contains("-h"))
+        {
+            stdout.WriteLine(HelpText.Text);
+            return Ok;
+        }
+
         try
         {
             if (args.Count == 0)
