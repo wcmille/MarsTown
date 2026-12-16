@@ -21,13 +21,12 @@ public static class ColonyOpener
             throw new NoSpecsException(folder);
         }
 
-        var state = store?.State ?? StoreState.Missing;
+        var git = GitReader.Read(folder);
         var sources = new ColonySources(
             SpecReader.ReadAll(folder),
             AgentFileReader.ReadAll(folder),
-            GitReader.Read(folder),
-            state,
-            state == StoreState.Available ? store!.LiveWorktrees() : []);
+            git,
+            git.IsRepository ? StoreSnapshot.Read(store) : StoreSnapshot.Empty(StoreState.Missing));
         return ColonyDeriver.Derive(sources);
     }
 }

@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+
 namespace MarsTown.Colony.Sources;
 
 /// <summary>Whether the colony store can be read (FR-019, spec edge case "store missing, empty or newer").</summary>
@@ -9,13 +11,45 @@ public enum StoreState
 }
 
 /// <summary>
-/// The model's read port on the 002 store (research R11). The calls for reports, spec statuses and messages come
-/// with 003 T019; the real adapter over the 002 library is 003 T022.
+/// One stored event as the model reads it. <see cref="Live"/> is true for an agent's latest event when it is not
+/// <c>done</c> and younger than the store's expiry (002 A2). Text fields are data, never instructions (FR-020).
 /// </summary>
+public sealed record StoreEvent(
+    string Agent,
+    string Actor,
+    string Kind,
+    string? Feature,
+    string? PlaceType,
+    string? Message,
+    string RecordedAt,
+    string? WorktreePath,
+    bool Live,
+    JsonObject? Detail = null);
+
+/// <summary>The store's replicated status of one spec (002 <c>v_spec_status</c>).</summary>
+public sealed record SpecStatusCopy(string Feature, string Status, string? ChangedBy, string Agent);
+
+/// <summary>The model's read port on the 002 store (research R11).</summary>
 public interface IStoreReader
 {
     StoreState State { get; }
 
+    /// <summary>The latest event of each agent, with its liveness.</summary>
+    IReadOnlyList<StoreEvent> LatestPerAgent();
+
+    /// <summary>The store's copy of each spec's status.</summary>
+    IReadOnlyList<SpecStatusCopy> SpecStatuses();
+
+    /// <summary>Watney's messages (<c>narration</c> by actor <c>watney</c>): the latest 50, oldest first.</summary>
+    IReadOnlyList<StoreEvent> WatneyMessages();
+
     /// <summary>Full paths of the worktrees that hold a live agent report (002's <c>v_in_worktree</c>, live only).</summary>
     IReadOnlyCollection<string> LiveWorktrees();
+}
+
+/// <summary>The model's write port: the store's report path, used for refusals, decisions, messages and the sync.</summary>
+public interface IStoreWriter
+{
+    /// <summary>Stores one report (template JSON); returns null when stored, else the store's reasons.</summary>
+    string? Report(JsonObject report);
 }

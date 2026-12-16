@@ -46,5 +46,23 @@ public sealed record ColonySources(
     IReadOnlyList<SpecFolder> Specs,
     IReadOnlyList<AgentDefinition> Agents,
     GitState Git,
-    StoreState Store,
-    IReadOnlyCollection<string> LiveWorktrees);
+    StoreSnapshot Store);
+
+/// <summary>What the model read from the store (data-model.md <c>StoreSnapshot</c>); empty unless available.</summary>
+public sealed record StoreSnapshot(
+    StoreState State,
+    IReadOnlyList<StoreEvent> LatestPerAgent,
+    IReadOnlyList<SpecStatusCopy> SpecStatuses,
+    IReadOnlyList<StoreEvent> Messages,
+    IReadOnlyCollection<string> LiveWorktrees)
+{
+    public static StoreSnapshot Empty(StoreState state) => new(state, [], [], [], []);
+
+    /// <summary>Reads the store once; anything but an available store gives an empty snapshot.</summary>
+    public static StoreSnapshot Read(IStoreReader? store) => store?.State switch
+    {
+        StoreState.Available => new(StoreState.Available, store.LatestPerAgent(), store.SpecStatuses(), store.WatneyMessages(), store.LiveWorktrees()),
+        { } state => Empty(state),
+        null => Empty(StoreState.Missing),
+    };
+}

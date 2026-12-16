@@ -17,4 +17,10 @@ public static class PlaceTypes
     [
         ConstructionSite, ColonyCenter, Farm, AlienAttackSite, ResearchFacility, TrashArea, House, DataCore, ArchitecturePlace,
     ];
+
+    /// <summary>A place type as the registry names it: trimmed, lower case, spaces and underscores made hyphens.</summary>
+    public static string Normalize(string value) =>
+        string.Join('-', value.Trim().ToLowerInvariant().Split([' ', '\t', '_'], StringSplitOptions.RemoveEmptyEntries));
+
+    public static bool IsKnown(string type) => All.Contains(type, StringComparer.Ordinal);
 }

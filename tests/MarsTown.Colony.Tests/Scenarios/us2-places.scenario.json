@@ -1,0 +1,378 @@
+{
+  "description": "US2 sc.1-5 and sc.7, research R6: each agent is at the place its live report names, or at its house; unknown types, missing Workplace: lines and agents without a file are reported. Compares agents, places, objects and warnings.",
+  "fixture": {
+    "files": {
+      "specs/002-colony-store/spec.md": [
+        "# Feature Specification: Colony Store",
+        "",
+        "**Status**: Draft"
+      ],
+      ".claude/agents/picard.md": [
+        "---",
+        "name: picard",
+        "---",
+        "",
+        "Workplace: colony center"
+      ],
+      ".claude/agents/hodor.md": [
+        "---",
+        "name: hodor",
+        "---",
+        "",
+        "Workplace: construction site"
+      ],
+      ".claude/agents/wright.md": [
+        "---",
+        "name: wright",
+        "---",
+        "",
+        "Workplace: farm and architecture place"
+      ],
+      ".claude/agents/scrooge.md": [
+        "---",
+        "name: scrooge",
+        "---",
+        ""
+      ],
+      ".claude/agents/belle.md": [
+        "---",
+        "name: belle",
+        "---",
+        "",
+        "Workplace: moon base"
+      ],
+      ".claude/agents/carol.md": [
+        "---",
+        "name: carol",
+        "---",
+        "",
+        "Workplace: trash area"
+      ]
+    }
+  },
+  "script": [
+    {
+      "step": "report",
+      "report": {
+        "actor": "agent",
+        "agent": "Picard",
+        "kind": "progress"
+      }
+    },
+    {
+      "step": "report",
+      "report": {
+        "actor": "agent",
+        "agent": "Hodor",
+        "kind": "progress",
+        "feature": "002"
+      }
+    },
+    {
+      "step": "report",
+      "report": {
+        "actor": "agent",
+        "agent": "Wright",
+        "kind": "progress",
+        "place_type": "farm"
+      }
+    },
+    {
+      "step": "report",
+      "report": {
+        "actor": "agent",
+        "agent": "Scrooge",
+        "kind": "progress"
+      }
+    },
+    {
+      "step": "report",
+      "report": {
+        "actor": "agent",
+        "agent": "Belle",
+        "kind": "progress"
+      }
+    },
+    {
+      "step": "report",
+      "report": {
+        "actor": "agent",
+        "agent": "Carol",
+        "kind": "done"
+      }
+    },
+    {
+      "step": "report",
+      "report": {
+        "actor": "agent",
+        "agent": "Ghost",
+        "kind": "progress",
+        "feature": "002"
+      }
+    }
+  ],
+  "expected": {
+    "agents": [
+      {
+        "name": "Belle",
+        "known": true,
+        "house": "house:belle",
+        "workplace_types": [
+          "moon-base"
+        ],
+        "place": "house:belle",
+        "last_report": {
+          "kind": "progress",
+          "feature": null,
+          "place_type": null,
+          "recorded_at": "2026-12-16T10:00:00.000Z",
+          "live": true
+        }
+      },
+      {
+        "name": "Carol",
+        "known": true,
+        "house": "house:carol",
+        "workplace_types": [
+          "trash-area"
+        ],
+        "place": "house:carol",
+        "last_report": {
+          "kind": "done",
+          "feature": null,
+          "place_type": null,
+          "recorded_at": "2026-12-16T10:00:00.000Z",
+          "live": false
+        }
+      },
+      {
+        "name": "Ghost",
+        "known": false,
+        "house": null,
+        "workplace_types": [],
+        "place": null,
+        "last_report": {
+          "kind": "progress",
+          "feature": "002",
+          "place_type": null,
+          "recorded_at": "2026-12-16T10:00:00.000Z",
+          "live": true
+        }
+      },
+      {
+        "name": "Hodor",
+        "known": true,
+        "house": "house:hodor",
+        "workplace_types": [
+          "construction-site"
+        ],
+        "place": "construction-site:002-colony-store",
+        "last_report": {
+          "kind": "progress",
+          "feature": "002",
+          "place_type": null,
+          "recorded_at": "2026-12-16T10:00:00.000Z",
+          "live": true
+        }
+      },
+      {
+        "name": "Picard",
+        "known": true,
+        "house": "house:picard",
+        "workplace_types": [
+          "colony-center"
+        ],
+        "place": "colony-center",
+        "last_report": {
+          "kind": "progress",
+          "feature": null,
+          "place_type": null,
+          "recorded_at": "2026-12-16T10:00:00.000Z",
+          "live": true
+        }
+      },
+      {
+        "name": "Scrooge",
+        "known": true,
+        "house": "house:scrooge",
+        "workplace_types": [],
+        "place": "house:scrooge",
+        "last_report": {
+          "kind": "progress",
+          "feature": null,
+          "place_type": null,
+          "recorded_at": "2026-12-16T10:00:00.000Z",
+          "live": true
+        }
+      },
+      {
+        "name": "Wright",
+        "known": true,
+        "house": "house:wright",
+        "workplace_types": [
+          "farm",
+          "architecture-place"
+        ],
+        "place": "farm",
+        "last_report": {
+          "kind": "progress",
+          "feature": null,
+          "place_type": "farm",
+          "recorded_at": "2026-12-16T10:00:00.000Z",
+          "live": true
+        }
+      }
+    ],
+    "places": [
+      {
+        "id": "colony-center",
+        "type": "colony-center"
+      },
+      {
+        "id": "construction-site:002-colony-store",
+        "type": "construction-site"
+      },
+      {
+        "id": "data-core",
+        "type": "data-core"
+      },
+      {
+        "id": "farm",
+        "type": "farm"
+      },
+      {
+        "id": "house:belle",
+        "type": "house"
+      },
+      {
+        "id": "house:carol",
+        "type": "house"
+      },
+      {
+        "id": "house:hodor",
+        "type": "house"
+      },
+      {
+        "id": "house:picard",
+        "type": "house"
+      },
+      {
+        "id": "house:scrooge",
+        "type": "house"
+      },
+      {
+        "id": "house:wright",
+        "type": "house"
+      }
+    ],
+    "objects": [
+      {
+        "id": "agent:belle",
+        "kind": "agent",
+        "place": "house:belle",
+        "label": "Belle"
+      },
+      {
+        "id": "agent:carol",
+        "kind": "agent",
+        "place": "house:carol",
+        "label": "Carol"
+      },
+      {
+        "id": "agent:hodor",
+        "kind": "agent",
+        "place": "construction-site:002-colony-store",
+        "label": "Hodor"
+      },
+      {
+        "id": "agent:picard",
+        "kind": "agent",
+        "place": "colony-center",
+        "label": "Picard"
+      },
+      {
+        "id": "agent:scrooge",
+        "kind": "agent",
+        "place": "house:scrooge",
+        "label": "Scrooge"
+      },
+      {
+        "id": "agent:wright",
+        "kind": "agent",
+        "place": "farm",
+        "label": "Wright"
+      },
+      {
+        "id": "building:002-colony-store",
+        "kind": "building",
+        "place": "construction-site:002-colony-store",
+        "label": "002"
+      },
+      {
+        "id": "colony-center",
+        "kind": "colony-center",
+        "place": "colony-center",
+        "label": "Colony Center"
+      },
+      {
+        "id": "data-core",
+        "kind": "data-core",
+        "place": "data-core",
+        "label": "Data Core"
+      },
+      {
+        "id": "house:belle",
+        "kind": "house",
+        "place": "house:belle",
+        "label": "Belle"
+      },
+      {
+        "id": "house:carol",
+        "kind": "house",
+        "place": "house:carol",
+        "label": "Carol"
+      },
+      {
+        "id": "house:hodor",
+        "kind": "house",
+        "place": "house:hodor",
+        "label": "Hodor"
+      },
+      {
+        "id": "house:picard",
+        "kind": "house",
+        "place": "house:picard",
+        "label": "Picard"
+      },
+      {
+        "id": "house:scrooge",
+        "kind": "house",
+        "place": "house:scrooge",
+        "label": "Scrooge"
+      },
+      {
+        "id": "house:wright",
+        "kind": "house",
+        "place": "house:wright",
+        "label": "Wright"
+      }
+    ],
+    "warnings": [
+      {
+        "code": "agent-unknown",
+        "subject": "Ghost",
+        "message": "reports from an agent with no definition file; no house and no place"
+      },
+      {
+        "code": "agent-workplace-missing",
+        "subject": ".claude/agents/scrooge.md",
+        "message": "no Workplace: line; the agent stays at its house"
+      },
+      {
+        "code": "workplace-unknown-type",
+        "subject": ".claude/agents/belle.md",
+        "message": "workplace type 'moon-base' is not in the place registry"
+      }
+    ]
+  }
+}

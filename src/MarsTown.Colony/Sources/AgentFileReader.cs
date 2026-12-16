@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using MarsTown.Colony.Registry;
 
 namespace MarsTown.Colony.Sources;
 
@@ -70,20 +71,13 @@ public static partial class AgentFileReader
         }
 
         var types = WorkplaceSeparator().Split(line[WorkplaceKey.Length..])
-            .Select(Normalize)
+            .Select(PlaceTypes.Normalize)
             .Where(t => t.Length > 0)
             .Distinct(StringComparer.Ordinal)
             .ToList();
         return types.Count == 0 ? null : types;
     }
 
-    /// <summary>A place type as the registry names it: lower case, spaces and underscores made hyphens.</summary>
-    private static string Normalize(string value) =>
-        WhitespaceOrUnderscore().Replace(value.Trim().ToLowerInvariant(), "-");
-
     [GeneratedRegex(@",|\band\b", RegexOptions.IgnoreCase)]
     private static partial Regex WorkplaceSeparator();
-
-    [GeneratedRegex(@"[\s_]+")]
-    private static partial Regex WhitespaceOrUnderscore();
 }

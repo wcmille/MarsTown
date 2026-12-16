@@ -17,7 +17,7 @@ public static class ColonyDeriver
         colony.Objects.Add(new(ObjectKinds.DataCore, ObjectKinds.DataCore, PlaceTypes.DataCore, "Data Core"));
 
         AddFeatures(colony, sources.Specs);
-        AddAgents(colony, sources.Agents);
+        AddAgents(colony, sources.Agents, sources.Store.LatestPerAgent);
         AddTrash(colony, sources);
         colony.Warnings.AddRange(SourceWarnings(sources));
         return colony.Build();
@@ -25,7 +25,7 @@ public static class ColonyDeriver
 
     private static void AddTrash(Builder colony, ColonySources sources)
     {
-        colony.Trash.AddRange(TrashRules.Derive(sources.Git, sources.LiveWorktrees));
+        colony.Trash.AddRange(TrashRules.Derive(sources.Git, sources.Store.LiveWorktrees));
         if (colony.Trash.Count == 0)
         {
             return;
@@ -96,29 +96,55 @@ public static class ColonyDeriver
             tasks.Total == 0 ? 0 : (double)tasks.Done / tasks.Total);
     }
 
-    private static void AddAgents(Builder colony, IReadOnlyList<AgentDefinition> definitions)
+    private static void AddAgents(Builder colony, IReadOnlyList<AgentDefinition> definitions, IReadOnlyList<StoreEvent> latest)
     {
+        var resolver = new PlaceResolver(colony.Features, colony.Warnings);
+        var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var definition in definitions)
         {
-            if (definition.Name is null)
-            {
-                colony.Warnings.Add(new Warning("agent-name-missing", definition.RelativePath, "no name: in the front matter; named from the file name"));
-            }
-
-            if (definition.WorkplaceTypes is null)
-            {
-                colony.Warnings.Add(new Warning("agent-workplace-missing", definition.RelativePath, "no Workplace: line; the agent stays at its house"));
-            }
-
-            var name = definition.Name ?? AgentFileReader.Capitalize(Path.GetFileNameWithoutExtension(definition.RelativePath));
+            var name = AgentNameOf(colony, definition);
+            known.Add(name);
             var key = name.ToLowerInvariant();
             var house = $"{PlaceTypes.House}:{key}";
-            colony.Agents.Add(new AgentInfo(name, true, house, definition.WorkplaceTypes ?? [], house, null));
+            var types = definition.WorkplaceTypes ?? [];
+            foreach (var unknown in types.Where(t => !PlaceTypes.IsKnown(t)))
+            {
+                colony.Warnings.Add(new Warning("workplace-unknown-type", definition.RelativePath, $"workplace type '{unknown}' is not in the place registry"));
+            }
+
+            var report = latest.FirstOrDefault(e => string.Equals(e.Agent, name, StringComparison.OrdinalIgnoreCase));
+            var place = resolver.Resolve(name, house, [.. types.Where(PlaceTypes.IsKnown)], report);
+            colony.Agents.Add(new AgentInfo(name, true, house, types, place, LastReportOf(report)));
             colony.AddPlace(house, PlaceTypes.House);
+            colony.AddPlace(place, place.Split(':')[0]);
             colony.Objects.Add(new MapObject(house, ObjectKinds.House, house, name));
-            colony.Objects.Add(new MapObject($"{ObjectKinds.Agent}:{key}", ObjectKinds.Agent, house, name));
+            colony.Objects.Add(new MapObject($"{ObjectKinds.Agent}:{key}", ObjectKinds.Agent, place, name));
+        }
+
+        foreach (var report in latest.Where(e => !known.Contains(e.Agent)))
+        {
+            colony.Agents.Add(new AgentInfo(report.Agent, false, null, [], null, LastReportOf(report)));
+            colony.Warnings.Add(new Warning("agent-unknown", report.Agent, "reports from an agent with no definition file; no house and no place"));
         }
     }
+
+    private static string AgentNameOf(Builder colony, AgentDefinition definition)
+    {
+        if (definition.Name is null)
+        {
+            colony.Warnings.Add(new Warning("agent-name-missing", definition.RelativePath, "no name: in the front matter; named from the file name"));
+        }
+
+        if (definition.WorkplaceTypes is null)
+        {
+            colony.Warnings.Add(new Warning("agent-workplace-missing", definition.RelativePath, "no Workplace: line; the agent stays at its house"));
+        }
+
+        return definition.Name ?? AgentFileReader.Capitalize(Path.GetFileNameWithoutExtension(definition.RelativePath));
+    }
+
+    private static LastReport? LastReportOf(StoreEvent? report) =>
+        report is null ? null : new LastReport(report.Kind, report.Feature, report.PlaceType, report.RecordedAt, report.Live);
 
     private static string BuildingLabel(Feature feature) =>
         feature.Number is { } number ? number.ToString("000", CultureInfo.InvariantCulture) : feature.Id;
@@ -136,7 +162,7 @@ public static class ColonyDeriver
             yield return new Warning("default-branch-missing", "git", "no main or master branch; branches are not judged as trash");
         }
 
-        switch (sources.Store)
+        switch (sources.Store.State)
         {
             case StoreState.Missing:
                 yield return new Warning("store-missing", "store", "no colony store found; store-backed parts are empty");
@@ -162,7 +188,14 @@ public static class ColonyDeriver
 
         public List<Warning> Warnings { get; } = [];
 
-        public void AddPlace(string id, string type) => Places.Add(new Place(id, type));
+        /// <summary>Adds a place once; a second add of the same id is ignored.</summary>
+        public void AddPlace(string id, string type)
+        {
+            if (!Places.Any(p => p.Id == id))
+            {
+                Places.Add(new Place(id, type));
+            }
+        }
 
         public ColonyModel Build() => new ColonyModel(Features, Agents, Places, Objects, Trash, [], [], Warnings).Ordered();
     }
