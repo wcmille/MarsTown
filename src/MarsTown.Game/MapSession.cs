@@ -1,6 +1,9 @@
+using System.Text.Json.Nodes;
 using MarsTown.Colony;
 using MarsTown.Presence;
+using MarsTown.Colony.Sources;
 using MarsTown.Scene;
+using MarsTown.Store;
 
 namespace MarsTown.Game;
 
@@ -44,11 +47,20 @@ public sealed class MapSession
 
     public Scene.Scene Scene { get; private set; } = SceneBuilder.Build(ColonyView.Empty, []);
 
-    /// <summary>A session on a project folder, read through 003's model; a folder without specs/ shows only the plain message (FR-009).</summary>
+    /// <summary>
+    /// A session on a project folder, read through 003's model and its store reader, and the ticker from the store's
+    /// history; reading only. A folder without specs/ shows only the plain message (FR-009).
+    /// </summary>
     public static MapSession ForFolder(string folder)
     {
         var message = FolderCheck.Check(folder);
-        return message is null ? new MapSession(() => ReadFolder(folder)) : new MapSession(message);
+        if (message is not null)
+        {
+            return new MapSession(message);
+        }
+
+        var store = StoreAt(folder);
+        return new MapSession(() => ReadFolder(folder, store));
     }
 
     /// <summary>Rebuilds the scene when it is due or the window just gained focus; true when it did.</summary>
@@ -110,15 +122,47 @@ public sealed class MapSession
     /// <summary>The full name under a screen point, for the tooltip.</summary>
     public string? HoverAt(Point2 screen) => Hover.At(Scene, View, Camera.ToWorld(screen));
 
-    private static ColonySnapshot ReadFolder(string folder)
+    private static ColonySnapshot ReadFolder(string folder, ColonyStore? store)
     {
         try
         {
-            return new ColonySnapshot(ColonyJson.Write(ColonyOpener.Open(folder, store: null)), "");
+            var colony = ColonyJson.Write(ColonyOpener.Open(folder, store is null ? null : new StoreReader(store)));
+            return new ColonySnapshot(colony, HistoryJson(store));
         }
         catch (NoSpecsException)
         {
             return new ColonySnapshot("", "");
+        }
+    }
+
+    /// <summary>The store's event history as rows for the ticker; none when there is no readable store.</summary>
+    private static string HistoryJson(ColonyStore? store)
+    {
+        if (store is null)
+        {
+            return "";
+        }
+
+        try
+        {
+            return new JsonArray([.. store.History(new HistoryFilter()).Rows.Select(r => r.DeepClone())]).ToJsonString();
+        }
+        catch (StoreException)
+        {
+            return "";
+        }
+    }
+
+    /// <summary>The colony store of the folder's repository, or null outside a repository.</summary>
+    private static ColonyStore? StoreAt(string folder)
+    {
+        try
+        {
+            return new ColonyStore(RepositoryLocator.Locate(folder), new SystemClock());
+        }
+        catch (RepositoryNotFoundException)
+        {
+            return null;
         }
     }
 }

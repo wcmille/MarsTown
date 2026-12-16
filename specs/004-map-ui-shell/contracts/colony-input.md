@@ -46,3 +46,5 @@ Rules:
 ## Event JSON read by the ticker
 
 Rows as returned by `marstown query --history` (002 contracts/marstown-cli.md and [002 template-v2.md](../../002-colony-store/contracts/template-v2.md)): `id`, `agent`, `actor`, `kind`, `feature`, `place_type`, `recorded_at`, `message` and `detail`. A narration's text is its `message`. A refusal is a `decision` row with `detail.refused` true (`detail.action`, `detail.actor`, `detail.reason`), written by 003 for Watney's declined actions; there is no `refusal` kind. A narration with `detail.replaces_event_id` replaces the template line of that event.
+
+Checked against 002's real store (T040, 2026-12-16): a history row names its id `event_id` (the ticker also accepts `id`), and `actor` is `commander`, `watney` or `agent`; the source of an agent's line is its `agent` field. The game reads the rows with 003's store (`ColonyStore.History`) and the colony with `ColonyOpener` over `StoreReader`; it only reads.
