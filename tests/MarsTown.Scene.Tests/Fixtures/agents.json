@@ -1,0 +1,18 @@
+{
+  "model_version": 1,
+  "features": [],
+  "agents": [
+    { "name": "Hodor", "known": true, "house": "house:hodor", "workplace_types": ["construction-site"], "place": null, "last_report": null },
+    { "name": "Floyd", "known": true, "house": "house:floyd", "workplace_types": [], "place": null, "last_report": null },
+    { "name": "Carol", "known": true, "house": "house:carol", "workplace_types": [], "place": null, "last_report": null },
+    { "name": "Watney", "known": true, "house": "house:watney", "workplace_types": [], "place": null, "last_report": null }
+  ],
+  "places": [ { "id": "colony-center", "type": "colony-center" } ],
+  "objects": [
+    { "id": "house:hodor", "kind": "house", "place": "house:hodor", "label": "Hodor" },
+    { "id": "house:floyd", "kind": "house", "place": "house:floyd", "label": "Floyd" },
+    { "id": "house:carol", "kind": "house", "place": "house:carol", "label": "Carol" },
+    { "id": "data-core", "kind": "data-core", "place": "colony-center", "label": "Data core" }
+  ],
+  "warnings": []
+}

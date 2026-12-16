@@ -39,9 +39,9 @@ description: "Task list for Map, UI Shell and Watney's Data Core (feature 004)"
 
 **Independent Test**: three-specs and agents fixtures give the expected primitives; two builds are equal.
 
-- [ ] T013 [US1] Write failing scenario tests in `tests/MarsTown.Scene.Tests/Scenarios/Us1ColonyTests.cs`: sc.1 three features and no tasks give three labeled buildings at placeholder height plus the data core; sc.2 agents Hodor, Floyd and Carol give three labeled houses and none for Watney (a Watney entry with `house:true` is ignored); sc.3 building the scene twice from the same JSON gives equal primitive lists and equal serialization (FR-001, FR-002, FR-005, FR-006, FR-014).
-- [ ] T014 [US1] Run T013; confirm red.
-- [ ] T015 [US1] **[MOCKUP]** Implement `src/MarsTown.Scene/SceneBuilder.cs` (buildings with label, houses, data core, painter's order) per data-model.md Geometry constants; T013 green.
+- [x] T013 [US1] Write failing scenario tests in `tests/MarsTown.Scene.Tests/Scenarios/Us1ColonyTests.cs`: sc.1 three features and no tasks give three labeled buildings at placeholder height plus the data core; sc.2 agents Hodor, Floyd and Carol give three labeled houses and none for Watney (a Watney entry with `house:true` is ignored); sc.3 building the scene twice from the same JSON gives equal primitive lists and equal serialization (FR-001, FR-002, FR-005, FR-006, FR-014).
+- [x] T014 [US1] Run T013; confirm red.
+- [x] T015 [US1] **[MOCKUP]** Implement `src/MarsTown.Scene/SceneBuilder.cs` (buildings with label, houses, data core, painter's order) per data-model.md Geometry constants; T013 green.
 - [ ] T016 [US1] Write the failing golden test (add a project reference from `MarsTown.Game.Tests` to `MarsTown.Scene`) `tests/MarsTown.Game.Tests/GoldenTests.cs` for the three-specs fixture and the repeated-render identity check (SC-001); run red (no `PrimitiveRenderer`).
 - [ ] T017 [US1] **[MOCKUP]** Implement `src/MarsTown.Game/PrimitiveRenderer.cs` (draw a `Scene` to a render target) and the `--render <colony.json> [--events] <out.png>` command in `src/MarsTown.Game/Program.cs` (contracts/game-command.md); the developer approves the PNG and it is stored in `tests/MarsTown.Game.Tests/Golden/`; T016 green.
 
