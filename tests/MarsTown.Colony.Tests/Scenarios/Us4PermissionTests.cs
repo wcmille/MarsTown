@@ -129,7 +129,8 @@ public sealed class Us4PermissionTests
     {
         using var fixture = new ColonyFixture(git: true);
         fixture.WriteFile("specs/001-a/spec.md", DraftSpec);
-        var service = new ActionService(PermissionTable.Default, fixture.Folder, new FakeStore(new Store.Tests.Harness.TestClock()), new Store.Tests.Harness.TestClock());
+        var store = new FakeStore(new Store.Tests.Harness.TestClock());
+        var service = new ActionService(PermissionTable.Default, fixture.Folder, store, store, new Store.Tests.Harness.TestClock());
 
         var error = Assert.Throws<ActionInputException>(() => service.Act(new ActionRequest(action, actor, "001-a")));
 

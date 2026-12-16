@@ -13,7 +13,21 @@ public sealed class NoSpecsException(string folder)
 /// <summary>Opens a project folder: checks it, reads its sources and derives the colony.</summary>
 public static class ColonyOpener
 {
-    /// <summary>Opens <paramref name="folder"/>; <paramref name="store"/> null means no store was found.</summary>
+    /// <summary>
+    /// Opens <paramref name="folder"/> as the game does: runs the status sync first (US4 sc.6), then derives. Without a
+    /// git repository there is no store, so nothing is synced.
+    /// </summary>
+    public static ColonyModel Open(string folder, IStoreReader store, IStoreWriter writer, Store.IClock clock)
+    {
+        if (Directory.Exists(Path.Combine(folder, "specs")) && GitReader.Read(folder).IsRepository)
+        {
+            new StatusSync(folder, store, writer, clock).Run();
+        }
+
+        return Open(folder, store);
+    }
+
+    /// <summary>Opens <paramref name="folder"/> read-only; <paramref name="store"/> null means no store was found.</summary>
     public static ColonyModel Open(string folder, IStoreReader? store)
     {
         if (!Directory.Exists(Path.Combine(folder, "specs")))

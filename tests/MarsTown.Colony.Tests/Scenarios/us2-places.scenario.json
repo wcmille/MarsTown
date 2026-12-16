@@ -1,5 +1,5 @@
 {
-  "description": "US2 sc.1-5 and sc.7, research R6: each agent is at the place its live report names, or at its house; unknown types, missing Workplace: lines and agents without a file are reported. Compares agents, places, objects and warnings.",
+  "description": "US2 sc.1-5 and sc.7, research R6: each agent is at the place its live report names, or at its house; unknown types, missing Workplace: lines and agents without a file are reported. Compares agents, places, objects and warnings. query colony does not sync, so the spec is out of step with the store (research R10).",
   "fixture": {
     "files": {
       "specs/002-colony-store/spec.md": [
@@ -367,6 +367,11 @@
         "code": "agent-workplace-missing",
         "subject": ".claude/agents/scrooge.md",
         "message": "no Workplace: line; the agent stays at its house"
+      },
+      {
+        "code": "status-out-of-step",
+        "subject": "002-colony-store",
+        "message": "the store has no copy; the spec file says Draft"
       },
       {
         "code": "workplace-unknown-type",

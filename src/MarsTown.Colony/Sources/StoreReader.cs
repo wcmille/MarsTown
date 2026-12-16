@@ -46,14 +46,21 @@ public sealed class StoreReader(ColonyStore store) : IStoreReader
         ];
     }
 
+    /// <summary>The <c>v_spec_status</c> rows; for a copy written by the status sync, its <c>detail.from</c> from the history.</summary>
     public IReadOnlyList<SpecStatusCopy> SpecStatuses() =>
     [
-        .. store.SpecStatus(null).Rows.Select(r => new SpecStatusCopy(
-            Text(r, "feature") ?? string.Empty,
-            Text(r, "status") ?? string.Empty,
-            Text(r, "changed_by"),
-            Text(r, "agent") ?? string.Empty)),
+        .. store.SpecStatus(null).Rows.Select(r =>
+        {
+            var feature = Text(r, "feature") ?? string.Empty;
+            var agent = Text(r, "agent") ?? string.Empty;
+            return new SpecStatusCopy(feature, Text(r, "status") ?? string.Empty, Text(r, "changed_by"), agent,
+                agent == StatusSync.AgentName ? FromOf(feature, r["event_id"]!.GetValue<long>()) : null);
+        }),
     ];
+
+    private string? FromOf(string feature, long eventId) =>
+        store.History(new HistoryFilter { Feature = feature }).Rows
+            .FirstOrDefault(r => r["event_id"]!.GetValue<long>() == eventId)?["detail"]?["from"]?.GetValue<string>();
 
     public IReadOnlyList<StoreEvent> WatneyMessages() =>
     [

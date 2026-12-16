@@ -17,6 +17,9 @@ public sealed record ScenarioContext(ColonyFixture Fixture, FakeStore Store, Tes
     /// <summary>The results of the <c>act</c> steps played so far.</summary>
     public List<ActionResult> Acts { get; } = [];
 
+    /// <summary>The results of the <c>sync</c> steps played so far.</summary>
+    public List<SyncResult> Syncs { get; } = [];
+
     /// <summary>True when the scenario uses feature 002's real store in the fixture repository instead of the fake.</summary>
     public bool RealStore { get; init; }
 
@@ -52,7 +55,7 @@ public sealed record ScenarioResult(string Name, string Derived, IReadOnlyList<s
 /// <c>add-worktree</c>, <c>remove-worktree</c>, <c>delete-worktree-folder</c>, <c>add-branch</c>,
 /// <c>rename-branch</c>, <c>merge</c>, <c>set-clock</c>, <c>advance-clock</c>, <c>report</c> (a report's
 /// <c>worktree</c> name is stored as that worktree's path), <c>act</c> (<c>action</c>, <c>actor</c>, optional
-/// <c>feature</c> and <c>text</c>). The step <c>sync</c> comes with 003 T029.
+/// <c>feature</c> and <c>text</c>), <c>sync</c> (the status sync).
 /// </remarks>
 public static class ScenarioRunner
 {
@@ -72,6 +75,7 @@ public static class ScenarioRunner
             System.Globalization.CultureInfo.InvariantCulture))),
         ["report"] = Report,
         ["act"] = Act,
+        ["sync"] = (c, _) => c.Syncs.Add(new StatusSync(c.Folder, c.Reader, c.Writer, c.Clock).Run()),
     };
 
 
@@ -133,7 +137,7 @@ public static class ScenarioRunner
     /// <summary>Runs an action through the model's <see cref="ActionService"/>, as the <c>act</c> command does.</summary>
     private static void Act(ScenarioContext context, JsonObject step)
     {
-        var service = new ActionService(PermissionTable.Default, context.Folder, context.Writer, context.Clock);
+        var service = new ActionService(PermissionTable.Default, context.Folder, context.Reader, context.Writer, context.Clock);
         var result = service.Act(new ActionRequest(Text(step, "action"), Text(step, "actor"), Optional(step, "feature"), Optional(step, "text")));
         context.Acts.Add(result);
     }

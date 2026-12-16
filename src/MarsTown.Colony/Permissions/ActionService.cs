@@ -34,7 +34,7 @@ public sealed class ActionInputException(string message) : Exception(message);
 /// Runs actions under the permission table (FR-011, FR-012): a refusal changes nothing but is recorded as a
 /// <c>decision</c> event by Watney (research R8); an allowed action is done or answers <c>unavailable</c>.
 /// </summary>
-public sealed class ActionService(PermissionTable table, string folder, IStoreWriter writer, IClock clock)
+public sealed class ActionService(PermissionTable table, string folder, IStoreReader reader, IStoreWriter writer, IClock clock)
 {
     public PermissionTable Table { get; } = table;
 
@@ -59,8 +59,15 @@ public sealed class ActionService(PermissionTable table, string folder, IStoreWr
         {
             PermissionTable.MarkPlanned => MarkPlanned(actor, Required(request.Feature, action.Name, "feature")),
             PermissionTable.Say => Say(actor, Required(request.Text, action.Name, "text")),
-            _ => new ActionResult(ActionResult.Unavailable, action.Name, actor.Name(), request.Feature, "not built yet (003 T029)"),
+            _ => SyncStatus(actor),
         };
+    }
+
+    /// <summary>Runs the status sync (any actor may, FR-014).</summary>
+    public ActionResult SyncStatus(Actor actor)
+    {
+        new StatusSync(folder, reader, writer, clock).Run();
+        return new ActionResult(ActionResult.Done, PermissionTable.SyncStatus, actor.Name(), null, null);
     }
 
     private ActionResult MarkPlanned(Actor actor, string feature)

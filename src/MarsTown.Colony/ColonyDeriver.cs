@@ -16,7 +16,8 @@ public static class ColonyDeriver
         colony.Objects.Add(new(ObjectKinds.ColonyCenter, ObjectKinds.ColonyCenter, PlaceTypes.ColonyCenter, "Colony Center"));
         colony.Objects.Add(new(ObjectKinds.DataCore, ObjectKinds.DataCore, PlaceTypes.DataCore, "Data Core"));
 
-        AddFeatures(colony, sources.Specs);
+        AddFeatures(colony, sources.Specs, sources.Store);
+        AddReviewFlags(colony, sources.Store);
         AddAgents(colony, sources.Agents, sources.Store.LatestPerAgent);
         AddTrash(colony, sources);
         colony.Warnings.AddRange(SourceWarnings(sources));
@@ -38,11 +39,12 @@ public static class ColonyDeriver
         }
     }
 
-    private static void AddFeatures(Builder colony, IReadOnlyList<SpecFolder> specs)
+    private static void AddFeatures(Builder colony, IReadOnlyList<SpecFolder> specs, StoreSnapshot store)
     {
         foreach (var spec in specs)
         {
             var feature = DeriveFeature(spec, colony.Warnings);
+            feature = feature with { StatusSynced = StatusSynced(feature, store, colony.Warnings) };
             colony.Features.Add(feature);
             var site = $"{PlaceTypes.ConstructionSite}:{feature.Id}";
             colony.AddPlace(site, PlaceTypes.ConstructionSite);
@@ -58,6 +60,35 @@ public static class ColonyDeriver
                 $"feature number {shared.Key} is used by {ids}"));
         }
     }
+
+    /// <summary>
+    /// Whether the store's copy of the status equals the file's (research R10): null without a store; false, with a
+    /// warning, when there is no copy or it differs.
+    /// </summary>
+    private static bool? StatusSynced(Feature feature, StoreSnapshot store, List<Warning> warnings)
+    {
+        if (store.State != StoreState.Available)
+        {
+            return null;
+        }
+
+        var copy = store.SpecStatuses.FirstOrDefault(c => c.Feature == feature.Id);
+        if (copy?.Status == feature.Status)
+        {
+            return true;
+        }
+
+        warnings.Add(new Warning("status-out-of-step", feature.Id, copy is null
+            ? $"the store has no copy; the spec file says {feature.Status}"
+            : $"the store's copy is {copy.Status}; the spec file says {feature.Status}"));
+        return false;
+    }
+
+    /// <summary>A flag stays while the latest copy is a flagged change by the status sync; a commander's change clears it.</summary>
+    private static void AddReviewFlags(Builder colony, StoreSnapshot store) =>
+        colony.ReviewFlags.AddRange(store.SpecStatuses
+            .Where(c => c.From is not null && c.Agent == StatusSync.AgentName)
+            .Select(c => new ReviewFlag(c.Feature, c.From!, c.Status, c.ChangedBy ?? "unknown")));
 
     private static Feature DeriveFeature(SpecFolder spec, List<Warning> warnings)
     {
@@ -188,6 +219,8 @@ public static class ColonyDeriver
 
         public List<Warning> Warnings { get; } = [];
 
+        public List<ReviewFlag> ReviewFlags { get; } = [];
+
         /// <summary>Adds a place once; a second add of the same id is ignored.</summary>
         public void AddPlace(string id, string type)
         {
@@ -197,6 +230,6 @@ public static class ColonyDeriver
             }
         }
 
-        public ColonyModel Build() => new ColonyModel(Features, Agents, Places, Objects, Trash, [], [], Warnings).Ordered();
+        public ColonyModel Build() => new ColonyModel(Features, Agents, Places, Objects, Trash, [], ReviewFlags, Warnings).Ordered();
     }
 }

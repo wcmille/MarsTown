@@ -26,8 +26,12 @@ public sealed record StoreEvent(
     bool Live,
     JsonObject? Detail = null);
 
-/// <summary>The store's replicated status of one spec (002 <c>v_spec_status</c>).</summary>
-public sealed record SpecStatusCopy(string Feature, string Status, string? ChangedBy, string Agent);
+/// <summary>
+/// The store's replicated status of one spec (002 <c>v_spec_status</c>). <see cref="From"/> is the status before a
+/// change the status sync found made outside the game (its <c>detail.from</c>); null for a baseline or a commander's
+/// change (research R10).
+/// </summary>
+public sealed record SpecStatusCopy(string Feature, string Status, string? ChangedBy, string Agent, string? From = null);
 
 /// <summary>The model's read port on the 002 store (research R11).</summary>
 public interface IStoreReader

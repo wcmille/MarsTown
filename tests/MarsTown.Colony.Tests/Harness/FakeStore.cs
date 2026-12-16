@@ -58,7 +58,8 @@ public sealed class FakeStore(IClock clock) : IStoreReader, IStoreWriter
                 Text(r, "feature")!,
                 r["detail"]?["status"]?.GetValue<string>() ?? string.Empty,
                 r["detail"]?["changed_by"]?.GetValue<string>(),
-                Text(r, "agent") ?? string.Empty)),
+                Text(r, "agent") ?? string.Empty,
+                r["detail"]?["from"]?.GetValue<string>())),
     ];
 
     public IReadOnlyList<StoreEvent> WatneyMessages() =>
