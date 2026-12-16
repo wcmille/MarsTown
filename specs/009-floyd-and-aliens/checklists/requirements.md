@@ -32,4 +32,4 @@
 ## Notes
 
 - No [NEEDS CLARIFICATION] markers remain; the developer's decisions are written into the spec as DECIDED lines.
-- The spec stays Draft until the developer marks it Planned.
+- Re-checked 2026-12-16 after the re-scope against 003-006, 008, 010 and 012; the spec is Planned.

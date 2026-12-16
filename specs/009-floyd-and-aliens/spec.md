@@ -1,16 +1,20 @@
 # Feature Specification: Floyd and Aliens
 
-**Feature Branch**: `n/a (spec directory 009-floyd-and-aliens; no branch is created for a draft)`
+**Feature Directory**: `specs/009-floyd-and-aliens`
 
 **Created**: 2026-12-16
 
-**Status**: Draft
+**Status**: Planned (2026-12-16); re-scoped against 003-006, 008, 010, 012
 
 **Input**: User description: "Feature 9, Floyd and aliens: Floyd leaves his house and wanders the town looking for bugs, reports N bugs, N aliens attack him; an alien is wounded at red and dies at green; failing tests also show as aliens."
 
+**Scope (re-scoped 2026-12-16)**: this feature was written before 002 to 006, 008, 010 and 012 were built. Several of its needs now exist. It no longer builds any store code (template v2 is built and accepted in 002), any new drawing path (it extends `MarsTown.Scene`, as 012 did) or the Start new day sequence (008 built it, with ports for this feature). It builds one headless library, `MarsTown.Aliens` (the projection of events into aliens, the 12-shape layout, a colony-JSON contributor and the lost-alien closer), one drawing slice in `MarsTown.Scene`, and the small hand-offs owed to 008. The audit with evidence is in [research.md](research.md) R0; the summary is under History. Every story below is kept, and each lists what is already built.
+
+**Plain status of the aliens today**: nothing draws an alien yet. The store accepts the alien reports, 008 records the game's test run and calls a closer that does not exist yet, and Floyd's place type is known, but the scene draws every agent that is not at a building at its house.
+
 ## User Scenarios & Testing *(mandatory)*
 
-Every scenario below is written to become a scenario-harness test (a small fixture repo, a script of events, the expected colony as JSON) or a golden-image check of the alien attack site.
+Every scenario below is written to become a scenario-harness test (a small fixture repo, a script of events, the expected colony as JSON), a scene test on primitives, or a golden-image check of the alien attack site.
 
 ### User Story 1 - Floyd finds bugs and the aliens attack (Priority: P1)
 
@@ -19,6 +23,8 @@ Floyd leaves his house and wanders the town looking for bugs. When he reports th
 **Why this priority**: This is the core of the feature and shows the developer the bug count without reading a report.
 
 **Independent Test**: Script a Floyd report of three bugs in a fixture repo and check the colony has three open aliens and Floyd at the attack site.
+
+**Already built**: the `bug_found` v2 report with `detail.count` and `detail.bugs` is accepted and checked by the store (002, `RecordKindTests`, `DecisionShapeTests`); the place type `alien-attack-site`, the object kind `alien` and Floyd's `Workplace:` line exist (003, `PlaceTypes`, `ObjectKinds`, `docs/Agent_Workplaces.md`); a report naming the site puts Floyd at the place id `alien-attack-site` in presence (005, `ColonyPlaceDirectory`); the ticker says "found a bug" (004). **Not built**: the projection into aliens and Floyd's hunt state, the layout, any alien drawing, and Floyd drawn at the site (004 and 005 draw an agent that is not at a building at its house; 005 US1 sc.3 left the site to this feature).
 
 **Acceptance Scenarios**:
 
@@ -38,6 +44,8 @@ An alien is wounded when its test is written and fails (red), and it dies when t
 
 **Independent Test**: Script test results for one alien's test, red then green, and check its state at each step.
 
+**Already built**: the `test_result` report (`source`, `outcome`, `results[]` with `result` red or green and an optional `bug` on red) is accepted and checked by the store (002); presence ignores the kind (005). **Not built**: the red and green transitions, the dead alien that fails again, Floyd going home, and the drawing of the wounded and dead shapes.
+
 **Acceptance Scenarios**:
 
 1. **Given** an open alien for bug B, **When** a failing test for B is reported (red), **Then** the alien's state is wounded and it is shown wounded.
@@ -55,6 +63,8 @@ Failing tests in the repo also show as aliens, so unfixed bugs do not vanish whe
 **Why this priority**: Without this, a bug would disappear from view as soon as Floyd's session ended.
 
 **Independent Test**: Run a fixture repo with a failing test and no Floyd session; check an alien exists. Fix the test and check it dies.
+
+**Already built (008)**: Start new day runs the fast tests, records the run as one `test_result` event (`source` `game`, agent `MarsTown`, `sol`, `outcome` `ok` or `unreadable`) and then calls an optional `ILostAlienCloser.Close()` once per good day, never on a failed day or a refusal; a throwing closer only adds a message (`NewDay.cs`, `Ports.cs`, `LostAlienCloserTests`, `TestResultEventTests`). **Partly built**: 008 records only the results of tests that already have an alien (`ITrackedTests`), so a red test with no alien never reaches the store. Sc.1 and FR-006 need the red result of every failing test recorded (see FR-015). **Not built**: the failing-test aliens, currency, stale, the closer itself, and the 008 adapters (008 T037).
 
 **Acceptance Scenarios**:
 
@@ -74,6 +84,8 @@ Aliens are stored events with a state (open, wounded, dead). The history shows w
 **Why this priority**: It is mostly the storage rule behind stories 1 to 3 and supports later features.
 
 **Independent Test**: Script an alien from open to dead and check the event list and the current view.
+
+**Already built**: the store keeps the events append-only and rejects malformed alien reports (002; sc.2 is covered there for the report shapes). **Not built**: the history of one alien as a list of events, read back through the store.
 
 **Acceptance Scenarios**:
 
@@ -109,7 +121,7 @@ Aliens are stored events with a state (open, wounded, dead). The history shows w
 - **FR-012**: Alien reports MUST use the fixed, versioned report template; malformed reports MUST be rejected.
 - **FR-013**: The game MUST NOT run Floyd or fix bugs itself; it only shows what Floyd and the tests report. It MUST NOT commit, merge or push.
 - **FR-014**: When test results are missing or cannot be read, aliens MUST show as stale, never as an error and never as dead by default.
-- **FR-015**: How the game learns of failing tests and green tests is DECIDED: both. An agent's explicit report is the quick signal; the game's own test run at Start new day (owned by feature 8) is the check, and when they disagree the game's run wins. Failing-test aliens are current as of the last Start new day or report. Until feature 8 is built, only agent reports are used.
+- **FR-015**: How the game learns of failing tests and green tests is DECIDED: both. An agent's explicit report is the quick signal; the game's own test run at Start new day (owned by feature 8) is the check, and when they disagree the game's run wins. Failing-test aliens are current as of the last Start new day or report. Feature 8 is built, so both signals exist. The game's run records the red result of every failing test, and the green result of each test that has an active alien (the plan's A2 and A5; this changes what 008 records, see Dependencies).
 - **FR-016**: The alien attack site MUST show at most 12 alien shapes, with a count label giving the exact number of open and wounded aliens; the data MUST hold every alien.
 
 ### Key Entities
@@ -135,15 +147,25 @@ Aliens are stored events with a state (open, wounded, dead). The history shows w
 - Floyd's workplace type is the alien attack site, as stated in his agent definition's workplace.
 - The test-first rule is the one in the constitution: a bug's test is written and seen to fail before the fix.
 - A renamed test is a new test; no automatic linking between old and new names is attempted in the first version.
-- Floyd's own work (finding and fixing bugs) is done by the Floyd agent, not by this feature.
+- Floyd's own work (finding and fixing bugs) is done by the Floyd agent, not by this feature. Floyd must report through the store as `docs/colony-report-template.md` says (a `bug_found` with count and bugs, `test_result` red and green); his definition file does not yet say so (research R12).
 - Presence, walking and animation come from features 4 and 5; this feature adds the alien kinds and their states.
 - MVP graphics are shapes drawn by code, with no asset files.
-- Real fast-test runs are separate from slow tests; which tests count for aliens is decided in planning.
+- DECIDED (plan, 2026-12-16, awaiting the developer's reply): the alien site is drawn only while an alien exists or Floyd is out hunting, so the empty colony and every approved golden image stay as they are (the farm is drawn only when it has data, as the precedent).
+- The alien site goes downward and right of the buildings (`docs/style-guide/map.md`, Growth directions). The concept board `colony.png` draws it nearer the colony center; the style guide's text is followed, and the exact tile is the developer's choice in the detail mockup.
+- Real fast-test runs are separate from slow tests; which tests count for aliens is decided in planning: the fast tests the game's run covers (feature 8 runs `Category!=Slow`).
 
 ## Dependencies
 
-- **Feature 2, Colony store**: the database, the report template and the write and query tools; aliens are stored events.
-- **Feature 3, Colony model**: the headless model, the place registry (the alien attack site), map-object kinds and the scenario harness.
-- **Feature 4, Map, UI shell and Watney's data core**: the map, the houses and the messages ticker.
-- **Feature 5, Agent presence**: Floyd leaves his house, appears at the site and goes home.
-- **Feature 8, Farm and sols**: owns the game's own test run at Start new day, which sets when failing-test aliens are current and closes lost aliens. Until feature 8 is built, this feature works from agent reports only.
+- **Feature 2, Colony store** (done, templates v1 and v2): the database, the report template and the write and query tools; aliens are stored events. The alien kinds are built there.
+- **Feature 3, Colony model** (done): the place registry (the alien attack site), map-object kinds, the contributor hook and the scenario harness.
+- **Feature 4, Map, UI shell and Watney's data core** (done): the map, the houses, the golden-image test command and the messages ticker.
+- **Feature 5, Agent presence** (done): Floyd leaves his house, appears at the site and goes home (the walk and the place id are built; drawing Floyd at a non-building place is not).
+- **Feature 8, Farm and sols** (built T001-T036): owns the game's own test run at Start new day, which sets when failing-test aliens are current and calls the lost alien closer. This feature owes it three small edits (008 T037, the red-results change, and the contributor registration), each kept to the smallest change.
+- **Feature 10, Carol and trash** (built; drawing owed): the pattern to follow for a headless library that adds a section to the colony JSON through the contributor hook. This feature registers its contributor beside Carol's.
+- **Feature 12, Building visuals** (extends `MarsTown.Scene`; merged): the pattern for adding drawing to the scene and for golden candidates. The alien drawing is another part of that scene.
+
+## History
+
+- 2026-12-16: Created (Draft).
+- 2026-12-16: Developer's decisions written into the spec as DECIDED lines.
+- 2026-12-16: Planned and re-scoped against 003-006, 008, 010 and 012. Dropped as work: all store changes (template v2, the alien kinds, the presence-view skips and the documentation are built in 002), the private store gate and scenarios, the alien object kind and place type (003), the Start new day sequence and test run (008). Kept and reshaped: the projection, layout and closer in `MarsTown.Aliens`; a contributor in place of a separate JSON path; drawing as a new part of `MarsTown.Scene`; the 008 hand-offs. Added: record every red test (008 edit), Floyd drawn at the site, ticker verbs for `test_result` and `alien_closed`. Owed to the developer: the detail mockup, the site's tile, each golden candidate, and Floyd's reporting instructions (research R12). Nothing built yet.

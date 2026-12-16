@@ -1,60 +1,98 @@
 # Research: Floyd and Aliens
 
-All items are resolved. Items marked PROPOSAL need the developer's decision; each has a recommendation, and the plan follows the recommendation until told otherwise.
+Re-scoped 2026-12-16 against what is built (specs 001-006, 008, 010 and 012). Items marked PROPOSAL or QUESTION need the developer's decision; each has a recommendation, and the plan follows the recommendation until told otherwise.
+
+## R0 Audit against what is built (2026-12-16)
+
+Read-only check of `src/` and `tests/` at the merge of 012. Status: BUILT, PARTLY, NOT BUILT.
+
+| 009 asks for | Status | Evidence |
+|---|---|---|
+| Template v2: `bug_found` detail (`count`, `bugs`), `test_result`, `alien_closed` | BUILT (002) | `DetailRules.cs` (`alien_closed` `alien`, `reason` lost), `ReportTemplate.cs`, `schema.sql` triggers; `tests/MarsTown.Store.Tests/Scenarios/TemplateV2/RecordKindTests.cs`, `Constraints/TemplateV2/RecordKindInsertTests.cs` |
+| Presence views skip `test_result` and `alien_closed` | BUILT (002) | `ReportTemplate.NonPresenceKinds`, `schema.sql` views, `TemplateV2/ViewTests.cs` |
+| Template v2 documentation (`marstown --help`, `docs/colony-report-template.md`) | BUILT (002) | `HelpText.cs`, `DocumentationV2Tests.cs`, `docs/colony-report-template.md` |
+| Reserved agent `MarsTown`, actor `commander` for the game's events | BUILT (002, 003) | `ReservedNames.cs`, `ActorAndNarrationTests.cs` |
+| Place type `alien-attack-site`; object kind `alien` | BUILT (003) | `PlaceTypes.cs`, `ObjectKinds.cs`, `RegistryTests.cs`; `alien` is registered but nothing derives it |
+| Floyd's workplace `alien-attack-site` | BUILT (003, 005) | `docs/Agent_Workplaces.md`; `ArrivalScenarios.cs` (Floyd's `bug_found` at the site) |
+| Colony contributor hook for the alien objects and a section | BUILT (003) | `IColonyContributor`, `ColonyExtensions.AddObject`; precedents `CarolContributor`, `DeskContributor`, `PresenceContributor` |
+| Presence puts Floyd at `alien-attack-site` | PARTLY (005) | `ColonyPlaceDirectory` resolves any registry type to a place id; test fakes still say "not on the map yet" for the site (`Presence/Fakes.cs`); nothing derives a hunt state |
+| Floyd drawn at the site | NOT BUILT | `SceneBuilder.Presence.cs`: any place that is not a construction-site building leaves the figure at its house; 004 contract "colony-input.md" says so; the walk ends are building or house only |
+| Alien site ground or placeholder in the scene | NOT BUILT | no `AlienSite` in `src/MarsTown.Scene`; `Layout.cs` has `FarmTile` and `DataCoreTile` but no site tile; `SampleSheet.LaterFeatureKinds` lists `alien` as a kind a later feature draws. 004 spec: "alien site ... not drawn here" |
+| Ticker verbs | PARTLY (004) | `Ticker.Verbs` has `bug_found` ("found a bug"); `test_result` and `alien_closed` fall to "reported test_result" and "reported alien_closed" |
+| Game's test run at Start new day | BUILT (008) | `NewDay.RunTestsAsync`, `FastTestRunner`, `TrxParser`; `Us2TestResultsTests` |
+| Game records the run as `test_result` (agent `MarsTown`, `sol`, `outcome`) | PARTLY (008) | `NewDay.RecordTestResult` and `StoreGameEvents.RecordTestResult`; keeps only tests in `ITrackedTests` (`tests.Tests.Where(t => tracked.Contains(t.Name))`), so a red test with no alien is never recorded (R13) |
+| `ITrackedTests` and `ILostAlienCloser` ports and the call order | BUILT (008) | `Ports.cs`; `NewDay.CloseLostAliens`; `LostAlienCloserTests` (fakes): one call per good day, none on a failed day or refusal, a throw is a message |
+| Adapters to 009 (`LostAlienCloserAdapter`, a tracked-tests adapter) | NOT BUILT | 008 T037 open, "BLOCKED on 009"; no `LostAlienCloserAdapter.cs`; no adapter for `ITrackedTests` |
+| Registering the contributor in the game | NOT BUILT | `FolderSource` registers only `PresenceContributor`; Carol's registration is 010 T044 |
+| Projection into aliens, hunt state, layout, closer, drawing, golden images | NOT BUILT | no `MarsTown.Aliens` project; nothing under `tests/` for aliens |
+| Alien mockup | PARTLY | the approved concept board `docs/mockups/2026-12-16/colony.png` shows the site (a crater, an open and a wounded alien, a label "Alien site · 3 bugs found, 1 wounded", Floyd). No board shows dead, closed, stale, the cap of 12 with a label, or the grayscale rule. `docs/style-guide/aliens.md` is an empty stub |
+
+Dropped as work: every store task (the old Phase 2), the private store scenarios (they are 002's), the alien kind and place type, the Start new day sequence and test run, the old plan's own `schema.sql` edits.
 
 ## R1 Aliens as a projection, not a table
 - **Decision**: no `aliens` table. Floyd's reports, test results and closes are events; the current picture is a fold over them in `MarsTown.Aliens`.
-- **Rationale**: FR-008 asks for stored events with a current picture from a shared view; feature 2 keeps events append-only and derives state. A fold gives the history for US4 and the time-lapse for free, and is testable in memory.
-- **Alternatives**: SQL views over the events (rules like "latest test wins" and linking a dead alien to a new one are awkward in SQL, and a view would not be shared with the C# model); a separate alien table (violates append-only and derived state).
+- **Rationale**: FR-008 asks for stored events with a current picture from a shared view; feature 2 keeps events append-only and derives state. A fold gives the history for US4 and the time-lapse (013) for free, and is testable in memory. 010 does the same for Carol's list.
+- **Alternatives**: SQL views (rules like "latest test wins" are awkward in SQL and not shared with C#); a separate alien table (violates append-only and derived state).
 
-## R2 Template v2 in the store (PROPOSAL, cross-feature)
-- **Settled by the reconciliation (2026-12-16)**: the rules below now live in the one consolidated v2, [002 contracts/template-v2.md](../002-colony-store/contracts/template-v2.md), and 002's block "Template v2 (after T036)" builds them; this feature builds no store code. First-draft decision, kept for reasons: feature 2 left alien fields to a template v2; version 2 is accepted beside 1; `bug_found` gets required detail (`count`, `bugs`); new kinds `test_result` and `alien_closed`. The two new kinds and `bug_found` with detail are valid only in v2.
-- **Rationale**: the store enforces the template with constraints (feature 2 R3), so malformed alien data is rejected for tool and direct inserts (US4 sc.2). Old v1 reports stay valid.
-- **Recommendation**: accept. It edits feature 2's `schema.sql` and validator, which is code in progress under feature 2; build feature 2 first (the roadmap already does).
-- **Alternatives**: keep aliens in free `detail` JSON with no checks (malformed data would be stored, FR-012 fails); a second database (breaks one store per repository).
+## R2 Template v2 (settled, built)
+- **Settled**: the rules live in [002 contracts/template-v2.md](../002-colony-store/contracts/template-v2.md) and are built and accepted. This feature builds no store code and has no store gate. The first draft's R2 and R3 proposals are closed.
+- **Check to keep**: a small scenario through the real store proves that the alien reader sees what 002 stores (US4), but it adds no store rule.
 
-## R3 Presence views ignore the new kinds (PROPOSAL, cross-feature)
-- **Decision**: the latest-event-per-agent views of feature 2 skip kinds `test_result` and `alien_closed`.
-- **Rationale**: a test result or a close is not the agent being at a place; without this, Floyd reporting a test would show as "on" something and the game's `alien_closed` events would need a fake agent to be silent.
-- **Recommendation**: accept (small view change, tested in phase 2).
-- **Alternatives**: report those events under an agent name and let presence show it (wrong picture).
+## R3 Presence views ignore the new kinds (settled, built)
+- 002 built it. Nothing here.
 
 ## R4 One test_result event holds a batch
-- **Decision**: `test_result` detail is `{source, outcome, results:[{test, result, bug?}]}`; `outcome` is `ok` or `unreadable` (unreadable has no results).
-- **Rationale**: the game's run at Start new day covers many tests; one event per test would flood the store. The 64 KiB report limit still holds, so the game (feature 8) records the red tests and the green results for tests that have an active alien (`AlienColony.TrackedTests`), not every passing test.
+- **Decision**: `test_result` detail is `{source, outcome, sol?, results:[{test, result, bug?}]}`; `outcome` is `ok` or `unreadable` (unreadable has no results). That is the stored shape (template v2 4.2), and 008 writes it.
+- **Rationale**: the game's run covers many tests; one event per test would flood the store. The 64 KiB report limit holds, so the game records every red test and the green results only for tests with an active alien (R13).
 - **Alternatives**: one event per test (thousands of rows a day).
 
-## R5 Matching a Floyd bug to a test (spec moved this to the plan)
+## R5 Matching a Floyd bug to a test
 - **Decision**: by exact, case-sensitive full test name, within one worktree and branch. A bug may name its test when Floyd reports it, or get one later through a red result that carries the bug's id (A6). A failing test with an active alien of that name is the same alien; a failing test with none becomes a new alien from the test.
-- **Rationale**: FR-007 says the name from Floyd's report is the match. A rename is a new test (spec Assumptions).
-- **Alternatives**: fuzzy or file-based matching (spec rules it out).
+- **Rationale**: FR-007. A rename is a new test (spec Assumptions).
+- **Which name 008 gives**: `TrxParser` yields the test name as the TRX reports it (fully qualified `Namespace.Class.Method`). Floyd must report the same full name; the plan adds a test with a name taken from `TrxParser`'s output so the two meet (task T020).
 
 ## R6 What "a full sol" means for lost aliens (PROPOSAL)
 - **Decision**: follow the spec's own wording: an open alien with no test is closed as lost at the first Start new day after it was reported, if the game's run of that day has no matching test.
-- **Rationale**: US3 sc.6 says "for a full sol (until the next Start new day)".
-- **Recommendation**: consider the stricter reading, closing only aliens that already survived one Start new day (a bug reported ten minutes before the day button would not be lost at once). The code keeps the rule in one method, so either is a one-line change. Needs the developer's choice.
-- **Alternatives**: a clock time limit (the sol is the game's clock; feature 8).
+- **Recommendation**: consider the stricter reading, closing only aliens that already survived one Start new day (an alien reported ten minutes before the button would not be lost at once). The code keeps the rule in one method, so either is a one-line change. Needs the developer's choice; the plan builds the spec's wording.
 
-## R7 Hand-off of Start new day (PROPOSAL, cross-feature)
-- **Decision**: feature 8 builds the Start new day sequence and owns the game's test run. This feature supplies `LostAlienCloser.Close(...)`, and feature 8's sequence calls it after recording test results (008 contracts/ports.md, "Steps that later features join", records the run as a `test_result` event with agent `MarsTown`). Tracked tests come from `AlienColony.TrackedTests`.
-- **Rationale**: the spec says feature 8 sets when failing-test aliens are current and closes lost aliens, but feature 8 does not depend on 009. So 009 supplies the closing rule and 008 calls it.
-- **Recommendation**: accept; a task here adds the call once 008 exists. Feature 8's plan should name a list of "new day steps" that 009 joins.
-- **Alternatives**: feature 8 imports 009 (reverses the dependency).
+## R7 Hand-off with Start new day (built on 008's side)
+- **Built**: 008 owns the sequence and calls the ports after recording the run (`NewDay.cs`).
+- **Mismatch to fix**: 008's ports are `ITrackedTests.TrackedTests()` and `ILostAlienCloser.Close()` with no store argument; the old contract here said `LostAlienCloser.Close(ColonyStore store)`. Decision: `LostAlienCloser` takes the store in its constructor, and 008's adapters (in `MarsTown.Farm/Adapters`, as 008 T037 names) hold it and call it. `MarsTown.Aliens` must not reference `MarsTown.Farm`; `MarsTown.Farm` references `MarsTown.Aliens` for the adapters (a one-way reference).
+- **Alternative**: put the adapters in `MarsTown.Game` (composition root) so Farm stays free of Aliens. Recommended if the reference from Farm to Aliens is not wanted: 008 T037 named Farm, so the plan follows it and flags the choice (D8).
+- **Who is the actor**: the closer writes `alien_closed` with actor `commander` and agent `MarsTown` (template v2 5); the gate was already checked by `NewDay`.
 
 ## R8 Drawing and golden images (needs developer approval)
-- **Decision**: layout is headless (`AlienSiteLayout`): up to 12 shapes, order open, wounded, dead, closed (most recent first inside each), and a label with the exact number of open and wounded aliens. Shapes: open upright and filled, wounded tilted with a cross mark, dead lying flat, closed as an outline only; so grayscale tells them apart (FR-009). Test-sourced aliens in a stale state are hatched. Drawing code is added to feature 4's UI project.
-- **Rationale**: constitution and Hodor rule: new UI needs an approved mockup first; golden images need the developer's approval.
-- **Recommendation**: the developer approves a mockup of the attack site (3 aliens, then 12 with label 20) before the drawing task; the golden images are stored when approved.
-- **Alternatives**: draw first, review later (breaks the mockup rule).
+- **Layout is headless** (`AlienSiteLayout` in `MarsTown.Aliens`): up to 12 shapes, order open, wounded, dead, closed (newest first inside each), and a count label with the exact number of open and wounded aliens. The shapes are in the colony JSON (a contributor section), and `MarsTown.Scene` draws them, as 012 did for stakes and flags.
+- **Postures**: open upright and filled, wounded tilted with a cross mark, dead lying flat, closed as an outline only, stale hatched (the hatch code exists: `Hatch.cs`). Grayscale tells them apart (FR-009).
+- **Mockups**: the concept board `colony.png` (approved 2026-12-16 as a concept; it covers the idea of the site, an open and a wounded alien and a label) exists. A new detail board is needed before any drawing task, as for 010 T034 and 012 T018: all five states at 3 and at 12 shapes with label 20, the hatched stale alien, Floyd at the site (idle, under attack, going home), and a grayscale strip. Without it the drawing tasks stop.
+- **Golden images**: new renders go to `tests/MarsTown.Game.Tests/Golden/candidates/` with the test skipped until the developer approves each image individually (the 004, 008 and 012 rule). The site is drawn only when an alien exists or Floyd is out (R15), so no existing golden image changes.
 
 ## R9 Test project and harness sharing
-- **Decision**: `MarsTown.Aliens.Tests` links the feature 2 harness source files (`Harness/*.cs`) instead of referencing the other test project.
-- **Rationale**: avoids a test-to-test project reference; feature 3 owns the common harness and may move it, and then the links change to a reference.
-- **Alternatives**: put the tests in `MarsTown.Store.Tests` (mixes features).
+- **Decision**: `MarsTown.Aliens.Tests` links the harness files `FixtureRepo.cs`, `JsonAssert.cs` and `TestClock.cs` from `MarsTown.Store.Tests`, as `MarsTown.Carol.Tests` and `MarsTown.Farm.Tests` do (003 research R13). No test-to-test project reference.
 
 ## R10 Floyd's presence and expiry
-- **Decision**: this feature derives Floyd's state (home, hunting, at the attack site); feature 5 decides how a silent agent expires and walks home. A hunt with no report that expires is shown home by feature 5.
-- **Rationale**: one expiry rule (feature 5), no copy here.
+- **Decision**: this feature derives Floyd's hunt state (home, hunting, at the site); feature 5 decides how a silent agent expires and walks home, and a hunt with no report that expires is shown home by 005. The scene draws Floyd from 005's presence row (place `alien-attack-site`, animation) and not from the alien projection, so there is one source for where he stands.
+- **Consequence**: the hunt state is used for the site's "attack" posture and the label, not to place Floyd.
 
 ## R11 Stored text is data
-- **Decision**: bug descriptions and test names are shown as text only; never evaluated, run or used as paths (the same rule as feature 2 R10).
+- **Decision**: bug descriptions and test names are shown as text only; never evaluated, run or used as paths (the same rule as 002 R10).
+
+## R12 Floyd must report (QUESTION for the developer)
+- **Finding**: `docs/Agent_Project.md` tells every agent to report `started`, `progress` and `done` through `marstown report`, and `docs/colony-report-template.md` defines `bug_found` with count and bugs and `test_result`. `.claude/agents/floyd.md` does not tell Floyd to report `bug_found` or `test_result`, or to name the test of each bug. Without that no alien ever appears from Floyd.
+- **Recommendation**: the developer (or Xavier, with approval) adds three lines to Floyd's definition: send `bug_found` v2 with `detail.count` and `detail.bugs` (with `test` once known), send `test_result` red then green for each bug, and use the full test name. This feature does not edit `.claude/agents/*.md`. A short note in `docs/Agent_Project.md` "Report to the colony" can say the same (task T044, docs only).
+
+## R13 The game must record red tests that have no alien yet (cross-feature edit, PROPOSAL)
+- **Finding**: US3 sc.1 and FR-006 need a failing test with no Floyd report to become an alien at Start new day. 008 as built records only tests in `ITrackedTests`. A new red test is not tracked, so it never reaches the store, and its alien never appears.
+- **Decision**: change 008's `NewDay.RecordTestResult` to record every red result plus the green results of tracked tests. The event stays small (red tests are few; greens only for tracked ones) and within the 64 KiB limit; a cap with a message handles a run with thousands of reds (task T036).
+- **Recommendation**: accept. It changes a built, accepted feature (008 data-model "results limited to tests with an active alien", 008 ports.md); the edit is small and test-first in 008's tests. Alternative: leave 008 and show only aliens from Floyd's reports, which drops US3 sc.1.
+
+## R14 Floyd drawn at the site: a scene extension (QUESTION)
+- **Finding**: `SceneBuilder.Presence.cs` places a presence row only at a construction-site building or at the house; `WalkEnds` knows only buildings and houses. So Floyd (and later Wright at the farm, Carol at the trash area) is never drawn away from his house.
+- **Decision**: add one place spot to the scene for the alien site (a tile, `Layout.AlienSiteTile`, and a standing spot in the site) and let a standing or walking figure use it. The change is limited to the alien site; the farm and trash area stay as they are (their features add their own). Needs the site's tile (D2) and the detail mockup (D1) first.
+
+## R15 When the site is drawn
+- **Decision**: only while an alien exists, or Floyd's hunt state is Hunting or AtSite. An empty colony, and every approved golden image, stay unchanged (as the farm is drawn only when it has data). Alternative: always draw the site's ground; it would change all approved images and every one would need approval again (the 012 situation).
+
+## R16 One colony JSON section
+- **Decision**: a `MarsTown.Aliens` contributor adds a top-level `aliens` key (counts, Floyd's state, the shapes) and `alien` map objects in place `alien-attack-site` through the 003 hook, as `CarolContributor` adds `trash_pile`. `MarsTown.Scene.ColonyReader` reads the key into `ColonyView` (an `AlienSiteView`), as 004 reads other sections, and ignores it when absent or malformed. The game registers the contributor in `FolderSource` beside `PresenceContributor` (and Carol's, when 010 T044 does). See [contracts/aliens-colony-json.md](contracts/aliens-colony-json.md).
+- **Why not a layer like the farm**: the farm comes from a snapshot file and a separate call; aliens come from the same store the game already reads, and the contributor makes the colony JSON the one source (golden tests need only a JSON fixture).
