@@ -11,4 +11,4 @@ What this feature reads, with the exact rules there:
 - The presence views skip `test_result` and `alien_closed` (section 7).
 - Version 1 `bug_found` (no detail) stays valid and is ignored by the alien projection.
 
-What the game's run records (008, as built): one `test_result` per good Start new day, `source` `game`, `sol`, and `results` of the tracked tests only. This feature changes that to every red result plus the green results of tracked tests (research R13, task T036).
+What the game's run records (008): one `test_result` per good Start new day, `source` `game`, `sol`, and `results`: every red result plus the green results of tracked tests (changed by this feature, research R13, tasks T018-T019; at most 200 results, names over 256 characters left out).

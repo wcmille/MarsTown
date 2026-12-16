@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="10.1.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MarsTown.Aliens\MarsTown.Aliens.csproj" />
+    <ProjectReference Include="..\..\src\MarsTown.Colony\MarsTown.Colony.csproj" />
+    <ProjectReference Include="..\..\src\MarsTown.Store\MarsTown.Store.csproj" />
+    <!-- 008's TrxParser and Start new day, for the test-name and end-to-end scenarios only (T015, T022). -->
+    <ProjectReference Include="..\..\src\MarsTown.Farm\MarsTown.Farm.csproj" />
+  </ItemGroup>
+
+  <!-- Feature 002's harness, linked rather than referenced: a test project does not reference another (003 research R13). -->
+  <ItemGroup>
+    <Compile Include="..\MarsTown.Store.Tests\Harness\FixtureRepo.cs" Link="Harness\Linked\FixtureRepo.cs" />
+    <Compile Include="..\MarsTown.Store.Tests\Harness\JsonAssert.cs" Link="Harness\Linked\JsonAssert.cs" />
+    <Compile Include="..\MarsTown.Store.Tests\Harness\TestClock.cs" Link="Harness\Linked\TestClock.cs" />
+  </ItemGroup>
+
+</Project>

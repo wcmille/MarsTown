@@ -49,7 +49,7 @@ Dropped as work: every store task (the old Phase 2), the private store scenarios
 ## R5 Matching a Floyd bug to a test
 - **Decision**: by exact, case-sensitive full test name, within one worktree and branch. A bug may name its test when Floyd reports it, or get one later through a red result that carries the bug's id (A6). A failing test with an active alien of that name is the same alien; a failing test with none becomes a new alien from the test.
 - **Rationale**: FR-007. A rename is a new test (spec Assumptions).
-- **Which name 008 gives**: `TrxParser` yields the test name as the TRX reports it (fully qualified `Namespace.Class.Method`). Floyd must report the same full name; the plan adds a test with a name taken from `TrxParser`'s output so the two meet (task T020).
+- **Which name 008 gives**: `TrxParser` yields the test name as the TRX reports it (fully qualified `Namespace.Class.Method`). Floyd must report the same full name; the plan adds a test with a name taken from `TrxParser`'s output so the two meet (task T015, `TestNameTests`).
 
 ## R6 What "a full sol" means for lost aliens (PROPOSAL)
 - **Decision**: follow the spec's own wording: an open alien with no test is closed as lost at the first Start new day after it was reported, if the game's run of that day has no matching test.
@@ -79,11 +79,11 @@ Dropped as work: every store task (the old Phase 2), the private store scenarios
 
 ## R12 Floyd must report (QUESTION for the developer)
 - **Finding**: `docs/Agent_Project.md` tells every agent to report `started`, `progress` and `done` through `marstown report`, and `docs/colony-report-template.md` defines `bug_found` with count and bugs and `test_result`. `.claude/agents/floyd.md` does not tell Floyd to report `bug_found` or `test_result`, or to name the test of each bug. Without that no alien ever appears from Floyd.
-- **Recommendation**: the developer (or Xavier, with approval) adds three lines to Floyd's definition: send `bug_found` v2 with `detail.count` and `detail.bugs` (with `test` once known), send `test_result` red then green for each bug, and use the full test name. This feature does not edit `.claude/agents/*.md`. A short note in `docs/Agent_Project.md` "Report to the colony" can say the same (task T044, docs only).
+- **Recommendation**: the developer (or Xavier, with approval) adds three lines to Floyd's definition: send `bug_found` v2 with `detail.count` and `detail.bugs` (with `test` once known), send `test_result` red then green for each bug, and use the full test name. This feature does not edit `.claude/agents/*.md`. A short note in `docs/Agent_Project.md` "Report to the colony" can say the same (task T036, docs only; built).
 
 ## R13 The game must record red tests that have no alien yet (cross-feature edit, PROPOSAL)
 - **Finding**: US3 sc.1 and FR-006 need a failing test with no Floyd report to become an alien at Start new day. 008 as built records only tests in `ITrackedTests`. A new red test is not tracked, so it never reaches the store, and its alien never appears.
-- **Decision**: change 008's `NewDay.RecordTestResult` to record every red result plus the green results of tracked tests. The event stays small (red tests are few; greens only for tracked ones) and within the 64 KiB limit; a cap with a message handles a run with thousands of reds (task T036).
+- **Decision**: change 008's `NewDay.RecordTestResult` to record every red result plus the green results of tracked tests. The event stays small (red tests are few; greens only for tracked ones) and within the 64 KiB limit; a cap with a message handles a run with thousands of reds (tasks T018-T019; built: 200 results, names over 256 characters left out).
 - **Recommendation**: accept. It changes a built, accepted feature (008 data-model "results limited to tests with an active alien", 008 ports.md); the edit is small and test-first in 008's tests. Alternative: leave 008 and show only aliens from Floyd's reports, which drops US3 sc.1.
 
 ## R14 Floyd drawn at the site: a scene extension (QUESTION)

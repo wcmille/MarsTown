@@ -64,7 +64,7 @@ public sealed class StoreGameEvents(ColonyStore store) : IGameEvents
             ["kind"] = "test_result",
             ["place_type"] = PlaceType,
             ["message"] = testResult.Readable
-                ? $"Sol {testResult.Sol} test run: {red} red, {testResult.Results.Count - red} green among tracked tests."
+                ? $"Sol {testResult.Sol} test run: {red} red, {testResult.Results.Count - red} green recorded."
                 : $"Sol {testResult.Sol} test run could not be read.",
             ["detail"] = new JsonObject
             {

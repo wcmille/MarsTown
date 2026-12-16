@@ -54,8 +54,23 @@ public class Us5TickerTests
     [InlineData("bug_found", "Hodor found a bug on feature 004")]
     [InlineData("decision", "Hodor recorded a decision on feature 004")]
     [InlineData("spec_status", "Hodor changed a spec status on feature 004")]
+    [InlineData("test_result", "Hodor reported test results on feature 004")]
+    [InlineData("alien_closed", "Hodor closed a lost alien on feature 004")]
     [InlineData("something_new", "Hodor reported something_new on feature 004")]
-    public void Each_kind_has_its_template(string kind, string text)
+    public void Each_kind_has_its_template(string kind, string text) => Template(kind, text);
+
+    [Theory]
+    [InlineData("test_result", "commander reported test results")]
+    [InlineData("alien_closed", "commander closed a lost alien")]
+    public void The_games_test_run_and_its_lost_alien_closes_come_from_the_commander(string kind, string text)
+    {
+        // 009 T026: Start new day writes these as actor commander, agent MarsTown; the text is a fixed verb, never the report's.
+        var line = Assert.Single(Ticker.Lines([new TickerEvent(1, "MarsTown", "commander", kind, null, "t", "Alien 4-0 closed as lost.", null, null, null, null)]));
+
+        Assert.Equal(new TickerLine("commander", "t", text, false), line);
+    }
+
+    private static void Template(string kind, string text)
     {
         var line = Assert.Single(Ticker.Lines([new TickerEvent(1, "Hodor", "Hodor", kind, "004", "t", null, null, null, null, null)]));
 

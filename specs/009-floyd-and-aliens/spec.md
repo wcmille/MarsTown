@@ -4,13 +4,13 @@
 
 **Created**: 2026-12-16
 
-**Status**: Planned (2026-12-16); re-scoped against 003-006, 008, 010, 012
+**Status**: In progress (2026-12-16); data side built (T001-T026, T034, T035, T037, T038, T036's Agent_Project note); owed: T027 the alien-site detail mockup and tile, then T028-T033 (drawing, golden candidates), T036's style guide, T039 in the game window, T040
 
 **Input**: User description: "Feature 9, Floyd and aliens: Floyd leaves his house and wanders the town looking for bugs, reports N bugs, N aliens attack him; an alien is wounded at red and dies at green; failing tests also show as aliens."
 
 **Scope (re-scoped 2026-12-16)**: this feature was written before 002 to 006, 008, 010 and 012 were built. Several of its needs now exist. It no longer builds any store code (template v2 is built and accepted in 002), any new drawing path (it extends `MarsTown.Scene`, as 012 did) or the Start new day sequence (008 built it, with ports for this feature). It builds one headless library, `MarsTown.Aliens` (the projection of events into aliens, the 12-shape layout, a colony-JSON contributor and the lost-alien closer), one drawing slice in `MarsTown.Scene`, and the small hand-offs owed to 008. The audit with evidence is in [research.md](research.md) R0; the summary is under History. Every story below is kept, and each lists what is already built.
 
-**Plain status of the aliens today**: nothing draws an alien yet. The store accepts the alien reports, 008 records the game's test run and calls a closer that does not exist yet, and Floyd's place type is known, but the scene draws every agent that is not at a building at its house.
+**Plain status of the aliens today**: the aliens exist as data but nothing draws one yet. Floyd's reports, the test results and Start new day give aliens, Floyd's hunt state and the `aliens` section of the colony JSON, which the game reads into its view; the lost-alien closer and 008's adapters are built. The scene still draws every agent that is not at a building at its house, and the site waits for the detail mockup.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -169,3 +169,4 @@ Aliens are stored events with a state (open, wounded, dead). The history shows w
 - 2026-12-16: Created (Draft).
 - 2026-12-16: Developer's decisions written into the spec as DECIDED lines.
 - 2026-12-16: Planned and re-scoped against 003-006, 008, 010 and 012. Dropped as work: all store changes (template v2, the alien kinds, the presence-view skips and the documentation are built in 002), the private store gate and scenarios, the alien object kind and place type (003), the Start new day sequence and test run (008). Kept and reshaped: the projection, layout and closer in `MarsTown.Aliens`; a contributor in place of a separate JSON path; drawing as a new part of `MarsTown.Scene`; the 008 hand-offs. Added: record every red test (008 edit), Floyd drawn at the site, ticker verbs for `test_result` and `alien_closed`. Owed to the developer: the detail mockup, the site's tile, each golden candidate, and Floyd's reporting instructions (research R12). Nothing built yet.
+- 2026-12-16: Data side built on hodor/009-floyd-and-aliens (T001-T026, T034, T035, T037, T038, the Agent_Project note of T036): `MarsTown.Aliens` (reader, projector, 12-shape layout, contributor, lost-alien closer), the scene's reader of the `aliens` section and two ticker verbs, the game's registration, and the 008 hand-offs (every red test recorded, T037's adapters in `MarsTown.Farm`). Developer decisions applied: the lost rule as the spec words it (closed at the first Start new day after the report, D6), the adapters in Farm (D8), Floyd's definition not edited (D7). Readings made while building: only Floyd's own `bug_found` makes aliens; a bug that names the test of an alien already fighting joins it (FR-007); a store that cannot be read adds no section and no warning; the game's record leaves out test names over 256 characters and caps at 200 results. Stopped at T027 (the mockup gate).

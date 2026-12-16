@@ -28,6 +28,12 @@ public sealed record NewDayPorts(
 /// </summary>
 public sealed class NewDay(string repoRoot, NewDayPorts ports, PlotRect farmArea, Func<string, bool>? fileExists = null)
 {
+    /// <summary>The most results one <c>test_result</c> event carries, so it stays under the store's 64 KiB report limit.</summary>
+    public const int MaxRecordedResults = 200;
+
+    /// <summary>The longest test name the store accepts in a result (template v2 section 4.2).</summary>
+    public const int MaxTestNameLength = 256;
+
     private readonly Func<string, bool> exists = fileExists ?? (path => File.Exists(Path.Combine(repoRoot, path)));
     private int running;
 
@@ -88,7 +94,7 @@ public sealed class NewDay(string repoRoot, NewDayPorts ports, PlotRect farmArea
         }
 
         var sol = SolCounter.Next(repoRoot);
-        RecordTestResult(sol, tests);
+        RecordTestResult(sol, tests, messages);
         CloseLostAliens(messages);
         var today = DateOnly.FromDateTime(ports.Clock.UtcNow.UtcDateTime);
         var farm = FarmDeriver.Derive(report, FarmDeriver.FarmStateOf(report, today), farmArea, exists);
@@ -107,8 +113,12 @@ public sealed class NewDay(string repoRoot, NewDayPorts ports, PlotRect farmArea
         return new NewDayOutcome(NewDayResult.StartedOk, sol, messages);
     }
 
-    /// <summary>The optional template v2 step (Phase 10): the tracked tests' results as one <c>test_result</c> event.</summary>
-    private void RecordTestResult(int sol, TestRunResult tests)
+    /// <summary>
+    /// The optional template v2 step (Phase 10): one <c>test_result</c> event with every red result and the green
+    /// results of the tracked tests (009 research R13), in run order. Names the store cannot hold are left out, and
+    /// untracked reds beyond <see cref="MaxRecordedResults"/> are dropped with a message.
+    /// </summary>
+    private void RecordTestResult(int sol, TestRunResult tests, List<string> messages)
     {
         if (ports.Tracked is null)
         {
@@ -116,7 +126,17 @@ public sealed class NewDay(string repoRoot, NewDayPorts ports, PlotRect farmArea
         }
 
         var tracked = ports.Tracked.TrackedTests();
-        var results = tests.Readable ? tests.Tests.Where(t => tracked.Contains(t.Name)).ToList() : [];
+        var eligible = tests.Readable
+            ? tests.Tests.Where(t => t.Name.Length <= MaxTestNameLength && (t.Outcome == TestColor.Red || tracked.Contains(t.Name))).ToList()
+            : [];
+        var untracked = eligible.Where(t => !tracked.Contains(t.Name)).ToList();
+        var kept = untracked.Take(Math.Max(0, MaxRecordedResults - (eligible.Count - untracked.Count))).ToHashSet();
+        var results = eligible.Where(t => tracked.Contains(t.Name) || kept.Contains(t)).ToList();
+        if (results.Count < eligible.Count)
+        {
+            messages.Add($"The test run had more red tests than one event holds; {results.Count} of {eligible.Count} results were recorded.");
+        }
+
         ports.Events.RecordTestResult(new TestResultEvent(sol, tests.Readable, results));
     }
 
