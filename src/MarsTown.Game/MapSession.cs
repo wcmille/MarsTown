@@ -45,10 +45,20 @@ public sealed class MapSession
     public Scene.Scene Scene { get; private set; } = SceneBuilder.Build(ColonyView.Empty, []);
 
     /// <summary>A session on a project folder, read through 003's model; a folder without specs/ shows only the plain message (FR-009).</summary>
-    public static MapSession ForFolder(string folder)
+    public static MapSession ForFolder(string folder) => ForFolder(folder, new Store.SystemClock());
+
+    /// <summary>As <see cref="ForFolder(string)"/>, with the clock presence is measured by (feature 005).</summary>
+    public static MapSession ForFolder(string folder, Store.IClock clock)
     {
+        ArgumentNullException.ThrowIfNull(clock);
         var message = FolderCheck.Check(folder);
-        return message is null ? new MapSession(() => ReadFolder(folder)) : new MapSession(message);
+        if (message is not null)
+        {
+            return new MapSession(message);
+        }
+
+        var source = new FolderSource(folder, clock);
+        return source.HasPresence ? new MapSession(source.Colony, source.Presence) : new MapSession(source.Colony);
     }
 
     /// <summary>Rebuilds the scene when it is due or the window just gained focus; true when it did.</summary>
@@ -109,16 +119,4 @@ public sealed class MapSession
 
     /// <summary>The full name under a screen point, for the tooltip.</summary>
     public string? HoverAt(Point2 screen) => Hover.At(Scene, View, Camera.ToWorld(screen));
-
-    private static ColonySnapshot ReadFolder(string folder)
-    {
-        try
-        {
-            return new ColonySnapshot(ColonyJson.Write(ColonyOpener.Open(folder, store: null)), "");
-        }
-        catch (NoSpecsException)
-        {
-            return new ColonySnapshot("", "");
-        }
-    }
 }
