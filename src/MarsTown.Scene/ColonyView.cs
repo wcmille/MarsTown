@@ -14,7 +14,11 @@ public sealed record FeatureView(
     double Progress);
 
 /// <summary>One named agent: its house id (null for none) and its place id (null for none).</summary>
-public sealed record AgentView(string Name, string? House, string? Place);
+public sealed record AgentView(string Name, string? House, string? Place)
+{
+    /// <summary>The agent's presence rows (feature 005); empty when the colony JSON has none.</summary>
+    public EquatableArray<PresenceView> Presence { get; init; } = [];
+}
 
 /// <summary>One warning from the model.</summary>
 public sealed record WarningView(string? Code, string? Subject, string? Message);
@@ -29,6 +33,9 @@ public sealed record ColonyView(
     string? Refusal)
 {
     public static ColonyView Empty { get; } = new(0, [], [], [], [], null);
+
+    /// <summary>The time the presence rows were derived at (<c>presence_at</c>), used to place walking agents; null when absent.</summary>
+    public string? PresenceAt { get; init; }
 
     /// <summary>No features and no agents: only the data core is drawn.</summary>
     public bool IsEmptyColony => Features.Count == 0 && Agents.Count == 0;
