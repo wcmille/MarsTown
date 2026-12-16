@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amended 2026-12-16 (US6: a dead alien's body leaves when its fix is on main), new tasks owed (T059 to T070)
 
 **Input**: User description: "Feature 9, Floyd and aliens: Floyd leaves his house and wanders the town looking for bugs, reports N bugs, N aliens attack him; an alien is wounded at red and dies at green; failing tests also show as aliens."
 
@@ -115,6 +115,30 @@ Several Floyds can work at once, like several Hodors: one shared house, one agen
 
 ---
 
+### User Story 6 - A dead alien's body leaves when its fix is on main (Priority: P2)
+
+Added 2026-12-16 (developer decision: "bug bodies disappear when those bugs have been committed to main", clarified: not all aliens, only the ones whose fix is committed to main). A dead alien stays drawn as a flat body until its own fix reaches main; then that one body disappears from the map. The rule is per alien, tied to that alien's own fix, never per site or per worktree: a Floyd with several dead aliens loses only the bodies whose fixes are on main.
+
+**Why this priority**: it clears finished work from the map without waiting for the next day, and shows which fixes still wait to be merged.
+
+**Independent Test**: script two dead aliens in one worktree, each with its own fix commit, and a fake main that holds only the first commit; check that only the second body is drawn.
+
+**How an alien is tied to its fix**: by the `commit` on the green result that killed it (`detail.results[].commit` of the `test_result` that moved it from wounded to dead; research R18). That commit holds the fix. An alien that died without a commit has no fix to look up and keeps its body (until the site is retired by the existing rule). Open, wounded, closed and stale aliens have no fix and are never touched.
+
+**Already built**: the dead state and its flat posture, the rule that dead aliens are not counted, and the retire rule for a site with only dead or closed aliens. **Not built**: the `commit` field, the alien's link to it, the port that asks whether a commit is on main, and the hiding.
+
+**Acceptance Scenarios**:
+
+1. **Given** a dead alien whose fix commit is on main, **When** the colony is read, **Then** its body is not drawn and it is not among the site's shapes; it stays in the history (`AlienColony.Aliens` and the store events).
+2. **Given** two dead aliens of one Floyd, the fix of the first on main and the fix of the second only on his branch, **When** the colony is read, **Then** only the second body is drawn (the mixed case).
+3. **Given** a dead alien whose fix is not on main, and an open, a wounded, a stale and a closed alien, **When** main is read, **Then** every one of them is still drawn and the count label is unchanged.
+4. **Given** a dead alien that died without a commit, **When** the colony is read, **Then** its body stays.
+5. **Given** main cannot be read (no `main` or `master` branch, git missing, an error), **When** the colony is read, **Then** every body stays and nothing is reported as an error or a warning.
+6. **Given** a site whose last bodies all left and its Floyd home, **When** the colony is read, **Then** the site is no longer listed (the retire rule of FR-019: no alien is left at it).
+7. **Given** a dead alien whose test fails again, **When** the colony is read, **Then** the new wounded alien is drawn; the dead one's body follows its own fix.
+
+---
+
 ### Edge Cases
 
 - Floyd reports N bugs but a number is negative or not a whole number: the report is rejected.
@@ -157,6 +181,12 @@ Several Floyds can work at once, like several Hodors: one shared house, one agen
 - **FR-021**: A Floyd MUST be drawn at his own site, found by matching his presence row's worktree to the site's worktree, not by a place id of his own; 003's place type `alien-attack-site` and 005's place id stay as they are. A Floyd whose worktree has no listed site is drawn at his house.
 - **FR-022**: The lost-alien closer stays per worktree: it closes only the open aliens of the worktree whose store runs Start new day.
 
+- **FR-023**: A dead alien's body MUST NOT be drawn once the commit its fix is tied to (FR-024) is on main (an ancestor of the local `main`, else `master`). The check is per alien; open, wounded, closed and stale aliens, and dead aliens whose fix is not on main or has no commit, MUST stay drawn exactly as today.
+- **FR-024**: An alien's fix is the optional `commit` of the green result that killed it (a hex hash of 7 to 64 characters, allowed only on a `green` result). Floyd reports it after committing the fix (research R18). The alien keeps the commit of the green that killed it.
+- **FR-025**: The question "which of these commits are on main" MUST be asked through a port in `MarsTown.Aliens` with a fake in tests, as the other git readers are ported; fast tests MUST NOT run git. The real reader runs only read-only git and is covered by a slow test.
+- **FR-026**: When main cannot be read, every body MUST stay; there is no error, no warning and no stale mark (as with a store that cannot be read, which adds nothing).
+- **FR-027**: A hidden body MUST stay in the history and in `AlienColony.Aliens`; only the site's alien list, its shapes and its listing change. The count label (open and wounded) is unaffected, and a site left with no alien and no hunting Floyd is no longer listed (FR-019).
+
 ### Key Entities
 
 - **Alien**: one open bug: id, link to its bug and test, worktree, branch, source (Floyd report or failing test), and state.
@@ -164,7 +194,7 @@ Several Floyds can work at once, like several Hodors: one shared house, one agen
 - **Hunt**: Floyd's search: a start, a report with N, and an end when he goes home; one at a time per worktree.
 - **Attack site**: one per Floyd (worktree path): its aliens, his hunt state, its tile and its count label.
 - **Bug report**: Floyd's report of N bugs with a description of each.
-- **Test result**: the red or green outcome for a named test, used to move an alien.
+- **Test result**: the red or green outcome for a named test, used to move an alien; a green may carry the `commit` that holds the fix (FR-024).
 
 ## Success Criteria *(mandatory)*
 
@@ -176,6 +206,7 @@ Several Floyds can work at once, like several Hodors: one shared house, one agen
 - **SC-004**: The open, wounded and dead aliens can be told apart in a grayscale golden image.
 - **SC-005**: The developer can read the number of unfixed bugs from the attack site at a glance, with no report.
 - **SC-006**: With two or three Floyds at once, each site shows only its own worktree's aliens and its own count, the order is the same on every read, and no alien appears at two sites.
+- **SC-007**: In a scripted case of two dead aliens with one fix on main, exactly one body is drawn, and no open, wounded, stale or closed alien ever disappears because of main.
 
 ## Assumptions
 
@@ -208,3 +239,4 @@ Several Floyds can work at once, like several Hodors: one shared house, one agen
 - 2026-12-16: Amended after the developer's decision "If there is more than one Floyd working, each Floyd will have its own Alien Attack site. Each attack site can be down and left of the first site" and his clarification "Multiple Floyds is like multiple Hodors". Added US5, FR-017 to FR-022, SC-006, edge cases; one Floyd is one worktree path (as 005 tells Hodors apart); sites at tiles (15, 5k), ordered by path; cap of 6 sites and a retire rule proposed (D10, D11). The built data side changes (tasks T041 to T049, the tests named there); the drawing tasks and the detail mockup (panel 8) carry the sites (T050 to T058). 003, 004 and 005 need no change.
 - 2026-12-16: Built on hodor/009-floyd-and-aliens after the developer approved the board aliens.png with panel 8 (first tile (15, 0), pitch 5, cap of 6 sites with a "+N more sites" chip, the retire rule, order by worktree path): T041-T049 (hunt state and sites per worktree path, per-site layout and colony JSON, the scene's reader of sites and of the presence row's worktree), T027-T033 and T050-T057 (the site, the shapes by posture, the count label, Floyd's hits, the chip, each Floyd at his own site by worktree, hover names an alien's worktree and branch), seven golden candidates (one site, 3 open, 12 of 20, five states, Floyd at rest, two sites, three sites), the grayscale checks and the style guide. Readings: a site whose aliens a game run killed stays until the next day; a malformed site drops the whole section; the site index is in the object id (alien-site:k), part names stay fixed. Owed: the developer's approval of each candidate.
 - 2026-12-16: The developer approved the 7 golden candidates (promoted to Golden/, their tests run). T039 and T058 walked: two Floyds in two fixture worktrees, rendered through the game's folder source with `marstown-game --render` and opened in the window. All 58 tasks ticked; awaiting the developer's acceptance.
+- 2026-12-16: Amended after the developer's decision "bug bodies disappear when those bugs have been committed to main", clarified to "not all the aliens, just the ones that are associated with checkins to main". Added US6, FR-023 to FR-027, SC-007: a dead alien's body leaves the map once the fix commit named on its own green result is an ancestor of main; per alien, never per site; no commit or an unreadable main keeps the body; the retire rule is reused. Needs a new optional `commit` on a green result (002's template v2 amended, T059-T060), one line for Floyd in `docs/Agent_Project.md`, a port in `MarsTown.Aliens` and tasks T059 to T070. No mockup; no approved golden image changes (research R18). Awaiting the developer's answers to D13 to D15 (plan).

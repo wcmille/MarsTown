@@ -12,6 +12,11 @@ Aliens are not stored as their own rows. Floyd's reports, the game's and agents'
 
 Several Floyds work like several Hodors (developer decision): one shared house, one name, told apart by worktree path. Each gets his own site; site k at tile (15, 5k), down and left of the first, ordered by path as 005 orders rows, at most 6 drawn, each with its own 12-shape cap and count label, Floyd drawn at his own site by matching his presence row's worktree. Reasoning and alternatives: [research.md](research.md) R17. Built parts that change: the projector (hunt state per worktree path, `Sites`), `AlienColony.Floyd`, `AlienSiteLayout.Build`, the contributor's JSON, the scene reader and `ColonyView.Alien`, and the tests listed on tasks T041 to T049. Unchanged: the store and templates (002), 003's registry and place type, 004's ticker, 005, the closer, the 008 adapters. Tasks: Phase 9 (data side) and Phase 10 (drawing), in [tasks.md](tasks.md).
 
+
+## Amendment 2026-12-16: a dead alien's body leaves when its fix is on main
+
+Developer decision (clarified to "only the aliens associated with check-ins to main"). Per alien, not per site: a dead alien is hidden once the `commit` on its own green `test_result` is an ancestor of main. New: the optional `detail.results[].commit` on green (002's template v2, T059-T060; Floyd's line in `docs/Agent_Project.md`, T069), `Alien.FixCommit`, the port `IMainHistory` with a fake in tests and a real `GitMainHistory` (slow test), `Project(rows, landed)` and the filter in `AlienSites.List`. Reasoning and rejected alternatives: [research.md](research.md) R18. Unchanged: the scene, the drawing, the count label, every golden image (none draws a hidden body). No mockup. Tasks: Phase 11 in [tasks.md](tasks.md). Red-Green order: T059 before T060; T061 before T062; T063 before T064; T065 before T066; T067 after T060; T068 after T066.
+
 ## What changed in the re-scope
 
 The first plan had a store phase (template v2, triggers, views, documentation), a private store gate, an Alien layout drawn "in feature 4's UI project", a call into 008 owed "once 008 exists" and a closer taking the store as an argument. Now: the store work is built and accepted (002); the drawing goes into `MarsTown.Scene` and the render and golden checks into `MarsTown.Game.Tests` (012's path); 008 exists and its ports take no store argument, so the closer takes the store in its constructor. The audit is [research.md](research.md) R0.
@@ -144,6 +149,9 @@ Listed with a recommendation each in [research.md](research.md) and in the repor
 - **D11 Retire rule**: a site with only dead or closed aliens and Floyd home goes away after the next Start new day.
 - **D12 Order**: worktree path (as 005) or first appearance (R17 alternative b).
 - **D8 Adapters**: in `MarsTown.Farm` (008 T037) or in `MarsTown.Game` (R7).
+- **D13 Fix commit field**: the optional `commit` on a green result (R18), reported by Floyd after he commits the fix; the alternative is a branch-merged rule, which hides every dead alien of a merged branch and every body of a fresh branch at once (rejected).
+- **D14 Game run commit**: whether the game's own green results also carry `commit` (HEAD of a clean folder), so aliens killed by the game alone vanish too (008 edit, T067); without it they wait for the retire rule.
+- **D15 Squash merges**: a squash or rebase merge leaves the body until the site retires; patch-id matching is left out.
 - No download, no new package, no new technology.
 
 ## Complexity Tracking

@@ -38,3 +38,7 @@ Rules:
 - One `alien` object per shape of every listed site, `place` `alien-attack-site` (003's registry names; `alien` is a registered kind, 003 does not derive it). The place stays the type for every site; the site is found through `sites`, so 003 needs no change.
 - Every alien of every worktree is in the data; each shape carries its worktree and branch for the tooltip. The scene finds Floyd's site by matching his presence row's `worktree_path` (005 writes it) to a site's `worktree`, ignoring case.
 - `tracked_tests` is `AlienColony.TrackedTests`, for debugging and for tests; the scene ignores it.
+
+## Amendment 2026-12-16: hidden bodies (US6)
+
+No new key. A dead alien whose fix is on main is simply not in its site's `shapes`; `count` and `open_wounded` do not change (dead aliens were never counted). A site left with no alien and no Floyd out is no longer in `sites`; with no site the `aliens` key is absent (R15).

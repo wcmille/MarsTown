@@ -18,3 +18,9 @@ new LostAlienCloser(ColonyStore store, IClock clock).Close()  -> IReadOnlyList<s
 - The library never starts Floyd, runs tests, commits, merges or pushes (FR-013; a reflection test over its referenced types).
 - A store that cannot be read gives an empty `AlienColony`, never an exception shown to the player; a contributor that throws becomes the `contributor-failed` warning (003).
 - Event text (descriptions, test names) is data: shown as text, never parsed as a template, path or command.
+
+## Amendment 2026-12-16: main history (US6, R18)
+
+- `public interface IMainHistory { IReadOnlySet<string>? OnMain(IReadOnlyCollection<string> commits); }`: the subset of the given commits that are ancestors of the local `main` (else `master`); null when main cannot be read. Read-only. Fake in the fast tests; the real `GitMainHistory(string folder)` uses `GitReader.Run` with `merge-base --is-ancestor` and is covered by a slow test.
+- `AlienProjector.Project(IEnumerable<EventRow> rows, IReadOnlySet<string>? landed = null)`: with `landed`, dead aliens whose `FixCommit` is in it are not listed at a site; `AlienColony.Aliens` and `ToJson` still hold them.
+- `AlienContributor(ColonyStore store, IMainHistory? main = null)`: asks `main` only when a dead alien has a `FixCommit`; null, an exception or no port means nothing is hidden. It never writes and never reports an error for this.
