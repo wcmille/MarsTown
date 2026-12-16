@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amendment (FR-014: the game runs the status sync at launch and at Start new day; T056, T057) built 2026-12-16; owed: the developer's acceptance of the amendment, the Start new day call (008 T031)
 
 **Input**: User description: "Colony model (MarsTown feature 3): the headless model derived from specs, agent files, worktrees, branches and the database; place registry; map-object kinds; Watney's tools; actors and permissions; opening any project folder; the scenario harness."
 
@@ -208,3 +208,4 @@ Every use case in every spec can be written as a scenario: a small fixture repo,
 - 2026-12-16: T054 built: the status vocabulary recognizes Built (with Draft, Planned, In progress and Done), so every status line in this repository reads without a warning.
 - 2026-12-16: T055 built: `tasks_tentative_done` shows a live progress report's floors ahead of the merged `tasks.md`, which stays definitive.
 - 2026-12-16: Amended after the developer's decision "Do the second one, run it in the game. New day and at launch." (every building showed STALE because nothing ran the sync): FR-014 now says how the game runs the sync (once at launch before the first draw, and at Start new day through the same call), that it is the game's one write, through the store port, and what it does when the store or repository is missing or the sync fails. Re-running it when the spec files change was not built (decision in the plan). New tasks T056 and T057; the game's side is 004 T087 and T088, Start new day's is 008 T031.
+- 2026-12-16: T056 and T057 built: `GameStatusSync.Run(folder, clock)` syncs only an available store and returns null, throwing nothing, for no `specs/`, no repository, a missing store (none is created), an unreadable store, a refused copy or a store error. The game calls it at launch (004 T088).
