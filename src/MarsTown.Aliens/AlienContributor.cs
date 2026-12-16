@@ -27,7 +27,7 @@ public sealed class AlienContributor(ColonyStore store) : IColonyContributor
         }
 
         extensions.SetTopLevel(Key, view.ToJson());
-        foreach (var shape in view.Shapes)
+        foreach (var shape in view.Sites.SelectMany(s => s.Shapes))
         {
             extensions.AddObject(new MapObject($"{ObjectKinds.Alien}:{shape.AlienId}", ObjectKinds.Alien, PlaceTypes.AlienAttackSite, shape.AlienId));
         }
