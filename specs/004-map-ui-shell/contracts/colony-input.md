@@ -8,7 +8,7 @@ Reconciled (2026-12-16) with feature 003's published contract, [003 colony-json.
   "features": [
     { "id": "004-map-ui-shell", "number": 4, "name": "Map, UI Shell and Watney's Data Core",
       "status": "Draft", "status_synced": true, "stage": "annotated-hologram",
-      "tasks_done": 4, "tasks_remaining": 6, "placeholder_height": false, "progress": 0.4 }
+      "tasks_done": 4, "tasks_remaining": 6, "placeholder_height": false, "progress": 0.4, "tasks_tentative_done": 6 }
   ],
   "agents": [
     { "name": "Hodor", "known": true, "house": "house:hodor", "workplace_types": ["construction-site"],
@@ -25,6 +25,7 @@ Reconciled (2026-12-16) with feature 003's published contract, [003 colony-json.
 Rules:
 - `progress` is 0 to 1 and is drawn as given. The scene never divides done by total.
 - `tasks_done` and `tasks_remaining` are true counts (the label total is their sum); the scene caps the height at 30 floors itself. `placeholder_height` true means no task lines: height is the one-floor placeholder and the label has no task count. The label number is `number` as three digits (`004`); a null number uses the id.
+- `tasks_tentative_done` (003 T055) is the done count an agent reported before the merge, or null. When it is above `tasks_done` the extra floors are tentative (T043): walls with a dashed outline and no fill, dashed floor lines, drawn between the solid and the outline floors and scaled like the solid part above 30 floors; the label reads `004 name · 4/10 tasks (6)` (merged done / total, the reported count in brackets). Merged tasks stay solid, and the progress bar still draws `progress`. Null, or a value not above `tasks_done`, draws the building as before.
 - `stage` is one of `blueprint`, `hologram`, `annotated-hologram`, `solid` (hyphenated, as 003 writes it).
 - An agent has a house when `house` is not null. Watney, `Commander`, `StatusSync` and `MarsTown` are reserved names that 003 leaves out of `agents`; the scene also ignores them if they appear.
 - `place` is a place id string. `construction-site:<feature id>` puts the agent inside the building whose `features[].id` equals the part after the colon (cutaway). Any other place leaves the agent at its house in this feature (places other than construction sites are drawn by later features).

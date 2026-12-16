@@ -58,7 +58,10 @@ public static class ColonyReader
         Int(f, "tasks_done") ?? 0,
         Int(f, "tasks_remaining") ?? 0,
         Bool(f, "placeholder_height") ?? false,
-        Double(f, "progress") ?? 0.0);
+        Double(f, "progress") ?? 0.0)
+    {
+        TasksTentativeDone = Int(f, "tasks_tentative_done"),
+    };
 
     private static AgentView? ReadAgent(JsonElement a)
     {

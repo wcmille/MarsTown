@@ -24,6 +24,45 @@ public static partial class SceneBuilder
         return (solid, FloorCap - solid);
     }
 
+    /// <summary>
+    /// Solid, tentative and outline floors when an agent reported more tasks done than are merged (T043): the
+    /// tentative part is scaled like the solid part above the cap.
+    /// </summary>
+    private static (int Solid, int Tentative, int Outline) Floors(int done, int tentativeDone, int remaining)
+    {
+        var total = done + remaining;
+        if (total <= FloorCap)
+        {
+            return (done, tentativeDone - done, total - tentativeDone);
+        }
+
+        var solid = (int)((long)FloorCap * done / total);
+        var end = (int)((long)FloorCap * tentativeDone / total);
+        return (solid, end - solid, FloorCap - end);
+    }
+
+    private static (int Solid, int Tentative, int Outline) BuildingFloors(FeatureView f)
+    {
+        if (f.PlaceholderHeight)
+        {
+            return (0, 0, 0);
+        }
+
+        if (TentativeDone(f) is int t)
+        {
+            return Floors(Math.Max(0, f.TasksDone), t, Math.Max(0, f.TasksRemaining));
+        }
+
+        var (solid, outline) = Floors(f.TasksDone, f.TasksRemaining);
+        return (solid, 0, outline);
+    }
+
+    /// <summary>The agent-reported done count when it is above the merged count, capped at the total; else null.</summary>
+    private static int? TentativeDone(FeatureView f) =>
+        f.TasksTentativeDone is int t && t > f.TasksDone && !f.PlaceholderHeight
+            ? Math.Min(t, Math.Max(0, f.TasksDone) + Math.Max(0, f.TasksRemaining))
+            : null;
+
     private static IEnumerable<MapObject> Buildings(ColonyView view, HashSet<int> occupied)
     {
         var features = view.Features;
@@ -46,7 +85,10 @@ public static partial class SceneBuilder
     private static string TaskCount(FeatureView f)
     {
         var total = f.TasksDone + f.TasksRemaining;
-        return f.PlaceholderHeight || total == 0 ? "" : $" · {total} {(total == 1 ? "task" : "tasks")}";
+        var tasks = total == 1 ? "task" : "tasks";
+        return f.PlaceholderHeight || total == 0 ? ""
+            : TentativeDone(f) is int t ? $" · {f.TasksDone}/{total} {tasks} ({t})"
+            : $" · {total} {tasks}";
     }
 
     private static string BuildingName(FeatureView f)
@@ -59,9 +101,10 @@ public static partial class SceneBuilder
     {
         var id = "building:" + (feature.Id ?? index.ToString(CultureInfo.InvariantCulture));
         var o = new MapObject(id, "building", Layout.BuildingTile(index), BuildingSize);
-        var (solid, outline) = feature.PlaceholderHeight ? (0, 0) : Floors(feature.TasksDone, feature.TasksRemaining);
-        var height = solid + outline == 0 ? PlaceholderFloors * FloorHeight : (solid + outline) * FloorHeight;
-        if (solid + outline == 0)
+        var (solid, tentative, outline) = BuildingFloors(feature);
+        var floors = solid + tentative + outline;
+        var height = floors == 0 ? PlaceholderFloors * FloorHeight : floors * FloorHeight;
+        if (floors == 0)
         {
             var blueprint = new BoxColors(Palette.Blueprint, Palette.Blueprint, Palette.Blueprint, Palette.Blueprint);
             o.Body.Walls("floor_placeholder", o.Tile, BuildingSize, 0, height, blueprint, Fill.Outline, dashed: true);
@@ -69,7 +112,7 @@ public static partial class SceneBuilder
         }
         else
         {
-            DrawFloors(o, solid, outline, agentInside);
+            DrawFloors(o, (solid, tentative, outline), agentInside);
         }
 
         var roofTop = Shapes.Diamond(o.Tile, BuildingSize, height)[0];
@@ -84,36 +127,44 @@ public static partial class SceneBuilder
         return o;
     }
 
-    private static void DrawFloors(MapObject o, int solid, int outline, bool agentInside)
+    private static void DrawFloors(MapObject o, (int Solid, int Tentative, int Outline) floors, bool agentInside)
     {
+        var (solid, tentative, outline) = floors;
         var solidColors = new BoxColors(Palette.BuildingTop, Palette.BuildingLeft, Palette.BuildingRight, Palette.Edge);
         var holoColors = new BoxColors(Palette.Hologram, Palette.Hologram, Palette.Hologram, Palette.Hologram);
         var solidHeight = solid * FloorHeight;
-        var total = (solid + outline) * FloorHeight;
+        var total = (solid + tentative + outline) * FloorHeight;
         if (solid > 0)
         {
             o.Body.Walls("floor_solid", o.Tile, BuildingSize, 0, solidHeight, solidColors, Fill.Solid);
-            if (outline > 0)
+            if (tentative + outline > 0)
             {
                 o.Body.Top("floor_solid", o.Tile, BuildingSize, solidHeight, solidColors, Fill.Solid);
             }
         }
 
-        if (outline > 0)
+        if (tentative > 0)
         {
-            o.Body.Walls("floor_outline", o.Tile, BuildingSize, solidHeight, outline * FloorHeight, holoColors, Fill.Outline);
+            // Reported by an agent, not yet merged: a dashed outline with no fill, never color alone (SC-006).
+            o.Body.Walls("floor_tentative", o.Tile, BuildingSize, solidHeight, tentative * FloorHeight, holoColors, Fill.Outline, dashed: true);
         }
 
-        for (var floor = 1; floor < solid + outline; floor++)
+        if (outline > 0)
+        {
+            o.Body.Walls("floor_outline", o.Tile, BuildingSize, solidHeight + (tentative * FloorHeight), outline * FloorHeight, holoColors, Fill.Outline);
+        }
+
+        for (var floor = 1; floor < solid + tentative + outline; floor++)
         {
             var at = Shapes.Diamond(o.Tile, BuildingSize, floor * FloorHeight);
             var color = floor < solid ? Palette.FloorLineSolid : Palette.FloorLineOutline;
-            o.Body.Line("floor_line", at[3], at[2], color, faint: true);
-            o.Body.Line("floor_line", at[2], at[1], color, faint: true);
+            var tentativeFloor = floor > solid && floor <= solid + tentative;
+            o.Body.Line("floor_line", at[3], at[2], color, dashed: tentativeFloor, faint: true);
+            o.Body.Line("floor_line", at[2], at[1], color, dashed: tentativeFloor, faint: true);
         }
 
-        var roof = outline > 0 ? holoColors : solidColors;
-        Roof(o, total, roof, outline > 0 ? Fill.Outline : Fill.Solid, dashed: false, agentInside);
+        var open = tentative + outline > 0;
+        Roof(o, total, open ? holoColors : solidColors, open ? Fill.Outline : Fill.Solid, dashed: outline == 0 && tentative > 0, agentInside);
     }
 
     /// <summary>The roof, or with an agent inside the cutaway placeholder: an open, dashed roof line (FR-007).</summary>

@@ -11,7 +11,11 @@ public sealed record FeatureView(
     int TasksDone,
     int TasksRemaining,
     bool PlaceholderHeight,
-    double Progress);
+    double Progress)
+{
+    /// <summary>The done count an agent reported before the merge (003 T055), or null; merged tasks stay <see cref="TasksDone"/>.</summary>
+    public int? TasksTentativeDone { get; init; }
+}
 
 /// <summary>One named agent: its house id (null for none) and its place id (null for none).</summary>
 public sealed record AgentView(string Name, string? House, string? Place)

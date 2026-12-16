@@ -9,8 +9,13 @@ namespace MarsTown.Game.Tests;
 /// </summary>
 public class GoldenTests
 {
+    private const string AwaitingApproval = "awaiting developer approval of the candidate image in Golden/candidates/";
+
     [Fact]
     public void Three_specs_match_the_approved_golden() => AssertGolden("three-specs");
+
+    [Fact(Skip = AwaitingApproval + "tentative.png")]
+    public void Tentative_floors_match_the_approved_golden() => AssertGolden("tentative");
 
     [Fact]
     public void Progress_at_none_some_all_and_forty_tasks_matches_the_approved_golden() => AssertGolden("progress");

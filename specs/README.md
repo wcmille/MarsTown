@@ -7,7 +7,7 @@ Only the developer moves a spec from Draft to Planned. Build order is in [roadma
 | 001 | [Documentation trees](001-documentation-trees/spec.md) | Done (2026-12-16): built; accepted by the developer 2026-12-16 | none |
 | 002 | [Colony store](002-colony-store/spec.md) | Done (2026-12-16), templates v1 and v2; accepted by the developer 2026-12-16 | none |
 | 003 | [Colony model](003-colony-model/spec.md) | Done (2026-12-16): built; accepted by the developer 2026-12-16 | 002 |
-| 004 | [Map, UI shell and Watney's data core](004-map-ui-shell/spec.md) | Done (2026-12-16): built; accepted by the developer 2026-12-16 | 002, 003 |
+| 004 | [Map, UI shell and Watney's data core](004-map-ui-shell/spec.md) | Done (2026-12-16): built; accepted by the developer 2026-12-16; T043 tentative floors built 2026-12-16, owed: approval of Golden/candidates/tentative.png | 002, 003 |
 | 005 | [Agent presence](005-agent-presence/spec.md) | Done (2026-12-16): built; accepted by the developer 2026-12-16 | 002, 003, 004 |
 | 006 | [Colony center desk](006-colony-center-desk/spec.md) | Done (2026-12-16): built; accepted by the developer 2026-12-16 | 002 to 005 |
 | 007 | [Watney acts](007-watney-acts/spec.md) | Draft | 002 to 006, 008 |
