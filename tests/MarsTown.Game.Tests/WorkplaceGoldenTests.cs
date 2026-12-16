@@ -93,10 +93,10 @@ public class WorkplaceGoldenTests
     [Fact(Skip = Awaiting + "workplaces-at-work.png")]
     public void Scrooge_at_a_building_Xavier_at_his_office_and_Wright_at_the_farm_match_the_approved_golden() => Compare("workplaces-at-work");
 
-    [Fact(Skip = Awaiting + "workplaces-idle.png")]
+    [Fact]
     public void The_two_offices_with_nobody_at_work_match_the_approved_golden() => Compare("workplaces-idle");
 
-    [Fact(Skip = Awaiting + "workplaces-fallback.png")]
+    [Fact]
     public void Scrooge_at_the_audit_office_matches_the_approved_golden() => Compare("workplaces-fallback");
 
     [Fact(Skip = Awaiting + "workplaces-findings.png")]
