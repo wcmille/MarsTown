@@ -6,7 +6,7 @@ namespace MarsTown.Game;
 /// <summary>The marstown-game command (contracts/game-command.md).</summary>
 public static class Program
 {
-    private const string Usage = "marstown-game: usage: marstown-game --render <colony.json> [--events <events.json>] <out.png> | --render-sheet <out.png>";
+    private const string Usage = "marstown-game: usage: marstown-game --render <colony.json> [--events <events.json>] <out.png> | --render-sheet <out.png> | <folder>";
 
     public static int Main(string[] args) => Run(args, Console.Error);
 
@@ -19,6 +19,7 @@ public static class Program
             ["--render", var colony, var output] => Render(colony, null, output, error),
             ["--render", var colony, "--events", var events, var output] => Render(colony, events, output, error),
             ["--render-sheet", var output] => RenderSheet(output),
+            [var folder] when !folder.StartsWith("--", StringComparison.Ordinal) => Open(folder),
             _ => Fail(error, Usage),
         };
     }
@@ -46,6 +47,14 @@ public static class Program
     private static int RenderSheet(string output)
     {
         File.WriteAllBytes(output, SceneImage.Png(SampleSheet.Build(ObjectKinds.All)));
+        return 0;
+    }
+
+    /// <summary>Opens the window on a project folder; a folder without specs/ shows the plain message (FR-009).</summary>
+    private static int Open(string folder)
+    {
+        using var window = new MapWindow(MapSession.ForFolder(folder));
+        window.Run();
         return 0;
     }
 

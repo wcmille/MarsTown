@@ -84,7 +84,7 @@ description: "Task list for Map, UI Shell and Watney's Data Core (feature 004)"
 
 - [x] T036 Write failing tests for `Camera` (arrow-key offset, wheel zoom clamped to 0.5 to 2, same camera gives same screen points) and `Hover` (a point inside a shortened label's object returns the full name) in `tests/MarsTown.Scene.Tests/CameraHoverTests.cs` (research R7).
 - [x] T037 Run T036; confirm red, then implement `src/MarsTown.Scene/Camera.cs` and `Hover.cs`; green.
-- [ ] T038 **[MOCKUP]** Implement the window loop in `src/MarsTown.Game/Program.cs`: `marstown-game <folder>`, folder check, rebuild the scene from the latest colony JSON every 2 seconds and on focus (no private state), arrow-key and wheel camera, hover tooltip; read-only (FR-015). Test first: a unit test that no code path in `MarsTown.Game` or `MarsTown.Scene` references git, process start of git, or file writes except the `--render` output (a reflection or source scan test), run red against a deliberately added call, then green.
+- [x] T038 **[MOCKUP]** Implement the window loop in `src/MarsTown.Game/Program.cs`: `marstown-game <folder>`, folder check, rebuild the scene from the latest colony JSON every 2 seconds and on focus (no private state), arrow-key and wheel camera, hover tooltip; read-only (FR-015). Test first: a unit test that no code path in `MarsTown.Game` or `MarsTown.Scene` references git, process start of git, or file writes except the `--render` output (a reflection or source scan test), run red against a deliberately added call, then green.
 
 ## Phase 10: Integration with the real model
 
