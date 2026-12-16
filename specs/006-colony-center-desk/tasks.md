@@ -84,6 +84,12 @@ Do not start these tasks until the developer has approved the colony desk mockup
 - [x] T026 Run the full desk and store fast suites and `pwsh tools/check.ps1`; update `quickstart.md` if a command differs; list any slow tests owed. Done (2026-12-16): full `tools/check.ps1` ok (6 projects, 1393 tests); quickstart commands corrected; no Slow tests in the Desk or Game test projects, none owed.
 - [x] T027 Run `node tools/check-md-links.mjs specs/006-colony-center-desk` and fix dead links.
 
+## Phase 11: Decisions of 2026-12-16 (Picard, after the T001-T027 merge)
+
+- [ ] T028 Open the desk panel in the live window: a click on the colony center or a beacon opens `DeskPanel`, the list and selection follow clicks, the dialog's Confirm and Cancel go through `DeskPanelSession`; the hit-testing and state changes live in a tested class, and the edit in 004's `MapWindow` stays the smallest that calls it (failing test first; any new image goes to `Golden/candidates/` with its test skipped).
+- [x] T029 `marstown act` reaches the desk actions for the commander and agents: 003's `ActionService` asks a registered handler for rows owned by a later feature (smallest edit in 003, `Unit/ActionHandlerTests.cs`; Colony does not depend on Desk); `DeskActHandlers` maps the act input (`agent`, `question_id`, `request_id`, `reason`, `confirmed`) to `DeskActions`; the CLI registers the desk rows and handlers and lists them in its help; a refused or rejected action exits 1 (`Scenarios/CliActTests.cs`).
+- [ ] T030 Game ticker lines for the desk kinds: add the desk's verbs to 004's `Ticker` table directly (smallest edit in 004's project), test first; completes T023.
+
 ## Dependencies
 
 - Phase 2 needs 002 complete and 003's permission table. T003 to T007 before Phase 3 (question and merge beacons); T008 to T010 before Phase 3 and 4.
