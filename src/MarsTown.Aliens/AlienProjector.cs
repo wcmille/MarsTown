@@ -6,7 +6,11 @@ namespace MarsTown.Aliens;
 /// <summary>Folds the stored events into aliens and Floyd's hunt state (data-model.md). Pure: the same rows give the same colony.</summary>
 public static class AlienProjector
 {
-    public static AlienColony Project(IEnumerable<EventRow> rows)
+    /// <summary>
+    /// The colony of <paramref name="rows"/>. With <paramref name="landed"/>, the commits known to be on main, dead aliens
+    /// whose fix commit is among them are left out of the sites; they stay in <see cref="AlienColony.Aliens"/> (US6).
+    /// </summary>
+    public static AlienColony Project(IEnumerable<EventRow> rows, IReadOnlySet<string>? landed = null)
     {
         ArgumentNullException.ThrowIfNull(rows);
         var fold = new Fold();
@@ -15,7 +19,7 @@ public static class AlienProjector
             fold.Apply(row);
         }
 
-        return fold.Result();
+        return fold.Result(landed);
     }
 
     /// <summary>One Floyd's hunt state with his latest event and its worktree, for the site's label.</summary>
@@ -75,7 +79,7 @@ public static class AlienProjector
         private static bool SamePath(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
         /// <summary>The colony; a failing-test alien is stale while its worktree's latest game run is unreadable (FR-014).</summary>
-        public AlienColony Result()
+        public AlienColony Result(IReadOnlySet<string>? landed)
         {
             var built = aliens.Select(a => a.Build(a.Source == AlienSource.FailingTest && a.IsActive && stale.Contains(a.Worktree))).ToList();
             var tracked = built
@@ -85,7 +89,7 @@ public static class AlienProjector
             var states = floyds.ToDictionary(f => f.Key, f => f.Value.State, StringComparer.OrdinalIgnoreCase);
             return new AlienColony(built, states, [.. stale], tracked)
             {
-                Sites = AlienSites.List(built, [.. floyds.Values.Select(f => (f.State, f.LastId, f.Key))], lastGameRun),
+                Sites = AlienSites.List(built, [.. floyds.Values.Select(f => (f.State, f.LastId, f.Key))], lastGameRun, landed),
             };
         }
 

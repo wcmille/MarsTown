@@ -117,7 +117,7 @@ public static class AlienSiteLayout
             site.WorktreePath,
             site.Branch,
             site.Floyd,
-            site.Aliens.Count,
+            site.Aliens.Count + site.LandedBodies,
             site.OpenWoundedCount,
             stale.Any(k => string.Equals(k.WorktreePath, site.WorktreePath, StringComparison.OrdinalIgnoreCase)),
             shapes,
