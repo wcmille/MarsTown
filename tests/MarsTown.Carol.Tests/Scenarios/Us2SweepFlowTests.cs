@@ -26,15 +26,12 @@ public sealed class Us2SweepFlowTests : IDisposable
     {
         carol.MakeList();
 
-        var json = View().ToJson();
+        var view = View();
 
-        JsonAssert.Equal(
-            """
-            {"beacons":[{"kind":"carol-list","label":"Carol's list","count":3,"items":[],"place":"colony-center","state":"awaiting_approval",
-              "remove_count":3,"waiting_for":[],"approvable":true,"rest_rule_overrides":[]}]}
-            """,
-            json["desk"]);
-        Assert.Equal("awaiting_approval", json["trash_pile"]!["list_state"]!.GetValue<string>());
+        Assert.Equal(("awaiting_approval", 3, true), (view.Beacon!.State, view.Beacon.RemoveCount, view.Beacon.Approvable));
+        Assert.Empty(view.Beacon.WaitingFor);
+        Assert.Equal(["stale", "old-x", "old-y"], view.Beacon.Items.Select(i => i.Name));
+        Assert.Equal("awaiting_approval", view.ToJson()["trash_pile"]!["list_state"]!.GetValue<string>());
         Assert.Contains("Carol's list is waiting for approval: 3 to remove", View().Ticker);
     }
 
@@ -72,7 +69,6 @@ public sealed class Us2SweepFlowTests : IDisposable
 
         Assert.Equal((0, "none"), (after.Count, after.ListState));
         Assert.Null(after.Beacon);
-        Assert.False(after.ToJson().ContainsKey("desk"));
     }
 
     [Fact]

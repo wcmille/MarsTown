@@ -19,7 +19,7 @@ public sealed class Us1TrashTests : IDisposable
 
         JsonAssert.Equal("""{"count":0,"pile_size":0,"cap":12,"list_state":"none"}""", section["trash_pile"]);
         Assert.Empty(section["trash"]!.AsArray());
-        Assert.False(section.ContainsKey("desk"));
+        Assert.Null(TrashSection.Build(repo.MainPath, new ColonyStore(RepositoryLocator.Locate(repo.MainPath), clock), clock).Beacon);
     }
 
     [Fact]

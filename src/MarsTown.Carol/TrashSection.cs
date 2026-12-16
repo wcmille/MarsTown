@@ -32,50 +32,46 @@ public sealed record TrashView(IReadOnlyList<ShownItem> Items, int Count, string
 
     public int PileSize => PileSizer.Size(Count);
 
-    public JsonObject ToJson()
+    /// <summary>The <c>trash</c> items and the <c>trash_pile</c>; the beacon goes to 006's desk (<see cref="CarolBeaconKind"/>).</summary>
+    public JsonObject ToJson() => new()
     {
-        var json = new JsonObject
-        {
-            ["trash"] = new JsonArray([.. Items.Select(i => (JsonNode)i.ToJson())]),
-            ["trash_pile"] = new JsonObject
-            {
-                ["count"] = Count,
-                ["pile_size"] = PileSize,
-                ["cap"] = PileSizer.Cap,
-                ["list_state"] = ListState,
-            },
-        };
-        if (Beacon is not null)
-        {
-            json["desk"] = new JsonObject { ["beacons"] = new JsonArray(Beacon.ToJson()) };
-        }
+        ["trash"] = new JsonArray([.. Items.Select(i => (JsonNode)i.ToJson())]),
+        ["trash_pile"] = PileJson(),
+    };
 
-        return json;
-    }
+    public JsonObject PileJson() => new()
+    {
+        ["count"] = Count,
+        ["pile_size"] = PileSize,
+        ["cap"] = PileSizer.Cap,
+        ["list_state"] = ListState,
+    };
 }
 
 /// <summary>The beacon for Carol's list at the colony center (data-model.md <c>Beacon</c>).</summary>
 public sealed record CarolBeacon(string State, int RemoveCount, IReadOnlyList<string> WaitingFor, bool Approvable, IReadOnlyList<string> RestRuleOverrides)
 {
+    /// <summary>The list the beacon is for.</summary>
+    public CarolList? List { get; init; }
+
+    /// <summary>The items to remove: kind, name and the text shown for each.</summary>
+    public IReadOnlyList<(string Kind, string Name, string Text)> Items { get; init; } = [];
+
     public const string Kind = "carol-list";
     public const string Label = "Carol's list";
     public const string ApprovedWaiting = "approved_waiting";
     public const string ApprovedReady = "approved_ready";
 
-    /// <summary>006's beacon shape plus this feature's fields (contracts/trash-colony-json.md).</summary>
-    public JsonObject ToJson() => new()
-    {
-        ["kind"] = Kind,
-        ["label"] = Label,
-        ["count"] = RemoveCount,
-        ["items"] = new JsonArray(),
-        ["place"] = PlaceTypes.ColonyCenter,
-        ["state"] = State,
-        ["remove_count"] = RemoveCount,
-        ["waiting_for"] = new JsonArray([.. WaitingFor.Select(n => (JsonNode)JsonValue.Create(n))]),
-        ["approvable"] = Approvable,
-        ["rest_rule_overrides"] = new JsonArray([.. RestRuleOverrides.Select(n => (JsonNode)JsonValue.Create(n))]),
-    };
+    /// <summary>This feature's fields after 006's beacon keys (contracts/trash-colony-json.md).</summary>
+    public IReadOnlyList<KeyValuePair<string, JsonNode?>> Fields() =>
+    [
+        new("place", PlaceTypes.ColonyCenter),
+        new("state", State),
+        new("remove_count", RemoveCount),
+        new("waiting_for", new JsonArray([.. WaitingFor.Select(n => (JsonNode)JsonValue.Create(n))])),
+        new("approvable", Approvable),
+        new("rest_rule_overrides", new JsonArray([.. RestRuleOverrides.Select(n => (JsonNode)JsonValue.Create(n))])),
+    ];
 }
 
 /// <summary>Builds the trash section from git and the store; reads only (FR-001, FR-008).</summary>
@@ -92,10 +88,11 @@ public static class TrashSection
         var working = WorkingAgents.Read(store);
         var items = entries.Select(e => Classify(e, list, ItemSafety.Of(e, working.In(e.Path)))).ToList();
         var state = ListState.Of(history, GitFacts.Fingerprint(entries), entries.Count);
-        var gone = state == ListState.Sweeping ? GoneRemoveItems(list!, entries) : 0;
-        var removeCount = items.Count(i => i.Class == ItemSafety.Remove) + gone;
-        var beacon = Beacon(state, removeCount, RestRuleOverrides(history, items), working.Agents);
-        return new TrashView(items, items.Count + gone, state) { Beacon = beacon, Ticker = Ticker(history, beacon) };
+        var gone = state == ListState.Sweeping ? GoneRemoveItems(list!, entries) : [];
+        List<(string Kind, string Name, string Text)> removing =
+            [.. items.Where(i => i.Class == ItemSafety.Remove).Select(i => (i.Entry.Kind, i.Entry.Name, i.ClassReason)), .. gone.Select(g => (g.Kind, g.Name, g.Reason))];
+        var beacon = Beacon(state, removing.Count, RestRuleOverrides(history, items), working.Agents) is { } b ? b with { List = list, Items = removing } : null;
+        return new TrashView(items, items.Count + gone.Count, state) { Beacon = beacon, Ticker = Ticker(history, beacon) };
     }
 
     /// <summary>The beacon, or null when there is no list waiting, it is swept, or it removes nothing (data-model.md).</summary>
@@ -124,8 +121,8 @@ public static class TrashSection
     }
 
     /// <summary>While Carol sweeps, the list's remove items already gone from git still count (research R6).</summary>
-    private static int GoneRemoveItems(CarolList list, IReadOnlyList<TrashEntry> entries) =>
-        list.Items.Count(i => i.Class == ItemSafety.Remove && !entries.Any(e => e.Kind == i.Kind && e.Name == i.Name));
+    private static List<ListedEntry> GoneRemoveItems(CarolList list, IReadOnlyList<TrashEntry> entries) =>
+        [.. list.Items.Where(i => i.Class == ItemSafety.Remove && !entries.Any(e => e.Kind == i.Kind && e.Name == i.Name))];
 
     /// <summary>The ticker lines of data-model.md, in order; event text is data only.</summary>
     private static List<string> Ticker(CarolHistory history, CarolBeacon? beacon)
