@@ -4,8 +4,8 @@ All specs are Draft until the developer marks one Planned. Build order is in [ro
 
 | # | Spec | Status | Depends on |
 |---|---|---|---|
-| 001 | [Documentation trees](001-documentation-trees/spec.md) | Built (2026-12-16); owed: merge by Picard, developer acceptance | none |
-| 002 | [Colony store](002-colony-store/spec.md) | In progress (2026-12-16); owed: T003-T036 | none |
+| 001 | [Documentation trees](001-documentation-trees/spec.md) | Built (2026-12-16); owed: developer acceptance | none |
+| 002 | [Colony store](002-colony-store/spec.md) | Template v1 built (2026-12-16); owed: template v2 block T037-T057 | none |
 | 003 | [Colony model](003-colony-model/spec.md) | Planned (2026-12-16) | 002 |
 | 004 | [Map, UI shell and Watney's data core](004-map-ui-shell/spec.md) | Planned (2026-12-16) | 003 |
 | 005 | [Agent presence](005-agent-presence/spec.md) | Planned (2026-12-16) | 003, 004 |

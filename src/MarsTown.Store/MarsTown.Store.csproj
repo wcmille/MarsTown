@@ -8,4 +8,8 @@
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Schema\schema.sql" LogicalName="MarsTown.Store.Schema.schema.sql" />
+  </ItemGroup>
+
 </Project>

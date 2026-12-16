@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: In progress (2026-12-16)
+**Status**: Template v1 built (2026-12-16); owed: template v2 block T037 to T057
 
 **Input**: User description: "Colony store (MarsTown feature 2): the shared database keyed by worktree, the JSON report template with constraints, and the write and query tools, including 'is anyone already on this?'."
 
@@ -203,3 +203,8 @@ The store holds a copy of each spec's status (Draft or Planned) as recorded by a
 - The `marstown` command is created here with only `report` and `query`; feature 3 and later add `act` and more. MCP tool generation is left to feature 3 and 7.
 - Concurrency between agents is handled by the store (several writers at once); the mechanism is a plan-level choice.
 - American spelling in all messages and the template documentation.
+
+## History
+
+- 2026-12-16: Planned at the developer's instruction.
+- 2026-12-16: Built test-first (T001-T036) and converged in two rounds (T037-T038, documentation). 216 fast tests; no slow tests. Found and fixed while building: INSERT OR REPLACE could overwrite an event, a reader could open the store before its schema existed, a failed open kept the file open, and Windows PowerShell 5.1 pipes a byte-order mark.
