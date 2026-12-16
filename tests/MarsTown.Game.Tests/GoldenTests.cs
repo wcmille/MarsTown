@@ -14,22 +14,22 @@ public class GoldenTests
 
     private const string AwaitingApproval = "awaiting developer approval of the candidate image in Golden/candidates/";
 
-    [Fact(Skip = LayoutMoved + "three-specs.moved.png")]
+    [Fact]
     public void Three_specs_match_the_approved_golden() => AssertGolden("three-specs");
 
-    [Fact(Skip = LayoutMoved + "tentative.moved.png")]
+    [Fact]
     public void Tentative_floors_match_the_approved_golden() => AssertGolden("tentative");
 
-    [Fact(Skip = LayoutMoved + "progress.moved.png")]
+    [Fact]
     public void Progress_at_none_some_all_and_forty_tasks_matches_the_approved_golden() => AssertGolden("progress");
 
-    [Fact(Skip = LayoutMoved + "cutaway.moved.png")]
+    [Fact]
     public void An_agent_inside_a_building_with_its_cutaway_matches_the_approved_golden() => AssertGolden("cutaway");
 
-    [Fact(Skip = LayoutMoved + "empty.moved.png")]
+    [Fact]
     public void An_empty_colony_matches_the_approved_golden() => AssertGolden("empty");
 
-    [Fact(Skip = LayoutMoved + "stale.moved.png")]
+    [Fact]
     public void Stale_and_unreadable_marks_match_the_approved_golden() => AssertGolden("stale");
 
     [Fact]
@@ -65,14 +65,14 @@ public class GoldenTests
         Assert.False(File.Exists(output));
     }
 
-    [Fact(Skip = LayoutMoved + "ticker.moved.png")]
+    [Fact]
     public void The_ticker_with_history_events_matches_the_approved_golden()
     {
         var actual = RenderThroughCommand("three-specs.json", "events.json");
         CompareWithGolden("ticker", actual);
     }
 
-    [Fact(Skip = LayoutMoved + "sample-sheet.moved.png")]
+    [Fact]
     public void Us6_sc3_the_sample_sheet_matches_the_approved_golden()
     {
         var output = Path.Combine(Path.GetTempPath(), $"marstown-{Guid.NewGuid():N}.png");
