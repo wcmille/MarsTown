@@ -43,9 +43,9 @@ description: "Task list for Colony Store (feature 002)"
 
 ## Phase 5: User Story 3 - One store per repository (P1)
 
-- [ ] T015 [US3] Write failing scenario tests US3 sc.1 to sc.3 (two real worktrees, one database; query from `W2` returns `W1` events; outside any repository the report is refused with "no repository found", exit 2, and nothing is created) in `Scenarios/Us3SharedStoreTests.cs` (FR-001, FR-017, A6, A9).
-- [ ] T016 [US3] Run T015; confirm red.
-- [ ] T017 [US3] Implement `RepositoryLocator` in `src/MarsTown.Store/RepositoryLocator.cs` (git common dir, worktree path and branch from the current directory, `(detached)` branch; database at `<common-dir>/marstown/colony.db`, created on first report only); T015 green.
+- [x] T015 [US3] Write failing scenario tests US3 sc.1 to sc.3 (two real worktrees, one database; query from `W2` returns `W1` events; outside any repository the report is refused with "no repository found", exit 2, and nothing is created) in `Scenarios/Us3SharedStoreTests.cs` (FR-001, FR-017, A6, A9).
+- [x] T016 [US3] Run T015; confirm red.
+- [x] T017 [US3] Implement `RepositoryLocator` in `src/MarsTown.Store/RepositoryLocator.cs` (git common dir, worktree path and branch from the current directory, `(detached)` branch; database at `<common-dir>/marstown/colony.db`, created on first report only); T015 green.
 
 ## Phase 6: User Story 4 - Is anyone already on this? (P1)
 

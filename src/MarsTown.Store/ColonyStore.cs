@@ -63,7 +63,15 @@ public sealed class ColonyStore(RepositoryInfo repository, IClock clock)
         if (connection is not null)
         {
             using var command = connection.CreateCommand();
-            command.CommandText = $"SELECT {EventRows.Columns} FROM events ORDER BY id;";
+            var where = new List<string>();
+            if (filter.Worktree is { } worktree)
+            {
+                where.Add("worktree_path = $worktree COLLATE NOCASE");
+                command.Parameters.AddWithValue("$worktree", RepositoryLocator.NormalizePath(worktree));
+            }
+
+            var whereClause = where.Count > 0 ? "WHERE " + string.Join(" AND ", where) : string.Empty;
+            command.CommandText = $"SELECT {EventRows.Columns} FROM events {whereClause} ORDER BY id;";
             using var reader = command.ExecuteReader();
             while (reader.Read())
             {
