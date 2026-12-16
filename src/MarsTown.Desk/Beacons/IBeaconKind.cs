@@ -14,6 +14,9 @@ public interface IBeaconKind
     /// <summary>The items waiting now; empty when none.</summary>
     IReadOnlyList<BeaconItem> List(DeskContext context);
 
+    /// <summary>The label of the beacon showing <paramref name="items"/> (feature 014's "Xavier: 2"); <see cref="Label"/> by default.</summary>
+    string LabelFor(IReadOnlyList<BeaconItem> items) => Label;
+
     /// <summary>Fields a kind adds to its beacon after the items (feature 010's list state); none by default.</summary>
     IReadOnlyList<KeyValuePair<string, JsonNode?>> Fields(DeskContext context) => [];
 }
