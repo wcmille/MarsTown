@@ -13,9 +13,9 @@ Nothing new is stored. Everything below is derived at read time.
 | started, progress, bug_found, suggestion, finding, decision_request, and `decision` (any actor) | Working | Walking | Sleeping |
 | question without `detail.request`, not yet answered | WaitingForDecision | Walking | Sleeping |
 | question with `detail.request` (a typed request) | Working | Walking | Sleeping |
-| answer, decision_acted, test_result, alien_closed, resolved | no effect (not presence kinds) | | |
+| narration, spec_status, answer, decision_acted, test_result, alien_closed, resolved | no effect (not presence kinds, as in 002's views and `ReportTemplate.PresenceKinds`) | | |
 | done | Walking until report time + walk, then Sleeping | same | Sleeping |
-| `answer` to a `question` of that agent (question leaves `v_open_questions`) | Working | Walking | Sleeping |
+| `answer` to a `question` of that agent (question leaves `v_open_questions`) | Working, since the answer | Walking | Sleeping |
 
 No report: Sleeping at the house. Agent with no definition file: not placed; a warning from 003.
 

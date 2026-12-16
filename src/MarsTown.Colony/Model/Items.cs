@@ -1,7 +1,10 @@
 namespace MarsTown.Colony.Model;
 
-/// <summary>A place on the map: a registry type and an identity (data-model.md <c>Place</c>).</summary>
-public sealed record Place(string Id, string Type);
+/// <summary>
+/// A place on the map: a registry type and an identity (data-model.md <c>Place</c>). <see cref="Locked"/> is set only
+/// for the research facility: true while its latest state is destroyed (research R18); null elsewhere and not written.
+/// </summary>
+public sealed record Place(string Id, string Type, bool? Locked = null);
 
 /// <summary>An instance of a map-object kind that the UI draws (data-model.md <c>MapObject</c>).</summary>
 public sealed record MapObject(string Id, string Kind, string Place, string Label);

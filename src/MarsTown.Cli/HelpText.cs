@@ -89,6 +89,8 @@ internal static class HelpText
               Kinds {{Quoted(ReportTemplate.PresenceKinds)}} put an agent on a feature and in its worktree; `done` takes
               it off; a report older than settings.expiry_minutes (30 by default) no longer counts.
               Rows written under a newer template version are listed under "skipped".
+
+            {{ColonyHelp.Text}}
             """;
     }
 }

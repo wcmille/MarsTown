@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Built (2026-12-16); owed: developer acceptance
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16
 
 **History**: Planned 2026-12-16 by the developer. Built 2026-12-16 by Hodor on branch `hodor/001-documentation-trees`: all 40 tasks done (36 plus the image phase T037-T040), `tools/check.ps1` passes. Plan-level correction during the build: the trees are fixed to `wiki` and `style-guide` (FR-001), so other folders under `docs/` such as `docs/lessons` are not mirrored (contracts/cli.md, data-model.md).
 

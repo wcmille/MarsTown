@@ -25,3 +25,9 @@ Behavior fixed by the spec: the expiry and walking boundaries (A1, R2), place va
 ## Ticker line shape
 
 `{ "source": "<agent>", "kind": "arrival" | "departure" | "expiry", "text": "<template text>" }`; 004 renders it in the ticker.
+
+## Colony JSON read by the map (added while building T026, T027)
+
+- `agents[].presence`: an array of presence rows (one per worktree where the agent is awake, or its one house row), each as `PresenceRow` JSON: `state`, `animation` (from `AnimationTable`: `sleeping`, `walking`, `welding`, `standing_with_question_mark`), `place`, `at_house`, `inside_building`, `walk` (`from`, `to`, `started_at`, `ends_at`, `reason`: `arrival`, `done` or `expiry`), `since`, `live`, `note`, `label`.
+- `presence_at`: top-level, the snapshot time; the map places a walking figure by it (research R9).
+- The map draws by `animation`, so the table stays the one mapping (FR-007), and cuts a roof away by `inside_building` (FR-003). Rows without `state` or `animation` are skipped. Agents with no `presence` are drawn as 004 draws them.

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Planned (2026-12-16); T001-T025 built; owed: T016, T026-T030
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16
 
 **Depends on**: 002 Colony store (report template, events, shared views); 003 Colony model (place registry, agent definition files, actors); 004 Map and UI shell (drawing, roof cutaway placeholder)
 
@@ -180,3 +180,7 @@ Each agent state maps to an animation through one table (for example working is 
 
 - DECIDED: 30 minutes, one setting for all agents.
 - DECIDED: both are shown; the second is not refused.
+
+## History
+
+- 2026-12-16: Planned. Built by Hodor in three rounds: T001-T025 (headless presence), then T016, T026, T027, T030 (ticker, placeholders, answer ends waiting), then T028, T031 (colony JSON contributor, folder presence source). Every acceptance scenario runs as a harness or scene test (SC-006); the presence golden image waits in `Golden/candidates/`.

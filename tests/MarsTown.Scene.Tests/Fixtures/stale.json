@@ -8,7 +8,8 @@
   ],
   "agents": [
     { "name": "Hodor", "known": true, "house": "house:hodor", "workplace_types": ["construction-site"], "place": null, "last_report": null },
-    { "name": "Floyd", "known": true, "house": "house:floyd", "workplace_types": [], "place": null, "last_report": null }
+    { "name": "Floyd", "known": true, "house": "house:floyd", "workplace_types": [], "place": null, "last_report": null },
+    { "name": "Broken", "known": true, "house": "house:broken", "workplace_types": [], "place": null, "last_report": null }
   ],
   "warnings": [
     { "code": "store-missing", "subject": "store", "message": "No colony store yet." },

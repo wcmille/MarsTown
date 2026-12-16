@@ -32,10 +32,19 @@ Rules:
 - Stale and unreadable marks come from 003's own signals, not from fields the scene invents:
   - a feature is stale when its `status_synced` is `false` or a `spec-file-missing` or `status-out-of-step` warning has its id as `subject`;
   - the agents section and the message list are stale when a `store-missing` or `store-unreadable` warning is present;
-  - an `agent-name-missing` warning (its `subject` is the definition file) draws the dashed "?" house labeled "unreadable".
+  - an `agent-name-missing` warning (its `subject` is the definition file) draws that agent's own house, `house:<file name lower-cased>`, as the dashed "?" house labeled "unreadable".
 - Empty colony: no features and no agents. The data core is drawn and the ticker says the colony is empty.
-- Extra sections added by later features through 003's contributor hook (`agents[].presence`, `desk`, `trash`, ...) are ignored here.
+- Extra sections added by later features through 003's contributor hook (`desk`, `trash`, ...) are ignored here, except `agents[].presence` and `presence_at`, which 005 adds and the scene draws (see 005 contracts/presence-library.md).
+
+## Re-checked against 003's output (T039, 2026-12-16)
+
+`ColonyContractTests` reads JSON written by 003's `ColonyOpener` and `ColonyJson` (003 T001-T018). Features, agents, houses, object kinds and warnings read as above. Two differences were settled by the developer (2026-12-16):
+
+- Outside a git repository 003 writes `not-a-git-repository` and no `store-missing`. The houses are not marked stale there; the warning already says it.
+- For a definition file without `name:`, 003 writes `agent-name-missing` (subject: the file) and still adds the agent, named from the file name, with its house (`broken.md` gives `house:broken`). The scene draws that one house as unreadable (dashed, "?", labeled "unreadable") and no second house. A warning whose file matches no house draws nothing.
 
 ## Event JSON read by the ticker
 
 Rows as returned by `marstown query --history` (002 contracts/marstown-cli.md and [002 template-v2.md](../../002-colony-store/contracts/template-v2.md)): `id`, `agent`, `actor`, `kind`, `feature`, `place_type`, `recorded_at`, `message` and `detail`. A narration's text is its `message`. A refusal is a `decision` row with `detail.refused` true (`detail.action`, `detail.actor`, `detail.reason`), written by 003 for Watney's declined actions; there is no `refusal` kind. A narration with `detail.replaces_event_id` replaces the template line of that event.
+
+Checked against 002's real store (T040, 2026-12-16): a history row names its id `event_id` (the ticker also accepts `id`), and `actor` is `commander`, `watney` or `agent`; the source of an agent's line is its `agent` field. The game reads the rows with 003's store (`ColonyStore.History`) and the colony with `ColonyOpener` over `StoreReader`; it only reads.

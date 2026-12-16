@@ -35,6 +35,20 @@ public static partial class SceneBuilder
         }
     }
 
+    /// <summary>A building's label without shortening, as the hover tooltip shows it.</summary>
+    public static string FullLabel(FeatureView feature)
+    {
+        ArgumentNullException.ThrowIfNull(feature);
+        return BuildingName(feature) + TaskCount(feature);
+    }
+
+    /// <summary>" · N tasks" with the true count, or nothing for a feature without tasks.</summary>
+    private static string TaskCount(FeatureView f)
+    {
+        var total = f.TasksDone + f.TasksRemaining;
+        return f.PlaceholderHeight || total == 0 ? "" : $" · {total} {(total == 1 ? "task" : "tasks")}";
+    }
+
     private static string BuildingName(FeatureView f)
     {
         var number = f.Number is int n ? n.ToString("000", CultureInfo.InvariantCulture) : f.Id ?? "?";
@@ -59,8 +73,7 @@ public static partial class SceneBuilder
         }
 
         var roofTop = Shapes.Diamond(o.Tile, BuildingSize, height)[0];
-        var total = feature.TasksDone + feature.TasksRemaining;
-        var text = feature.PlaceholderHeight || total == 0 ? label : $"{label} · {total} {(total == 1 ? "task" : "tasks")}";
+        var text = label + TaskCount(feature);
         o.Overlay.Label(text, roofTop.X, roofTop.Y - LabelGap, Palette.LabelBorder, Palette.LabelText);
         ProgressBar(o.Overlay, feature.Progress, roofTop.X, roofTop.Y - LabelGap + 4);
         if (stale)

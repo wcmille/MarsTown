@@ -39,6 +39,24 @@ public static class GitReader
             merged);
     }
 
+    /// <summary>
+    /// Who last changed the status line of <paramref name="relativePath"/> (<c>git blame</c>): the author name, or
+    /// <c>uncommitted</c> when the line is not committed or git cannot say.
+    /// </summary>
+    public static string StatusLineAuthor(string folder, string relativePath)
+    {
+        const string Uncommitted = "uncommitted";
+        var blame = Run(folder, "blame", "--porcelain", "-L", "/^\\*\\*Status\\*\\*:/,+1", "--", relativePath);
+        var lines = Lines(blame.Output);
+        if (blame.ExitCode != 0 || lines.Count == 0 || lines[0].StartsWith("0000000000", StringComparison.Ordinal))
+        {
+            return Uncommitted;
+        }
+
+        var author = lines.FirstOrDefault(l => l.StartsWith("author ", StringComparison.Ordinal));
+        return author is null ? Uncommitted : author["author ".Length..];
+    }
+
     /// <summary>A full path without a trailing separator, with the platform's separators.</summary>
     public static string NormalizePath(string path) =>
         Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);

@@ -1,0 +1,20 @@
+{
+  "status": "ok",
+  "query": "history",
+  "rows": [
+    { "id": 3, "agent": "Watney", "actor": "watney", "kind": "decision", "feature": "004", "place_type": null,
+      "recorded_at": "2026-12-16T10:02:00.000Z", "message": "declined",
+      "detail": { "refused": true, "action": "mark spec 004 Planned", "actor": "Hodor", "reason": "developer only" } },
+    { "id": 1, "agent": "Hodor", "actor": "Hodor", "kind": "started", "feature": "004", "place_type": "construction-site",
+      "recorded_at": "2026-12-16T10:00:00.000Z", "message": "Starting 004", "detail": {} },
+    { "id": 2, "agent": "Commander", "actor": "commander", "kind": "spec_status", "feature": "005", "place_type": null,
+      "recorded_at": "2026-12-16T10:01:00.000Z", "message": "Planned", "detail": {} },
+    { "id": 4, "agent": "Watney", "actor": "watney", "kind": "narration", "feature": null, "place_type": null,
+      "recorded_at": "2026-12-16T10:03:00.000Z", "message": "Sol 12. {who} keeps building.", "detail": {} },
+    { "id": 5, "agent": "Floyd", "actor": "Floyd", "kind": "bug_found", "feature": "002", "place_type": null,
+      "recorded_at": "2026-12-16T10:04:00.000Z", "message": "Found one", "detail": {} },
+    { "id": 6, "agent": "Watney", "actor": "watney", "kind": "narration", "feature": null, "place_type": null,
+      "recorded_at": "2026-12-16T10:05:00.000Z", "message": "Floyd caught a bug in the store.", "detail": { "replaces_event_id": 5 } }
+  ],
+  "skipped": []
+}

@@ -10,10 +10,14 @@ namespace MarsTown.Game;
 /// </summary>
 public static class PrimitiveRenderer
 {
-    public static void Draw(GraphicsDevice device, Scene.Scene scene)
+    public static void Draw(GraphicsDevice device, Scene.Scene scene) => Draw(device, scene, Camera.Default);
+
+    /// <summary>Draws the scene through the camera; the background, banner and ticker stay fixed on the screen.</summary>
+    public static void Draw(GraphicsDevice device, Scene.Scene scene, Camera camera)
     {
         ArgumentNullException.ThrowIfNull(device);
         ArgumentNullException.ThrowIfNull(scene);
+        ArgumentNullException.ThrowIfNull(camera);
         device.RasterizerState = RasterizerState.CullNone;
         device.BlendState = BlendState.NonPremultiplied;
         device.DepthStencilState = DepthStencilState.None;
@@ -25,18 +29,20 @@ public static class PrimitiveRenderer
         var batch = new Batch(device, effect);
         foreach (var primitive in scene.Primitives)
         {
+            var view = primitive.Kind is "background" or "banner" or "ticker" or "tooltip" ? Camera.Default : camera;
             switch (primitive)
             {
                 case PolygonPrimitive p:
-                    AddPolygon(batch, p);
+                    AddPolygon(batch, p with { Points = [.. p.Points.Select(view.ToScreen)] });
                     break;
                 case LinePrimitive l:
-                    AddLine(batch, l.From, l.To, l.Faint ? l.Color with { A = (byte)(l.Color.A / 2) } : l.Color, l.Dashed);
+                    AddLine(batch, view.ToScreen(l.From), view.ToScreen(l.To), l.Faint ? l.Color with { A = (byte)(l.Color.A / 2) } : l.Color, l.Dashed);
                     break;
                 case TextPrimitive t:
                     foreach (var r in BitmapFont.Rectangles(t.Text, t.Position, t.Scale))
                     {
-                        batch.Triangles([new(r.X, r.Y), new(r.X + r.Width, r.Y), new(r.X + r.Width, r.Y + r.Height), new(r.X, r.Y + r.Height)], t.Color);
+                        Point2[] corners = [new(r.X, r.Y), new(r.X + r.Width, r.Y), new(r.X + r.Width, r.Y + r.Height), new(r.X, r.Y + r.Height)];
+                        batch.Triangles([.. corners.Select(view.ToScreen)], t.Color);
                     }
 
                     break;

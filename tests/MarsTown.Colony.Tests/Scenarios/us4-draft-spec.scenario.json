@@ -1,0 +1,10 @@
+{
+  "description": "US4 base: one Draft spec with CRLF line endings; the tests add act steps and check the file, the store and the colony.",
+  "fixture": {
+    "files": {
+      "specs/001-a/spec.md": "# Feature Specification: A\r\n\r\n**Status**: Draft\r\n\r\nBody.\r\n"
+    }
+  },
+  "script": [],
+  "expected": {}
+}

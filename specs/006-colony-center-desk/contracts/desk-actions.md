@@ -1,6 +1,6 @@
 # Contract: desk actions
 
-Called through the library (`DeskActions`), and through `marstown act` (003) for Watney and agents. Input: actor, action, arguments, `confirmed`. Action names are 003's kebab-case permission rows (`mark-planned`); the spec directory is passed as `feature`, as in 003's `act` input. Output: JSON `{"status":..., "reason":..., "ticker":...}`.
+Called through the library (`DeskActions`), and through `marstown act` (003) for every actor: 003's `ActionService` checks the table and hands the desk's rows to `DeskActHandlers` (decision of 2026-12-16). The act input adds `agent` (an agent's name, required for actor `agent`), `question_id`, `request_id`, `reason` and `confirmed`; `mark-planned` stays 003's own action. A refused or rejected action exits 1. Input: actor, action, arguments, `confirmed`. Action names are 003's kebab-case permission rows (`mark-planned`); the spec directory is passed as `feature`, as in 003's `act` input. Output: JSON `{"status":..., "reason":..., "ticker":...}`.
 
 | Action (permission row) | Arguments | Allowed actors | Confirmation |
 |---|---|---|---|
@@ -14,4 +14,4 @@ Results: `done`, `unchanged`, `refused` (actor not allowed: the ticker line is W
 
 The desk never runs git. `mark-planned` and `back-to-draft` write the `Status` line of `specs/<spec>/spec.md` and a `spec_status` event; the file change is left uncommitted.
 
-Desk JSON section: `{"desk":{"nothing_waiting":false,"beacons":[{"kind":"draft-spec","label":"Draft specs","count":2,"items":[{"subject":"...","raised_by":"...","raised_at":"...","deferred":false,"text":"..."}]}]}}`, beacons in registration order, items oldest first.
+Desk JSON section: `{"desk":{"nothing_waiting":false,"notes":[],"beacons":[{"kind":"draft-spec","label":"Draft specs awaiting Planned","count":2,"items":[{"ref":"004-map-ui-shell","subject":"...","raised_by":"...","raised_at":"...","deferred":false,"text":"...","note":null}]}]}}`, beacons in registration order, items oldest first (unknown times first). `ref` is what an action names: the spec directory name, or the question or request event id. `note` remarks on one item (a spec shown as Draft because its status line is missing). `notes` says what the desk cannot show (the colony store is missing or unreadable). A question's `subject` is one line of at most 80 characters; `text` is the full text. (`ref`, `note` and `notes` added while building T011, 2026-12-16.)
