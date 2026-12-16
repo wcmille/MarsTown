@@ -53,8 +53,8 @@ See plan.md. The scene is already engine-neutral (`MarsTown.Scene` has no MonoGa
 | Golden | Fixture | Changes? | Why |
 |---|---|---|---|
 | `three-specs.png`, `ticker.png` | `three-specs.json` (3 Draft blueprints) | yes | flat blueprints |
-| `progress.png` | `progress.json` (Planned, 0/10, 4/6, 10/10, 10/30) | yes | stakes, tags, flag, windows |
-| `cutaway.png` | `cutaway.json` (Built 12/12; Planned 22/14 and 0/8) | yes | flag, windows, stakes, tags |
+| `progress.png` | `progress.json` (Planned, 0/10, 4/6, 10/10, 10/30) | yes | stakes, tags (removed 2026-12-16, R13), flag, windows |
+| `cutaway.png` | `cutaway.json` (Built 12/12; Planned 22/14 and 0/8) | yes | flag, windows, stakes, tags (removed 2026-12-16, R13) |
 | `tentative.png` | `tentative.json` (Planned) | yes | stakes |
 | `presence.png` | `presence.json` (Planned) | yes | stakes |
 | `stale.png` | `stale.json` (Built 12/12, Planned 22/14) | yes | flag, windows, stakes |
@@ -71,7 +71,7 @@ Recommendation (QUESTION in spec): keep every approved file as is; render the ne
 Covered by `stages.png` and `Stages.dc.html`:
 - flat dashed blueprint (Draft), blueprint with grid and four corner stakes (Planned);
 - the low hologram box (one outline floor, plain cyan edge), with stakes when Planned;
-- the annotated hologram: outline floors, faint line per task, task tags T1 and T2 on the wall;
+- the annotated hologram: outline floors, faint line per task, task tags T1 and T2 on the wall (the tags were removed from the game on 2026-12-16, R13; the board is not redrawn);
 - in progress: solid floors, outline above, stakes still there;
 - done: lit windows, a roof flag, no stakes;
 - height examples 5/2, 12/12, 30 and 40/12 (the 30-floor cap line and the 10/20/30 floor ticks in the mockup are annotations, not game elements).
@@ -90,7 +90,7 @@ The 004 mockup gate used `[MOCKUP]` on tasks; here a task marked **[MOCKUP NEW]*
 
 - Blueprint (stage `blueprint`, no tasks): a flat diamond on the ground, dashed edge, no fill beyond a dark tint, no walls, no roof, no floor lines. Planned adds a grid of faint lines (3 by 3 cells) and stakes. Distinguishable from Draft by the grid and the stakes (shape), not the color.
 - Hologram (no tasks, stage not `blueprint`): one outline floor, plain edge, roof outline, no floor lines. Replaces 004's dashed `floor_placeholder`.
-- Annotated hologram (tasks, none done): 004's outline floors and faint lines, plus task tags `T1` and `T2` (box with text) on the left wall at the lowest two floors.
+- Annotated hologram (tasks, none done): 004's outline floors and faint lines, plus task tags `T1` and `T2` (box with text) on the left wall at the lowest two floors. **Amended 2026-12-16: the tags are removed (R13); the annotated hologram is the outline floors and faint lines alone.**
 - Solid (some done): 004's solid and outline floors, unchanged.
 - Finished: solid floors, no outline, lit windows (two on each visible wall, small yellow rectangles) and a roof flag (pole and triangle), no stakes.
 - Colors come from the mockup and are an extra layer; `NotByColorAloneTests` style signature tests prove the six pictures differ with colors ignored.
@@ -126,16 +126,26 @@ The scene is rebuilt from the model (004 FR-001, `MapSession`). Records give equ
 
 Some 004 fixtures say `stage: solid` with 0 tasks done. Because the floors follow the counts and the stage matters only for features without tasks (plan A3), those fixtures need no edit and keep their meaning. The new fixtures use stages as 003 writes them (`StageOf`: tasks with a done task is `solid`, tasks with none done `annotated-hologram`, a plan `hologram`, else `blueprint`).
 
-## R11 Task tags (QUESTION, small)
+## R11 Task tags (QUESTION, small; SUPERSEDED 2026-12-16 by R13: the tags are removed)
 
 `stages.png` shows tags T1 and T2 only, on the lowest two floors of an 8-floor building. Recommendation: draw exactly those two (one tag per task up to two). If the developer wants a tag per task, say so; the tests are one line to change.
 
 ## R12 Lot and inset (decided, 2026-12-16; US6)
 
 - **Need**: the developer sees 2 by 2 buildings fill their whole tile area and wants them off the edge. Cause (code): `BuildingDrawing`, `StageDrawing`, `FinishDrawing` and `SpriteDrawing` all call `Shapes.Diamond(tile, Layout.BuildingSize, lift)`, the full footprint, for the body; the layout has a 1-tile gap between footprints (pitch 3, size 2), so neighbors read as one block.
-- **Margin**: 1/4 tile (16 px by 8 px at the sides). With the gap this leaves 1.5 tiles between two bodies, enough to read each as a separate building at zoom 0.5 to 2, while the body (1.5 by 1.5) keeps room for floor lines, tags (two per wall) and windows. 1/8 tile (8 by 4 px) is under the tag size and vanishes at zoom 0.5; 1/2 tile leaves a 1 by 1 body, too small.
+- **Margin**: 1/4 tile (16 px by 8 px at the sides). With the gap this leaves 1.5 tiles between two bodies, enough to read each as a separate building at zoom 0.5 to 2, while the body (1.5 by 1.5) keeps room for floor lines, windows and (when built) tags (two per wall; removed 2026-12-16, R13). 1/8 tile (8 by 4 px) is under the tag size and vanishes at zoom 0.5; 1/2 tile leaves a 1 by 1 body, too small.
 - **Lot drawn**: yes, a ground-tone `lot` polygon of the 2 by 2. Without it the margin is not visible and stakes and hover have nothing to sit on.
 - **Hit area**: the whole lot and the body; the lot is part of the same object and the hover rule already takes the topmost polygon of the object. A body-only hit leaves a dead strip beside the walls.
 - **Unchanged**: object footprint (2 by 2 in `MapObject`), agent spot, label anchors, findings and beacon anchors, farm and alien clearances, floor and height rules.
 - **Image impact**: see plan.md "Images that change".
 - **Alternatives rejected**: shrinking `Layout.BuildingSize` to 1 (moves the layout, breaks every clearance and 004, 005, 006, 008, 009 and 014 coordinates); increasing the pitch (the same, and the farm and aliens move); insetting inside `Shapes.Diamond` (would inset the lot, the stakes and every other user of the helper).
+
+## R13 Task tags removed (decided, 2026-12-16)
+
+- **Need**: the developer said "Make an amendment to remove that micro-feature" about the task tags T1 and T2 (R11, FR-015, US1 sc.3, `StageDrawing.TaskTags`). R11 and the DECIDED tag line in the spec are kept as history and marked superseded.
+- **What still distinguishes a feature with tasks and none done from a plan-only one** (checked in `BuildingDrawing.BuildingBody`, `Floors`, `Height`, `TaskCount`): one outline floor per task (4 px each, up to 30) with a faint floor line at each boundary, under an outline `roof`, and the task count in the label; a plan-only feature is the low `floor_hologram` box of one floor with no lines and no count. Plan-only has `PlaceholderHeight` and so `floors.Solid + Tentative + Outline == 0`, which draws `HologramBox` at `PlaceholderFloors` (1 floor, 4 px); a feature with tasks draws `DrawFloors` at its task count. Both have a progress bar (0 percent).
+- **Weak case**: exactly one task. Height is 1 floor either way, `floor_line` needs two floors, the colors and fill are the same (`Palette.Hologram`, outline), so the bodies match shape for shape and only the label ("1 task") differs. Recorded as an edge case; no mark is added (the developer asked for removal, not a replacement). Two or more tasks differ by height and lines without color.
+- **Code to remove** (a later task, not this amendment): `StageDrawing.TaskTags`, its `TagCount` constant and the call in `BuildingBody`; `using System.Globalization` in `StageDrawing.cs` if nothing else uses it. The tags used `Palette.LabelBox` and `Palette.Hologram`, so no palette entry goes. No `SpriteKey` covers tags, so the sprite pipeline is untouched. `FeatureView` and the colony JSON never carried tag data.
+- **Tests to change**: `Us1TagsTests.cs` (T007) asserted the tags; it becomes the test that no tag is ever drawn. Any pin that counted primitives of a tasks-none-done building is re-taken.
+- **Images that change**: see plan.md "Task tag removal": `progress`, `cutaway`, `hover-overlap`, `stages`, `sprites`; candidates only.
+- **Alternatives rejected**: keep one tag per task (a different feature, not a removal); replace the tags by a mark (not asked).
