@@ -17,6 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\MarsTown.Colony\MarsTown.Colony.csproj" />
     <ProjectReference Include="..\..\src\MarsTown.Farm\MarsTown.Farm.csproj" />
     <ProjectReference Include="..\..\src\MarsTown.Store\MarsTown.Store.csproj" />
   </ItemGroup>
