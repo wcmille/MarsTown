@@ -14,7 +14,10 @@ internal static class ColonyDatabase
         using var stream = typeof(ColonyDatabase).Assembly.GetManifestResourceStream("MarsTown.Store.Schema.schema.sql")
             ?? throw new InvalidOperationException("schema.sql is not embedded");
         using var reader = new StreamReader(stream);
-        return reader.ReadToEnd();
+        return reader.ReadToEnd().Replace(
+            "-- {detail-rules}",
+            $"SELECT RAISE(ABORT, field || ': ' || message) FROM ({DetailRules.Violations("NEW.report")} ORDER BY ord, sub LIMIT 1);",
+            StringComparison.Ordinal);
     });
 
     /// <summary>Opens for writing, creating the file, WAL mode and the schema when needed.</summary>

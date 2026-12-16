@@ -134,6 +134,9 @@ BEGIN
     SELECT RAISE(ABORT, 'detail.changed_at: ''detail.changed_at'' must be a string')
      WHERE json_extract(NEW.report, '$.kind') = 'spec_status' AND json_type(NEW.report, '$.detail.changed_at') <> 'text';
 
+    -- Template version 2 detail rules (contract section 4), generated from DetailRules.cs when the schema is loaded.
+    -- {detail-rules}
+
     -- Direct inserts only: the worktree key, and columns that must repeat the report.
     SELECT RAISE(ABORT, 'worktree_path: ''worktree_path'' must not be blank')
      WHERE NEW.worktree_path IS NULL OR trim(NEW.worktree_path, ' ' || char(9, 10, 13)) = '';
@@ -156,6 +159,13 @@ BEGIN
     SELECT RAISE(ABORT, 'detail: column ''detail'' does not match the report')
      WHERE (CASE WHEN NEW.detail IS NULL THEN NULL WHEN json_valid(NEW.detail) THEN json(NEW.detail) ELSE '' END)
            IS NOT json_extract(NEW.report, '$.detail');
+
+    -- Version 2 rules that need other events (contract 4.5, 4.7, 4.9, 4.10).
+    SELECT RAISE(ABORT, 'detail.replaces_event_id: ''detail.replaces_event_id'' names no earlier event: '
+                        || json_extract(NEW.report, '$.detail.replaces_event_id'))
+     WHERE json_extract(NEW.report, '$.template_version') >= 2 AND json_extract(NEW.report, '$.kind') = 'narration'
+       AND json_type(NEW.report, '$.detail.replaces_event_id') = 'integer'
+       AND NOT EXISTS (SELECT 1 FROM events WHERE id = json_extract(NEW.report, '$.detail.replaces_event_id'));
 END;
 
 -- Ids keep the recorded order: an explicit id must be above every stored one.

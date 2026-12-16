@@ -87,6 +87,8 @@ public static class ReportValidator
                 CheckSpecStatus();
             }
 
+            reasons.AddRange(DetailRules.Check(root.GetRawText()));
+
             return reasons.Count > 0
                 ? new ReportValidation(reasons, null)
                 : new ReportValidation([], new ValidReport(version!.Value, actor!, agent!, kind!, feature, placeType, message, detail));
