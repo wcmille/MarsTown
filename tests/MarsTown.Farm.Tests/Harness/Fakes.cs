@@ -1,7 +1,7 @@
 namespace MarsTown.Farm.Tests.Harness;
 
 /// <summary>A CodeMetrics runner that records each call, optionally runs an action (to write a new report), then returns <see cref="Result"/>.</summary>
-public sealed class FakeCodeMetricsRunner : ICodeMetricsRunner
+public sealed class FakeCodeMetricsRunner(List<string>? log = null) : ICodeMetricsRunner
 {
     public RunResult Result { get; set; } = RunResult.Success;
 
@@ -16,7 +16,7 @@ public sealed class FakeCodeMetricsRunner : ICodeMetricsRunner
 
     public int Calls { get; private set; }
 
-    public List<string> Log { get; } = [];
+    public List<string> Log { get; } = log ?? [];
 
     public async Task<RunResult> RunAsync(string repoRoot, CancellationToken ct)
     {
@@ -42,6 +42,9 @@ public sealed class FakeFastTestRunner(List<string>? log = null) : IFastTestRunn
 {
     public TestRunResult Result { get; set; } = TestRunResult.Ran([]);
 
+    /// <summary>When set, the run throws it.</summary>
+    public Exception? Throws { get; set; }
+
     public int Calls { get; private set; }
 
     public List<string> Log { get; } = log ?? [];
@@ -50,7 +53,7 @@ public sealed class FakeFastTestRunner(List<string>? log = null) : IFastTestRunn
     {
         Calls++;
         Log.Add("tests");
-        return Task.FromResult(Result);
+        return Throws is null ? Task.FromResult(Result) : Task.FromException<TestRunResult>(Throws);
     }
 }
 
@@ -83,12 +86,35 @@ public sealed class FakeColonySource : IColonySource
 }
 
 /// <summary>Game events kept in a list.</summary>
-public sealed class FakeGameEvents : IGameEvents
+public sealed class FakeGameEvents(List<string>? log = null) : IGameEvents
 {
     public List<GameEvent> Events { get; } = [];
 
-    public void Record(GameEvent gameEvent) => Events.Add(gameEvent);
+    public List<string> Log { get; } = log ?? [];
+
+    /// <summary>Runs as each event is recorded, to check what exists at that moment.</summary>
+    public Action<GameEvent>? OnRecord { get; set; }
+
+    public void Record(GameEvent gameEvent)
+    {
+        OnRecord?.Invoke(gameEvent);
+        Events.Add(gameEvent);
+        Log.Add("event:" + gameEvent.Event);
+    }
 
     public GameEvent? LatestNewDay() =>
         Events.LastOrDefault(e => e.Event is GameEvent.NewDayOk or GameEvent.NewDayFailed);
+}
+
+/// <summary>The real reader, logging each read.</summary>
+public sealed class RecordingReader(List<string> log) : IReportReader
+{
+    public int Calls { get; private set; }
+
+    public Report.CodeReport? Read(string reportFolder)
+    {
+        Calls++;
+        log.Add("read");
+        return new Report.ReportReader().Read(reportFolder);
+    }
 }
