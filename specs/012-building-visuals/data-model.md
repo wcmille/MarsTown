@@ -8,7 +8,7 @@ No new input type and no new view class. The scene reads 004's `FeatureView` and
 |---|---|
 | `Stage` | `blueprint` or not, for a feature without tasks only |
 | `Status` | stakes (compared case-insensitively, never validated) |
-| `TasksDone`, `TasksRemaining` | floors (unchanged), finished, tags |
+| `TasksDone`, `TasksRemaining` | floors (unchanged), finished |
 | `TasksTentativeDone` | tentative floors (004 T043); never counts as done for finished |
 | `PlaceholderHeight` | no tasks: blueprint or hologram drawing |
 | `Progress` | the bar, as given |
@@ -24,14 +24,14 @@ No new input type and no new view class. The scene reads 004's `FeatureView` and
 | `HasRoof` | tasks exist (`!PlaceholderHeight`); the hologram box has an outline top but no roof to cut |
 | `Cutaway` | `HasRoof` and an agent is inside (by place or presence row, as built in 004 and 005) |
 | `Flag`, `Windows` | `Finished` |
-| `Tags` | `!PlaceholderHeight && TasksDone == 0 && TasksRemaining > 0` |
+| ~~`Tags`~~ | removed 2026-12-16 (was `!PlaceholderHeight && TasksDone == 0 && TasksRemaining > 0`); a tasks-none-done feature draws one outline floor per task, a plan-only feature the one-floor hologram box |
 | Solid floors above 30 tasks | `max(1, floor(30 x done / total))` when `done > 0`, `30` when all done, never above 29 otherwise |
 
 Stakes and flag are exclusive by construction (`Stakes` needs `!Finished`, `Flag` needs `Finished`).
 
 ## Primitive parts added (see [contracts/scene-extension.md](contracts/scene-extension.md))
 
-`blueprint`, `blueprint_grid`, `floor_hologram`, `task_tag_box`, `task_tag`, `stake`, `stake_flag`, `roof_flag_pole`, `roof_flag`, `window`, `sprite`.
+`blueprint`, `blueprint_grid`, `floor_hologram`, `stake`, `stake_flag`, `roof_flag_pole`, `roof_flag`, `window`, `sprite`.
 
 ## SpritePrimitive (US5)
 
@@ -42,7 +42,7 @@ Stakes and flag are exclusive by construction (`Stakes` needs `!Finished`, `Flag
 | Fact | Rule |
 |---|---|
 | `Lot` | the building's tile area: `Diamond(tile, BuildingSize = 2, 0)`, part `lot`, first primitive of the object, plain edge |
-| `Body` | the same diamond with each side moved in by `Layout.BuildingInset` = 1/4 tile (a 1.5 by 1.5 tile foot; 16 px by 8 px at the sides, 8 px down at the top); all floors, roof, blueprint, hologram, tags, windows, flag and sprite bounds stand on it |
+| `Body` | the same diamond with each side moved in by `Layout.BuildingInset` = 1/4 tile (a 1.5 by 1.5 tile foot; 16 px by 8 px at the sides, 8 px down at the top); all floors, roof, blueprint, hologram, windows, flag and sprite bounds stand on it |
 | Heights | unchanged: `Layout.FloorHeight` = 4 px per floor, cap 30, placeholder and hologram heights |
 | Stakes | at the lot corners; the blueprint grid on the inset blueprint |
 | Hit area | lot plus body (same object id); agent spot = lot center (`MapPlaces.BuildingSpot`) |

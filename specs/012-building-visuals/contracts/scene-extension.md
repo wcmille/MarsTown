@@ -13,7 +13,7 @@ No new input fields. The scene reads `FeatureView.Stage`, `Status`, `TasksDone`,
 | `blueprint` | polygon, `Fill.Outline`, dashed, lift 0 | stage `blueprint` with no tasks (replaces `floor_placeholder` and the roof) |
 | `blueprint_grid` | lines | blueprint of a Planned spec |
 | `floor_hologram` | wall polygons, `Fill.Outline`, not dashed, one floor | no tasks and stage not `blueprint` (replaces `floor_placeholder`) |
-| `task_tag` (`task_tag_box`, text `T1`, `T2`) | polygon and text | tasks, none done |
+| ~~`task_tag` (`task_tag_box`, text `T1`, `T2`)~~ | removed 2026-12-16 | never drawn; a test asserts no `task_tag` or `task_tag_box` part and no `T1` or `T2` text on any building |
 | `stake`, `stake_flag` | line and polygon, four of each at the footprint corners | status makes it cleared and not finished |
 | `roof_flag` (`roof_flag_pole`) | line and polygon on the roof | finished |
 | `window` | small solid polygons on both walls | finished |
@@ -27,7 +27,7 @@ Existing parts (`floor_solid`, `floor_tentative`, `floor_outline`, `floor_line`,
 |---|---|---|
 | `lot` | polygon (kind `building`), the full 2 by 2 diamond at ground level, plain edge, first primitive of the object | every feature building |
 
-Rule: every body part (`floor_*`, `floor_line`, `roof`, `cutaway`, `blueprint`, `blueprint_grid`, `floor_hologram`, `task_tag*`, `roof_flag*`, `window`, sprites) stands on the body diamond, the lot moved in by `Layout.BuildingInset` (1/4 tile, 1.5 by 1.5 tiles); `stake` and `stake_flag` stand on the lot corners. Heights, part names (other than the new `lot`) and the object's tile and size are unchanged. `ISpriteSet` has no key for the lot.
+Rule: every body part (`floor_*`, `floor_line`, `roof`, `cutaway`, `blueprint`, `blueprint_grid`, `floor_hologram`, `roof_flag*`, `window`, sprites) stands on the body diamond, the lot moved in by `Layout.BuildingInset` (1/4 tile, 1.5 by 1.5 tiles); `stake` and `stake_flag` stand on the lot corners. Heights, part names (other than the new `lot`) and the object's tile and size are unchanged. `ISpriteSet` has no key for the lot.
 
 ## Rules (pure, deterministic)
 
