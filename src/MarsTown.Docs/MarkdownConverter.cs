@@ -91,13 +91,25 @@ internal sealed class InlineWriter(Func<string, string> rewriteHref, Func<string
             return -1;
         }
 
-        var end = text.IndexOf(marker, start, StringComparison.Ordinal);
+        var end = NextMarker(text, marker, start);
         while (end > start && char.IsWhiteSpace(text[end - 1]))
         {
-            end = text.IndexOf(marker, end + marker.Length, StringComparison.Ordinal);
+            end = NextMarker(text, marker, end + marker.Length);
         }
 
         return end;
+    }
+
+    /// <summary>The next <paramref name="marker"/> at or after <paramref name="from"/>; for <c>*</c>, a <c>**</c> pair opens or closes strong text inside and is skipped.</summary>
+    private static int NextMarker(string text, string marker, int from)
+    {
+        var at = text.IndexOf(marker, from, StringComparison.Ordinal);
+        while (marker == "*" && at >= 0 && at + 1 < text.Length && text[at + 1] == '*')
+        {
+            at = text.IndexOf(marker, at + 2, StringComparison.Ordinal);
+        }
+
+        return at;
     }
 
     /// <summary>The index of the <c>](</c> that closes the link text starting at <paramref name="start"/>, or -1 if the first <c>]</c> is not followed by <c>(</c>.</summary>
