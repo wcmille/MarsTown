@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MarsTown colony report, template version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["template_version", "actor", "agent", "kind"],
+  "properties": {
+    "template_version": { "const": 1 },
+    "actor": { "enum": ["commander", "watney", "agent"] },
+    "agent": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "\\S" },
+    "kind": { "enum": ["started", "progress", "done", "question", "bug_found", "decision", "narration", "spec_status"] },
+    "feature": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "message": { "type": "string", "maxLength": 2000 },
+    "detail": { "type": "object" }
+  },
+  "allOf": [
+    { "if": { "properties": { "kind": { "const": "spec_status" } } },
+      "then": { "required": ["feature", "detail"],
+                "properties": { "detail": { "required": ["status"], "properties": { "status": { "enum": ["Draft", "Planned"] } } } } } },
+    { "if": { "properties": { "kind": { "const": "question" } } },
+      "then": { "required": ["message"] } }
+  ]
+}

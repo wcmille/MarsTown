@@ -70,3 +70,7 @@ Method note: only some specs went through the speckit-specify skill (001, 004, 0
 11. Vision gaps: agent-state list, who writes ticker lines, source of "awaiting merge decision", workplace line format in agent files, sol numbering start, Watney lines as a report kind in 002.
 
 Agent worktrees (agent-*) remain; Carol removes them after the developer approves.
+
+## Checked: agent frontmatter
+
+Claude Code ignores unknown keys in `.claude/agents/*.md` without an error (docs: code.claude.com/docs/en/sub-agents.md; the agent could not read the last part of the page and did not test a live build). The docs give custom keys no meaning, so the game reads a `Workplace:` value from the file itself. A file is skipped if `name` is missing or the YAML does not parse, so house creation must write valid frontmatter.
