@@ -123,6 +123,7 @@ The developer can show a sample sheet: every map-object kind (feature building a
 ## History
 
 - 2026-12-16: Planned.
+- 2026-12-16: T028-T038 built: ticker, ticker strip and --events, sample sheet and --render-sheet, camera, hover, window loop (marstown-game <folder>). T039 re-check against 003's output found two differences for decision.
 - 2026-12-16: In progress. Headless render proof done (MonoGame DesktopGL hidden window, byte-stable PNGs). Scene library, renderer and the --render command built for US1 to US4 (T001-T016, T018-T020, T022-T023, T025-T026); five golden candidates in tests/MarsTown.Game.Tests/Golden/candidates/ await approval.
 
 ## Requirements *(mandatory)*

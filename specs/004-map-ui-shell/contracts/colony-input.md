@@ -36,6 +36,13 @@ Rules:
 - Empty colony: no features and no agents. The data core is drawn and the ticker says the colony is empty.
 - Extra sections added by later features through 003's contributor hook (`agents[].presence`, `desk`, `trash`, ...) are ignored here.
 
+## Re-checked against 003's output (T039, 2026-12-16)
+
+`ColonyContractTests` reads JSON written by 003's `ColonyOpener` and `ColonyJson` (003 T001-T018). Features, agents, houses, object kinds and warnings read as above. Two differences need a decision:
+
+- Outside a git repository 003 writes `not-a-git-repository` and no `store-missing`, so the agents section is not marked stale there. Should `not-a-git-repository` also mark it stale?
+- For a definition file without `name:`, 003 writes `agent-name-missing` and still adds the agent, named from the file name, with its own house. The scene then draws that house and also the dashed "unreadable" house, so one file gives two houses. Either the scene marks the agent's own house unreadable (matching the file to the house as 003 names it) or 003 leaves such an agent out.
+
 ## Event JSON read by the ticker
 
 Rows as returned by `marstown query --history` (002 contracts/marstown-cli.md and [002 template-v2.md](../../002-colony-store/contracts/template-v2.md)): `id`, `agent`, `actor`, `kind`, `feature`, `place_type`, `recorded_at`, `message` and `detail`. A narration's text is its `message`. A refusal is a `decision` row with `detail.refused` true (`detail.action`, `detail.actor`, `detail.reason`), written by 003 for Watney's declined actions; there is no `refusal` kind. A narration with `detail.replaces_event_id` replaces the template line of that event.

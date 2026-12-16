@@ -18,6 +18,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\MarsTown.Scene\MarsTown.Scene.csproj" />
+    <!-- 003's map-object kind registry, the source of the sample sheet's completeness test (SC-004). -->
+    <ProjectReference Include="..\..\src\MarsTown.Colony\MarsTown.Colony.csproj" />
   </ItemGroup>
 
   <ItemGroup>
