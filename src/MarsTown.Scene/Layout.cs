@@ -34,8 +34,6 @@ public static class Layout
 
     private const string Ellipsis = "...";
 
-    public const int FarmSize = 4;
-
     /// <summary>Watney's data core: tile (0, 0), the origin of Watney coordinates and the first spot of the house row (docs/style-guide/map.md, Growth directions).</summary>
     public static Tile DataCoreTile => new(0, 0);
 
@@ -45,7 +43,7 @@ public static class Layout
     /// left; it spans ty 4 to 8, clear of the house row (<see cref="HouseRowY"/> and the agents' tiles below it) and of
     /// the buildings (tx <see cref="BuildingFirstX"/> and up). It takes no bearing from the data core.
     /// </summary>
-    public static Tile FarmTile => new(FarmNearEdgeX - FarmSize, FarmTopY);
+    public static Tile FarmTile => new(FarmNearEdgeX - FarmWidth, FarmTopY);
 
     /// <summary>The farm's width in tiles along tx (008 FR-018): fixed.</summary>
     public const int FarmWidth = 4;

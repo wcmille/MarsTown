@@ -16,4 +16,8 @@ public enum FarmMarkKind
 public sealed record FarmMark(FarmMarkKind Kind, EquatableArray<UnitPoint> Points, Rgba Color, string? Text = null);
 
 /// <summary>The farm drawn on the map (feature 8): its marks, and a state label such as "stale" or "no data".</summary>
-public sealed record FarmLayer(string? Label, EquatableArray<FarmMark> Marks);
+public sealed record FarmLayer(string? Label, EquatableArray<FarmMark> Marks)
+{
+    /// <summary>True for a stale farm: the map shades its whole footprint and marks it STALE at the top (008 D5).</summary>
+    public bool Stale { get; init; }
+}

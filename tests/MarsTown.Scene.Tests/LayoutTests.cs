@@ -57,7 +57,7 @@ public class LayoutTests
     [Fact]
     public void Every_farm_figure_tile_is_inside_the_farm_and_the_first_sixteen_differ()
     {
-        var farm = Footprint(Layout.FarmTile, Layout.FarmSize).ToHashSet();
+        var farm = FarmFootprint(0).ToHashSet();
         var tiles = Enumerable.Range(0, 40).Select(k => Layout.FarmFigureTile(k)).ToList();
 
         Assert.All(tiles, t => Assert.Contains(t, farm));
@@ -65,19 +65,31 @@ public class LayoutTests
     }
 
     [Theory]
-    [InlineData(0, 4)]
-    [InlineData(1, 4)]
-    [InlineData(4, 4)]
-    [InlineData(5, 7)]
-    [InlineData(8, 7)]
-    [InlineData(9, 10)]
-    [InlineData(12, 10)]
-    [InlineData(13, 13)]
-    [InlineData(17, 16)]
-    public void The_farm_is_as_deep_as_the_building_rows(int buildings, int depth)
+    [InlineData(0, 0)]
+    [InlineData(1, 1)]
+    [InlineData(4, 1)]
+    [InlineData(5, 2)]
+    [InlineData(8, 2)]
+    [InlineData(9, 3)]
+    [InlineData(12, 3)]
+    [InlineData(13, 4)]
+    [InlineData(17, 5)]
+    public void The_farm_is_as_deep_as_the_building_rows(int buildings, int rows)
     {
-        // 008 T038, FR-018, US5 sc.1, SC-006: max(4, 3 x rows + 1).
-        Assert.Equal(depth, Layout.FarmDepth(buildings));
+        // 008 T038, FR-018, US5 sc.1, SC-006: the last row's far edge (first row ty + pitch x (rows - 1) + 2) minus the
+        // farm's top ty, at least 4; computed from the constants so a move of the first building row moves the farm too.
+        var farEdge = Layout.BuildingFirstY + (Layout.BuildingPitch * (rows - 1)) + 2;
+        var expected = rows == 0 ? 4 : Math.Max(4, farEdge - Layout.FarmTile.Y);
+
+        Assert.Equal(expected, Layout.FarmDepth(buildings));
+    }
+
+    [Fact]
+    public void With_the_first_building_row_at_ty_6_the_farm_is_4_4_7_10_13_16_deep()
+    {
+        // SC-006 at today's first building row (ty 6): max(4, 3 x rows + 1). Changes on purpose when the row moves.
+        Assert.Equal(6, Layout.BuildingFirstY);
+        Assert.Equal([4, 4, 4, 7, 10, 13, 16], new[] { 0, 1, 4, 5, 9, 13, 17 }.Select(Layout.FarmDepth));
     }
 
     [Fact]
@@ -158,16 +170,16 @@ public class LayoutTests
     }
 
     [Theory]
-    [InlineData(4)]
-    [InlineData(7)]
-    [InlineData(13)]
-    public void Every_figure_tile_lies_inside_the_farm_of_that_depth(int depth)
+    [InlineData(0)]
+    [InlineData(5)]
+    [InlineData(15)]
+    public void Every_figure_tile_lies_inside_the_farm_of_that_depth(int buildings)
     {
-        var buildings = ((depth - 1) / 3 * 4) - 1;
-        var farm = FarmFootprint(Math.Max(0, buildings)).ToHashSet();
+        var farm = FarmFootprint(buildings).ToHashSet();
+        var depth = Layout.FarmDepth(buildings);
 
-        Assert.Equal(depth, Layout.FarmDepth(Math.Max(0, buildings)));
         Assert.All(Enumerable.Range(0, 100).Select(k => Layout.FarmFigureTile(k, depth)), t => Assert.Contains(t, farm));
+        Assert.Equal(4 * depth, Enumerable.Range(0, 4 * depth).Select(k => Layout.FarmFigureTile(k, depth)).Distinct().Count());
     }
 
     [Fact]
