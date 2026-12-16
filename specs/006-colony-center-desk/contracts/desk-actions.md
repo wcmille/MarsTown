@@ -1,6 +1,6 @@
 # Contract: desk actions
 
-Called through the library (`DeskActions`), and through `marstown act` (003) for Watney and agents. Input: actor, action, arguments, `confirmed`. Action names are 003's kebab-case permission rows (`mark-planned`); the spec directory is passed as `feature`, as in 003's `act` input. Output: JSON `{"status":..., "reason":..., "ticker":...}`.
+Called through the library (`DeskActions`), and through `marstown act` (003) for every actor: 003's `ActionService` checks the table and hands the desk's rows to `DeskActHandlers` (decision of 2026-12-16). The act input adds `agent` (an agent's name, required for actor `agent`), `question_id`, `request_id`, `reason` and `confirmed`; `mark-planned` stays 003's own action. A refused or rejected action exits 1. Input: actor, action, arguments, `confirmed`. Action names are 003's kebab-case permission rows (`mark-planned`); the spec directory is passed as `feature`, as in 003's `act` input. Output: JSON `{"status":..., "reason":..., "ticker":...}`.
 
 | Action (permission row) | Arguments | Allowed actors | Confirmation |
 |---|---|---|---|

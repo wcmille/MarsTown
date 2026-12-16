@@ -39,6 +39,9 @@ public static class Ticker
         ["bug_found"] = "found a bug",
         ["decision"] = "recorded a decision",
         ["spec_status"] = "changed a spec status",
+        ["answer"] = "answered a question",
+        ["decision_request"] = "asked for a merge decision",
+        ["decision_acted"] = "acted on a decision",
     };
 
     /// <summary>Reads history rows, either `{"rows": [...]}` or a bare array; bad input gives no events.</summary>

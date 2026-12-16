@@ -12,13 +12,16 @@ namespace MarsTown.Game;
 public sealed class MapWindow : Microsoft.Xna.Framework.Game
 {
     private readonly MapSession session;
+    private readonly Desk.DeskController? desk;
     private KeyboardState lastKeys;
+    private ButtonState lastButton;
     private int lastWheel;
     private bool wasActive;
 
-    public MapWindow(MapSession session)
+    public MapWindow(MapSession session, Desk.DeskController? desk = null)
     {
         this.session = session;
+        this.desk = desk;
         _ = new GraphicsDeviceManager(this)
         {
             PreferredBackBufferWidth = SceneBuilder.Width,
@@ -43,6 +46,7 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
             }
         }
 
+        UpdateDesk(keys, gameTime.TotalGameTime);
         lastKeys = keys;
         var wheel = Mouse.GetState().ScrollWheelValue;
         if (wheel != lastWheel)
@@ -54,8 +58,44 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
         base.Update(gameTime);
     }
 
+    /// <summary>D opens or closes the colony center desk, Escape closes it, a left click goes to it (T028).</summary>
+    private void UpdateDesk(KeyboardState keys, TimeSpan now)
+    {
+        if (desk is null)
+        {
+            return;
+        }
+
+        if (keys.IsKeyDown(Keys.D) && !lastKeys.IsKeyDown(Keys.D))
+        {
+            desk.Toggle();
+        }
+
+        if (keys.IsKeyDown(Keys.Escape) && !lastKeys.IsKeyDown(Keys.Escape))
+        {
+            desk.Close();
+        }
+
+        var mouse = Mouse.GetState();
+        if (mouse.LeftButton == ButtonState.Pressed && lastButton == ButtonState.Released)
+        {
+            desk.Click(new Point2(mouse.X, mouse.Y));
+        }
+
+        lastButton = mouse.LeftButton;
+        desk.Update(now);
+    }
+
     protected override void Draw(GameTime gameTime)
     {
+        if (desk is { IsOpen: true })
+        {
+            GraphicsDevice.Clear(Color.Black);
+            PrimitiveRenderer.Draw(GraphicsDevice, desk.Scene, Camera.Default);
+            base.Draw(gameTime);
+            return;
+        }
+
         var mouse = Mouse.GetState();
         var point = new Point2(mouse.X, mouse.Y);
         var scene = session.Scene;

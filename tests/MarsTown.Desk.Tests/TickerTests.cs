@@ -49,6 +49,31 @@ public sealed class TickerTests : IDisposable
     }
 
     [Fact]
+    public void The_game_ticker_has_a_template_line_for_each_desk_kind()
+    {
+        var question = fixture.Question("Hodor", "q");
+        var desk = fixture.Actions();
+        desk.AnswerQuestion(DeskActor.Commander, question, "a");
+        var request = fixture.MergeRequest("b");
+        var decision = desk.ApproveMerge(DeskActor.Commander, request, null, confirmed: true).EventId!.Value;
+        fixture.Report(new System.Text.Json.Nodes.JsonObject
+        {
+            ["template_version"] = 2,
+            ["actor"] = "agent",
+            ["agent"] = "Picard",
+            ["kind"] = "decision_acted",
+            ["detail"] = new System.Text.Json.Nodes.JsonObject { ["decision_id"] = decision },
+        });
+        var history = fixture.Store.History(new HistoryFilter()).ToJson().ToJsonString();
+
+        var texts = Ticker.Lines(Ticker.Read(history)).Select(l => l.Text).ToList();
+
+        Assert.Equal(
+            ["Hodor asked a question", "commander answered a question", "Picard asked for a merge decision", "commander recorded a decision", "Picard acted on a decision"],
+            texts);
+    }
+
+    [Fact]
     public void The_game_ticker_names_the_source_of_every_desk_event_without_a_Claude_session()
     {
         PlayEveryAction();
