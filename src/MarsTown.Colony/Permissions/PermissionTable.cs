@@ -1,0 +1,34 @@
+namespace MarsTown.Colony.Permissions;
+
+/// <summary>The one table that decides who may do each action (FR-011, data-model.md "Actor, action, permission").</summary>
+public sealed class PermissionTable
+{
+    public const string MarkPlanned = "mark-planned";
+    public const string StartNewDay = "start-new-day";
+    public const string ApproveMerge = "approve-merge";
+    public const string DemolishHouse = "demolish-house";
+    public const string Say = "say";
+    public const string SyncStatus = "sync-status";
+
+    private const string CommanderOnly = "only the commander may";
+
+    private readonly List<GameAction> actions;
+
+    private PermissionTable(IEnumerable<GameAction> rows) => actions = [.. rows];
+
+    /// <summary>The game's table with the six actions of this feature. No action commits, merges or pushes (FR-016).</summary>
+    public static PermissionTable Default => new(
+    [
+        new(MarkPlanned, [Actor.Commander], $"{CommanderOnly} mark a spec Planned"),
+        new(StartNewDay, [Actor.Commander], $"{CommanderOnly} start a new day", "feature 8"),
+        new(ApproveMerge, [Actor.Commander], $"{CommanderOnly} approve a merge", "feature 6"),
+        new(DemolishHouse, [Actor.Commander], $"{CommanderOnly} demolish a house", "feature 11"),
+        new(Say, [Actor.Watney], "only Watney speaks as Watney"),
+        new(SyncStatus, Actors.All, "anyone may run the status sync"),
+    ]);
+
+    public IReadOnlyList<GameAction> Actions => actions;
+
+    /// <summary>The row for <paramref name="name"/>, or null when the game has no such action.</summary>
+    public GameAction? Find(string name) => actions.FirstOrDefault(a => a.Name == name);
+}
