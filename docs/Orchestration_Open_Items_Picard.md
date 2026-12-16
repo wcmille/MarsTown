@@ -139,3 +139,4 @@ Cross-feature to merge into ONE store template v2 after 002 is done: 006 (answer
 - 2026-12-16: Developer decision: floors from Hodor progress reports are tentative; merged tasks.md is definitive. Added 003 T055 and 004 T043 and a tasks_done line to the report rule in docs/Agent_Project.md. Hodors 003 then 004 to build.
 - 2026-12-16: Hodor 003 T055 (tasks_tentative_done) merged; check ok, 1449 tests. Hodor 004 resumed for T043 (tentative floors).
 - 2026-12-16: Hodor 004 T043 (tentative floors) merged to main; check ok, 1458 tests. Owed: approval of Golden/candidates/tentative.png. Decisions taken: bracket shows the reported done count; dashed floor lines kept.
+- 2026-12-16: Developer approved tentative.png; promoted to Golden/, test runs (Game 66 pass).

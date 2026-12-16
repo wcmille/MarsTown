@@ -14,7 +14,7 @@ public class GoldenTests
     [Fact]
     public void Three_specs_match_the_approved_golden() => AssertGolden("three-specs");
 
-    [Fact(Skip = AwaitingApproval + "tentative.png")]
+    [Fact]
     public void Tentative_floors_match_the_approved_golden() => AssertGolden("tentative");
 
     [Fact]
