@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Planned (2026-12-16)
+**Status**: Planned (2026-12-16); T001-T025 built; owed: T006 (agent Workplace lines), T016, T026-T030
 
 **Depends on**: 002 Colony store (report template, events, shared views); 003 Colony model (place registry, agent definition files, actors); 004 Map and UI shell (drawing, roof cutaway placeholder)
 
