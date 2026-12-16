@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: In progress (2026-12-16); built T001-T022, T025-T027, T023 and T024 in part; owed: developer approval of 4 desk golden candidates (T024), game-ticker templates for the desk kinds (T023, needs a 004 ticker registry), opening the panel from the window
+**Status**: In progress (2026-12-16); built T001-T030; owed: developer approval of golden candidate desk-selected.png (T028)
 
 **Depends on**: 002 Colony store (decisions, questions); 003 Colony model (actors, permission table, specs and their statuses); 004 Map and UI shell (colony center, ticker, Watney declining); 005 Agent presence (Picard is always at the colony center)
 
@@ -116,6 +116,7 @@ A branch is waiting for a merge decision (a pending decision row that Picard cre
 - 2026-12-16: Planned.
 - 2026-12-16: In progress. `MarsTown.Desk` and its test project, beacon registry and desk JSON (separate document until 003's contributor hook) built (T001-T002, T008-T009). Stopped at T010: 003's permission table is not built; T003-T004 wait for 002's template v2.
 - 2026-12-16: Resumed after 002 template v2 and 003 T001-T053 merged. Built T003-T022 (permission rows, three beacon kinds, desk section through 003's contributor hook, refusals through 003's ActionService, Mark Planned and back to Draft through 003's SpecStatusEditor, questions and answers, merge decisions), T025 (panel confirmation session), T026-T027. T023 built for the desk's own lines; the game ticker shows desk kinds with 004's generic lines until 004 has a registry. T024 panel built with four golden candidates awaiting approval.
+- 2026-12-16: Picard's decisions built: T029 (`marstown act` reaches the desk actions through a handler map in 003's ActionService), T030 (desk verbs in 004's ticker table; T023 complete), T028 (desk panel in the window: D key, clicks, action buttons). The four desk goldens were approved by the developer (relayed by Picard) and promoted; desk-selected.png awaits approval.
 
 ## Requirements *(mandatory)*
 

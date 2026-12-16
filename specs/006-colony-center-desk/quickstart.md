@@ -9,4 +9,7 @@ Prerequisites: .NET 10 SDK, restored from the local cache (`powershell -NoProfil
 5. Store additions: `powershell -NoProfile -File tools/check.ps1 -Only Store`.
 6. Panel: `powershell -NoProfile -File tools/check.ps1 -Only Game` runs `tests/MarsTown.Game.Tests/Desk/`. The candidate images are in `tests/MarsTown.Game.Tests/Golden/candidates/desk-*.png`; once the developer approves one, move it up into `Golden/` and remove the `Skip` of its test.
 
+7. From the command line (T029): `marstown act --json '{"action":"approve-merge","actor":"commander","request_id":12,"confirmed":true}'`; agents ask with `{"action":"ask-question","actor":"agent","agent":"Hodor","text":"..."}`. Without `confirmed` the answer is `needs_confirmation` with the question; a refused or rejected action exits 1.
+8. In the game window (T028): press D to open the desk, click a beacon to open its list, click an item to select it and use its buttons; Escape closes the desk.
+
 Contracts: [desk-actions](contracts/desk-actions.md), [store additions](contracts/store-additions-v2.md); model: [data-model.md](data-model.md).

@@ -9,7 +9,7 @@ Only the developer moves a spec from Draft to Planned. Build order is in [roadma
 | 003 | [Colony model](003-colony-model/spec.md) | Built (2026-12-16); owed: the Slow test T035, developer acceptance | 002 |
 | 004 | [Map, UI shell and Watney's data core](004-map-ui-shell/spec.md) | Built (2026-12-16), T001-T042; 7 golden images approved 2026-12-16; owed: developer acceptance | 002, 003 |
 | 005 | [Agent presence](005-agent-presence/spec.md) | Built (2026-12-16), T001-T031; owed: golden approval T032 (presence.png candidate), developer acceptance | 002, 003, 004 |
-| 006 | [Colony center desk](006-colony-center-desk/spec.md) | In progress (2026-12-16); built T001-T022, T025-T027, T023 and T024 in part; owed: developer approval of 4 desk golden candidates (T024), game-ticker templates for the desk kinds (T023, needs a 004 ticker registry), opening the panel from the window | 002 to 005 |
+| 006 | [Colony center desk](006-colony-center-desk/spec.md) | In progress (2026-12-16); built T001-T030; owed: developer approval of golden candidate desk-selected.png (T028) | 002 to 005 |
 | 007 | [Watney acts](007-watney-acts/spec.md) | Draft | 002 to 006, 008 |
 | 008 | [Farm and sols](008-farm-and-sols/spec.md) | Planned (2026-12-16) | 002, 003, 004, 006 (005 soft) |
 | 009 | [Floyd and aliens](009-floyd-and-aliens/spec.md) | Draft | 002 to 005, 008 |
