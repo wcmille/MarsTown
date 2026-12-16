@@ -46,6 +46,7 @@ public static class ColonyReader
         {
             PresenceAt = Str(root, "presence_at"),
             Alien = Child(root, "aliens") is JsonElement aliens ? ReadAlienSites(aliens) : null,
+            Findings = [.. Objects(root, "places").Select(ReadPlaceFindings).OfType<PlaceFindingsView>()],
         };
     }
 
@@ -94,6 +95,21 @@ public static class ColonyReader
         s.ValueKind == JsonValueKind.Object && Str(s, "id") is string id && Str(s, "state") is string state && Str(s, "posture") is string posture && Int(s, "slot") is int slot
             ? new AlienShapeView(id, state, posture, Bool(s, "stale") ?? false, Str(s, "source"), Str(s, "worktree"), Str(s, "branch"), slot)
             : null;
+
+    /// <summary>A place's open findings (014 <c>places[].findings</c>); null for a place with none. An entry without an id and a title is skipped.</summary>
+    private static PlaceFindingsView? ReadPlaceFindings(JsonElement place)
+    {
+        if (Str(place, "id") is not string id || Array(place, "findings") is not JsonElement list)
+        {
+            return null;
+        }
+
+        var findings = Objects(list)
+            .Select(f => Str(f, "id") is string fid && Str(f, "title") is string title ? new FindingView(fid, title, Bool(f, "needs_decision") ?? false) : null)
+            .OfType<FindingView>()
+            .ToList();
+        return findings.Count == 0 ? null : new PlaceFindingsView(id, [.. findings]);
+    }
 
     private static JsonElement? Array(JsonElement e, string name) =>
         e.TryGetProperty(name, out var list) && list.ValueKind == JsonValueKind.Array ? list : null;

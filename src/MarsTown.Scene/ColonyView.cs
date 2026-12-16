@@ -27,6 +27,12 @@ public sealed record AgentView(string Name, string? House, string? Place)
     public EquatableArray<string> WorkplaceTypes { get; init; } = [];
 }
 
+/// <summary>One open finding of Scrooge as a place lists it (014 <c>places[].findings</c>); its text is data.</summary>
+public sealed record FindingView(string Id, string Title, bool NeedsDecision);
+
+/// <summary>The open findings a place lists (014 FR-013), in the order the colony JSON gives them.</summary>
+public sealed record PlaceFindingsView(string PlaceId, EquatableArray<FindingView> Findings);
+
 /// <summary>One warning from the model.</summary>
 public sealed record WarningView(string? Code, string? Subject, string? Message);
 
@@ -49,6 +55,9 @@ public sealed record ColonyView(
 
     /// <summary>The alien sites (feature 009's <c>aliens</c> section); null when absent or malformed, so nothing of it is drawn.</summary>
     public AlienSitesView? Alien { get; init; }
+
+    /// <summary>The places that list open findings (014 <c>places[].findings</c>); empty when none does.</summary>
+    public EquatableArray<PlaceFindingsView> Findings { get; init; } = [];
 
     /// <summary>No features and no agents: only the data core is drawn.</summary>
     public bool IsEmptyColony => Features.Count == 0 && Agents.Count == 0;

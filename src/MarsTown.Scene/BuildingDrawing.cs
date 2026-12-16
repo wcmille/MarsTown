@@ -123,8 +123,7 @@ internal static class BuildingDrawing
         var id = "building:" + (feature.Id ?? index.ToString(CultureInfo.InvariantCulture));
         var o = new MapObject(id, "building", Layout.BuildingTile(index), Layout.BuildingSize);
         var (solid, tentative, outline) = BuildingFloors(feature);
-        var floors = solid + tentative + outline;
-        var height = StageDrawing.IsFlat(feature) ? 0 : Math.Max(floors, PlaceholderFloors) * Layout.FloorHeight;
+        var height = Height(feature);
         var stakes = StageDrawing.HasStakes(feature);
         if (stakes)
         {
@@ -147,6 +146,20 @@ internal static class BuildingDrawing
         }
 
         return o;
+    }
+
+    /// <summary>The building's height in pixels: its floors, at least the placeholder floor; 0 for a flat blueprint.</summary>
+    internal static int Height(FeatureView feature)
+    {
+        var (solid, tentative, outline) = BuildingFloors(feature);
+        return StageDrawing.IsFlat(feature) ? 0 : Math.Max(solid + tentative + outline, PlaceholderFloors) * Layout.FloorHeight;
+    }
+
+    /// <summary>Where building <paramref name="index"/>'s label is drawn: its center X and its bottom Y.</summary>
+    internal static Point2 LabelAnchor(FeatureView feature, int index)
+    {
+        var roofTop = Shapes.Diamond(Layout.BuildingTile(index), Layout.BuildingSize, Height(feature))[0];
+        return roofTop with { Y = roofTop.Y - Shapes.LabelGap };
     }
 
     /// <summary>The building at its stage (012): flat blueprint, hologram box, or floors with tags or the finished look.</summary>

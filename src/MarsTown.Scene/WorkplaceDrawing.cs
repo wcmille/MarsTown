@@ -70,9 +70,17 @@ internal static class WorkplaceDrawing
             o.Body.Polygon("office_roof", roof, Fill.Solid, colors.Top, colors.Edge);
         }
 
-        var top = roof.MinBy(p => p.Y);
-        o.Overlay.Label(label, Layout.Project(tile.X + 1, tile.Y + 1).X, top.Y - Shapes.LabelGap + 8, color, Palette.LabelText);
+        var anchor = LabelAnchor(type);
+        o.Overlay.Label(label, anchor.X, anchor.Y, color, Palette.LabelText);
         return o;
+    }
+
+    /// <summary>Where the office's label is drawn: the footprint's middle X and its bottom Y above the roof.</summary>
+    internal static Point2 LabelAnchor(string type)
+    {
+        var tile = Layout.WorkplaceTile(type)!.Value;
+        var roof = type == ReviewOffice ? Hexagon(tile, OfficeHeight) : Shapes.Diamond(tile, Layout.WorkplaceSize, OfficeHeight);
+        return new Point2(Layout.Project(tile.X + 1, tile.Y + 1).X, roof.Min(p => p.Y) - Shapes.LabelGap + 8);
     }
 
     private static void BoxWalls(MapObject o, Tile tile, BoxColors colors, Rgba window)
