@@ -259,6 +259,174 @@ public sealed class ProjectorTests
         Assert.Equal("N.C.M", colony.Aliens[1].Test);
     }
 
+    // ---- US3: failing tests are aliens too (T013) ----
+
+    [Fact]
+    public void Us3_sc1_a_red_result_with_no_alien_makes_one_wounded_failing_test_alien()
+    {
+        var run = events.Add(Reports.GameResults(1, new Result("N.C.Pass", "green"), new Result("N.C.Fail", "red")));
+
+        var alien = Assert.Single(events.Project().Aliens);
+
+        Assert.Equal(
+            new Alien($"{run}-t1", W1, AlienSource.FailingTest, null, null, "N.C.Fail", AlienState.Wounded, null, false, NoHistory),
+            alien with { History = NoHistory });
+        Assert.Equal([new AlienEvent(AlienState.Wounded, run, TimeOf(run))], alien.History);
+        Assert.Equal(FloydState.Home, events.Project().Floyd);
+    }
+
+    [Fact]
+    public void Us3_sc2_the_failing_test_alien_dies_when_its_test_goes_green()
+    {
+        events.Add(Reports.GameResults(1, new Result("N.C.Fail", "red")));
+        events.Add(Reports.GameResults(2, new Result("N.C.Fail", "green")));
+
+        Assert.Equal(AlienState.Dead, Assert.Single(events.Project().Aliens).State);
+    }
+
+    [Fact]
+    public void Us3_sc4_a_failing_test_that_Floyd_named_is_one_alien_not_two()
+    {
+        var report = events.Add(Reports.BugFound(new Bug("B1", Test: "N.C.Fail")));
+        events.Add(Reports.GameResults(1, new Result("N.C.Fail", "red")));
+
+        var alien = Assert.Single(events.Project().Aliens);
+
+        Assert.Equal(($"{report}-0", AlienState.Wounded, AlienSource.FloydReport), (alien.Id, alien.State, alien.Source));
+    }
+
+    [Fact]
+    public void Fr007_a_bug_naming_the_test_of_an_active_failing_test_alien_is_that_alien_not_a_second()
+    {
+        var run = events.Add(Reports.GameResults(1, new Result("N.C.Fail", "red")));
+        events.Add(Reports.BugFound(new Bug("B1", "the failing one", "N.C.Fail")));
+
+        var colony = events.Project();
+
+        var alien = Assert.Single(colony.Aliens);
+        Assert.Equal(($"{run}-t0", "B1", "the failing one", AlienState.Wounded), (alien.Id, alien.BugId, alien.Description, alien.State));
+        Assert.Equal(FloydState.AtSite, colony.Floyd);
+    }
+
+    [Fact]
+    public void The_same_failing_test_in_two_worktrees_gives_two_aliens()
+    {
+        events.Add(Reports.GameResults(1, new Result("N.C.Fail", "red")), W1);
+        events.Add(Reports.GameResults(1, new Result("N.C.Fail", "red")), W2);
+        events.Add(Reports.GameResults(2, new Result("N.C.Fail", "green")), W1);
+
+        var colony = events.Project();
+
+        Assert.Equal([(W1, AlienState.Dead), (W2, AlienState.Wounded)], colony.Aliens.Select(a => (a.Worktree, a.State)));
+    }
+
+    [Fact]
+    public void Us3_sc5_a_test_that_no_run_or_report_has_named_red_has_no_alien()
+    {
+        events.Add(Reports.GameResults(1, new Result("N.C.Pass", "green")));
+
+        Assert.Empty(events.Project().Aliens);
+    }
+
+    [Fact]
+    public void Fr014_an_unreadable_game_run_marks_failing_test_aliens_stale_and_changes_no_state()
+    {
+        events.Add(Reports.BugFound(new Bug("B1"), new Bug("B2", Test: "N.C.Floyd")));
+        events.Add(Reports.AgentResults(new Result("N.C.Floyd", "red")));
+        events.Add(Reports.GameResults(1, new Result("N.C.Fail", "red"), new Result("N.C.Dead", "red")));
+        events.Add(Reports.GameResults(2, new Result("N.C.Dead", "green")));
+        events.Add(Reports.GameUnreadable(3));
+
+        var colony = events.Project();
+
+        Assert.Equal(
+            [(AlienState.Open, false), (AlienState.Wounded, false), (AlienState.Wounded, true), (AlienState.Dead, false)],
+            colony.Aliens.Select(a => (a.State, a.Stale)));
+        Assert.Equal([W1], colony.StaleWorktrees);
+    }
+
+    [Fact]
+    public void A_later_readable_game_run_clears_the_stale_mark_and_an_agents_unreadable_report_sets_none()
+    {
+        events.Add(Reports.GameResults(1, new Result("N.C.Fail", "red")));
+        events.Add(Reports.GameUnreadable(2));
+        events.Add(Reports.GameResults(3));
+        var agentUnreadable = Reports.AgentResults();
+        agentUnreadable["detail"]!["outcome"] = "unreadable";
+        events.Add(agentUnreadable);
+
+        var colony = events.Project();
+
+        Assert.False(Assert.Single(colony.Aliens).Stale);
+        Assert.Empty(colony.StaleWorktrees);
+        Assert.Equal(AlienState.Wounded, colony.Aliens[0].State);
+    }
+
+    [Fact]
+    public void An_unreadable_run_in_one_worktree_does_not_mark_another_stale()
+    {
+        events.Add(Reports.GameResults(1, new Result("N.C.Fail", "red")), W1);
+        events.Add(Reports.GameResults(1, new Result("N.C.Fail", "red")), W2);
+        events.Add(Reports.GameUnreadable(2), W2);
+
+        var colony = events.Project();
+
+        Assert.Equal([false, true], colony.Aliens.Select(a => a.Stale));
+        Assert.Equal([W2], colony.StaleWorktrees);
+    }
+
+    [Fact]
+    public void A_renamed_test_is_a_new_alien_and_the_old_one_stays_until_its_own_test_goes_green()
+    {
+        events.Add(Reports.GameResults(1, new Result("N.C.Old", "red")));
+        events.Add(Reports.GameResults(2, new Result("N.C.New", "red")));
+        events.Add(Reports.GameResults(3, new Result("N.C.New", "green")));
+
+        Assert.Equal([("N.C.Old", AlienState.Wounded), ("N.C.New", AlienState.Dead)], events.Project().Aliens.Select(a => (a.Test, a.State)));
+    }
+
+    [Fact]
+    public void A2_the_latest_result_wins_when_the_agent_and_the_game_disagree()
+    {
+        events.Add(Reports.BugFound(new Bug("B1", Test: "N.C.M")));
+        events.Add(Reports.AgentResults(new Result("N.C.M", "red")));
+        events.Add(Reports.GameResults(1, new Result("N.C.M", "green")));
+
+        Assert.Equal(AlienState.Dead, Assert.Single(events.Project().Aliens).State);
+    }
+
+    [Fact]
+    public void Us3_sc3_the_aliens_of_an_earlier_session_are_the_same_when_projected_again()
+    {
+        events.Add(Reports.Started());
+        events.Add(Reports.BugFound(new Bug("B1", Test: "N.C.A"), new Bug("B2")));
+        events.Add(Reports.GameResults(1, new Result("N.C.A", "red"), new Result("N.C.B", "red")));
+        events.Add(Reports.Done());
+
+        var first = events.Project();
+        var second = AlienProjector.Project([.. events.Rows]);
+
+        Assert.Equal(Describe(first), Describe(second));
+        Assert.Equal(first.Floyd, second.Floyd);
+    }
+
+    [Fact]
+    public void Tracked_tests_are_the_tests_of_open_aliens_with_a_test_wounded_aliens_and_stale_aliens()
+    {
+        events.Add(Reports.BugFound(new Bug("B1", Test: "N.C.Open"), new Bug("B2")));
+        events.Add(Reports.GameResults(1, new Result("N.C.Wounded", "red"), new Result("N.C.Dead", "red"), new Result("N.C.Stale", "red")));
+        events.Add(Reports.GameResults(2, new Result("N.C.Dead", "green"), new Result("N.C.Wounded", "red"), new Result("N.C.Stale", "red")));
+        events.Add(Reports.GameUnreadable(3));
+
+        var tracked = events.Project().TrackedTests;
+
+        Assert.Equal(["N.C.Open", "N.C.Stale", "N.C.Wounded"], tracked.Order(StringComparer.Ordinal));
+    }
+
+    private static string Describe(AlienColony colony) => string.Join(
+        "\n",
+        colony.Aliens.Select(a => $"{a.Id}|{a.Worktree}|{a.Source}|{a.BugId}|{a.Test}|{a.State}|{a.Previous}|{a.Stale}|{string.Join(",", a.History)}"));
+
     [Fact]
     public void A_later_report_adds_its_aliens_after_the_earlier_ones()
     {

@@ -22,6 +22,7 @@ public static class AlienProjector
     private sealed class Fold
     {
         private readonly List<Builder> aliens = [];
+        private readonly List<WorktreeKey> stale = [];
         private FloydState floyd = FloydState.Home;
 
         public void Apply(EventRow row)
@@ -48,11 +49,16 @@ public static class AlienProjector
             }
         }
 
-        public AlienColony Result() => new(
-            [.. aliens.Select(a => a.Build())],
-            floyd,
-            [],
-            new HashSet<string>(StringComparer.Ordinal));
+        /// <summary>The colony; a failing-test alien is stale while its worktree's latest game run is unreadable (FR-014).</summary>
+        public AlienColony Result()
+        {
+            var built = aliens.Select(a => a.Build(a.Source == AlienSource.FailingTest && a.IsActive && stale.Contains(a.Worktree))).ToList();
+            var tracked = built
+                .Where(a => a.Test is not null && (a.IsActive || a.Stale))
+                .Select(a => a.Test!)
+                .ToHashSet(StringComparer.Ordinal);
+            return new AlienColony(built, floyd, [.. stale], tracked);
+        }
 
         /// <summary>One open alien per bug, <c>&lt;event id&gt;-&lt;index&gt;</c> (A3); Floyd at the site while any is active.</summary>
         private void BugFound(EventRow row)
@@ -62,11 +68,20 @@ public static class AlienProjector
             for (var i = 0; i < bugs.Count; i++)
             {
                 var bug = bugs[i] as JsonObject;
+                var test = Text(bug, "test");
+                if (test is not null && Active(key, test) is { } same)
+                {
+                    // One alien per test (FR-007): the bug names the test of an alien that is already fighting.
+                    same.BugId = Text(bug, "id");
+                    same.Description = Text(bug, "description");
+                    continue;
+                }
+
                 var alien = new Builder(Id(row, i.ToString(CultureInfo.InvariantCulture)), key, AlienSource.FloydReport)
                 {
                     BugId = Text(bug, "id"),
                     Description = Text(bug, "description"),
-                    Test = Text(bug, "test"),
+                    Test = test,
                 };
                 alien.Enter(AlienState.Open, row);
                 aliens.Add(alien);
@@ -80,6 +95,11 @@ public static class AlienProjector
         {
             var results = row.Detail?["results"] as JsonArray ?? [];
             var key = new WorktreeKey(row.WorktreePath, row.Branch);
+            if (Text(row.Detail, "source") == "game")
+            {
+                MarkStale(key, Text(row.Detail, "outcome") == "unreadable");
+            }
+
             for (var i = 0; i < results.Count; i++)
             {
                 var result = results[i] as JsonObject;
@@ -126,6 +146,16 @@ public static class AlienProjector
             aliens.Add(created);
         }
 
+        /// <summary>The game's latest run of a worktree decides its stale mark: unreadable sets it, readable clears it.</summary>
+        private void MarkStale(WorktreeKey key, bool unreadable)
+        {
+            stale.Remove(key);
+            if (unreadable)
+            {
+                stale.Add(key);
+            }
+        }
+
         private Builder? Active(WorktreeKey key, string test) =>
             aliens.FirstOrDefault(a => a.Worktree == key && a.IsActive && string.Equals(a.Test, test, StringComparison.Ordinal));
 
@@ -151,9 +181,11 @@ public static class AlienProjector
 
         public WorktreeKey Worktree { get; } = worktree;
 
-        public string? BugId { get; init; }
+        public AlienSource Source { get; } = source;
 
-        public string? Description { get; init; }
+        public string? BugId { get; set; }
+
+        public string? Description { get; set; }
 
         public string? Test { get; set; }
 
@@ -169,6 +201,6 @@ public static class AlienProjector
             history.Add(new AlienEvent(state, row.Id, row.RecordedAt));
         }
 
-        public Alien Build() => new(Id, Worktree, source, BugId, Description, Test, State, Previous, false, [.. history]);
+        public Alien Build(bool stale) => new(Id, Worktree, Source, BugId, Description, Test, State, Previous, stale, [.. history]);
     }
 }
