@@ -14,6 +14,9 @@ public class GoldenTests
     [Fact(Skip = AwaitingApproval + "three-specs.png")]
     public void Three_specs_match_the_approved_golden() => AssertGolden("three-specs");
 
+    [Fact(Skip = AwaitingApproval + "progress.png")]
+    public void Progress_at_none_some_all_and_forty_tasks_matches_the_approved_golden() => AssertGolden("progress");
+
     [Fact]
     public void Rendering_the_same_colony_twice_through_the_command_gives_identical_pngs()
     {
