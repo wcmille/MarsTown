@@ -66,7 +66,7 @@ public class AlienGoldenTests
 
     private static byte[] Render(ColonyView view) => SceneImage.Png(SceneBuilder.Build(view, []));
 
-    [Fact(Skip = Awaiting + "alien-one-site.png")]
+    [Fact]
     public void One_site_three_open_aliens_and_Floyd_attacking_matches_the_approved_golden() => GoldenTests.CompareWithGolden("alien-one-site", Render(OneSite()));
 
     [Fact(Skip = Awaiting + "alien-3-open.png")]
