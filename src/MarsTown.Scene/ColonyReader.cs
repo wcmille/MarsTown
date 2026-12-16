@@ -45,19 +45,41 @@ public static class ColonyReader
             null)
         {
             PresenceAt = Str(root, "presence_at"),
-            Alien = Child(root, "aliens") is JsonElement aliens ? ReadAlienSite(aliens) : null,
+            Alien = Child(root, "aliens") is JsonElement aliens ? ReadAlienSites(aliens) : null,
         };
     }
 
     /// <summary>
-    /// Feature 009's <c>aliens</c> section: <c>floyd</c>, <c>count</c>, <c>open_wounded</c> and <c>shapes</c> are
-    /// required, and every shape needs its id, state, posture and slot; anything missing gives no site. At most
-    /// <see cref="AlienSiteView.MaxShapes"/> shapes are kept.
+    /// Feature 009's <c>aliens</c> section, by site (contracts/aliens-colony-json.md): <c>count</c>, <c>open_wounded</c>
+    /// and <c>sites</c> are required; each site needs its index, worktree, Floyd, counts and shapes, and each shape its
+    /// id, state, posture and slot. Anything missing drops the whole section, since a partial list would move later
+    /// sites to the wrong tiles. At most <see cref="AlienSitesView.MaxSites"/> sites and
+    /// <see cref="AlienSiteView.MaxShapes"/> shapes a site are kept.
     /// </summary>
-    private static AlienSiteView? ReadAlienSite(JsonElement aliens)
+    private static AlienSitesView? ReadAlienSites(JsonElement aliens)
     {
-        if (Str(aliens, "floyd") is not string floyd || Int(aliens, "count") is not int count || Int(aliens, "open_wounded") is not int openWounded
-            || !aliens.TryGetProperty("shapes", out var list) || list.ValueKind != JsonValueKind.Array)
+        if (Int(aliens, "count") is not int count || Int(aliens, "open_wounded") is not int openWounded || Array(aliens, "sites") is not JsonElement list)
+        {
+            return null;
+        }
+
+        var sites = list.EnumerateArray().Select(ReadAlienSite).ToList();
+        return sites.Contains(null)
+            ? null
+            : new AlienSitesView(
+                count,
+                openWounded,
+                Bool(aliens, "stale") ?? false,
+                [.. sites.OfType<AlienSiteView>().Take(AlienSitesView.MaxSites)],
+                Int(aliens, "hidden_sites") ?? 0,
+                Int(aliens, "hidden_open_wounded") ?? 0);
+    }
+
+    private static AlienSiteView? ReadAlienSite(JsonElement s)
+    {
+        if (s.ValueKind != JsonValueKind.Object || Int(s, "index") is not int index || Str(s, "worktree") is not string worktree
+            || Str(s, "floyd") is not string floyd || Int(s, "count") is not int count || Int(s, "open_wounded") is not int openWounded
+            || Array(s, "shapes") is not JsonElement list)
         {
             return null;
         }
@@ -65,13 +87,16 @@ public static class ColonyReader
         var shapes = list.EnumerateArray().Select(ReadAlienShape).ToList();
         return shapes.Contains(null)
             ? null
-            : new AlienSiteView(floyd, count, openWounded, Bool(aliens, "stale") ?? false, [.. shapes.OfType<AlienShapeView>().Take(AlienSiteView.MaxShapes)]);
+            : new AlienSiteView(index, worktree, Str(s, "branch"), floyd, count, openWounded, Bool(s, "stale") ?? false, [.. shapes.OfType<AlienShapeView>().Take(AlienSiteView.MaxShapes)]);
     }
 
     private static AlienShapeView? ReadAlienShape(JsonElement s) =>
         s.ValueKind == JsonValueKind.Object && Str(s, "id") is string id && Str(s, "state") is string state && Str(s, "posture") is string posture && Int(s, "slot") is int slot
             ? new AlienShapeView(id, state, posture, Bool(s, "stale") ?? false, Str(s, "source"), Str(s, "worktree"), Str(s, "branch"), slot)
             : null;
+
+    private static JsonElement? Array(JsonElement e, string name) =>
+        e.TryGetProperty(name, out var list) && list.ValueKind == JsonValueKind.Array ? list : null;
 
     private static FeatureView ReadFeature(JsonElement f) => new(
         Str(f, "id"),
@@ -109,6 +134,10 @@ public static class ColonyReader
         var walk = Child(p, "walk") is JsonElement w && Str(w, "started_at") is string started && Str(w, "ends_at") is string ends
             ? new WalkView(Str(w, "from"), Str(w, "to"), started, ends)
             : null;
-        return new PresenceView(state, animation, Str(p, "place"), Bool(p, "inside_building") ?? false, walk, Str(p, "label"));
+        return new PresenceView(state, animation, Str(p, "place"), Bool(p, "inside_building") ?? false, walk, Str(p, "label"))
+        {
+            WorktreePath = Str(p, "worktree_path"),
+            Branch = Str(p, "branch"),
+        };
     }
 }

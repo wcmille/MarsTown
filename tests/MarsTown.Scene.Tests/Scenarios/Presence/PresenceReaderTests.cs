@@ -11,11 +11,11 @@ public class PresenceReaderTests
         Assert.Equal("2026-12-16T10:00:05.000Z", view.PresenceAt);
         var hodor = view.Agents.Single(a => a.Name == "Hodor");
         Assert.Equal(
-            [new PresenceView("working", "welding", "construction-site:004-map-ui-shell", true, null, "Hodor")],
+            [new PresenceView("working", "welding", "construction-site:004-map-ui-shell", true, null, "Hodor") { WorktreePath = "C:/w/1", Branch = "b1" }],
             hodor.Presence);
         var floyd = view.Agents.Single(a => a.Name == "Floyd");
         Assert.Equal(
-            [new PresenceView("walking", "walking", null, false, new WalkView("construction-site:005-agent-presence", "house:floyd", "2026-12-16T10:00:00.000Z", "2026-12-16T10:00:10.000Z"), "Floyd")],
+            [new PresenceView("walking", "walking", null, false, new WalkView("construction-site:005-agent-presence", "house:floyd", "2026-12-16T10:00:00.000Z", "2026-12-16T10:00:10.000Z"), "Floyd") { WorktreePath = "C:/w/2", Branch = "b2" }],
             floyd.Presence);
     }
 
