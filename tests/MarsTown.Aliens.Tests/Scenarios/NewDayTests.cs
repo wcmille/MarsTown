@@ -68,6 +68,36 @@ public sealed class NewDayTests : IDisposable
     }
 
     [Fact]
+    public async Task Fr022_a_day_in_W1_closes_only_W1s_lost_aliens_and_leaves_W2s_site_as_it_was()
+    {
+        s.Report(Reports.BugFound(new Bug("A1")), "W1");
+        s.Report(Reports.BugFound(new Bug("B1")), "W2");
+
+        await day.Start();
+
+        var colony = Colony();
+        Assert.Equal([(s.Worktree("W1").WorktreePath, AlienState.ClosedLost), (s.Worktree("W2").WorktreePath, AlienState.Open)], colony.Aliens.Select(a => (a.Worktree.WorktreePath, a.State)));
+        Assert.Equal((FloydState.Home, FloydState.AtSite), (colony.FloydOf(s.Worktree("W1").WorktreePath), colony.FloydOf(s.Worktree("W2").WorktreePath)));
+    }
+
+    [Fact]
+    public async Task D11_a_site_whose_aliens_died_in_a_day_stays_until_the_next_day_then_is_retired_and_the_next_site_moves_up()
+    {
+        s.Report(Reports.BugFound(new Bug("A1", Test: "N.C.A")), "W1");
+        s.Report(Reports.BugFound(new Bug("B1")), "W2");
+        day.NextRun = [Red("N.C.A")];
+        await day.Start();
+        day.NextRun = [Green("N.C.A")];
+        await day.Start();
+
+        Assert.Equal([s.Worktree("W1").WorktreePath, s.Worktree("W2").WorktreePath], Colony().Sites.Select(x => x.WorktreePath));
+
+        await day.Start();
+
+        Assert.Equal([(s.Worktree("W2").WorktreePath, 0)], Colony().Sites.Select(x => (x.WorktreePath, x.Index)));
+    }
+
+    [Fact]
     public async Task A_refused_day_and_a_failed_day_change_no_alien()
     {
         s.Report(Reports.BugFound(new Bug("B1")));

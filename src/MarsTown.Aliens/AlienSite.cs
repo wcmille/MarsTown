@@ -13,7 +13,8 @@ public sealed record AlienSite(string WorktreePath, string Branch, FloydState Fl
 /// <summary>
 /// Groups the aliens and the Floyds by worktree path into the listed sites (FR-017 to FR-019): a path is listed while
 /// it has an open or wounded alien or its Floyd is out, and with only dead or closed aliens until a game test run newer
-/// than its last alien event (D11). Sites are ordered by path, ordinal (FR-018).
+/// than its last alien event (D11); the run that killed them is not newer, so the site stays until the next day.
+/// Sites are ordered by path, ordinal (FR-018).
 /// </summary>
 internal static class AlienSites
 {
@@ -32,7 +33,7 @@ internal static class AlienSites
         var own = aliens.Where(a => Same(a.Worktree.WorktreePath, path)).ToList();
         var floyd = floyds.Where(f => Same(f.Key.WorktreePath, path)).Select(f => ((FloydState State, long LastId, WorktreeKey Key)?)f).SingleOrDefault();
         var lastAlienEvent = own.Count == 0 ? 0 : own.Max(a => a.History[^1].EventId);
-        var listed = own.Any(a => a.IsActive) || floyd?.State is FloydState.Hunting or FloydState.AtSite || (own.Count > 0 && lastGameRun < lastAlienEvent);
+        var listed = own.Any(a => a.IsActive) || floyd?.State is FloydState.Hunting or FloydState.AtSite || (own.Count > 0 && lastGameRun <= lastAlienEvent);
         if (!listed)
         {
             return null;
