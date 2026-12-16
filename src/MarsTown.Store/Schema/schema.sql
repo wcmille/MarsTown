@@ -33,6 +33,10 @@ CREATE TABLE IF NOT EXISTS events (
 -- Each message starts with the field it names.
 CREATE TRIGGER IF NOT EXISTS events_check_insert BEFORE INSERT ON events
 BEGIN
+    -- INSERT OR REPLACE would delete the old row without firing the delete trigger.
+    SELECT RAISE(ABORT, 'id: an event id is set by the store and must be new (events are append-only)')
+     WHERE EXISTS (SELECT 1 FROM events WHERE id = NEW.id);
+
     SELECT RAISE(ABORT, '$: report is larger than 65536 bytes')
      WHERE length(CAST(NEW.report AS BLOB)) > 65536;
     SELECT RAISE(ABORT, '$: not valid JSON')
@@ -139,6 +143,24 @@ BEGIN
     SELECT RAISE(ABORT, 'detail: column ''detail'' does not match the report')
      WHERE (CASE WHEN NEW.detail IS NULL THEN NULL WHEN json_valid(NEW.detail) THEN json(NEW.detail) ELSE '' END)
            IS NOT json_extract(NEW.report, '$.detail');
+END;
+
+-- Ids keep the recorded order: an explicit id must be above every stored one.
+CREATE TRIGGER IF NOT EXISTS events_check_order AFTER INSERT ON events
+BEGIN
+    SELECT RAISE(ABORT, 'id: an event id is set by the store and must be new (events are append-only)')
+     WHERE NEW.id <= (SELECT coalesce(max(id), NEW.id - 1) FROM events WHERE id <> NEW.id);
+END;
+
+-- Append-only (FR-007, research R4).
+CREATE TRIGGER IF NOT EXISTS events_no_update BEFORE UPDATE ON events
+BEGIN
+    SELECT RAISE(ABORT, 'events are append-only');
+END;
+
+CREATE TRIGGER IF NOT EXISTS events_no_delete BEFORE DELETE ON events
+BEGIN
+    SELECT RAISE(ABORT, 'events are append-only');
 END;
 
 CREATE INDEX IF NOT EXISTS ix_events_agent ON events (agent);
