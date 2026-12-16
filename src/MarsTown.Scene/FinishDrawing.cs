@@ -1,15 +1,15 @@
 namespace MarsTown.Scene;
 
 /// <summary>Feature 012: a finished building has lit windows on its walls and a flag on its roof (FR-014).</summary>
-public static partial class SceneBuilder
+internal static class FinishDrawing
 {
     private const int FlagPole = 12;
 
     /// <summary>Every task done and merged: tentative floors never count (plan A2).</summary>
-    private static bool IsFinished(FeatureView f) => !f.PlaceholderHeight && f.TasksDone > 0 && f.TasksRemaining <= 0;
+    internal static bool IsFinished(FeatureView f) => !f.PlaceholderHeight && f.TasksDone > 0 && f.TasksRemaining <= 0;
 
     /// <summary>Two lit windows on each visible wall and a flag on the roof of a finished building of <paramref name="height"/> pixels.</summary>
-    private static void FinishedLook(MapObject o, int height)
+    internal static void Draw(MapObject o, int height)
     {
         var ground = Shapes.Diamond(o.Tile, Layout.BuildingSize, 0);
         var windowHeight = Math.Clamp(height / 2, 1, 6);

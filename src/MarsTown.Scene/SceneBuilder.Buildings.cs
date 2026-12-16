@@ -166,9 +166,9 @@ public static partial class SceneBuilder
 
         DrawFloors(o, floors, agentInside);
         TaskTags(o, feature);
-        if (IsFinished(feature))
+        if (FinishDrawing.IsFinished(feature))
         {
-            FinishedLook(o, height);
+            FinishDrawing.Draw(o, height);
         }
     }
 

@@ -13,7 +13,7 @@ public static partial class SceneBuilder
     private static bool IsCleared(FeatureView f) =>
         string.Equals(f.Status, "Planned", StringComparison.OrdinalIgnoreCase) || string.Equals(f.Status, "In progress", StringComparison.OrdinalIgnoreCase);
 
-    private static bool HasStakes(FeatureView f) => IsCleared(f) && !IsFinished(f);
+    private static bool HasStakes(FeatureView f) => IsCleared(f) && !FinishDrawing.IsFinished(f);
 
     /// <summary>The grid on a cleared flat blueprint: faint lines splitting the footprint into 3 by 3 cells.</summary>
     private static void BlueprintGrid(MapObject o)
