@@ -91,10 +91,11 @@ tests/
 
 ## Assumptions (decided in planning; open items are proposals in research.md)
 
-- **A1**: Feature 003's colony JSON gives, per feature: number, name, status (Draft or Planned), stage, tasks done, tasks total (or remaining), a placeholder flag and a progress fraction; and per agent its current place. The exact property names are fixed when 003 is planned; only `ColonyJsonReader.cs` depends on them.
+- **A1**: Feature 003's colony JSON gives, per feature: number, name, status (Draft or Planned), stage, tasks done, tasks total (or remaining), a placeholder flag and a progress fraction; and per agent its current place. The property names are now fixed by [003 colony-json.md](../003-colony-model/contracts/colony-json.md): `features[]` with `id`, `number` (int), `name`, `status`, `stage` (`blueprint`, `hologram`, `annotated-hologram`, `solid`, hyphenated), `tasks_done`, `tasks_remaining` (total = done + remaining), `placeholder_height` (the placeholder flag), `progress` (0 to 1); and `agents[].place`, a place id string where `construction-site:<feature id>` means the agent is inside that feature's building. Only `ColonyJsonReader.cs` depends on them.
 - **A2**: Feature 004 supplies the scene builder and the image renderer; 012 plugs its painter into it. If 004 names differ from `contracts/visuals-api.md`, only the integration task changes.
 - **A3**: The model's stage already means: spec only = blueprint, plan = hologram, tasks = annotated hologram, at least one task done = solid. The visuals map stage to drawing and do not re-derive it.
 - **A4**: Underway is not drawn (spec QUESTION; recommendation accepted in the plan as a proposal, research P5).
+- **A6**: The developer approved the mockups in `docs/mockups/2026-12-16/`; the mockup gate is cleared for those scenes. Golden images still need his approval.
 - **A5**: Heights in floors; pixel size per floor is a constant in the painter, set by the style guide later.
 
 ## Complexity Tracking

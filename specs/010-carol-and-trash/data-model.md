@@ -45,7 +45,7 @@ Transitions: `none -> awaiting_approval` (Carol lists) `-> approved` (developer 
 
 | Field | Rule |
 |---|---|
-| `kind` | `carol_list` |
+| `kind` | `carol-list` (hyphenated, 006's beacon registry; the event `detail.type` is `carol_list`) |
 | `state` | `awaiting_approval`, `stale`, `approved_waiting`, `approved_ready`, `sweeping`; absent when state is `none` or `swept`, or when the list has no remove items |
 | `remove_count` | effective remove items still in the repo |
 | `waiting_for` | names of working agents (state `approved_waiting`); empty otherwise |

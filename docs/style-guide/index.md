@@ -1,0 +1,14 @@
+# MarsTown style guide
+
+This style guide is the definitive description of the look of MarsTown: when a spec and this guide disagree, this guide wins and the spec is corrected.
+
+## Pages
+
+- [Map](map.md): the colony map and its layout.
+- [Buildings](buildings.md): how features appear as buildings.
+- [Agents](agents.md): how the named agents look and move.
+- [Farm](farm.md): how the code quality farm looks.
+- [Aliens](aliens.md): how bugs appear as aliens.
+- [Trash](trash.md): how the trash area looks.
+
+What MarsTown does is described in the [wiki](../wiki/index.md).

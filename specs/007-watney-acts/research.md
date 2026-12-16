@@ -3,7 +3,7 @@
 No NEEDS CLARIFICATION remain. Choices that are technology or tough decisions are written as proposals with a recommendation, for the developer.
 
 ## R1 Where the new actions live
-- **Decision**: Add `report` and `code-change` as handlers in the `act` registry that feature 3 builds, code in `src/MarsTown.Model/Watney/`. No new project, no new report kind.
+- **Decision**: Add `report` and `code-change` as handlers in the `act` registry that feature 3 builds, code in `src/MarsTown.Colony/Watney/`. No new project, no new report kind.
 - **Rationale**: The permission table and refusal recorder are 003's; a second place deciding permissions would break "one table".
 - **Alternatives**: A separate `MarsTown.Watney` project (more projects, no gain); handling in `ColonyStore` (002 deliberately does not enforce permissions).
 
@@ -19,9 +19,9 @@ No NEEDS CLARIFICATION remain. Choices that are technology or tough decisions ar
 - **Alternatives**: Unified diff (more code, more failure modes); several files per call (the spec asks for no batching).
 
 ## R4 Recording the failing test first (FR-008, FR-017)
-- **Decision**: The agent reports red with `act report` kind `progress` and `detail.red = {test, behavior, reason}`. Template v1 allows any `detail` object for `progress`, so no template change is needed. The gate looks for such an event by the same actor in the same worktree, with a lower event id than the change, and the same `behavior`. The game's own test results (feature 8) come through `IGameTestResults`; a green result for the named test refuses the change. Until feature 8 exists the implementation returns "no result".
+- **Decision**: The agent reports red with `act report` kind `progress` and `detail.red = {test, behavior, reason}`. Template v1 allows any `detail` object for `progress`, so no template change is needed. The gate looks for such an event by the same actor in the same worktree, with a lower event id than the change, and the same `behavior`. The game's own test results (feature 8) come through `IGameTestResults` (an adapter over 008's `ITestResults`); a green result for the named test refuses the change. Until feature 8 exists the implementation returns "no result".
 - **Rationale**: Follows the DECIDED lines: the report is the quick signal, the game's run is the check and wins on disagreement.
-- **Proposal (developer, optional)**: A dedicated `test_red` report kind needs template v2 in feature 2 and would let the store validate the three fields. Recommendation: do not add it now; `detail.red` is enough, and the keys are checked by the gate.
+- **Proposal (developer, optional)**: A dedicated `test_red` report kind needs template v2 in feature 2 and would let the store validate the three fields. Recommendation: do not add it now; `detail.red` is enough, and the keys are checked by the gate. Settled in the reconciliation: not added; `detail.red` and `detail.code_change` are listed as conventions in [002 template-v2.md](../002-colony-store/contracts/template-v2.md) 4.11.
 - **Alternatives**: Reading the repo's test results directly (needs running tests; owned by feature 8); trusting a free-text claim (no evidence).
 
 ## R5 "Right reason" check
@@ -35,7 +35,7 @@ No NEEDS CLARIFICATION remain. Choices that are technology or tough decisions ar
 - **Proposal (developer, tough decision)**: A direct SQL insert or plain `marstown report` can still claim any actor, so a determined agent can forge attribution. Closing it means moving the actor check into the store's triggers, which cannot know who the caller is. Recommendation: accept the gap (agents are trusted to follow their definitions; this feature makes honest mistakes visible and refuses the developer-only actions through the game).
 
 ## R7 Watney's lines and the ticker
-- **Decision**: A Watney line is a `narration` event, actor `watney`, agent `Watney`, with optional `detail.for_event_id` naming the event it replaces on the ticker. The ticker rule (a Watney line replaces the template line for that event) is feature 4's; this feature tests it with scenarios and adds no code to the ticker.
+- **Decision**: A Watney line is a `narration` event, actor `watney`, agent `Watney`, with optional `detail.replaces_event_id` naming the event it replaces on the ticker. The ticker rule (a Watney line replaces the template line for that event) is feature 4's; this feature tests it with scenarios and adds no code to the ticker.
 - **Rationale**: Reuses the report template (FR-012) and 004's FR-010.
 - **Alternatives**: A new `watney_lines` table (second place for events, breaks append-only history).
 

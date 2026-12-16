@@ -10,7 +10,7 @@ All types are immutable records in `MarsTown.Docs`.
 | SourceRoot | path | `<docs>/<Name>` |
 | MirrorRoot | path | `<docs>/html/<Name>` |
 
-Discovered by listing the folders under the docs folder other than `html`. A missing tree folder is an empty tree.
+The two trees are fixed by FR-001: `wiki` and `style-guide`. Other folders under the docs folder (for example `docs/lessons`, which agents write to) are not trees and are not mirrored. A missing tree folder is an empty tree.
 
 ## PagePath
 

@@ -12,7 +12,7 @@
 
 - [ ] T001 Create `src/MarsTown.Carol/MarsTown.Carol.csproj` (library, `net10.0`, reference `MarsTown.Store`) and `tests/MarsTown.Carol.Tests/MarsTown.Carol.Tests.csproj` (xUnit, same packages and versions as `tests/MarsTown.Store.Tests`, project references to `MarsTown.Carol` and `MarsTown.Store.Tests`); add both to `MarsTown.sln`.
 - [ ] T002 [P] Run `powershell -NoProfile -File tools/check.ps1 -Only MarsTown.Carol.Tests`; confirm the empty projects build clean (warnings as errors, format check).
-- [ ] T003 [P] Check `.claude/agents/carol.md` for a `Workplace:` line (feature 005 fixes its format). It has none today, so use `trash area` as the place type constant `PlaceType` in `src/MarsTown.Carol/CarolEvents.cs` and in the tests, and list in the report that Carol's definition needs `Workplace: trash area` (research P7; spec FR-003). Do not edit the definition file.
+- [ ] T003 [P] Check `.claude/agents/carol.md` for a `Workplace:` line (feature 005 fixes its format). It has none today, so use `trash-area` as the place type constant `PlaceType` in `src/MarsTown.Carol/CarolEvents.cs` and in the tests, and list in the report that Carol's definition needs `Workplace: trash-area` (research P7; spec FR-003). Do not edit the definition file.
 
 ## Phase 2: Foundational (blocks every story)
 
@@ -54,7 +54,7 @@
 - [ ] T021 [US2] Run T020; confirm red.
 - [ ] T022 [US2] Implement the fingerprint (SHA-256 of sorted `kind|name|head` lines, research R4) in `src/MarsTown.Carol/Git/GitReader.cs` and `src/MarsTown.Carol/ListState.cs` (data-model.md `ListState.state`: none, awaiting_approval, stale, approved, sweeping, swept); T020 green.
 - [ ] T023 [US2] Implement `src/MarsTown.Carol/ApprovalService.cs`: `Approve(repoPath, store, actor, listId, confirmedRestOverride)` returning `recorded`, `needs_confirmation`, `refused`, `stale` or `not_awaiting` (contracts/carol-events.md library interface); the 48-hour rule of research R8 using the earlier Carol list event and the injected `IClock`; it writes only the `carol_approval` event through `ColonyStore`; T018 sc.2, sc.5, sc.6, sc.7 green.
-- [ ] T024 [US2] Extend `TrashSection.cs`: `beacons` entry (data-model.md `Beacon.kind` = `carol_list`, `Beacon.state`, `Beacon.remove_count`, `Beacon.approvable`, `Beacon.rest_rule_overrides`) and `ticker` lines (data-model.md Ticker lines), `Pile.count` and `Pile.pile_size`, the sweeping display rule of research R6, `swept` reading from git, failures in `ticker` from the `done` event's `failed`; T018 sc.1, sc.3, sc.4, sc.8 green.
+- [ ] T024 [US2] Extend `TrashSection.cs`: `desk.beacons[]` entry (006's shape; data-model.md `Beacon.kind` = `carol-list` (the event `detail.type` stays `carol_list`), `Beacon.state`, `Beacon.remove_count`, `Beacon.approvable`, `Beacon.rest_rule_overrides`) and ticker line templates for feature 004 (data-model.md Ticker lines; no `ticker` colony JSON key), `Pile.count` and `Pile.pile_size`, the sweeping display rule of research R6, `swept` reading from git, failures in `ticker` from the `done` event's `failed`; T018 sc.1, sc.3, sc.4, sc.8 green.
 - [ ] T025 [US2] Run T017's sc.5 (US3) now; confirm green.
 
 ## Phase 6: User Story 5 - Only the developer approves (P1)
@@ -65,7 +65,7 @@
 - [ ] T026 [US5] Write failing tests in `tests/MarsTown.Carol.Tests/Scenarios/Us5PermissionTests.cs` for US5 sc.1 (agent and Watney attempts: result `refused`, no event written, beacon unchanged, the Watney-declining line returned) and sc.2 (after a commander approval the repo's branches, worktrees and commits are unchanged; only Carol's later report changes what is shown); also the unknown-actor case (SC-004, FR-007, FR-008).
 - [ ] T027 [US5] Run T026; confirm red for the right reason.
 - [ ] T028 [US5] Implement the actor check in `ApprovalService.cs` (a single check that the actor is `commander`) and the refusal text `"Watney declines: <actor> may not approve Carol's list"`; T026 green.
-- [ ] T029 [US5] After feature 003 exists: write a failing test that the permission table lists the action `approve_carol_list` once, commander only (003 US4 sc.7); run red; add the entry to feature 003's table and call it from `ApprovalService.cs` in place of the single check; green. Refusal recording stays in feature 003 (research R9).
+- [ ] T029 [US5] After feature 003 exists: write a failing test that the permission table lists the action `approve-carol-list` once, commander only (003 US4 sc.7); run red; add the entry to feature 003's table and call it from `ApprovalService.cs` in place of the single check; green. Refusal recording stays in feature 003 (research R9).
 
 ## Phase 7: User Story 4 - Carol waits while others work (P2)
 
@@ -78,7 +78,7 @@
 
 ## Phase 8: Integration and drawing (needs 003 and 004)
 
-- [ ] T033 Write the failing test that the `trash`, `beacons` and `ticker` sections appear in feature 003's colony JSON for the fixture of T010, in the order and keys of contracts/trash-colony-json.md, and that the colony center holds the beacon; run red; register `TrashSection` with feature 003's contribution point; green.
+- [ ] T033 Write the failing test that the `trash` (003's array, with this feature's item keys), `trash_pile` and `desk.beacons[]` sections appear in feature 003's colony JSON for the fixture of T010, in the order and keys of contracts/trash-colony-json.md, and that the colony center holds the beacon; run red; register `TrashSection` with feature 003's contribution point; green.
 - [ ] T034 Gate: the developer approves a detail mockup of the pile (empty, 3, 12 and above, mixed) and the beacon states (awaiting, stale, approved, sweeping) (research P6); record the approval in this file before T035.
 - [ ] T035 [P] Write failing tests for `TrashScene` and `CarolBeaconShape` in `tests/MarsTown.Carol.Tests/Scenarios/DrawModelTests.cs`: draw primitives per contracts/trash-colony-json.md (pile size, label with exact count, item lines starting `[remove]`, `[keep]`, `[ask]`, `[not yet listed]`; beacon outline differs per state; empty trash gives no pile and no label) and the without-color check (US2 sc.9, FR-014: remove, keep, ask, pile and beacon all differ by shape, label or texture alone).
 - [ ] T036 Run T035; confirm red for the right reason.

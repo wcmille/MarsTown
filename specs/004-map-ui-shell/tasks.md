@@ -62,20 +62,20 @@ description: "Task list for Map, UI Shell and Watney's Data Core (feature 004)"
 
 ## Phase 6: User Story 4 - Missing and stale data are not errors (P2)
 
-- [ ] T025 [US4] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us4MissingStaleTests.cs`: sc.1 a view with no features and no agents gives only the data core and a banner "The colony is empty"; sc.2 a stale section gets a hatch polygon and the text "STALE" (not color alone, FR-016); sc.3 `FolderCheck` returns the plain message for a folder without `specs/` and creates and changes nothing (check the folder listing before and after) (FR-008, FR-009); an unreadable agent draws the dashed "?" house and its warning reaches the ticker.
+- [ ] T025 [US4] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us4MissingStaleTests.cs`: sc.1 a view with no features and no agents gives only the data core and a banner "The colony is empty"; sc.2 a stale feature or the agents section (003's `status_synced` false, `store-missing` or `store-unreadable` warnings, see contracts/colony-input.md) gets a hatch polygon and the text "STALE" (not color alone, FR-016); sc.3 `FolderCheck` returns the plain message for a folder without `specs/` and creates and changes nothing (check the folder listing before and after) (FR-008, FR-009); an unreadable agent draws the dashed "?" house and its warning reaches the ticker.
 - [ ] T026 [US4] Run T025; confirm red.
 - [ ] T027 [US4] Implement `src/MarsTown.Scene/FolderCheck.cs`; **[MOCKUP]** implement the empty banner, stale mark and unreadable house in `SceneBuilder.cs`; T025 green; goldens for empty and stale scenes approved.
 
 ## Phase 7: User Story 5 - Follow events in the ticker (P2)
 
-- [ ] T028 [US5] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us5TickerTests.cs` from event fixtures: sc.1 "Hodor reports starting feature 004" gives a line naming Hodor and 004; sc.2 a refusal event gives "Watney declined: {action}, asked by {who}"; sc.3 a commander event shows source commander; sc.4 a Watney narration is shown in place of the template line, or as its own line when it references no event (research R5); one test per template kind; `TickerLine.Source` and `TickerLine.FromWatney` as defined in data-model.md; a narration naming no event is its own line because `replaces_event_id` is only proposal P4; last 50 lines, oldest first; text from the database is never interpreted (FR-010, FR-011; data-model.md TickerLine).
+- [ ] T028 [US5] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us5TickerTests.cs` from event fixtures: sc.1 "Hodor reports starting feature 004" gives a line naming Hodor and 004; sc.2 a refusal event (a `decision` row with `detail.refused` true) gives "Watney declined: {action}, asked by {who}"; sc.3 a commander event shows source commander; sc.4 a Watney narration is shown in place of the template line, or as its own line when it references no event (research R5); one test per template kind; `TickerLine.Source` and `TickerLine.FromWatney` as defined in data-model.md; a narration with no `detail.replaces_event_id` is its own line (and one with it replaces that event's line once 002's template v2 exists; test both, the second against a fixture row); last 50 lines, oldest first; text from the database is never interpreted (FR-010, FR-011; data-model.md TickerLine).
 - [ ] T029 [US5] Run T028; confirm red.
 - [ ] T030 [US5] Implement `src/MarsTown.Scene/Ticker.cs`; T028 green.
 - [ ] T031 [US5] **[MOCKUP]** Draw the ticker strip at the bottom of the scene in `SceneBuilder.cs` with a failing-first test for its primitives (source word drawn as text, so source is not color alone) and an approved golden.
 
 ## Phase 8: User Story 6 - Approve the look with the sample sheet (P3)
 
-- [ ] T032 [US6] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us6SampleSheetTests.cs`: sc.1 the sheet contains one labeled drawing for each kind in the colony fixture's `kinds` that is in this feature's list (data-model.md Map object kinds); sc.2 a kind with no drawing and not in the later-features allow-list fails the test naming the kind, and is drawn as a plain gray box with its kind name; the sheet is deterministic (FR-012, SC-004).
+- [ ] T032 [US6] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us6SampleSheetTests.cs`: sc.1 the sheet contains one labeled drawing for each kind in 003's registry (`ObjectKinds`) that is in this feature's list (data-model.md Map object kinds); sc.2 a kind with no drawing and not in the later-features allow-list fails the test naming the kind, and is drawn as a plain gray box with its kind name; the sheet is deterministic (FR-012, SC-004).
 - [ ] T033 [US6] Run T032; confirm red.
 - [ ] T034 [US6] **[MOCKUP]** Implement `src/MarsTown.Scene/SampleSheet.cs` (feature building at each stage this feature has, house, data core, agent, progress bar, stale mark, cutaway) and `--render-sheet <out.png>` in `src/MarsTown.Game/Program.cs`; T032 green.
 - [ ] T035 [US6] Write the failing golden test `sample-sheet.png` (sc.3: fails when a drawing changes until a new image is approved), run red against no stored image; the developer approves the sheet against the mockup and the image is stored; green. This is the one manual step (SC-005).
@@ -88,7 +88,7 @@ description: "Task list for Map, UI Shell and Watney's Data Core (feature 004)"
 
 ## Phase 10: Integration with the real model
 
-- [ ] T039 Reconcile `contracts/colony-input.md` with feature 003's colony JSON contract once 003's plan exists (proposal P3); update fixtures and tests (red first) for any renamed fields.
+- [ ] T039 `contracts/colony-input.md` was reconciled with feature 003's colony JSON contract in the 2026-12-16 reconciliation. Update every fixture and test written from the first-draft names (`kinds`, `no_tasks`, `readable`, `stale`, `stale_sections`, string `number`, `place.type` `feature_construction_site`) to the new names (red first, then green), and re-check the contract against 003's real output once 003 is built.
 - [ ] T040 When 003 is built: write failing end-to-end scenarios using the 002 `FixtureRepo` harness for US1 sc.4 (the MarsTown repo's own specs appear as buildings) and US4 sc.1 (specs folder, no database), run red, wire the 003 model library into `MarsTown.Game` in place of fixture JSON; green.
 
 ## Phase 11: Polish

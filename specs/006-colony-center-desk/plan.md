@@ -12,7 +12,7 @@ A headless desk library (`MarsTown.Desk`) that lists what is waiting on the deve
 
 **Language/Version**: C# 14 on .NET 10 (`net10.0`).
 
-**Primary Dependencies**: `MarsTown.Store` (002), `MarsTown.Model` (003: colony model, permission table, `act`, file-edit guard), `MarsTown.App` (004: scene and ticker, MonoGame.Framework.DesktopGL 3.8.6.1 with MonoGame.Library.SDL and OpenAL, approved and cached). No new package is added by this feature.
+**Primary Dependencies**: `MarsTown.Store` (002), `MarsTown.Colony` (003: colony model, permission table, `act`, file-edit guard), `MarsTown.Game` (004: scene and ticker, MonoGame.Framework.DesktopGL 3.8.6.1 with MonoGame.Library.SDL and OpenAL, approved and cached). No new package is added by this feature.
 
 **Storage**: the 002 SQLite store (new kinds and views, template v2: see research R2) and the `Status` line of `specs/<n>/spec.md`. No private desk state (FR-010).
 
@@ -43,7 +43,7 @@ Post-design re-check: still pass. One new project (`MarsTown.Desk`) plus one tes
 
 Each phase: failing tests, run and seen red for the right reason, then code, then green.
 
-1. **Project, store additions and registry**: `MarsTown.Desk`; template v2 kinds, first-wins triggers and views in the 002 store (constraint tests first); beacon-kind registry and permission rows with fake beacon kind and fake developer-only action tests (moved-to-plan note).
+1. **Project, store dependency and registry**: `MarsTown.Desk`; wait for the template v2 kinds, first-wins triggers and views built in the 002 store (002 tasks T037 to T057); beacon-kind registry and permission rows with fake beacon kind and fake developer-only action tests (moved-to-plan note).
 2. **US1 beacons**: three initial beacon kinds, counts, item lists, empty desk, desk JSON section.
 3. **US3 permission refusals** (before the actions, so no action exists without its guard): desk actions registered in the 003 permission table (commander only), refusal for agent and Watney, refusal through file editing, fake developer-only action test.
 4. **US2 Mark Planned and back to Draft**: status line editor, `spec_status` event, confirmation, already Planned, missing spec, missing status line.
@@ -63,7 +63,7 @@ specs/006-colony-center-desk/
 ├── data-model.md
 ├── quickstart.md
 ├── contracts/
-│   ├── store-additions-v2.md      # events kinds, views, triggers added to the 002 store
+│   ├── store-additions-v2.md      # pointer to 002's consolidated template-v2.md
 │   └── desk-actions.md            # actions, results, permission rows, CLI form
 └── tasks.md
 ```
@@ -78,7 +78,7 @@ src/
 │   ├── SpecStatusFile.cs              # read and rewrite the Status line only
 │   └── DeskView.cs                    # desk JSON section
 ├── MarsTown.Store/                    # 002: template v2 kinds, views, triggers (schema additions)
-└── MarsTown.App/Desk/                 # 004's app: desk panel (after mockup approval)
+└── MarsTown.Game/Desk/                 # 004's app: desk panel (after mockup approval)
 tests/
 ├── MarsTown.Desk.Tests/               # scenarios US1..US5, ticker, fakes
 └── MarsTown.Store.Tests/              # constraint tests for the v2 additions
@@ -88,7 +88,7 @@ tests/
 
 ## Interfaces with other features (assumed, to confirm when 003 and 004 are planned)
 
-- **002**: template v2 (kinds `answer`, `decision_request`, `decision`, `decision_acted`), views and a first-wins trigger. Proposal P1 in research.md.
+- **002**: the consolidated template v2 ([contracts/template-v2.md](../002-colony-store/contracts/template-v2.md): kinds `answer`, `decision_request`, `decision_acted`, the `decision` choice shape, views and first-wins triggers), built by 002's block "Template v2 (after T036)". Proposal P1 in research.md is settled there.
 - **003**: a registrable permission table (`Register(actionName, allowedActors)`), `act` registration for desk actions, the file-edit guard that refuses a developer-only status change by a non-commander, refusal recorded as an event, a colony-JSON contributor hook for the `desk` section. Proposal P2.
 - **004**: ticker templates registry (desk adds templates for the new kinds), scene renderer for golden images, app project for the panel.
 - **005**: reads `v_open_questions` to show "waiting for a decision".

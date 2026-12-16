@@ -3,15 +3,15 @@
 Decisions are made unless marked PROPOSAL; proposals are for the developer.
 
 ## R1 Library split
-- **Decision**: new headless `MarsTown.Desk`; panel in `MarsTown.App/Desk/`.
+- **Decision**: new headless `MarsTown.Desk`; panel in `MarsTown.Game/Desk/`.
 - **Rationale**: FR-010 and the vision: headless first, UI reads it. Later features add beacon kinds and actions by registering.
-- **Alternatives**: put desk code in `MarsTown.Model` (003; would grow it with feature-specific actions).
+- **Alternatives**: put desk code in `MarsTown.Colony` (003; would grow it with feature-specific actions).
 
 ## R2 Storage of questions, decisions and acted-on marks (PROPOSAL P1, cross-feature)
-- **Recommendation**: add four kinds to the 002 store as template version 2: `answer`, `decision_request` (Picard creates the pending item), `decision` (the commander's choice), `decision_acted` (Picard reports the merge done). `question` already exists in v1. Open, answered, pending and acted-on states are derived by views (`v_open_questions`, `v_pending_decisions`, `v_decisions`). Details in [contracts/store-additions-v2.md](contracts/store-additions-v2.md).
+- **Recommendation**: add three kinds to the 002 store (`answer`, `decision_request` (Picard creates the pending item), `decision_acted` (Picard reports the merge done)) and give the existing `decision` kind the commander's-choice detail. `question` already exists in v1. Open, answered, pending and acted-on states are derived by views (`v_open_questions`, `v_pending_decisions`, `v_decisions`, `v_pending_actions`). This is now part of the one consolidated v2, [002 contracts/template-v2.md](../002-colony-store/contracts/template-v2.md) (reconciliation, 2026-12-16); this feature builds none of it.
 - **Rationale**: 002 events are append-only and constraint-checked, also for direct inserts, so agents can read answers by plain SQL (spec assumption). An "acted-on flag" that is updated in place would break append-only; deriving it from a later event keeps it.
 - **Alternatives**: a mutable `decisions` table beside `events` (breaks 002's append-only guarantee, second schema to protect); JSON files in the repo (not queryable, not shared across worktrees).
-- **Impact**: 002 is In progress and fixes template v1 kinds (A4: "new kinds need a new template version"); this needs an additive v2 in 002's schema, validator, docs and `--help`. Tasks T003 to T007 in this feature do it as a follow-on once 002 is complete; the developer should confirm.
+- **Impact**: 002 is In progress and fixes template v1 kinds (A4: "new kinds need a new template version"); this needs an additive v2 in 002's schema, validator, docs and `--help`. The work is done by the block "Template v2 (after T036)" in 002's tasks.md (T037 to T057); tasks T003 to T007 here only wait for it.
 
 ## R3 First recorded wins
 - **Decision**: a BEFORE INSERT trigger on `events` refuses an `answer` for a question already answered, and a `decision` (other than defer) for a request already decided, with a message "already handled". A defer does not close the request; a later approve or reject can.
@@ -34,7 +34,7 @@ Decisions are made unless marked PROPOSAL; proposals are for the developer.
 - **Decision**: a `desk` section (`beacons`: list of `{kind, label, count, items}`, plus `nothing_waiting`) contributed to the colony JSON through a 003 contributor hook. Fallback if 003 offers none: the harness compares a separate desk JSON document. **PROPOSAL P2 (cross-feature, recommend accept)**.
 
 ## R8 Permission rows
-- **Decision**: actions registered in 003's table, each exactly once: `MarkPlanned`, `BackToDraft`, `AnswerQuestion`, `ApproveMerge`, `RejectMerge`, `DeferMerge` commander-only; `AskQuestion` allowed for agent and commander (Watney may not, she is a voice). 003 names only "approve a merge" as developer-only; reject and defer are added here as separate rows because FR-004 treats them as the same class.
+- **Decision**: actions registered in 003's table, each exactly once: `MarkPlanned`, `BackToDraft`, `AnswerQuestion`, `ApproveMerge`, `RejectMerge`, `DeferMerge` commander-only; `AskQuestion` allowed for agent and commander (Watney may not, she is a voice). 003 names only "approve a merge" as developer-only; reject and defer are added here as separate rows because FR-004 treats them as the same class. Row names are 003's kebab-case style: `mark-planned`, `back-to-draft`, `answer-question`, `approve-merge`, `reject-merge`, `defer-merge`, `ask-question`; the C# method names (`MarkPlanned` and so on) are code, not rows.
 - File-edit refusal is 003's guard (FR-013 there); this feature adds a scenario test that exercises it for the status line.
 
 ## R9 Ticker

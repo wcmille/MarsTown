@@ -22,12 +22,12 @@ description: "Task list for Floyd and Aliens (feature 009)"
 
 **Goal**: malformed alien data is rejected, by the tool and by direct insert; valid v2 reports are stored.
 
-- [ ] T003 Write failing tests in `tests/MarsTown.Store.Tests/Scenarios/TemplateV2Tests.cs` for `contracts/report-template-v2.md`: v1 reports still stored; v2 `bug_found` with 3 bugs stored; rejected (store unchanged, reason names `detail`): count negative, count fractional, count not equal to the number of bugs, duplicate bug id, missing detail, description over 500 chars; `test_result` stored with batch, rejected for a result other than red or green, `bug` on a green entry, `unreadable` with results; `alien_closed` stored, rejected for a reason other than `lost`; `test_result` and `alien_closed` rejected in v1; template version 3 rejected naming accepted versions.
-- [ ] T004 Write failing direct-insert tests in `tests/MarsTown.Store.Tests/Constraints/TemplateV2DirectInsertTests.cs` that the same bad rows are rejected by the database triggers with the same messages, and that the presence views (`v_latest_per_agent`, `v_on_feature`, `v_in_worktree`) ignore `test_result` and `alien_closed` events (a Floyd `test_result` after his `started` leaves "on it" unchanged; research R3).
-- [ ] T005 Run T003 and T004; confirm red for the right reason (the rule is missing, not a member).
-- [ ] T006 Implement template v2 in `src/MarsTown.Store/ReportValidator.cs`: accept version 2, new kinds, the detail rules of `contracts/report-template-v2.md` (field limits are in `contracts/report-template-v2.md`; the entity fields they feed are data-model.md `Alien.BugId`, `Alien.Description` and `Alien.Test`); T003 green.
-- [ ] T007 Add the v2 row to `template_versions`, the kind CHECK additions, the BEFORE INSERT triggers and the view changes to `src/MarsTown.Store/Schema/schema.sql` (a migration for an existing database), with the validator's messages; T004 green.
-- [ ] T008 Write the failing documentation test in `tests/MarsTown.Store.Tests/` (feature 002's SC-006 check: every kind and field in the validator appears in `docs/colony-report-template.md`), run it red, then update `docs/colony-report-template.md` and the `marstown --help` text with template v2; green.
+- [ ] T003 GATE (replaces the private store tests): confirm 002's block "Template v2 (after T036)" is built, at least T037 to T054 ([002 contracts/template-v2.md](../002-colony-store/contracts/template-v2.md): `bug_found` detail, `test_result`, `alien_closed`, presence views skipping them). Until then only the in-memory projector tasks can proceed. No store code is written in this feature.
+- [ ] T004 Write failing scenario tests in `tests/MarsTown.Aliens.Tests/Scenarios/StoreV2Tests.cs` through the real store (harness files linked): a Floyd `bug_found` v2 with 3 bugs is read back as three `EventRow`s with parsed `Detail`; a `test_result` after Floyd's `started` leaves "on it" unchanged (presence views skip it); `alien_closed` is written with actor `commander` and agent `MarsTown`. Run; red only if the store block is missing.
+- [ ] T005 (merged into T003) The validator rules and their rejection tests are 002's T040 to T051.
+- [ ] T006 (merged into T003) Implemented by 002 (T042, T051).
+- [ ] T007 (merged into T003) Schema, triggers and views are 002's T039 to T054.
+- [ ] T008 (merged into T003) Documentation of the v2 kinds is 002's T056.
 
 **Checkpoint**: the store takes and checks alien reports.
 

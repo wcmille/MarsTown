@@ -70,7 +70,7 @@ description: "Task list for Farm and Sols (feature 008)"
 
 ## Phase 8: Feature 003 and 004 hooks (BLOCKED until those features are built)
 
-- [ ] T029 BLOCKED on 003: write a failing test that `start_new_day` is commander-only through feature 3's real permission table and that a refusal is recorded once; run red; implement the `IPermissionGate` adapter in `src/MarsTown.Farm/Adapters/PermissionGateAdapter.cs`; green.
+- [ ] T029 BLOCKED on 003: write a failing test that `start-new-day` is commander-only through feature 3's real permission table and that a refusal is recorded once; run red; implement the `IPermissionGate` adapter in `src/MarsTown.Farm/Adapters/PermissionGateAdapter.cs`; green.
 - [ ] T030 BLOCKED on 003: write a failing test that the snapshot's `colony` equals feature 3's derived colony JSON for a fixture and that agent `MarsTown` raises no unknown-agent warning (research R5, P2); run red; implement `Adapters/ColonySourceAdapter.cs`; green.
 - [ ] T031 BLOCKED on 004 and 006: expose `NewDay.StartAsync`, `IsRunning` and the farm state to the UI (a run-in-progress indicator, the stale and empty labels, the messages); tests are 004's and 006's scenarios; list the hand-off in the report.
 

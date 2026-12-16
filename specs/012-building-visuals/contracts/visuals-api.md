@@ -5,7 +5,7 @@ An in-process library contract (no CLI or network).
 ```text
 BuildingView  BuildingViewFactory.Create(BuildingInput input)
 DisplayList   BuildingPainter.Paint(BuildingView view, ISpriteSet sprites, Point origin)
-IReadOnlyList<BuildingInput> ColonyJsonReader.ReadBuildings(string colonyJson)
+IReadOnlyList<BuildingInput> ColonyJsonReader.ReadBuildings(string colonyJson)   // reads 003's names: tasks_done + tasks_remaining = total, placeholder_height, hyphenated stage, AgentInside from agents[].place == "construction-site:<id>"; features[].id is the join key. Feature 004 draws the building placeholder; this feature's BuildingPainter plugs into MarsTown.Scene as the richer drawing
 interface ISpriteSet { SpriteRef? TryGet(SpriteKey key); }
 ```
 

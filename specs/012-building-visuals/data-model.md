@@ -22,7 +22,7 @@ Rules checked on input: TasksDone is not more than TasksTotal (clamped, with a w
 | `Stage` | as input |
 | `FloorsDrawn` | min(TasksTotal, 30); 0 when no tasks |
 | `HeightFloors` | FloorsDrawn, or 1 (placeholder) for hologram with no tasks, or 0 for blueprint |
-| `SolidFloors` | min(TasksDone, FloorsDrawn) |
+| `SolidFloors` | TasksTotal <= 30: TasksDone. TasksTotal > 30: floor(30 x TasksDone / TasksTotal), at least 1 when TasksDone > 0, at most 29 until TasksDone = TasksTotal (so 40 tasks, 12 done: 9) |
 | `WireFloors` | FloorsDrawn - SolidFloors |
 | `FloorLines` | FloorsDrawn |
 | `Stakes` | Status is Planned and not finished |
