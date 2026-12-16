@@ -102,7 +102,7 @@ public static class Program
     /// <summary>Opens the window on a project folder; a folder without specs/ shows the plain message (FR-009).</summary>
     private static int Open(string folder)
     {
-        using var window = new MapWindow(MapSession.ForFolder(folder), Desk.DeskController.ForFolder(folder, new Store.SystemClock()));
+        using var window = new MapWindow(MapSession.ForFolder(folder), Desk.BeaconController.ForFolder(folder, new Store.SystemClock()));
         window.Run();
         return 0;
     }
