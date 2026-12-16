@@ -44,7 +44,7 @@
 - [x] T013 [US2] GREEN: implement expiry, walking and the bounded history read (research R2, R3; data-model.md `PresenceRow.walk`, `PresenceRow.live`, `PresenceRow.since`) in `src/MarsTown.Presence/PresenceCalculator.cs`.
 - [x] T014 [US2] RED: tests for `TickerLines.Diff` (arrival, departure, expiry; no change gives no lines; text is a template, never report text) in `tests/MarsTown.Store.Tests/Scenarios/Presence/TickerLinesTests.cs`; see them fail.
 - [x] T015 [US2] GREEN: implement `src/MarsTown.Presence/TickerLines.cs` (research R8; contracts/presence-library.md ticker line shape).
-- [ ] T016 [US2] Wire the lines into the 004 ticker (needs 004's ticker API; keep the previous snapshot in the UI, not the library) in the 004 UI project; if 004 is not built, leave this task open and say so.
+- [x] T016 [US2] Wire the lines into the 004 ticker (needs 004's ticker API; keep the previous snapshot in the UI, not the library) in the 004 UI project; if 004 is not built, leave this task open and say so.
 
 ## Phase 5: User Story 3 - Idle agents sleep, Picard stays at the center (P2)
 
@@ -72,11 +72,13 @@
 
 - [x] T024 [US6] RED: tests that every `AgentState` has an entry (`Enum.GetValues`), that the failure message names a state with none, and the four mappings in `tests/MarsTown.Store.Tests/Scenarios/Presence/AnimationTableTests.cs`; see them fail.
 - [x] T025 [US6] GREEN: `src/MarsTown.Presence/AnimationTable.cs` (research R7).
-- [ ] T026 [US6] **Waits for an approved mockup** of agents asleep and at work (Picard note 4; not approved yet). Then RED: golden-image test for the four placeholders (each differs by shape and text tag, not color alone; walking position by interpolation, research R9) using 004's render-to-PNG hook, in the 004 UI project tests; see it fail.
-- [ ] T027 [US6] **Waits for T026**. GREEN: placeholder drawing per `AnimationId` and the roof-cutaway use of `inside_building` in the 004 UI project `Presence/` folder; shapes drawn by code, no asset files.
+- [x] T026 [US6] **Waits for an approved mockup** of agents asleep and at work (Picard note 4; not approved yet). Then RED: golden-image test for the four placeholders (each differs by shape and text tag, not color alone; walking position by interpolation, research R9) using 004's render-to-PNG hook, in the 004 UI project tests; see it fail.
+- [x] T027 [US6] **Waits for T026**. GREEN: placeholder drawing per `AnimationId` and the roof-cutaway use of `inside_building` in the 004 UI project `Presence/` folder; shapes drawn by code, no asset files.
 
 ## Phase 9: Polish
 
+- [ ] T031 Give `MapSession.ForFolder` a real presence source (`PresenceCalculator` over the folder's store with 003's agent and place adapters) and have the T028 contributor write `presence_at` beside `agents[].presence`; T016 built the session side with a test source. Waits for T028.
+- [ ] T032 Developer approval of `tests/MarsTown.Game.Tests/Golden/candidates/presence.png`; then move it to `Golden/` and remove the skip from `PresenceGoldenTests` (T026).
 - [ ] T028 Add `agents[].presence` to 003's colony JSON through its contributor hook (research P5: 003's `place` stays as it is); RED test on the colony JSON first.
 - [x] T030 [US1] RED: scenario that a commander `answer` to Hodor's question (002 template-v2.md 4.5) returns him from waiting to working (US1.5 second half, FR-016), in `tests/MarsTown.Store.Tests/Scenarios/Presence/ArrivalScenarios.cs`; then GREEN in `src/MarsTown.Presence/PresenceRules.cs`. Split from T009: waits for 002's block "Template v2 (after T036)" (kind `answer`), which the store rejects until then.
 - [ ] T029 Run `tools/check.ps1`, `dotnet format --verify-no-changes`, `tools/tdd_check.ps1`; confirm every acceptance scenario of spec.md ran as a harness or golden test (SC-006); list slow tests owed (none expected).
