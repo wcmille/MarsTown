@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Planned (2026-12-16)
+**Status**: In progress (2026-12-16)
 
 **Depends on**: 003 Colony model (required); 002 Colony store (through the model); 001 Documentation trees (the style guide, once written, defines the final look)
 
@@ -119,6 +119,11 @@ The developer can show a sample sheet: every map-object kind (feature building a
 - The model reports an object kind the map has no drawing for: a plain placeholder shape with its kind name is drawn, and a test fails.
 - Color-blind developer: state is never shown by color alone.
 - The folder changes while the game is open: the map follows the model's next update; it never keeps its own copy of state.
+
+## History
+
+- 2026-12-16: Planned.
+- 2026-12-16: In progress. Headless render proof done (MonoGame DesktopGL hidden window, byte-stable PNGs). Scene library, renderer and the --render command built for US1 to US4 (T001-T016, T018-T020, T022-T023, T025-T026); five golden candidates in tests/MarsTown.Game.Tests/Golden/candidates/ await approval.
 
 ## Requirements *(mandatory)*
 

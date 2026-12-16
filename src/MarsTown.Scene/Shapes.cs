@@ -1,0 +1,72 @@
+namespace MarsTown.Scene;
+
+/// <summary>The colors of a box: top, left face, right face and edges.</summary>
+internal readonly record struct BoxColors(Rgba Top, Rgba Left, Rgba Right, Rgba Edge);
+
+/// <summary>Builds the primitives of one map object; every point is a whole pixel.</summary>
+internal sealed class Shapes(string objectId, string kind)
+{
+    private const int LabelPadX = 4;
+    private const int LabelPadY = 3;
+
+    public List<Primitive> Items { get; } = [];
+
+    /// <summary>The four screen corners of a footprint of <paramref name="size"/> tiles, raised by <paramref name="lift"/> pixels: top, right, bottom, left.</summary>
+    public static Point2[] Diamond(Tile tile, int size, int lift)
+    {
+        Point2 Up(Point2 p) => new(p.X, p.Y - lift);
+        return
+        [
+            Up(Layout.Project(tile.X, tile.Y)),
+            Up(Layout.Project(tile.X + size, tile.Y)),
+            Up(Layout.Project(tile.X + size, tile.Y + size)),
+            Up(Layout.Project(tile.X, tile.Y + size)),
+        ];
+    }
+
+    /// <summary>A whole-pixel ellipse as a convex polygon of 16 points.</summary>
+    public static Point2[] Ellipse(Point2 center, int rx, int ry)
+    {
+        var points = new Point2[16];
+        for (var k = 0; k < points.Length; k++)
+        {
+            var angle = 2 * Math.PI * k / points.Length;
+            points[k] = new Point2(center.X + (int)Math.Round(rx * Math.Cos(angle)), center.Y + (int)Math.Round(ry * Math.Sin(angle)));
+        }
+
+        return points;
+    }
+
+    public void Polygon(string part, IEnumerable<Point2> points, Fill fill, Rgba color, Rgba outline, bool dashed = false) =>
+        Items.Add(new PolygonPrimitive(objectId, kind, part, [.. points], fill, color, outline, dashed));
+
+    public void Line(string part, Point2 from, Point2 to, Rgba color, bool dashed = false, bool faint = false) =>
+        Items.Add(new LinePrimitive(objectId, kind, part, from, to, color, dashed, faint));
+
+    public void Text(string part, string text, Point2 position, int scale, Rgba color) =>
+        Items.Add(new TextPrimitive(objectId, kind, part, text, position, scale, color));
+
+    /// <summary>The two visible walls of a box on a footprint, from <paramref name="bottom"/> to <paramref name="bottom"/> + <paramref name="height"/> pixels up.</summary>
+    public void Walls(string part, Tile tile, int size, int bottom, int height, BoxColors colors, Fill fill, bool dashed = false)
+    {
+        var low = Diamond(tile, size, bottom);
+        var high = Diamond(tile, size, bottom + height);
+        Polygon(part, [low[3], low[2], high[2], high[3]], fill, colors.Left, colors.Edge, dashed);
+        Polygon(part, [low[2], low[1], high[1], high[2]], fill, colors.Right, colors.Edge, dashed);
+    }
+
+    /// <summary>The top face of a footprint raised by <paramref name="lift"/> pixels.</summary>
+    public void Top(string part, Tile tile, int size, int lift, BoxColors colors, Fill fill, bool dashed = false) =>
+        Polygon(part, Diamond(tile, size, lift), fill, colors.Top, colors.Edge, dashed);
+
+    /// <summary>A label: a dark box with a colored border and text, centered on <paramref name="centerX"/>, its bottom at <paramref name="bottomY"/>.</summary>
+    public void Label(string text, int centerX, int bottomY, Rgba border, Rgba textColor)
+    {
+        var (width, height) = BitmapFont.Measure(text, 1);
+        var left = centerX - (width / 2) - LabelPadX;
+        var top = bottomY - height - (2 * LabelPadY);
+        var right = left + width + (2 * LabelPadX);
+        Polygon("label_box", [new(left, top), new(right, top), new(right, bottomY), new(left, bottomY)], Fill.Solid, Palette.LabelBox, border);
+        Text("label", text, new Point2(left + LabelPadX, top + LabelPadY), 1, textColor);
+    }
+}

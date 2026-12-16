@@ -17,21 +17,21 @@ description: "Task list for Map, UI Shell and Watney's Data Core (feature 004)"
 
 ## Phase 1: Setup (headless render proof first)
 
-- [ ] T001 Write the failing spike test in a new `tests/MarsTown.Game.Tests` (xUnit, net10.0, references `src/MarsTown.Game`): render one known triangle and one text rectangle to a 256 x 128 PNG twice with MonoGame DesktopGL on a hidden window and assert the two byte arrays are identical and the pixel at a known point is the triangle color (research R1, FR-014). Create the empty `src/MarsTown.Game` project (`MonoGame.Framework.DesktopGL` 3.8.6.1 with `MonoGame.Library.SDL` and `MonoGame.Library.OpenAL`, restored from the local cache only) and add both to `MarsTown.sln`.
-- [ ] T002 Run T001; confirm it fails because no renderer exists (not a build error).
-- [ ] T003 Implement the smallest `src/MarsTown.Game/PngWriter.cs` and hidden-window render-target helper so T001 is green. If no hidden window or software path gives a context, record that in research.md R1 (proposal P1: own rasterizer in `src/MarsTown.Scene`) and stop for Picard. Record whether exact byte comparison is stable (research R6, proposal P5).
-- [ ] T004 [P] Create `src/MarsTown.Scene` (library, no MonoGame) and `tests/MarsTown.Scene.Tests` (xUnit; fixtures folder `Fixtures/`), add to `MarsTown.sln`; confirm `pwsh tools/check.ps1 -Only MarsTown.Scene.Tests` builds clean.
+- [x] T001 Write the failing spike test in a new `tests/MarsTown.Game.Tests` (xUnit, net10.0, references `src/MarsTown.Game`): render one known triangle and one text rectangle to a 256 x 128 PNG twice with MonoGame DesktopGL on a hidden window and assert the two byte arrays are identical and the pixel at a known point is the triangle color (research R1, FR-014). Create the empty `src/MarsTown.Game` project (`MonoGame.Framework.DesktopGL` 3.8.6.1 with `MonoGame.Library.SDL` and `MonoGame.Library.OpenAL`, restored from the local cache only) and add both to `MarsTown.sln`.
+- [x] T002 Run T001; confirm it fails because no renderer exists (not a build error).
+- [x] T003 Implement the smallest `src/MarsTown.Game/PngWriter.cs` and hidden-window render-target helper so T001 is green. If no hidden window or software path gives a context, record that in research.md R1 (proposal P1: own rasterizer in `src/MarsTown.Scene`) and stop for Picard. Record whether exact byte comparison is stable (research R6, proposal P5).
+- [x] T004 [P] Create `src/MarsTown.Scene` (library, no MonoGame) and `tests/MarsTown.Scene.Tests` (xUnit; fixtures folder `Fixtures/`), add to `MarsTown.sln`; confirm `pwsh tools/check.ps1 -Only MarsTown.Scene.Tests` builds clean.
 
 ## Phase 2: Foundational (primitives, reader, layout)
 
-- [ ] T005 Write failing tests: `ColonyReader` reads the JSON in `contracts/colony-input.md` into `ColonyView`; missing fields, no `features`, empty object and invalid JSON give an empty view with no exception (FR-008); unknown fields are ignored. Files `tests/MarsTown.Scene.Tests/ColonyReaderTests.cs` and `Fixtures/*.json` (colony-input.md).
-- [ ] T006 Run T005; confirm red.
-- [ ] T007 Implement `src/MarsTown.Scene/ColonyReader.cs` and `Primitives.cs` (types in data-model.md Scene); T005 green.
-- [ ] T008 Write failing tests for `Layout`: tile 64 x 32 projection, data core at tile (0,0), buildings in colony order 4 per row, houses in a row, with the constants from data-model.md Geometry; same input gives same points; two objects with the same label get " (2)", " (3)" suffixes; a long label is shortened with an ellipsis and keeps its full name (research R8, spec Edge Cases). `tests/MarsTown.Scene.Tests/LayoutTests.cs`.
-- [ ] T009 Run T008; confirm red.
-- [ ] T010 Implement `src/MarsTown.Scene/Layout.cs`; T008 green.
-- [ ] T011 Write failing tests for `BitmapFont`: every character used by the ticker templates and labels has a glyph; text is emitted as rectangles at an integer scale; an unknown character draws a box (research R3). `tests/MarsTown.Scene.Tests/BitmapFontTests.cs`.
-- [ ] T012 Run T011; confirm red, then implement `src/MarsTown.Scene/BitmapFont.cs`; green.
+- [x] T005 Write failing tests: `ColonyReader` reads the JSON in `contracts/colony-input.md` into `ColonyView`; missing fields, no `features`, empty object and invalid JSON give an empty view with no exception (FR-008); unknown fields are ignored. Files `tests/MarsTown.Scene.Tests/ColonyReaderTests.cs` and `Fixtures/*.json` (colony-input.md).
+- [x] T006 Run T005; confirm red.
+- [x] T007 Implement `src/MarsTown.Scene/ColonyReader.cs` and `Primitives.cs` (types in data-model.md Scene); T005 green.
+- [x] T008 Write failing tests for `Layout`: tile 64 x 32 projection, data core at tile (0,0), buildings in colony order 4 per row, houses in a row, with the constants from data-model.md Geometry; same input gives same points; two objects with the same label get " (2)", " (3)" suffixes; a long label is shortened with an ellipsis and keeps its full name (research R8, spec Edge Cases). `tests/MarsTown.Scene.Tests/LayoutTests.cs`.
+- [x] T009 Run T008; confirm red.
+- [x] T010 Implement `src/MarsTown.Scene/Layout.cs`; T008 green.
+- [x] T011 Write failing tests for `BitmapFont`: every character used by the ticker templates and labels has a glyph; text is emitted as rectangles at an integer scale; an unknown character draws a box (research R3). `tests/MarsTown.Scene.Tests/BitmapFontTests.cs`.
+- [x] T012 Run T011; confirm red, then implement `src/MarsTown.Scene/BitmapFont.cs`; green.
 
 ## Phase 3: User Story 1 - See the colony of my project (P1)
 
@@ -39,31 +39,31 @@ description: "Task list for Map, UI Shell and Watney's Data Core (feature 004)"
 
 **Independent Test**: three-specs and agents fixtures give the expected primitives; two builds are equal.
 
-- [ ] T013 [US1] Write failing scenario tests in `tests/MarsTown.Scene.Tests/Scenarios/Us1ColonyTests.cs`: sc.1 three features and no tasks give three labeled buildings at placeholder height plus the data core; sc.2 agents Hodor, Floyd and Carol give three labeled houses and none for Watney (a Watney entry with `house:true` is ignored); sc.3 building the scene twice from the same JSON gives equal primitive lists and equal serialization (FR-001, FR-002, FR-005, FR-006, FR-014).
-- [ ] T014 [US1] Run T013; confirm red.
-- [ ] T015 [US1] **[MOCKUP]** Implement `src/MarsTown.Scene/SceneBuilder.cs` (buildings with label, houses, data core, painter's order) per data-model.md Geometry constants; T013 green.
-- [ ] T016 [US1] Write the failing golden test (add a project reference from `MarsTown.Game.Tests` to `MarsTown.Scene`) `tests/MarsTown.Game.Tests/GoldenTests.cs` for the three-specs fixture and the repeated-render identity check (SC-001); run red (no `PrimitiveRenderer`).
+- [x] T013 [US1] Write failing scenario tests in `tests/MarsTown.Scene.Tests/Scenarios/Us1ColonyTests.cs`: sc.1 three features and no tasks give three labeled buildings at placeholder height plus the data core; sc.2 agents Hodor, Floyd and Carol give three labeled houses and none for Watney (a Watney entry with `house:true` is ignored); sc.3 building the scene twice from the same JSON gives equal primitive lists and equal serialization (FR-001, FR-002, FR-005, FR-006, FR-014).
+- [x] T014 [US1] Run T013; confirm red.
+- [x] T015 [US1] **[MOCKUP]** Implement `src/MarsTown.Scene/SceneBuilder.cs` (buildings with label, houses, data core, painter's order) per data-model.md Geometry constants; T013 green.
+- [x] T016 [US1] Write the failing golden test (add a project reference from `MarsTown.Game.Tests` to `MarsTown.Scene`) `tests/MarsTown.Game.Tests/GoldenTests.cs` for the three-specs fixture and the repeated-render identity check (SC-001); run red (no `PrimitiveRenderer`).
 - [ ] T017 [US1] **[MOCKUP]** Implement `src/MarsTown.Game/PrimitiveRenderer.cs` (draw a `Scene` to a render target) and the `--render <colony.json> [--events] <out.png>` command in `src/MarsTown.Game/Program.cs` (contracts/game-command.md); the developer approves the PNG and it is stored in `tests/MarsTown.Game.Tests/Golden/`; T016 green.
 
 ## Phase 4: User Story 2 - Read progress at a glance (P1)
 
 **Goal**: floors, outline, faint floor lines, progress bar and true count label.
 
-- [ ] T018 [US2] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us2ProgressTests.cs`: sc.1 10 tasks with 4 done gives 4 solid floors, 6 outline floors and bar text "40%"; sc.2 no tasks gives placeholder height and an empty bar; sc.3 all done gives a full bar and no outline; sc.4 40 tasks with 10 done gives 30 floors, label "40 tasks" and "25%"; a test that the bar uses `progress` from the JSON even when it disagrees with the counts (FR-003, FR-004; floors rule and `Scene` size in data-model.md Geometry).
-- [ ] T019 [US2] Run T018; confirm red.
-- [ ] T020 [US2] **[MOCKUP]** Extend `src/MarsTown.Scene/SceneBuilder.cs` with solid and outline floors, faint floor lines and the progress bar; T018 green.
+- [x] T018 [US2] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us2ProgressTests.cs`: sc.1 10 tasks with 4 done gives 4 solid floors, 6 outline floors and bar text "40%"; sc.2 no tasks gives placeholder height and an empty bar; sc.3 all done gives a full bar and no outline; sc.4 40 tasks with 10 done gives 30 floors, label "40 tasks" and "25%"; a test that the bar uses `progress` from the JSON even when it disagrees with the counts (FR-003, FR-004; floors rule and `Scene` size in data-model.md Geometry).
+- [x] T019 [US2] Run T018; confirm red.
+- [x] T020 [US2] **[MOCKUP]** Extend `src/MarsTown.Scene/SceneBuilder.cs` with solid and outline floors, faint floor lines and the progress bar; T018 green.
 - [ ] T021 [US2] Write the failing golden test for a feature at 0, some and all tasks done and the 40-task case, run red, then store approved goldens; green.
 
 ## Phase 5: User Story 3 - See where an agent is working (P2)
 
-- [ ] T022 [US3] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us3CutawayTests.cs`: sc.1 Hodor at feature 004 gives a cutaway primitive on that building with an agent shape inside and roofs on the others; sc.2 no agent at a building gives every roof and each agent at its house; an agent at a place type other than a feature site stays at its house (colony-input.md rules) (FR-007).
-- [ ] T023 [US3] Run T022; confirm red.
+- [x] T022 [US3] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us3CutawayTests.cs`: sc.1 Hodor at feature 004 gives a cutaway primitive on that building with an agent shape inside and roofs on the others; sc.2 no agent at a building gives every roof and each agent at its house; an agent at a place type other than a feature site stays at its house (colony-input.md rules) (FR-007).
+- [x] T023 [US3] Run T022; confirm red.
 - [ ] T024 [US3] **[MOCKUP]** Implement the roof, the cutaway placeholder and the agent shape in `src/MarsTown.Scene/SceneBuilder.cs`; T022 green; add and approve the golden image.
 
 ## Phase 6: User Story 4 - Missing and stale data are not errors (P2)
 
-- [ ] T025 [US4] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us4MissingStaleTests.cs`: sc.1 a view with no features and no agents gives only the data core and a banner "The colony is empty"; sc.2 a stale feature or the agents section (003's `status_synced` false, `store-missing` or `store-unreadable` warnings, see contracts/colony-input.md) gets a hatch polygon and the text "STALE" (not color alone, FR-016); sc.3 `FolderCheck` returns the plain message for a folder without `specs/` and creates and changes nothing (check the folder listing before and after) (FR-008, FR-009); an unreadable agent draws the dashed "?" house and its warning reaches the ticker.
-- [ ] T026 [US4] Run T025; confirm red.
+- [x] T025 [US4] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us4MissingStaleTests.cs`: sc.1 a view with no features and no agents gives only the data core and a banner "The colony is empty"; sc.2 a stale feature or the agents section (003's `status_synced` false, `store-missing` or `store-unreadable` warnings, see contracts/colony-input.md) gets a hatch polygon and the text "STALE" (not color alone, FR-016); sc.3 `FolderCheck` returns the plain message for a folder without `specs/` and creates and changes nothing (check the folder listing before and after) (FR-008, FR-009); an unreadable agent draws the dashed "?" house and its warning reaches the ticker.
+- [x] T026 [US4] Run T025; confirm red.
 - [ ] T027 [US4] Implement `src/MarsTown.Scene/FolderCheck.cs`; **[MOCKUP]** implement the empty banner, stale mark and unreadable house in `SceneBuilder.cs`; T025 green; goldens for empty and stale scenes approved.
 
 ## Phase 7: User Story 5 - Follow events in the ticker (P2)
