@@ -171,16 +171,17 @@ public class WorkplaceGoldenTests
         var tile = Layout.FarmFigureTile(0);
         var farmFeet = Layout.Project(tile.X, tile.Y) with { Y = Layout.Project(tile.X, tile.Y).Y + (Layout.TileHeight / 2) };
         var house = Layout.HouseTile(0);
-        var houseFeet = Layout.Project(house.X, house.Y + 1) with { Y = Layout.Project(house.X, house.Y + 1).Y + (Layout.TileHeight / 2) };
+        // 005 US7: a sleeper lies inside the house, so the house case crops the opening (the eaves, 20 pixels up).
+        var opening = Layout.Project(house.X, house.Y) with { Y = Layout.Project(house.X, house.Y).Y + (Layout.TileHeight / 2) - 20 };
 
         AssertDiffer(
             GrayCrop(PngTestReader.Decode(One(Row("welding", "farm", path: "C:/work/a"))), farmFeet with { Y = farmFeet.Y - 18 }, 40, 50),
             GrayCrop(PngTestReader.Decode(One(Row("walking", "farm", path: "C:/work/a", walk: walkIn))), farmFeet with { Y = farmFeet.Y - 18 }, 40, 50),
             "working and walking on the farm tile");
         AssertDiffer(
-            GrayCrop(PngTestReader.Decode(One(Row("walking", "farm", path: "C:/work/a", walk: walkOut))), houseFeet with { Y = houseFeet.Y - 18 }, 40, 50),
-            GrayCrop(PngTestReader.Decode(One(Row("sleeping", null))), houseFeet with { Y = houseFeet.Y - 18 }, 40, 50),
-            "walking and sleeping at the house");
+            GrayCrop(PngTestReader.Decode(One(Row("walking", "farm", path: "C:/work/a", walk: walkOut))), opening, 40, 30),
+            GrayCrop(PngTestReader.Decode(One(Row("sleeping", null))), opening, 40, 30),
+            "walking out (roof on) and sleeping inside (roof cut away) at the house");
     }
 
     private static Point2 Middle(string type)
