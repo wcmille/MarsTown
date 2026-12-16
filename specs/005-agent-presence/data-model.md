@@ -52,3 +52,20 @@ Sleeping -> Working (report) -> Waiting (question) -> Working (commander answer)
 ## AnimationTable
 
 `AgentState` -> `AnimationId`: Sleeping -> Sleeping, Walking -> Walking, Working -> Welding, WaitingForDecision -> StandingWithQuestionMark. One row per state, checked by a test.
+
+## Amendment 2026-12-16: sleepers (US7)
+
+No new field. The map reads a row as a sleeper when `animation` is `sleeping` (state `Sleeping`, `at_house` true) and draws it inside the house; a row whose `animation` is anything else is drawn outside. What changes is which sleeping rows exist.
+
+| Case (one agent) | Rows in the snapshot |
+|---|---|
+| No row awake or walking | one sleeping row, no worktree, label = agent name (as before) |
+| At least one row awake or walking | the awake and walking rows, plus a sleeping row for each worktree whose walk home ended less than the sleeper window ago (`sleeping` since = the walk's end; labelled by branch as `Labeled` does for several rows) |
+| A worktree whose walk ended at or after the window | no row (it is asleep, and the house is shown by the other rules) |
+| Center-only agent (Picard) | one working row at the colony center, never a sleeping row |
+
+- **Sleeper window**: `sleep_minutes` in the existing `settings` table, default 60 when absent; read like `walk_seconds` ([research.md](research.md) R4, R12). The read window of reports is now expiry + walk + sleeper window (R3).
+- **When a sleeping row starts**: a report whose age reaches expiry + walk (a silent agent) or the report time + walk (`done`) is Sleeping from that moment, as before; it is kept for the window.
+- **Order**: rows stay ordered by agent name, then worktree path; the map draws the sleepers of one house in that path order (a row with no path first), at most 3, and shows the count of all sleeping rows of the agent in the tag.
+- **State transitions**: unchanged ([above](#state-transitions)). The only visible effect on the map is that Walking to Sleeping is the moment the figure goes in and the roof opens, and Sleeping to Walking (a new report) is the moment it comes out and the roof closes.
+- **Drawing facts for the map (not stored)**: a house is open when at least one sleeping row belongs to its agent; the cutaway outline is part `cutaway`, the floor part `house_floor`, the figure parts `agent_lying`, `agent_head`, `agent_initial`, `agent_shadow` inside the house's footprint, the tags `state_tag` (`zZZ` or `zZZ xN`).

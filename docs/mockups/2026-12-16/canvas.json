@@ -51,6 +51,13 @@
    "w": 1440,
    "h": 3310,
    "title": "Remaining workplaces"
+  },
+  "Sleeping.dc.html": {
+   "x": 1560,
+   "y": 5620,
+   "w": 1440,
+   "h": 1880,
+   "title": "Agents sleep inside their houses"
   }
  },
  "order": [
@@ -59,7 +66,8 @@
   "Agents.dc.html",
   "Desk.dc.html",
   "Aliens.dc.html",
-  "Workplaces.dc.html"
+  "Workplaces.dc.html",
+  "Sleeping.dc.html"
  ],
  "notes": {},
  "designSystems": []

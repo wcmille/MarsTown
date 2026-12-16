@@ -101,3 +101,57 @@ docs/
 - **A1**: Expiry rule matches 002: age >= expiry is expired.
 - **A2**: Report kinds map to states in [data-model.md](data-model.md); `done` starts the walk home at once.
 - **A3**: Other proposals are in [research.md](research.md) (P1 to P6), each with a recommendation; the plan follows the recommendation.
+
+## Amendment 2026-12-16: agents sleep inside their houses (US7)
+
+The developer's decisions: "I would like agents to sleep inside their houses instead of on the ground in front of the house." and "I want the roof cut away if someone is in it, that's consistent with everything else." This is a drawing change plus one small data rule. Requirements FR-017 to FR-023, SC-007; research R11 to R16; the board `docs/mockups/2026-12-16/Sleeping.dc.html` and `sleeping.png` (awaiting approval, guesses G1 to G9, decisions D2 and D3). Tile numbers in Watney coordinates.
+
+### What changes
+
+| Part | Change |
+|---|---|
+| `src/MarsTown.Presence/PresenceSettings.cs` | reads `sleep_minutes` (60 when absent) |
+| `src/MarsTown.Presence/PresenceRules.cs`, `PresenceCalculator.cs` | the read window grows by the sleeper window; sleeping rows of worktrees that went home within the window are kept while a sibling is awake or walking (D2); labels by branch as today |
+| `src/MarsTown.Scene/AgentDrawing.cs` | `Houses` takes the set of houses with a sleeper; an occupied house draws no roof triangles but the `cutaway` outline and a `house_floor` polygon; unreadable houses ignore the set |
+| `src/MarsTown.Scene/Presence/PresenceDrawing.cs` | `Sleeping` draws the lying figure inside the house on a slot (up to 3, path order), the `state_tag` zZZ above the opening and `zZZ xN` for N above 1; a new `Sleepers(view, housed)` gives the occupied houses; `Figures` skips sleepers beyond 3; walking, working and waiting figures are as before |
+| `src/MarsTown.Scene/SceneBuilder.cs` | passes the occupied houses to `AgentDrawing.Houses` (as it passes occupied buildings to `BuildingDrawing.Buildings`) |
+| `src/MarsTown.Scene/Hover.cs` | sleepers hit-test as figures; house and sleeper texts (FR-022); the farm figure text is generalised to any figure with a worktree path |
+| Docs | `docs/style-guide/agents.md` (asleep is inside, board, awaiting approval); the README row; `docs/mockups/README.md` |
+
+No new colony JSON field, no store change, no new project. The sprite path is not used for houses (R11).
+
+### Red-Green order (binding on tasks.md, Phase 10)
+
+1. Settings (`sleep_minutes`): RED, GREEN.
+2. Sleeper rows for several worktrees (D2): RED scenarios, GREEN calculator, deliberate-break pins.
+3. Mockup gate (board approved, D2 and D3 answered); the drawing tasks wait for it.
+4. Scene drawing, with a stub first so the tests fail on behavior: RED, GREEN, deliberate-break pins.
+5. Hover: RED, GREEN.
+6. The built tests that change, edited on purpose; the scene pins; the grayscale check.
+7. Golden candidates (new and regenerated), then the developer's approval.
+
+### Built tests that change (on purpose, in the commit that changes the drawing)
+
+- `tests/MarsTown.Scene.Tests/Scenarios/Presence/PresenceSceneTests.cs`: `A_sleeping_agent_lies_in_front_of_its_house_with_zZZ_above_it` (replaced by the US7 tests; it pins the figure on the house spot and no `cutaway`).
+- `tests/MarsTown.Scene.Tests/Scenarios/AlienFloydTests.cs`: the `HouseFeet` helper takes the house spot from a sleeping Floyd; it must take it from `MapPlaces.HouseSpot` (or a walk's door end) instead, which changes the tests that use it (`A_Floyd_whose_worktree_has_no_site_...`, `A_figure_at_another_non_building_place_still_stands_at_its_house`). Awake figures at the house do not move.
+- `tests/MarsTown.Scene.Tests/Scenarios/WorkplaceFigureTests.cs`: `T026_a_sleeping_agent_stays_at_its_house_and_the_office_stays_closed`, `T028_a_walk_to_the_farm_ends_on_the_rows_tile_and_a_sleeping_Wright_stays_home`, `T053_Scrooge_walks_from_his_house_to_the_building_and_sleeps_at_home` assert the sleeper's feet equal the house spot; they assert the figure is inside the house instead.
+- `tests/MarsTown.Game.Tests/WorkplaceGoldenTests.cs`: `Sc004_a_working_walking_and_sleeping_Wright_differ_in_grayscale_at_the_same_spot` crops the house spot for the sleeping case; the crop moves to the house opening.
+- `tests/MarsTown.Scene.Tests/WorkplaceNotByColorTests.cs` (`A_Wright_working_walking_and_asleep_...`) and `PresenceSceneTests` (the four-states tag test) are expected to pass unchanged; run them.
+- Store scenarios (`tests/MarsTown.Store.Tests/Scenarios/Presence/`): any scenario with one agent that has a sleeping worktree beside an awake one currently expects the sleeping row to be absent; it changes with D2 (the run names them; none is expected in `ExpiryScenarios` for single-worktree cases).
+- `tests/MarsTown.Scene.Tests/Pins/scene-pins.txt` (not a golden image; the pin test names the file to copy from): the lines for the kinds `agent` and `house` of every scene that has a sleeping row: `presence`, `presence+ticker`, `presence+sprites`, `presence+somesprites`, `presence-0`, `presence-1`, `presence-2`. If the developer answers D3 yes, also the same two kinds of `agents`, `contract-example`, `cutaway`, `presence-none`, `stale` (each with the four variants) and `sample-sheet`. Scenes with no sleeper (buildings only, the alien scenes, the farm) do not change.
+
+### Golden images: nothing approved is edited
+
+- **Approved files in `tests/MarsTown.Game.Tests/Golden/`**: the only one that draws a sleeping agent is `presence.png`, and its test is skipped (waiting for the candidate); the file stays as it is. Every other approved image has no sleeper, and its test must stay green with no edit: `alien-*` (Floyd is working), `empty.png`, `desk-*.png`. (`cutaway.png` and `stale.png` draw agents with no presence rows: unchanged unless D3 is yes.) Check: `git diff --stat -- tests/MarsTown.Game.Tests/Golden` lists only `Golden/candidates/` paths.
+- **Candidates regenerated (they show a sleeping agent)**: `Golden/candidates/presence.png`; `workplaces-idle.png` (Scrooge and Xavier asleep); `workplaces-fallback.png` (Xavier asleep); `workplaces-findings.png` (Xavier asleep). The skipped tests that name them stay skipped until the developer approves. (If D3 is yes: also `cutaway.png`, `stale.png` and `sample-sheet.png`.)
+- **New candidates**: `sleeping-one.png` (one sleeper beside an empty house), `sleeping-several.png` (1, 2, 3 and 5 sleepers in four houses), `sleeping-arrival-walking.png` (a figure at the door, roof on) and `sleeping-arrival-inside.png` (the same agent asleep, roof cut away), each with a skipped golden test in a new `tests/MarsTown.Game.Tests/SleepingGoldenTests.cs` until approved. Mockup: `docs/mockups/2026-12-16/sleeping.png` approves the concept and layout, not the golden images.
+
+### Constitution check (amendment)
+
+Red-Green holds (task pairs, stubs first, deliberate-break pins); Markdown stays definitive (the style guide and the board are updated); no new project; the drawing waits for the approved mockup (the gate). Complexity Tracking: empty.
+
+### Risks
+
+- The D2 rule makes the read window longer (60 minutes more of events); it stays bounded.
+- Houses are 1 by 1 tiles: three lying figures fill the opening, hence the cap (G4).
+- Hover and tag wording depend on the 004 amendment made at the same time; if it names the tags otherwise, 004's style guide wins.

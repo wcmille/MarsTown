@@ -4,11 +4,13 @@
 
 **Created**: 2026-12-16
 
-**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amended 2026-12-16 (US7: agents sleep inside their houses, the roof cut away), new tasks owed (T033 to T049)
 
 **Depends on**: 002 Colony store (report template, events, shared views); 003 Colony model (place registry, agent definition files, actors); 004 Map and UI shell (drawing, roof cutaway placeholder)
 
 **Input**: User description: "Agents report where they work with the explicit report tool and the map shows it: each agent appears at its place, idle agents sleep in their house, reports expire so a silent agent walks home and sleeps, Picard is always in the colony center, and an animation table with placeholders maps each state to an animation. Agents can ask whether another agent is already on a feature or worktree."
+
+**Amended 2026-12-16** by the developer: "I would like agents to sleep inside their houses instead of on the ground in front of the house." and "I want the roof cut away if someone is in it, that's consistent with everything else." The change is User Story 7 and FR-017 to FR-023; the detail board is [docs/mockups/2026-12-16/sleeping.png](../../docs/mockups/2026-12-16/sleeping.png) (awaiting the developer's approval). Tile numbers in this feature are in Watney coordinates (his data core is tile (0, 0)).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -23,7 +25,7 @@ An agent reports that it is starting work (for example, Hodor starts feature 004
 **Acceptance Scenarios**:
 
 1. **Given** Hodor is asleep in his house, **When** Hodor reports starting feature 004, **Then** the colony shows Hodor at the feature 004 building in state "working", and the building shows the roof cutaway placeholder with Hodor inside.
-2. **Given** Hodor is working at feature 004, **When** Hodor reports finishing, **Then** the colony shows Hodor walking home, then asleep in his house once the walk ends (see FR-005), and the roof closes.
+2. **Given** Hodor is working at feature 004, **When** Hodor reports finishing, **Then** the colony shows Hodor walking home, then asleep in his house once the walk ends (see FR-005), and the building's roof closes; when the walk ends his house's roof is cut away with Hodor asleep inside (US7).
 3. **Given** Floyd reports he is hunting bugs, **When** the colony is shown, **Then** Floyd stands at his workplace type if that place exists, and otherwise stays by his house (the alien site belongs to feature 009).
 4. **Given** an agent whose definition names a workplace type the map does not yet have, **When** it reports, **Then** it is shown at its house with a note, not lost or hidden.
 5. **Given** Hodor is working at feature 004 and has an open question for the developer (feature 006), **When** the colony is shown, **Then** Hodor is in state "waiting for a decision" at the building, and when the developer's answer is stored he returns to "working".
@@ -50,7 +52,7 @@ Reports expire. If an agent has not reported for the expiry time, the colony sho
 
 ### User Story 3 - Idle agents sleep, Picard stays at the center (Priority: P2)
 
-Agents with no live report sleep in their houses. Picard, the orchestrator, is always in the colony center and never goes home or expires.
+Agents with no live report sleep in their houses (inside, with the roof cut away: User Story 7). Picard, the orchestrator, is always in the colony center and never goes home or expires.
 
 **Why this priority**: These are the resting states. Every other state returns to them.
 
@@ -58,7 +60,7 @@ Agents with no live report sleep in their houses. Picard, the orchestrator, is a
 
 **Acceptance Scenarios**:
 
-1. **Given** no reports, **When** the colony is shown, **Then** every agent except Picard sleeps in its house and Picard is at the colony center.
+1. **Given** no reports, **When** the colony is shown, **Then** every agent except Picard sleeps in its house (drawn inside it, US7) and Picard is at the colony center, his house closed.
 2. **Given** Picard has not reported for longer than the expiry, **When** the colony is shown, **Then** Picard is still at the colony center.
 3. **Given** Picard reports a task, **When** the colony is shown, **Then** Picard is still at the colony center (his state may change, not his place).
 
@@ -100,7 +102,7 @@ A malformed report is rejected and nothing changes in the colony. Reports from d
 
 ### User Story 6 - Animation table with placeholders (Priority: P3)
 
-Each agent state maps to an animation through one table (for example working is welding, walking is walking, sleeping is sleeping, waiting for a decision is standing with a question mark). The MVP animations are placeholders drawn by code, so later art can replace them without changing the states.
+Each agent state maps to an animation through one table (for example working is welding, walking is walking, sleeping is lying inside the house, waiting for a decision is standing with a question mark). The MVP animations are placeholders drawn by code, so later art can replace them without changing the states.
 
 **Why this priority**: It sets the vocabulary of states early, but the art is not needed to prove the feature.
 
@@ -114,13 +116,40 @@ Each agent state maps to an animation through one table (for example working is 
 
 ---
 
+### User Story 7 - Agents sleep inside their houses (Priority: P2, amended 2026-12-16)
+
+An agent with no live report is drawn inside its house, not lying on the ground in front of it. A house with someone in it has its roof cut away, as a building does when an agent works in it (FR-003); a house with nobody in it keeps its roof. When an agent walks home, the figure goes into the house at the end of the walk and the roof is cut away then; when it reports again and leaves, the roof comes back. Several worktrees of one agent share the one house of that name, and their figures lie inside it together.
+
+**Why this priority**: it is the developer's decision of 2026-12-16 and makes houses consistent with every other building. The data is already right (005 has always said "asleep in its house"); only the drawing and one small rule for several worktrees change.
+
+**Independent Test**: scene tests on colony JSON with presence rows (no store needed for the drawing); scenario tests on the store for the several-worktree rule; golden candidates after the mockup is approved.
+
+**Acceptance Scenarios**:
+
+1. **Given** Hodor has no live report, **When** the colony is shown, **Then** Hodor's figure lies on the floor inside his house, zZZ is above the open roof, the house shows the roof cutaway (the dashed amber open roof line of FR-003) and nothing lies in front of the house.
+2. **Given** a house with nobody inside (its agent is working, waiting or walking), **When** the colony is shown, **Then** the roof is on and there is no zZZ.
+3. **Given** Hodor is walking home, **When** the colony is shown at any moment of the walk, **Then** the figure is outside on the way and the roof is on; **When** the walk ends (the row turns to sleeping), **Then** in that refresh the figure is inside and the roof is cut away, with no separate door step.
+4. **Given** Hodor sleeps inside, **When** a new report starts his walk to a place, **Then** in that refresh the roof is back, the figure stands on the tile in front of the door and walks out.
+5. **Given** two Hodors (worktrees W1 and W2), **When** W1 went home and W2 is still working, **Then** W1 lies inside the one house of Hodor and W2 works at its place (FR-020); **When** both are home, **Then** the house shows one sleeper if neither has been home within the sleeper window, else one per worktree, up to 3 drawn, with the tag zZZ and the true count.
+6. **Given** Picard (colony center only), **When** the colony is shown at any time, **Then** his house is never opened and no figure of his is inside.
+7. **Given** an agent awake at its house with a note (its workplace type is not on the map yet, US1.3 and US1.4), **When** the colony is shown, **Then** it stands in front of the house as before and the roof is on.
+8. **Given** the mouse is over a house or over a sleeper, **When** the tooltip shows, **Then** it reads as FR-022 and no text shows on the map when the mouse is elsewhere.
+9. **Given** an unreadable house (its agent file has no name), **When** the colony is shown, **Then** it keeps its dashed look and is never opened.
+10. **Given** a stale colony, **When** a house with a sleeper is shown, **Then** the stale hatch and tag are drawn over the open roof and the sleeper over them.
+
+---
+
 ### Edge Cases
 
 - The developer opens the game after a long time with old reports: all agents show as asleep (expired), not as working.
 - Two worktrees with the same agent name working at once: both rows exist; the map shows both figures, told apart by worktree label.
 - An agent reports a feature that has no spec: the report is accepted if valid. No building is invented.
 - An agent reports Picard's name: Picard's place does not change.
-- The database is missing or unreadable: agents are shown asleep and the map says the presence data is missing (see 004 stale and missing handling).
+- The database is missing or unreadable: agents are shown asleep (inside their houses, US7) and the map says the presence data is missing (see 004 stale and missing handling).
+- Several agents or worktrees asleep in one house: at most 3 figures are drawn, the tag shows the true count; the order is by worktree path, then agent (US7, FR-020).
+- A house with more than one figure inside when one of them wakes: the roof returns only when no figure is inside (FR-018).
+- An agent with no presence rows at all (an older colony JSON): drawn as 004 draws it, standing at its house, unchanged by US7 (decision D3, research R14).
+- An agent whose house is not drawn (Watney has none; an agent with no house on the map): nothing is drawn inside, as today.
 
 ## Requirements *(mandatory)*
 
@@ -128,8 +157,8 @@ Each agent state maps to an animation through one table (for example working is 
 
 - **FR-001**: Agents MUST report their state and place through one explicit report tool, using the fixed, versioned report template from the colony store (002). Hooks are out of scope.
 - **FR-002**: The colony MUST show each agent at the place its latest live report names, where the report names its place type and that type is one of the workplace types listed in the agent's definition (for example a feature construction site for Hodor). An agent's `Workplace:` line MAY list several types (Wright: farm and architecture place).
-- **FR-003**: An agent inside a building MUST be shown with the roof cutaway placeholder from 004.
-- **FR-004**: An agent without a live report MUST be shown asleep in its house.
+- **FR-003**: An agent inside a building MUST be shown with the roof cutaway placeholder from 004. (Amended 2026-12-16: a house is a building for this rule; see FR-018.)
+- **FR-004**: An agent without a live report MUST be shown asleep in its house, drawn inside it (FR-017).
 - **FR-005**: A report MUST expire after an expiry time. After expiry the agent MUST be shown walking home and then asleep. Walking ends after a fixed walking time (default 10 seconds, one setting), after which the agent is asleep. A new report MUST restart the time.
 - **FR-006**: Picard MUST always be shown in the colony center and MUST NOT expire or go home.
 - **FR-007**: One animation table MUST map every agent state to an animation. In this version the animations are placeholders drawn by code.
@@ -142,6 +171,13 @@ Each agent state maps to an animation through one table (for example working is 
 - **FR-014**: The ticker (004) MUST get a line for arrival, departure and expiry.
 - **FR-015**: Nothing in this feature commits, merges, pushes or marks anything Planned.
 - **FR-016**: An agent with an open question for the developer (feature 006) MUST be shown in state "waiting for a decision" at its place until the answer is stored; then it returns to its reported state.
+- **FR-017** (amended 2026-12-16): A presence row in state sleeping (at its house) MUST be drawn inside the house of its agent, lying on the floor with the text tag zZZ above the opening; it MUST NOT be drawn on the ground in front of the house. Only the sleeping state is inside: walking, working and waiting figures, and an agent awake at its house because its place is not on the map, are drawn outside, in front of the house.
+- **FR-018**: A house with at least one sleeping figure inside MUST be drawn with its roof cut away (the same dashed amber open roof line as FR-003, the floor inside shown); a house with none MUST keep its roof. An unreadable house (no agent name) never has anyone inside and is never opened; Picard's house is never opened (FR-006).
+- **FR-019**: The cutaway MUST appear in the refresh in which a walk home ends (the row turns to sleeping) and the roof MUST return in the refresh in which a new report starts the agent's walk out. There is no separate door animation; a walking figure is always outside.
+- **FR-020**: Several worktrees of one agent share the one house of that agent's name. While at least one row of an agent is awake or walking, each worktree whose walk home ended less than the sleeper window ago (default 60 minutes after the walk ended; one setting `sleep_minutes` in the existing `settings` table, no schema change) MUST keep a sleeping row (labelled by branch as FR-010 labels do); when no row of the agent is awake or walking, the house MUST show one unlabelled sleeper as before. The map draws at most 3 sleeping figures per house, in the order of their worktree paths (a row with no path first), and the tag reads zZZ with the true count when it is above 1 (for example zZZ x5).
+- **FR-021**: Sleepers MUST be told apart by position and by the count tag, not by color alone, and the sleeping state MUST differ from a closed house without color (open dashed roof line and the zZZ text), as the other states do (004 FR-016).
+- **FR-022**: Text that names an object shows only while the mouse is over it (the hover-only rule 004 and docs/style-guide/map.md carry from 2026-12-16): a house with sleepers reads "<Agent> · asleep" or "<Agent> · N asleep"; one sleeper figure reads "<Agent> · <branch> · <worktree path>" (a sleeper with no worktree reads "<Agent> · asleep"); an empty house reads "<Agent>". The zZZ and count tags are state tags, not hover text, and always show.
+- **FR-023**: The stale hatch and tag of a stale colony MUST stay visible over an open roof, and the sleeper is drawn over them; the unreadable mark (dashed look, "?") does not change.
 
 ### Key Entities
 
@@ -149,6 +185,7 @@ Each agent state maps to an animation through one table (for example working is 
 - **Presence**: the derived current picture of one agent in one worktree: place, state, since when, live or expired.
 - **Workplace type**: one or more named in each agent's definition (the `Workplace:` line may list several); a report names which one it is for, and that decides which kind of place the agent goes to.
 - **Agent state**: a named state (sleeping, walking, working, waiting for a decision) with one row in the animation table.
+- **Sleeper**: a presence row in state sleeping, drawn as a figure inside its agent's house (US7); one per worktree under FR-020, otherwise one per agent.
 - **Animation table**: the single mapping from state to placeholder animation.
 - **Presence answer**: the reply to "is anyone on this feature or worktree?"
 
@@ -162,6 +199,7 @@ Each agent state maps to an animation through one table (for example working is 
 - **SC-004**: The "is anyone on this?" answer matches the live reports in 100 percent of the scenarios, including expired and other-worktree cases.
 - **SC-005**: Every agent state has an animation entry, checked by a test.
 - **SC-006**: Every acceptance scenario runs as a scenario-harness test or golden-image check with no manual step.
+- **SC-007**: In 100 percent of the US7 scenarios the figure is inside the house and the roof is cut away exactly when a sleeping row exists for that house, and no sleeping figure is ever drawn in front of a house; checked by scene tests and, after the developer approves them, by golden images.
 
 ## Assumptions
 
@@ -175,12 +213,18 @@ Each agent state maps to an animation through one table (for example working is 
 - Agents report only through the explicit tool; automatic hooks come later.
 - Watney is not an agent and does not report presence.
 - The animation art is placeholders (shapes drawn by code, no asset files); the sprite pipeline is feature 012.
+- US7 draws the house cutaway with shapes (the building cutaway line), not a sprite; 012's cutaway sprite stays for buildings (research R11).
+- DECIDED (developer, 2026-12-16): agents sleep inside their houses and the roof is cut away when someone is in it (US7, FR-017, FR-018).
+- The sleeper window (60 minutes, FR-020), the cap of 3 drawn figures, the hover wordings (FR-022) and the cutaway's look are recommendations awaiting the developer (the guesses G1 to G9 and decisions D2, D3 on the board).
+- Picard's figure: the colony center is not drawn on the real map yet (research R13), so today his figure stands beside his house; US7 does not change that and never puts him inside.
 
 ### Open points
 
 - DECIDED: 30 minutes, one setting for all agents.
 - DECIDED: both are shown; the second is not refused.
+- OPEN (developer): D2, whether several worktrees of one agent each keep a sleeper for 60 minutes after going home (recommended yes), and D3, whether agents with no presence rows are also drawn inside (recommended no, leave as 004 draws them).
 
 ## History
 
 - 2026-12-16: Planned. Built by Hodor in three rounds: T001-T025 (headless presence), then T016, T026, T027, T030 (ticker, placeholders, answer ends waiting), then T028, T031 (colony JSON contributor, folder presence source). Every acceptance scenario runs as a harness or scene test (SC-006); the presence golden image waits in `Golden/candidates/`.
+- 2026-12-16: Amended after the developer's decisions "I would like agents to sleep inside their houses instead of on the ground in front of the house." and "I want the roof cut away if someone is in it, that's consistent with everything else." Added US7, FR-017 to FR-023, SC-007, edge cases and assumptions. The presence data is unchanged except one rule for several worktrees of one agent (FR-020, an extra read window and the `sleep_minutes` setting); the drawing changes: the figure inside the house, the house's roof cut away, the zZZ and count tags, hover text. Detail board `docs/mockups/2026-12-16/Sleeping.dc.html` and `sleeping.png` awaiting approval. New tasks T033 to T049 (Phase 10); the built tests and candidate images that change are listed in plan.md. Picard's figure at the colony center is a finding, not changed (research R13). Awaiting the developer's answers to D2 and D3 and his approval of the board.
