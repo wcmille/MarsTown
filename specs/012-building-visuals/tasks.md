@@ -1,109 +1,107 @@
 ---
 
-description: "Task list for Building Visuals (feature 012)"
+description: "Task list for Building Visuals (feature 012), re-scoped 2026-12-16 as an extension of MarsTown.Scene"
 ---
 
 # Tasks: Building Visuals
 
-**Input**: Design documents from `specs/012-building-visuals/` (plan.md, spec.md, research.md, data-model.md, contracts/visuals-api.md, quickstart.md)
+**Input**: Design documents from `specs/012-building-visuals/` (plan.md, spec.md, research.md, data-model.md, contracts/scene-extension.md, quickstart.md)
 
-**Tests**: REQUIRED (constitution III). Every code task is preceded by the test task that covers it, then a "run, see red for the right reason" step. A stub that compiles and returns a wrong value comes first, so red is an assertion failure and never "type missing". Run with `powershell -NoProfile -File tools/check.ps1 -Only MarsTown.Visuals.Tests`. Commits carry `Red:` lines.
+**Tests**: REQUIRED (constitution III). Every code task is preceded by the test task that covers it, then a "run, see red for the right reason" step. A test that already passes because 004 built the behavior is a characterization test: break the code on purpose once, see it fail, revert. Run with `powershell -NoProfile -File tools/check.ps1 -Only MarsTown.Scene.Tests` (and `-Only MarsTown.Game.Tests`). Commits carry `Red:` lines.
 
-**Organization**: By user story in the plan's Red-Green order (US2, US1, US3, US4, US5), then reader, golden images and integration.
+**Organization**: By user story in the plan's Red-Green order (US2, US1, US3, US4, US5), then golden candidates and polish. All code goes into the existing `MarsTown.Scene` and `MarsTown.Game` projects; there is no new project (plan, "Why no MarsTown.Visuals library").
+
+**Golden rule (SC-008)**: no file in `tests/MarsTown.Game.Tests/Golden/*.png` is edited or deleted. New and changed renders go to `Golden/candidates/` and wait for the developer's individual approval. **[MOCKUP]** marks a task whose drawing is covered by the approved `docs/mockups/2026-12-16/` boards. **[MOCKUP NEW]** marks a task that stops until the developer approves a new mockup (research R3).
 
 ## Format: `[ID] [P?] [Story] Description`
 
-## Phase 1: Setup
+## Phase 1: Baseline
 
-- [ ] T001 Add `src/MarsTown.Visuals/MarsTown.Visuals.csproj` (library, net10.0, no package references) and `tests/MarsTown.Visuals.Tests/MarsTown.Visuals.Tests.csproj` (xUnit, same cached package versions as `tests/MarsTown.Store.Tests`, reference to the library) to `MarsTown.sln` (plan, Technical Context).
-- [ ] T002 Add compiling stubs with wrong values: `BuildingInput`, `BuildingView`, `BuildingViewFactory.Create`, `DisplayList` (with `Polygon`, `Line`, `Text`, `SpriteOp` and fill and line styles, research R3), `BuildingPainter.Paint` in `src/MarsTown.Visuals/` per data-model.md and contracts/visuals-api.md.
-- [ ] T003 Confirm `tools/check.ps1 -Only MarsTown.Visuals.Tests` builds clean (warnings as errors, format) on the stubs.
+- [ ] T001 Run `tools/check.ps1 -Only MarsTown.Scene.Tests` and `-Only MarsTown.Game.Tests` on the clean branch; confirm green (the awaiting-approval tests are skipped), and note the file list of `tests/MarsTown.Game.Tests/Golden/` so SC-008 can be checked with `git diff --stat -- tests/MarsTown.Game.Tests/Golden` at the end.
 
-## Phase 2: Foundational (test helpers)
+## Phase 2: User Story 2 - Height rule remainder (P1)
 
-- [ ] T004 Write the failing test helper smoke test: a `BuildingInputBuilder` (fluent: stage, status, total, done, progress, agent) and a `DisplayListQuery` (count polygons by fill, lines by style, find text) in `tests/MarsTown.Visuals.Tests/Painting/` and `Views/`, with a test that the builder makes a valid input.
-- [ ] T005 Run T004; confirm red for the right reason (assertion on a wrong stub value). Implement the helpers; green.
+**Goal**: at least one solid floor above 30 tasks (FR-002, SC-002); the exact-30 boundary proven.
 
-## Phase 3: User Story 2 - Height shows the number of tasks (P1)
+**Independent Test**: scene tests for 1 of 40, 1 of 400, 39 of 40, 40 of 40, exactly 30 tasks and a tentative case.
 
-**Goal**: floors, solid, wire, placeholder, cap, label, floor lines (FR-002, FR-003, FR-004, FR-013).
+- [ ] T002 [US2] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us2FloorRuleTests.cs` (with a shared `tests/MarsTown.Scene.Tests/FeatureFixture.cs` that builds a one-feature `ColonyView` from stage, status, done, remaining, tentative and progress): 1 of 40 gives 1 solid floor and 29 outline; 1 of 400 gives 1; 39 of 40 gives 29 solid; 40 of 40 gives 30 solid and 0 outline; exactly 30 tasks gives 30 floors with one floor per task (US2 sc.2); with 40 tasks, 5 merged done and 6 reported (tentative) the tentative part shows at least 1 floor (spec US2 sc.1, research R5).
+- [ ] T003 [US2] Run T002; confirm red for the right reason (1 of 40 gives 0 solid floors, an assertion); the exact-30 test passes at once, so break `FloorCap` once on purpose, see it fail, and revert.
+- [ ] T004 [US2] Implement the minimum of 1 floor in both `Floors` overloads in `src/MarsTown.Scene/SceneBuilder.Buildings.cs` (contract "Rules"); T002 green; the existing `Us2ProgressTests` and `Us1TentativeFloorsTests` stay green (10 of 40 still gives 7).
 
-**Independent Test**: fixtures of 0, 5 of 10, 10 of 10, 30 and 40 tasks.
+## Phase 3: User Story 1 - Read a feature's stage from its building (P1)
 
-- [ ] T006 [US2] Write failing tests for US2 sc.1 to sc.7 and SC-002, SC-003 in `tests/MarsTown.Visuals.Tests/Views/HeightTests.cs`: 0 tasks gives placeholder height and no floor lines; 10 tasks 4 done gives 4 solid, 6 wire, 10 floor lines; one more done gives 5 and 5; more tasks is taller up to 30; 40 tasks 12 done gives 30 floors, 9 solid, 21 wire (30 x 12 / 40), label `... - 40 tasks`; exactly 30 tasks gives 30 floors; 40 tasks 35 done gives 26 solid and 4 wire; 40 of 40 gives 30 solid, 0 wire and the flag; 1 of 40 gives 1 solid; 39 of 40 gives 29 solid; 30 tasks 12 done gives 12 solid; zero-task tasks file as no tasks; done above total is clamped (BuildingInput.TasksDone in data-model.md; data-model.md BuildingView.FloorsDrawn, BuildingView.HeightFloors, BuildingView.SolidFloors, BuildingView.WireFloors, BuildingView.FloorLines, BuildingView.Label ).
-- [ ] T007 [US2] Write failing painting tests in `tests/MarsTown.Visuals.Tests/Painting/FloorPaintingTests.cs`: drawn floor primitives equal solid plus wire floors, no floor primitive beyond 30, one faint line per drawn floor, 40 tasks with 12 done draws 9 solid floor primitives and 21 wire ones, the label text is drawn, and the progress bar is drawn from the input `Progress` (40 tasks 12 done at progress 0.3 shows 30%, never solid/floors) (FR-004, FR-005, FR-009).
-- [ ] T008 [US2] Run T006 and T007; confirm red.
-- [ ] T009 [US2] Implement `BuildingViewFactory.Create` height rules (data-model.md BuildingView.FloorsDrawn, BuildingView.HeightFloors, BuildingView.SolidFloors, BuildingView.WireFloors, BuildingView.FloorLines, BuildingView.Label, BuildingView.ProgressFraction ) in `src/MarsTown.Visuals/BuildingViewFactory.cs`; T006 green.
-- [ ] T010 [US2] Implement floors, floor lines, label and progress bar painting in `src/MarsTown.Visuals/BuildingPainter.cs`; T007 green.
+**Goal**: flat blueprint, hologram, task tags, lit windows and roof flag (FR-001, FR-003, FR-014, FR-015, FR-016).
 
-## Phase 4: User Story 1 - Read a feature's stage from its building (P1)
+**Independent Test**: the six pictures of `stages.png` as a fixture; primitives by part name; signatures without colors.
 
-**Goal**: four stages distinguishable without color, and the roof flag (FR-001, FR-014).
+- [ ] T005 [US1] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us1StagesTests.cs`: stage `blueprint` with no tasks draws a `blueprint` polygon at ground level, dashed, and no `floor_*`, `roof` or wall parts; stage `hologram` with no tasks draws one `floor_hologram` floor, not dashed, and a roof outline; no tasks with a missing or unknown stage draws as the hologram; with tasks the stage is ignored and the floors follow the counts (stage `solid` with 0 done is still all outline); the six stages of `stages.png` give six different primitive signatures when every color is set equal, in the style of `NotByColorAloneTests` (US1 sc.1, sc.2, sc.7, edge cases).
+- [ ] T006 [US1] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us1FinishedTests.cs`: 10 of 10 done draws a `roof_flag` (pole and triangle) on the roof and `window` polygons on both visible walls and no outline floors; 9 of 10 draws neither; 4 of 10 with all remaining tentative draws neither (A2); 0 tasks draws neither; the scene before and after the last task is done differs (US1 sc.4 to sc.6, FR-014).
+- [ ] T007 [US1] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us1TagsTests.cs`: a feature with tasks and none done draws `task_tag` text `T1` and `T2` in boxes on the left wall at the two lowest floors; with one done, or with no tasks, no tags; a feature with a single task draws one tag (FR-015, research R11).
+- [ ] T008 [US1] Run T005 to T007; confirm red for the right reason (the parts are missing from a scene that does build, not a compile error: add empty `internal static` stubs that return nothing first).
+- [ ] T009 [US1] **[MOCKUP]** Implement the blueprint overlay and the hologram box in `src/MarsTown.Scene/SceneBuilder.Stages.cs`, wire them into the no-tasks branch of `Building` in `SceneBuilder.Buildings.cs` in place of `floor_placeholder`, and add the mockup colors to `Palette.cs`; T005 green. Update the one 004 assertion this changes, `Us1ColonyTests` sc.1 (a Draft blueprint is flat: its `blueprint` part replaces the roof at placeholder height), and `Us2ProgressTests` sc.2 (`floor_placeholder` becomes `floor_hologram`), each with a comment naming 012; tell Picard to add a History line to 004 (do not edit `specs/004-map-ui-shell`). Check `SampleSheet.cs` still labels its drawings and `Us6SampleSheetTests` stay green.
+- [ ] T010 [US1] **[MOCKUP]** Implement the roof flag and the lit windows in `src/MarsTown.Scene/SceneBuilder.Finish.cs` and call them from `Building`; T006 green; `Us2ProgressTests` and the presence tests stay green.
+- [ ] T011 [US1] **[MOCKUP]** Implement the task tags in `src/MarsTown.Scene/SceneBuilder.Stages.cs` (text through `BitmapFont`); T007 green; run all Scene tests, including `NotByColorAloneTests`, green.
 
-**Independent Test**: four features, one per stage; expected primitives per stage.
+## Phase 4: User Story 3 - Survey stakes for Planned specs (P1)
 
-- [ ] T011 [US1] Write failing tests in `tests/MarsTown.Visuals.Tests/Views/StageTests.cs`: US1 sc.1 to sc.6 as view facts (blueprint has height 0; hologram at placeholder height; annotated hologram has tasks and no solid; one done is solid with solid floors; all done has `RoofFlag` and no wire floors; some done has no flag) and US1 sc.7 (the last task done changes `RoofFlag`, and the two views are not equal) (data-model.md BuildingView.Stage, BuildingView.RoofFlag ).
-- [ ] T012 [US1] Write failing tests in `tests/MarsTown.Visuals.Tests/Painting/StageDifferTests.cs`: the four stages give four different display lists; they differ in fill kind or line style among them (blueprint hatch plus dashed, hologram dotted no fill, annotated dashed plus ticks, solid solid fill) even when all colors are set equal; a flag primitive appears only for a finished building (research R4, FR-001, SC-001).
-- [ ] T013 [US1] Run T011 and T012; confirm red.
-- [ ] T014 [US1] Implement stage and flag fields in `src/MarsTown.Visuals/BuildingViewFactory.cs` (data-model.md BuildingView.Stage, BuildingView.HeightFloors, BuildingView.RoofFlag); T011 green.
-- [ ] T015 [US1] Implement per-stage and flag painting in `src/MarsTown.Visuals/BuildingPainter.cs` (research R4); T012 green; re-run T006 and T007, still green.
+**Goal**: stakes follow the status line until the last task is done (FR-006, FR-007, SC-004).
 
-## Phase 5: User Story 3 - Survey stakes for Planned specs (P1)
+**Independent Test**: a Draft and a Planned spec at each stage.
 
-**Goal**: stakes follow the status line until the last task is done (FR-006, FR-007).
+- [ ] T012 [US3] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us3StakesTests.cs`: Draft has no `stake` at any stage (a Draft with a plan is a hologram without stakes); Planned blueprint has four `stake` lines and four `stake_flag` polygons at the footprint corners and a `blueprint_grid`; Planned stays staked at hologram, annotated, in progress and 10 of 40 tasks; Planned with the last task done has no stakes and has the `roof_flag`; In progress is staked and Built and Done are not (spec question, recommendation); an unknown or missing status has none; status is compared ignoring case; `status_synced` false changes the stale mark and not the stakes; stakes and flag never appear together; a Planned and a Draft scene differ with colors ignored (US3 sc.1 to sc.6, FR-007, SC-004).
+- [ ] T013 [US3] Run T012; confirm red for the right reason (stub returns nothing; the assertions fail).
+- [ ] T014 [US3] **[MOCKUP]** Implement the stakes and the blueprint grid in `src/MarsTown.Scene/SceneBuilder.Stakes.cs` from `FeatureView.Status` and call them from `Building`; T012 green; re-run T005 to T011, still green.
 
-- [ ] T016 [US3] Write failing tests in `tests/MarsTown.Visuals.Tests/Views/StakesTests.cs` and `Painting/StakesPaintingTests.cs`: Draft has no stakes; Planned has stakes at blueprint; Planned stays staked through hologram, annotated and solid; the last task done removes stakes and shows the flag; Planned with no plan has stakes and blueprint; Planned and all done has no stakes; a status set by a non-developer is drawn as given (the input carries only the status; the test asserts stakes with no check of who set it); stakes are drawn as primitives distinct from the building (data-model.md BuildingView.Stakes ; US3 sc.1 to sc.5, SC-004).
-- [ ] T017 [US3] Run T016; confirm red.
-- [ ] T018 [US3] Implement the `Stakes` rule in `src/MarsTown.Visuals/BuildingViewFactory.cs` and stake painting in `src/MarsTown.Visuals/BuildingPainter.cs` (research R6); T016 green.
+## Phase 5: User Story 4 - The agent inside the building (P2)
 
-## Phase 6: User Story 4 - The agent inside the building (P2)
+**Goal**: a cutaway only on a building with a roof (FR-008, SC-005); the real drawing once its mockup exists.
 
-**Goal**: roof cutaway and visible agent (FR-008).
+- [ ] T015 [US4] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us4CutawayRuleTests.cs`: an agent at a blueprint building (by `place` and by a presence row) draws its figure and no `cutaway` part; at a hologram building the same, and the `floor_hologram` roof outline stays; at an annotated hologram with progress 0 a `cutaway` part replaces the roof; at a solid building the same (004's `Us3CutawayTests` unchanged); two buildings with one agent give one cutaway (US4 sc.1, sc.2, SC-005).
+- [ ] T016 [US4] Run T015; confirm red for the right reason (004 draws `cutaway` at every stage).
+- [ ] T017 [US4] Implement the `HasRoof` condition in `Roof` in `src/MarsTown.Scene/SceneBuilder.Buildings.cs`; T015 green; `Us3CutawayTests`, `PresenceSceneTests` and the presence golden test stay as they were (the golden's skip, if any, comes from Phase 7).
+- [ ] T018 [US4] **[MOCKUP NEW]** STOP: the real roof cutaway of a solid building has no approved mockup (research R3). Ask the developer for one (roof open on a finished and on a partly built building, agent visible, 004's dashed outline as the baseline); do not build T019 to T021 until it is approved. If the developer decides the placeholder is enough, mark T019 to T021 as dropped in History.
+- [ ] T019 [US4] After T018: write failing tests for the approved cutaway in `Us4RealCutawayTests.cs`, with its parts and counts taken from the approved mockup (US4 sc.3).
+- [ ] T020 [US4] Run T019; confirm red for the right reason.
+- [ ] T021 [US4] **[MOCKUP NEW]** Implement the real cutaway in `src/MarsTown.Scene/SceneBuilder.Buildings.cs` (or a new partial file) in place of the dashed placeholder; T019 green; `Us3CutawayTests` updated for the new part name with a comment naming 012.
 
-- [ ] T019 [US4] Write failing tests in `tests/MarsTown.Visuals.Tests/Views/CutawayTests.cs` and `Painting/CutawayPaintingTests.cs`: Hodor at a solid building gives `RoofState` Cutaway and an agent label primitive inside; two buildings, only the occupied one has a cutaway; with `AgentInside` removed the roof is whole; at blueprint or hologram the agent is drawn with `RoofState` None and no cutaway; an annotated hologram at progress 0 with an agent has a cutaway over the wireframe (data-model.md BuildingView.RoofState, BuildingView.AgentVisible; US4 sc.1 to sc.4, SC-005, research R7).
-- [ ] T020 [US4] Run T019; confirm red.
-- [ ] T021 [US4] Implement data-model.md BuildingView.RoofState and BuildingView.AgentVisible in `src/MarsTown.Visuals/BuildingViewFactory.cs` and roof, cutaway and agent painting in `src/MarsTown.Visuals/BuildingPainter.cs`; T019 green.
+## Phase 6: User Story 5 - Sprite pipeline (P3)
 
-## Phase 7: User Story 5 - Sprite pipeline (P3)
+**Goal**: sprites replace shapes per part, with a shape fallback, and the colony view is unchanged (FR-010, SC-007).
 
-**Goal**: sprites replace shapes per part and stage, with a shape fallback, and the colony is unchanged (FR-010, SC-007).
+- [ ] T022 [US5] Write failing tests in `tests/MarsTown.Scene.Tests/Sprites/SpriteSceneTests.cs`: `SceneBuilder.Build(view, ticker, farm, new EmptySpriteSet())` equals `Build(view, ticker, farm)` primitive for primitive; a set with `SolidFloor` replaces the `floor_solid` polygons by one `SpritePrimitive` per solid floor and leaves every other part as shapes; a set with only `Roof` works (partial set); a missing key falls back to the shapes; the `ColonyView` read before and after is equal (US5 sc.1 to sc.3, SC-007).
+- [ ] T023 [US5] Write failing tests in `tests/MarsTown.Scene.Tests/Sprites/FolderSpriteSetTests.cs`: a temporary folder with `solidfloor.png` (generated bytes with the PNG signature) gives a `SpriteRef` for `SolidFloor` and null for the others; a file without the signature, or a missing folder, gives null and no exception.
+- [ ] T024 [US5] Run T022 and T023; confirm red (compile-only stubs for `SpriteKey`, `ISpriteSet`, `EmptySpriteSet`, `FolderSpriteSet`, `SpritePrimitive` and the `Build` overload that return wrong values come first, so red is an assertion).
+- [ ] T025 [US5] Implement `src/MarsTown.Scene/Sprites/` (`SpriteKey`, `ISpriteSet`, `EmptySpriteSet`, `FolderSpriteSet`), `SpritePrimitive` in `Primitives.cs` and the `Build` overload; T023 green; handle the new primitive type in any switch over primitives (`NotByColorAloneTests` signatures, the scene serialization used by `Us1ColonyTests`).
+- [ ] T026 [US5] Implement sprite substitution per part in the new partial files and `SceneBuilder.Buildings.cs`; T022 green; all earlier tests green.
+- [ ] T027 [US5] Write failing tests in `tests/MarsTown.Game.Tests/SpriteRenderTests.cs`: a scene with one `SpritePrimitive` pointing at a PNG generated in a temporary folder draws those pixels at its bounds; an undecodable file draws nothing and does not throw; `--render <colony.json> --sprites <folder> <out.png>` uses the folder and reports a missing folder with exit 2 as 004's other options do; `PolishTests` (no asset files in the projects) stays green because the test PNG is generated at run time.
+- [ ] T028 [US5] Run T027; confirm red for the right reason.
+- [ ] T029 [US5] Implement sprite drawing in `src/MarsTown.Game/PrimitiveRenderer.cs` and the `--sprites` option in `src/MarsTown.Game/Program.cs`; T027 green.
 
-- [ ] T022 [US5] Write failing tests in `tests/MarsTown.Visuals.Tests/Sprites/SpritePipelineTests.cs`: a sprite for `SolidFloor` replaces floor shapes with one `SpriteOp` per solid floor and the other parts stay shapes; a missing key falls back to shapes; the empty set equals the shape painting of T010 to T021 byte for byte; a partial set works; the colony JSON read before and after is identical (US5 sc.1 to sc.3, research R9).
-- [ ] T023 [US5] Write failing tests in `tests/MarsTown.Visuals.Tests/Sprites/FolderSpriteSetTests.cs`: a temporary folder with `solidfloor.png` gives a `SpriteRef` for `SolidFloor` and nothing for other keys; a missing folder gives an empty set and no exception.
-- [ ] T024 [US5] Run T022 and T023; confirm red.
-- [ ] T025 [US5] Implement `SpriteKey`, `SpriteRef`, `ISpriteSet`, an empty set and `FolderSpriteSet` in `src/MarsTown.Visuals/Sprites/`; T023 green.
-- [ ] T026 [US5] Implement sprite substitution per part in `src/MarsTown.Visuals/BuildingPainter.cs`; T022 green.
+## Phase 7: Golden candidates (never edit an approved image)
 
-## Phase 8: Colony JSON reader and redraw
+- [ ] T030 [US1] Add fixtures `tests/MarsTown.Scene.Tests/Fixtures/stages.json` (six features as in `stages.png`: Draft blueprint, Planned blueprint, plan only, tasks none done, 5 of 10, 10 of 10) and `height.json` (5 tasks 2 done, 12 of 12, exactly 30, 40 with 12 done), and write the failing golden tests `tests/MarsTown.Game.Tests/StagesGoldenTests.cs` (`Stages_match_the_approved_golden`, `Height_cases_match_the_approved_golden`) using `GoldenTests.AssertGolden`; run them; confirm red because no approved image exists.
+- [ ] T031 [US1] Render both scenes into `tests/MarsTown.Game.Tests/Golden/candidates/stages.png` and `height.png` and mark the two tests `Skip = "awaiting developer approval of the candidate image in Golden/candidates/<name>.png"`; add a sprite candidate `sprites.png` (generated PNGs, a partial set) and a golden test for the shape fallback (`SC-006`).
+- [ ] T032 Run every golden test (`-Only MarsTown.Game.Tests`) and list which existing ones now fail (research R2 expects `three-specs`, `progress`, `cutaway`, `tentative`, `presence`, `stale`, `ticker`, probably `sample-sheet`, and the waiting `farm` candidate; `empty` and `desk-*` should not); for each, render the new scene into `Golden/candidates/<name>.png` (the approved file stays untouched), mark that test awaiting approval with the same skip text, and record the list in History. Confirm with `git diff --stat -- tests/MarsTown.Game.Tests/Golden` that no existing `Golden/*.png` changed (SC-008).
+- [ ] T033 STOP, owed to the developer: show each candidate beside `docs/mockups/2026-12-16/stages.png`, `agents.png` and `docs/style-guide/buildings.md`; the developer approves or rejects each image individually (SC-001, SC-004 and SC-006 rest on it). For each approved image, Picard moves it into `Golden/` and removes that test's `Skip`; an agent never moves an image up.
 
-- [ ] T027 Read feature 003's plan, data-model and the colony JSON schema it produced, and record the actual property names in `specs/012-building-visuals/data-model.md` under a heading "Colony JSON mapping"; if 003 is not planned or built, stop and report (assumption A1).
-- [ ] T028 Write failing tests in `tests/MarsTown.Visuals.Tests/Views/ColonyJsonReaderTests.cs` with fixture colony JSON files in `tests/MarsTown.Visuals.Tests/Fixtures/`: one building per feature in colony order; status, stage, counts, progress and `AgentInside` (an agent whose `place` is the id string `construction-site:<feature id>` of that building) are read, using 003's names (`tasks_done` + `tasks_remaining` as the total, `placeholder_height`, hyphenated `stage` such as `annotated-hologram`; see plan A1); unknown extra fields ignored; a missing field gives a clear error naming it; a feature that disappears from the JSON gives no building (FR-012 deletion) (research R10).
-- [ ] T029 Write failing redraw tests in `tests/MarsTown.Visuals.Tests/Painting/RedrawTests.cs`: changing the spec status, adding a plan (stage), adding a task, or completing one each gives a different display list for the same feature; the same input twice gives equal lists (FR-012, SC-003).
-- [ ] T030 Run T028 and T029; confirm red. Implement `ColonyJsonReader` in `src/MarsTown.Visuals/ColonyJsonReader.cs`; T028 and T029 green.
+## Phase 8: Polish
 
-## Phase 9: Golden images and integration
-
-- [ ] T031 Read feature 004's plan and its image renderer (display list or scene to PNG bytes) and record the entry point in `specs/012-building-visuals/contracts/visuals-api.md`; if none exists, stop and report (research P1, assumption A2).
-- [ ] T032 Write the failing golden test in `tests/MarsTown.Visuals.Tests/Golden/GoldenTests.cs` for each SC-006 item: four stages, stakes, floor lines, roof flag, roof cutaway, the 30-floor cap, a sprite fallback; each renders a scene from a colony JSON fixture twice (identical bytes) and compares with `Golden/<name>.png`. Mark with `Category=Golden` (and `Slow` if 004's renderer needs a window).
-- [ ] T033 Run T032; confirm red because no approved image exists (research R12).
-- [ ] T034 Render the images, show them to the developer beside the approved mockup and the style guide in `docs/style-guide/` if it exists, and store them as `Golden/*.png` only after the developer approves; T032 green. The developer's approval is required; do not store unapproved images.
-- [ ] T035 Write a failing scene test in the test project feature 004 created (find via its plan): a colony with the four-stage fixture draws buildings through `BuildingPainter` (not 004's solid and outline placeholder), agents inside show the cutaway, and the colony JSON is unchanged. Run it red, then replace 004's building drawing with `BuildingPainter` through its scene builder; green; re-run 004's tests, still green.
-
-## Phase 10: Polish
-
-- [ ] T036 [P] Run `tools/check.ps1` (build, format, fast suite) and `py tools/complexity.py src/MarsTown.Visuals`; fix anything over the limits.
-- [ ] T037 [P] Run `node tools/check-md-links.mjs specs/012-building-visuals` and fix dead links in this folder (the status in `specs/README.md` is the developer's and is not changed by a task).
+- [ ] T034 [P] Run `tools/check.ps1` (build, format, fast suite) and `py tools/complexity.py src/MarsTown.Scene src/MarsTown.Game`; fix anything over the limits (split a partial file rather than raise a limit).
+- [ ] T035 [P] Run `node tools/check-md-links.mjs specs/012-building-visuals` and fix dead links in this folder (the status in `specs/README.md` is the developer's and is not changed by a task); add the changed-golden list and the 004 test changes to spec.md History.
+- [ ] T036 [P] Run `quickstart.md` end to end and list the owed items (T018 mockup, T033 approvals).
 
 ## Dependencies
 
-- Setup (T001-T003) then Foundational (T004-T005) block everything.
-- US2 (T006-T010) first: it fixes the numbers. US1 (T011-T015) and US3 (T016-T018) then follow in order (they edit the same two files); US4 (T019-T021) after them; US5 (T022-T026) after US4 (it must reproduce all shape drawings).
-- T027-T030 need feature 003 planned; T031-T035 need feature 004 built.
+- T001 first. US2 (T002-T004) is independent and goes first because it is small and changes no picture.
+- US1 (T005-T011) before US3 (T012-T014): T012 needs the finished flag and the blueprint grid's footprint. US4 (T015-T017) after US1 (needs the hologram box). T018-T021 wait on the developer's new mockup.
+- US5 (T022-T029) after US1, US3 and US4, because it replaces their parts; T027-T029 need T025.
+- Phase 7 needs every drawing task it renders (T004, T009-T011, T014, T017, and T029 for the sprite image); T033 is the developer's.
 
 ## Parallel opportunities
 
-T036 with T037; test-writing tasks within a phase (T006 and T007, T022 and T023) touch different files.
+T005, T006 and T007 write different test files. T034 to T036 are independent.
 
 ## Implementation strategy
 
-MVP is Phase 1 to Phase 4 (US2 and US1): heights and stages. Then stakes, cutaway, sprites, and last the integration with the map.
+MVP is T001 to T011: the rounding rule, the stage drawings and the finished look. Then stakes (T012-T014), the cutaway rule (T015-T017), the golden candidates for those (T030-T032), and last the sprite pipeline (T022-T029 can run in parallel with Phase 7 by a second agent). T018 to T021 and T033 wait on the developer.

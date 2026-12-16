@@ -1,30 +1,30 @@
 # Implementation Plan: Building Visuals
 
-**Branch**: not applicable (spec directory `specs/012-building-visuals`; no branch per spec) | **Date**: 2026-12-16 | **Spec**: [spec.md](spec.md)
+**Branch**: not applicable (spec directory `specs/012-building-visuals`; no branch per spec) | **Date**: 2026-12-16 (re-scoped) | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/012-building-visuals/spec.md`
 
 ## Summary
 
-A building is drawn by a pure function: colony data for one feature (and whether an agent is inside) goes in; a `BuildingView` (stage, floors, stakes, flag, roof state, label) comes out; a painter turns the view into a display list of simple primitives (polygons, lines, text) or, where a sprite exists, sprite references. The display list is engine-neutral, so nearly every acceptance scenario is tested by counting and comparing primitives, with no pixels. A thin layer of golden-image tests (SC-006) renders the display list through the image renderer that feature 004 provides. Nothing here derives the stage, the progress or the status: those come from the colony model (003) and are only drawn (FR-005, FR-007). Built Red-Green throughout.
+Feature 004 already turns the colony JSON into a scene of primitives (`MarsTown.Scene`: `ColonyReader` to `ColonyView` and `FeatureView`, `SceneBuilder` to `Scene`) and draws it to golden images (`MarsTown.Game`). This plan extends that code with what 004 left out: the flat blueprint and the hologram, task tags, lit windows and the roof flag on a finished building, survey stakes from the status line, the rule that a cutaway needs a roof, a minimum of one solid floor above 30 tasks, and a sprite pipeline. Every new drawing is a new part name on the same `Shapes` helper, so the sample sheet, the hover, the not-by-color-alone test and the golden images see it, and there is no second drawing path. Nothing here derives the stage, the progress or the status; they come from the colony model (003) and are only drawn. Built Red-Green throughout.
 
 ## Technical Context
 
 **Language/Version**: C# 14 on .NET 10 (`net10.0`, as `Directory.Build.props`).
 
-**Primary Dependencies**: none beyond the framework (`System.Text.Json` to read colony JSON). No MonoGame reference in the new library: MonoGame 3.8.6.1 stays in feature 004's UI project, which consumes the display list. See research R1.
+**Primary Dependencies**: none new. `MarsTown.Scene` has no MonoGame reference and keeps none. MonoGame 3.8.6.1 stays in `MarsTown.Game`, which draws sprites (US5 only).
 
-**Storage**: N/A. Golden PNG files are test assets in the repository.
+**Storage**: N/A. Golden PNG files are test assets in `tests/MarsTown.Game.Tests/Golden/`; new ones go to `Golden/candidates/`.
 
-**Testing**: xUnit (cached packages as in `tests/MarsTown.Store.Tests`). Display-list tests are fast. Golden-image tests are tagged `Category=Golden` and run in the fast suite only if rendering is headless (research R2).
+**Testing**: xUnit. Scene tests (`tests/MarsTown.Scene.Tests/Scenarios/`) assert primitives by part name and carry nearly all the scenarios. Golden tests (`tests/MarsTown.Game.Tests/`) render through the hidden-window renderer 004 built.
 
 **Target Platform**: Windows 10/11 desktop (constitution II).
 
-**Project Type**: library plus its test project, consumed by feature 004's scene.
+**Project Type**: extension of two existing projects. No new project.
 
-**Performance Goals**: none beyond a draw per frame at the cap of 30 floors: at most about 200 primitives per building. No timing test.
+**Performance Goals**: none beyond a draw per frame; a finished or staked building adds at most about 30 primitives.
 
-**Constraints**: shapes drawn by code, no asset files in the MVP (spec assumption); stage never told by color alone (FR-001, 004 FR-016); the visuals read the model and never write it (FR-005, FR-007, SC-007); American spelling.
+**Constraints**: shapes drawn by code, no asset files in the repo (004 FR-013); stage never told by color alone (004 FR-016, `NotByColorAloneTests`); the scene reads the model and never writes it; American spelling.
 
 **Scale/Scope**: about 14 buildings on the map, up to 30 floors each.
 
@@ -33,24 +33,28 @@ A building is drawn by a pure function: colony data for one feature (and whether
 | Principle | Check | Result |
 |---|---|---|
 | I. Gamified visualizer of building software | Shows each feature's stage, size and progress as the game's main picture | Pass |
-| II. Windows desktop app in C# | C#/.NET 10 library; no other target | Pass |
-| III. Red-Green TDD (non-negotiable) | Every task list entry puts the failing test, a run-and-see-red step, then the code (see "Red-Green order") | Pass |
-| IV. Markdown is definitive | The look follows `docs/style-guide/` once it exists and wins over the mockup (spec assumption); a task includes a check of the style guide before the first golden is stored | Pass |
+| II. Windows desktop app in C# | C#/.NET 10; no other target | Pass |
+| III. Red-Green TDD (non-negotiable) | Every code task is preceded by its failing test task and a "run, see red for the right reason" task (see "Red-Green order") | Pass |
+| IV. Markdown is definitive | The look follows `docs/style-guide/buildings.md` and `map.md`, which already state the rules; the mockup covers the rest (research R3) | Pass |
 
-Post-design re-check: pass. One new source project and one test project; Complexity Tracking is empty.
+Post-design re-check: pass. No new project; Complexity Tracking lists the one deliberate change to a 004 test.
+
+## Why no `MarsTown.Visuals` library
+
+The first plan put a `BuildingView`, a factory, a painter, a display list and a colony JSON reader in a new library. 004 now has the same layers: `ColonyReader` (tolerant JSON reader, with `stage`, `status`, counts, progress), `FeatureView` and `ColonyView` (the view), `SceneBuilder` (the painter) and `Primitive` records (the display list, engine-neutral), plus `PrimitiveRenderer` and golden tests. A second library would draw buildings twice or force 004's scene to call it, and the two would drift. Nothing here needs a separate library: the rules are small and use the view's fields directly. The only thing that could live apart is the sprite set (`ISpriteSet`, a folder lookup); it is also small and belongs next to the primitives it replaces, so it goes in `MarsTown.Scene/Sprites/`. Decision: no new library.
 
 ## Red-Green order (binding on tasks.md)
 
-Every code task is preceded by its test task and a "run, see red for the right reason" step ("the type does not exist" is not a reason: a stub that compiles and returns a wrong value is added first so the test fails on an assertion).
+Every code task is preceded by its test task and a "run, see red for the right reason" step. A test that already passes because 004 built the behavior is written as a characterization test: it is shown to fail once by a deliberate temporary change, then the change is reverted (so it proves something). The existing goldens are never edited.
 
-1. **Setup**: projects, empty `BuildingView`, `DisplayList` and painter stubs.
-2. **US2 height rules** (the numbers other stories draw on): floors, solid and wire counts, placeholder, cap, label with true count, floor lines.
-3. **US1 stages and flag**: blueprint, hologram, annotated hologram, solid, roof flag, distinguishable without color.
-4. **US3 stakes**: Planned and Draft, until the last task is done.
-5. **US4 roof cutaway**.
-6. **US5 sprite pipeline** and the shape fallback, colony unchanged.
-7. **Colony JSON reader** (the adapter) and the redraw and deletion rules (FR-012).
-8. **Golden images** through 004's renderer, then the integration into 004's scene.
+1. **Baseline**: confirm the 004 and 005 suites are green and record the golden files.
+2. **US2 rounding rule** (the one missing height rule).
+3. **US1 stages**: flat blueprint, hologram, task tags, roof flag and lit windows.
+4. **US3 stakes** from the status line.
+5. **US4 cutaway rule**, then the real cutaway behind its mockup gate.
+6. **US5 sprite pipeline** in `MarsTown.Scene` and `MarsTown.Game`.
+7. **Golden candidates**: new scenes, and the changed existing ones, each waiting for the developer.
+8. **Polish**: checks and links.
 
 ## Project Structure
 
@@ -63,41 +67,53 @@ specs/012-building-visuals/
 ├── data-model.md
 ├── quickstart.md
 ├── contracts/
-│   └── visuals-api.md
-└── tasks.md             # from /speckit-tasks
+│   └── scene-extension.md
+├── checklists/
+│   └── requirements.md
+└── tasks.md
 ```
 
 ### Source Code (repository root)
 
 ```text
-src/
-└── MarsTown.Visuals/              # new: pure drawing logic, no UI engine
-    ├── BuildingInput.cs           # what the colony supplies for one feature
-    ├── BuildingView.cs            # derived picture facts (stage, floors, flags)
-    ├── BuildingViewFactory.cs     # BuildingInput -> BuildingView (height rules)
-    ├── DisplayList.cs             # primitives: Polygon, Line, Text, SpriteOp
-    ├── BuildingPainter.cs         # BuildingView (+ sprites) -> DisplayList
-    ├── Sprites/                   # SpriteKey, ISpriteSet, FolderSpriteSet
-    └── ColonyJsonReader.cs        # colony JSON -> BuildingInput list
-tests/
-└── MarsTown.Visuals.Tests/
-    ├── Views/                     # height, stage, stakes, flag, cutaway rules
-    ├── Painting/                  # display-list assertions, no-color-only checks
-    ├── Sprites/                   # sprite and fallback tests
-    └── Golden/                    # approved PNGs and the golden test
+src/MarsTown.Scene/
+├── SceneBuilder.Buildings.cs      # changed: Floors minimum of 1; uses the stage and finish rules; roof/cutaway rule
+├── SceneBuilder.Stages.cs         # new: blueprint overlay, hologram box, task tags
+├── SceneBuilder.Finish.cs         # new: roof flag and lit windows of a finished building
+├── SceneBuilder.Stakes.cs         # new: survey stakes and the blueprint grid from the status
+├── Palette.cs                     # changed: stake, flag, window and tag colors from the mockup
+├── Primitives.cs                  # changed: SpritePrimitive (US5)
+└── Sprites/                       # new (US5): SpriteKey, ISpriteSet, EmptySpriteSet, FolderSpriteSet
+src/MarsTown.Game/
+└── PrimitiveRenderer.cs           # changed (US5): draws a SpritePrimitive from a PNG, shapes if it cannot
+tests/MarsTown.Scene.Tests/
+├── FeatureFixture.cs              # new: one FeatureView builder for the new scenario tests
+├── Scenarios/Us1StagesTests.cs, Us1FinishedTests.cs, Us2FloorRuleTests.cs,
+│   Us3StakesTests.cs, Us4CutawayRuleTests.cs   # new
+├── Sprites/                       # new (US5)
+├── Fixtures/stages.json, height.json            # new fixtures for the golden candidates
+tests/MarsTown.Game.Tests/
+├── Golden/candidates/             # new candidate images (never edit Golden/*.png)
+└── StagesGoldenTests.cs           # new: awaiting-approval golden tests
 ```
 
-**Structure Decision**: separate the rules (BuildingView) from the drawing (DisplayList) from the engine (feature 004's renderer). This keeps the tests fast and engine-free, and lets the sprite pipeline change the drawing without touching the model (SC-007).
+**Structure Decision**: extend `SceneBuilder` with partial files, as 004 already does for agents, presence and the farm. Keep `SceneBuilder.Buildings.cs` under the complexity limits by moving each new concern into its own partial file.
 
-## Assumptions (decided in planning; open items are proposals in research.md)
+## Assumptions
 
-- **A1**: Feature 003's colony JSON gives, per feature: number, name, status (Draft or Planned), stage, tasks done, tasks total (or remaining), a placeholder flag and a progress fraction; and per agent its current place. The property names are now fixed by [003 colony-json.md](../003-colony-model/contracts/colony-json.md): `features[]` with `id`, `number` (int), `name`, `status`, `stage` (`blueprint`, `hologram`, `annotated-hologram`, `solid`, hyphenated), `tasks_done`, `tasks_remaining` (total = done + remaining), `placeholder_height` (the placeholder flag), `progress` (0 to 1); and `agents[].place`, a place id string where `construction-site:<feature id>` means the agent is inside that feature's building. Only `ColonyJsonReader.cs` depends on them.
-- **A2**: Feature 004 supplies the scene builder and the image renderer; 012 plugs its painter into it. If 004 names differ from `contracts/visuals-api.md`, only the integration task changes.
-- **A3**: The model's stage already means: spec only = blueprint, plan = hologram, tasks = annotated hologram, at least one task done = solid. The visuals map stage to drawing and do not re-derive it.
-- **A4**: Underway is not drawn (spec QUESTION; recommendation accepted in the plan as a proposal, research P5).
-- **A6**: The developer approved the mockups in `docs/mockups/2026-12-16/`; the mockup gate is cleared for those scenes. Golden images still need his approval.
-- **A5**: Heights in floors; pixel size per floor is a constant in the painter, set by the style guide later.
+- **A1**: The colony JSON fields are 003's, read by `ColonyReader` into `FeatureView` (`Stage`, `Status`, `TasksDone`, `TasksRemaining`, `PlaceholderHeight`, `Progress`, `TasksTentativeDone`). No reader change is needed.
+- **A2**: A finished building is `TasksDone > 0`, `TasksRemaining == 0` and not `PlaceholderHeight`; tentative floors do not count.
+- **A3**: Stage matters only for a feature with no tasks (`PlaceholderHeight`): `blueprint` is flat, anything else (including a missing stage) is the hologram box. With tasks the floors follow the counts (004 fixtures have `stage: solid` with no done tasks, so the counts win).
+- **A4**: Stakes follow `Status` as given: `Planned` (and, if the developer accepts the recommendation, `In progress`) and not finished. `Status` is compared case-insensitively; `status_synced` plays no part (it only feeds the stale mark).
+- **A5**: Task tags show on a building with tasks and none done: tags `T1` and `T2` on the lowest two floors of the left wall, as `stages.png` shows.
+- **A6**: Colors for stakes, flag, windows and tags come from the approved mockup (`Stages.dc.html`: stake `#ffcf3d`/`#ff9a3d`, hologram `#5cc8ff`, done `#5dd6a2`, window `#ffe27a`), in `Palette.cs`, never the only difference.
+- **A7**: The sprite set is chosen by the caller; the game reads a folder passed on the command line (`--sprites <folder>`). No sprite files are committed; tests use a temporary folder with a generated PNG.
+- **A8**: Golden images: no file in `Golden/` is edited; changed renders go to `Golden/candidates/` and their golden tests are marked as awaiting approval (spec question; recommendation accepted in the tasks).
 
 ## Complexity Tracking
 
-Empty.
+| Deviation | Why | Simpler option rejected |
+|---|---|---|
+| One assertion of 004's `Us1ColonyTests` sc.1 (three Draft blueprints at placeholder height) changes, because a blueprint is now flat | The approved mockup and the style guide show a flat blueprint; 004 drew one low box for every feature without tasks | Keep the low box for blueprints: contradicts the approved mockup and the stages the vision names |
+| Many approved goldens' tests wait on candidates | Their fixtures contain Planned or finished features, which now get stakes, a flag and windows | Edit the fixtures to avoid triggers: impossible for the finished and blueprint fixtures, and hides the change from the developer |
+| A sprite pipeline appears in a project that has "no asset files" (004 FR-013) | The vision names it; the pipeline reads files only from a folder the developer gives and the repo still has none | Leave sprites out: drops US5 |

@@ -1,10 +1,10 @@
 # Quickstart: Building Visuals
 
-Prerequisites: the .NET 10 SDK and the local NuGet cache only (no downloads).
+Prerequisites: the .NET 10 SDK and the local NuGet cache only (no downloads). Features 003, 004 and 005 are built.
 
-1. Run the fast tests: `powershell -NoProfile -File tools/check.ps1 -Only MarsTown.Visuals.Tests`. Expect all green.
-2. Height rules (US2, SC-002, SC-003): the `Views` tests cover 0, 5 of 10, 10 of 10, 30 and 40 tasks; completing one task changes exactly one floor.
-3. Stages, flag, stakes, cutaway (US1, US3, US4): the `Painting` tests assert primitives per stage and that stages differ by fill and line style, not only color.
-4. Sprites (US5, SC-007): the `Sprites` tests draw with shapes and with a sprite set and compare the colony JSON read before and after (identical).
-5. Golden images (SC-006): run `dotnet test --filter "Category=Golden"` after feature 004's renderer exists; compare each image with the approved mockup. Approving a new golden image is the developer's step.
-6. To see it: open a folder in the game (feature 004) and check each building against the sample scene.
+1. Run the scene tests: `powershell -NoProfile -File tools/check.ps1 -Only MarsTown.Scene.Tests`. Expect all green.
+2. Height rule (US2, SC-002, SC-003): `Us2ProgressTests` (004) and `Us2FloorRuleTests` (012) cover 0, 5 of 10, 10 of 10, exactly 30, 1 of 40 and 39 of 40.
+3. Stages, finished look, stakes, cutaway rule (US1, US3, US4): `Us1StagesTests`, `Us1FinishedTests`, `Us1TagsTests`, `Us3StakesTests` and `Us4CutawayRuleTests` assert primitives by part name and that the stages differ without colors.
+4. Sprites (US5, SC-007): `Sprites/` tests draw with shapes and with a sprite set and compare the scene and the colony view; `SpriteRenderTests` in `MarsTown.Game.Tests` draws a generated PNG.
+5. Golden images (SC-006, SC-008): run `powershell -NoProfile -File tools/check.ps1 -Only MarsTown.Game.Tests`. Candidate images in `tests/MarsTown.Game.Tests/Golden/candidates/` are skipped until the developer approves each one; compare them with `docs/mockups/2026-12-16/stages.png` and `agents.png`. No approved image in `Golden/` is edited.
+6. To see it: render the stages fixture, `marstown-game --render tests/MarsTown.Scene.Tests/Fixtures/stages.json out.png`, or open a folder in the game (feature 004) and check each building against `stages.png`. For sprites add `--sprites <folder>` with `<key>.png` files.

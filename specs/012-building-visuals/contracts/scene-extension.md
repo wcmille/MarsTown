@@ -1,0 +1,42 @@
+# Contract: what feature 012 adds to `MarsTown.Scene`
+
+An in-process library contract (no CLI or network, except the `--sprites` option). The existing contracts stay as they are: the colony JSON is [004 colony-input.md](../../004-map-ui-shell/contracts/colony-input.md) (reconciled with 003), the primitives are `Primitives.cs`.
+
+## Input
+
+No new input fields. The scene reads `FeatureView.Stage`, `Status`, `TasksDone`, `TasksRemaining`, `TasksTentativeDone`, `PlaceholderHeight` and `Progress`, and the agent's place or presence for the cutaway.
+
+## New or changed part names (primitives of a building, `ObjectId` `building:<id>`)
+
+| Part | Primitive | When |
+|---|---|---|
+| `blueprint` | polygon, `Fill.Outline`, dashed, lift 0 | stage `blueprint` with no tasks (replaces `floor_placeholder` and the roof) |
+| `blueprint_grid` | lines | blueprint of a Planned spec |
+| `floor_hologram` | wall polygons, `Fill.Outline`, not dashed, one floor | no tasks and stage not `blueprint` (replaces `floor_placeholder`) |
+| `task_tag` (`task_tag_box`, text `T1`, `T2`) | polygon and text | tasks, none done |
+| `stake`, `stake_flag` | line and polygon, four of each at the footprint corners | status makes it cleared and not finished |
+| `roof_flag` (`roof_flag_pole`) | line and polygon on the roof | finished |
+| `window` | small solid polygons on both walls | finished |
+| `sprite` | `SpritePrimitive(key, bounds, path)` | US5, only where a sprite exists |
+
+Existing parts (`floor_solid`, `floor_tentative`, `floor_outline`, `floor_line`, `roof`, `cutaway`, `label`, `progress_*`, `stale_*`) keep their names. `cutaway` is now drawn only on a building that has a roof: tasks exist (annotated hologram or solid); never on a blueprint or hologram.
+
+## Rules (pure, deterministic)
+
+- `Floors(done, remaining)`: unchanged up to 30 tasks; above 30, `solid = max(1, 30 x done / total)` when `done > 0`, never above 29 until `remaining == 0`.
+- Finished: `done > 0 && remaining == 0 && !placeholder`; then stakes are never drawn and the flag and windows are.
+- Cleared: `Status` equals `Planned` (or `In progress`, if accepted), ignoring case.
+- Same `ColonyView`, ticker, farm and sprite set give an equal `Scene` (records, `EquatableArray`).
+
+## Sprites (US5)
+
+```text
+enum SpriteKey { Blueprint, Hologram, SolidFloor, OutlineFloor, Roof, Cutaway, RoofFlag, Window, Stakes }
+interface ISpriteSet { SpriteRef? TryGet(SpriteKey key); }          // SpriteRef(path)
+SceneBuilder.Build(view, ticker, farm, ISpriteSet sprites)          // the existing overloads call it with EmptySpriteSet
+```
+
+- With `EmptySpriteSet` the scene equals today's scene, primitive for primitive.
+- A key with a sprite replaces that part's polygons and lines with `SpritePrimitive`s (a floor sprite repeats once per solid floor); every other part stays a shape.
+- `FolderSpriteSet` maps `<key>.png` (lower case) in a folder to a `SpriteRef` when the file exists and starts with the PNG signature (it does not decode). A missing folder is an empty set. It never throws.
+- `PrimitiveRenderer` (Game) decodes the PNG and draws it at the bounds; if a file that passed the signature check cannot be decoded, it skips that sprite without an error and the scene stays valid. The colony view is never touched.

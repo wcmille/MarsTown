@@ -1,47 +1,42 @@
 # Data Model: Building Visuals
 
-## BuildingInput (from the colony, read-only)
+No new input type and no new view class. The scene reads 004's `FeatureView` and writes 004's `Primitive` records. Only the derived facts, parts and one new primitive are listed.
 
-| Field | Type | Source |
-|---|---|---|
-| `Number` | int | feature number |
-| `Name` | string | feature name |
-| `Status` | Draft or Planned | spec status line, as the model gives it |
-| `Stage` | Blueprint, Hologram, AnnotatedHologram, Solid | model stage |
-| `TasksTotal` | int | true count; 0 = no tasks |
-| `TasksDone` | int | done count, 0 to TasksTotal |
-| `Progress` | double 0..1 | model's progress number, shown by the bar, never computed here |
-| `AgentInside` | string or none | name of an agent whose place is this building |
+## FeatureView fields used (read-only, from 004 `ColonyView.cs`)
 
-Rules checked on input: TasksDone is not more than TasksTotal (clamped, with a warning in the view); a Planned or Draft status is never rejected.
-
-## BuildingView (derived, record)
-
-| Field | Rule |
+| Field | Used for |
 |---|---|
-| `Stage` | as input |
-| `FloorsDrawn` | min(TasksTotal, 30); 0 when no tasks |
-| `HeightFloors` | FloorsDrawn, or 1 (placeholder) for hologram with no tasks, or 0 for blueprint |
-| `SolidFloors` | TasksTotal <= 30: TasksDone. TasksTotal > 30: floor(30 x TasksDone / TasksTotal), at least 1 when TasksDone > 0, at most 29 until TasksDone = TasksTotal (so 40 tasks, 12 done: 9) |
-| `WireFloors` | FloorsDrawn - SolidFloors |
-| `FloorLines` | FloorsDrawn |
-| `Stakes` | Status is Planned and not finished |
-| `RoofFlag` | TasksTotal > 0 and TasksDone = TasksTotal |
-| `RoofState` | Cutaway iff AgentInside and Stage is AnnotatedHologram or Solid; else Closed; Blueprint and Hologram: None |
-| `AgentVisible` | AgentInside present |
-| `Label` | `NNN name`, plus ` - N tasks` when TasksTotal > 0 |
-| `ProgressFraction` | input Progress, copied |
+| `Stage` | `blueprint` or not, for a feature without tasks only |
+| `Status` | stakes (compared case-insensitively, never validated) |
+| `TasksDone`, `TasksRemaining` | floors (unchanged), finished, tags |
+| `TasksTentativeDone` | tentative floors (004 T043); never counts as done for finished |
+| `PlaceholderHeight` | no tasks: blueprint or hologram drawing |
+| `Progress` | the bar, as given |
 
-Finished = TasksTotal > 0 and TasksDone = TasksTotal.
+## Derived facts (private to `SceneBuilder`, computed per feature)
 
-## DisplayList
+| Fact | Rule |
+|---|---|
+| `Finished` | `TasksDone > 0 && TasksRemaining == 0 && !PlaceholderHeight` |
+| `Cleared` | `Status` is `Planned` (or `In progress`, if accepted) |
+| `Stakes` | `Cleared && !Finished` |
+| `Flat` | `PlaceholderHeight && Stage == "blueprint"` |
+| `HasRoof` | tasks exist (`!PlaceholderHeight`); the hologram box has an outline top but no roof to cut |
+| `Cutaway` | `HasRoof` and an agent is inside (by place or presence row, as built in 004 and 005) |
+| `Flag`, `Windows` | `Finished` |
+| `Tags` | `!PlaceholderHeight && TasksDone == 0 && TasksRemaining > 0` |
+| Solid floors above 30 tasks | `max(1, floor(30 x done / total))` when `done > 0`, `30` when all done, never above 29 otherwise |
 
-Ordered list of primitives: `Polygon`, `Line`, `Text`, `SpriteOp` (see research R3, R9). Painting is deterministic: the same view and sprite set give the same list.
+Stakes and flag are exclusive by construction (`Stakes` needs `!Finished`, `Flag` needs `Finished`).
 
-## Sprites
+## Primitive parts added (see [contracts/scene-extension.md](contracts/scene-extension.md))
 
-`SpriteKey` (9 keys, research R9), `SpriteRef(path)`, `ISpriteSet.TryGet(SpriteKey)`.
+`blueprint`, `blueprint_grid`, `floor_hologram`, `task_tag_box`, `task_tag`, `stake`, `stake_flag`, `roof_flag_pole`, `roof_flag`, `window`, `sprite`.
+
+## SpritePrimitive (US5)
+
+`SpritePrimitive(ObjectId, Kind, Part, SpriteKey Key, Point2 TopLeft, int Width, int Height, string Path)`: a `Primitive` like the others. `SpriteKey` has nine values (research R8). `ISpriteSet.TryGet(SpriteKey)` returns `SpriteRef(Path)` or null. `EmptySpriteSet` always returns null.
 
 ## State transitions
 
-A feature moves Blueprint -> Hologram -> AnnotatedHologram -> Solid as the model's stage changes; each change gives a new view and list. Stakes appear when Status becomes Planned and vanish when the last task is done, when the flag appears.
+A feature moves blueprint, hologram, annotated hologram, solid, finished as its files and tasks change; each change gives a different primitive list. Stakes appear when the status clears the spec and vanish when the last task is done, when the flag and windows appear. Nothing is stored between builds.

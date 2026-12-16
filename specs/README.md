@@ -15,6 +15,6 @@ Only the developer moves a spec from Draft to Planned. Build order is in [roadma
 | 009 | [Floyd and aliens](009-floyd-and-aliens/spec.md) | Draft | 002 to 005, 008 |
 | 010 | [Carol and trash](010-carol-and-trash/spec.md) | In progress (2026-12-16); built T001-T033, T039-T043; owed: T034 (detail mockup of the pile and beacon states), then T035-T038 (drawing, golden candidates) and T044 (wire into the game) | 002 to 006 |
 | 011 | [Research facility, houses and Belle](011-research-facility-and-belle/spec.md) | Draft | 002 to 006 (010 soft) |
-| 012 | [Building visuals](012-building-visuals/spec.md) | Draft | 003 to 006 (008 soft) |
+| 012 | [Building visuals](012-building-visuals/spec.md) | Planned (2026-12-16); re-scoped against 004 | 003 to 006 (008 soft) |
 | 013 | [Time-lapse](013-time-lapse/spec.md) | Draft | 003, 004, 008, 012 |
 | 014 | [Remaining workplaces](014-remaining-workplaces/spec.md) | Draft | 002 to 006, 008 |

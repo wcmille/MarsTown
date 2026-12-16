@@ -1,61 +1,131 @@
 # Research: Building Visuals
 
-Items marked PROPOSAL need the developer; each has a recommendation. Everything else is decided here.
+Items marked QUESTION need the developer; each has a recommendation (also in spec.md Open Questions). Everything else is decided here.
 
-## R1 No MonoGame in the new library (decided)
-- **Decision**: `MarsTown.Visuals` produces an engine-neutral display list; feature 004's UI project draws it with MonoGame (3.8.6.1, approved and cached).
-- **Rationale**: Rules and drawing become testable without a window or GPU (constitution III, fast suite); the sprite pipeline is a swap inside the painter.
-- **Alternatives**: Draw straight with `SpriteBatch` (tests need a GL context, slow and not deterministic).
+## R0 Audit against what 004 and 005 built (2026-12-16)
 
-## R2 PROPOSAL P1: how golden images are rendered
-- **Question**: Spec 004 says MonoGame can render a frame to PNG without a window. A DesktopGL game needs a GL context, even hidden, so headless rendering may not be as simple as that.
-- **Recommendation**: Use whatever image renderer feature 004 builds for its own golden tests (`DisplayList` -> PNG bytes), and compare PNG bytes exactly. If 004 renders through a hidden window, tag the golden tests `Category=Slow`. If 004 has no headless path, add a small deterministic CPU rasterizer for display lists (polygons, lines, a bitmap font, PNG written with the framework's `ZLibStream`; no package). This is a technology choice, so the developer decides when 004 is planned.
-- **Alternatives**: Magick.NET (cached) to render and compare (heavy native dependency for simple polygons).
-- **Effect on this plan**: structural display-list tests carry nearly all the acceptance scenarios; golden tests are one test per SC-006 item and move with the choice.
+Read-only check of `src/MarsTown.Scene` (`SceneBuilder.Buildings.cs`, `SceneBuilder.cs`, `Palette.cs`, `Primitives.cs`, `Shapes.cs`, `ColonyReader.cs`, `ColonyView.cs`, `Presence/`), the tests in `tests/MarsTown.Scene.Tests` and `tests/MarsTown.Game.Tests`, and the approved goldens. Findings: `FeatureView.Stage` and `Status` are read and never used by any drawing code (`grep` finds no use in `src/MarsTown.Scene`); there is no stake, flag, window, sprite or blueprint code anywhere.
 
-## R3 Display list primitives (decided)
-- **Decision**: `Polygon(points, fill, outline)`, `Line(a, b, style)`, `Text(position, text)` and `SpriteOp(key, bounds)`. Fill kinds: none, solid, hatch, dots. Line styles: solid, dashed, dotted, faint.
-- **Rationale**: Stage differs by fill and line pattern, not only color (FR-001). Tests assert counts and styles.
+| 012 item | Result | Evidence |
+|---|---|---|
+| FR-001 stages without color | PARTLY | Solid and outline floors exist (`DrawFloors`, `NotByColorAloneTests`); blueprint, hologram, tags, finished look are not drawn; stage unused |
+| FR-002 height, cap, solid and wire split | BUILT except min 1 | `Floors(done, remaining)`; `Us2ProgressTests` sc.1, sc.4 (`..._scaled_and_rounded_down`); no `max(1, ...)`: 1 of 40 gives 0 solid floors |
+| FR-003 placeholder height | BUILT (blueprint should be flat) | `floor_placeholder`; `Us2ProgressTests` sc.2, `Us1ColonyTests` sc.1 |
+| FR-004 faint line per floor | BUILT (boundary lines) | `Us2ProgressTests.Sc1_each_floor_but_the_top_has_a_faint_line_on_both_walls`: 9 per wall for 10 floors |
+| FR-005 progress from the model | BUILT | `ProgressBar`; `The_bar_draws_the_progress_from_the_model_even_when_it_disagrees_with_the_counts` |
+| FR-006, FR-007 stakes, status | NOT BUILT | `Status` unused |
+| FR-008 cutaway | PARTLY | `Roof(...)` draws `cutaway` for every building with an agent, even at the placeholder; `Us3CutawayTests` sc.1, sc.2; 005 `PresenceOccupied`; no stage rule, placeholder art only |
+| FR-009 label | BUILT | `Us1ColonyTests` sc.1, repeated labels, shortened labels |
+| FR-010 sprites | NOT BUILT | no sprite code; `PolishTests` forbids asset files in the projects |
+| FR-011 render to image | BUILT | `GoldenTests` (twice-identical PNG, `--render`), `PrimitiveRenderer` |
+| FR-012 redraw, deletion | BUILT (status change needs FR-006) | scene is a pure function (`Us1ColonyTests` sc.3); `MapSessionTests` rebuild every 2 s and on focus |
+| FR-013 cap and true count | BUILT | `Us2ProgressTests` sc.4 |
+| FR-014 flag on finished | NOT BUILT | `progress.json` 10 of 10 draws a full bar only |
+| US1 sc.1 to sc.3 | NOT BUILT / PARTLY | no flat blueprint; hologram is a dashed box; annotated hologram = outline floors without tags |
+| US1 sc.4 | BUILT | `Us2ProgressTests`, golden `progress.png` |
+| US1 sc.5 to sc.7 | NOT BUILT | no flag |
+| US2 sc.1 to sc.6 | BUILT | `Us2ProgressTests` (sc.5 by the pure function); "10 faint lines" is 9 boundary lines (DECIDED, spec) |
+| US2 sc.7 exactly 30 | PARTLY | code is right (`total <= FloorCap`), no boundary test |
+| US3 all | NOT BUILT | |
+| US4 sc.1 | BUILT, with placeholder art | `Us3CutawayTests` sc.1 |
+| US4 sc.2, sc.3 | BUILT | `Us3CutawayTests` sc.2, `PresenceSceneTests` |
+| US4 sc.4 | NOT BUILT | the placeholder cutaway is drawn at every stage |
+| US5 all | NOT BUILT | |
+| SC-001 | NOT BUILT | needs the stages image |
+| SC-002, SC-003 | BUILT except min 1 | as FR-002 |
+| SC-004 | NOT BUILT | |
+| SC-005 | PARTLY | as FR-008 |
+| SC-006 | PARTLY | goldens `progress`, `cutaway`, `tentative` cover floor lines, cap, placeholder cutaway |
+| SC-007 | NOT BUILT | |
+
+Also found: the planned `MarsTown.Visuals` library duplicates `ColonyReader` (it read 003's JSON a second time), `FeatureView`, `SceneBuilder` and `Primitive`; and its assumption that 004 draws "a placeholder" that 012 replaces no longer fits: 004 draws the whole building.
+
+## R1 No new library (decided)
+
+See plan.md. The scene is already engine-neutral (`MarsTown.Scene` has no MonoGame reference), the primitives are the display list, and the tests are fast scene tests. A second library would be a second drawing path (FR-016).
+
+## R2 Golden images (decided, with one QUESTION)
+
+004 proved byte-stable PNG rendering on a hidden window (`HeadlessRenderSpikeTests`) and has the candidate mechanism: a golden test is marked `[Fact(Skip = "awaiting developer approval of the candidate image in Golden/candidates/<name>.png")]` until the developer moves the image up into `Golden/`. This feature uses it.
+
+**Effect of the new drawing on the existing approved images** (derived from the fixtures: `Fixtures/*.json`): a feature whose status is Planned or In progress and which is not finished gets stakes; a blueprint is flat; a 10 of 10 or 12 of 12 feature gets a flag and windows; a feature with tasks and none done gets tags.
+
+| Golden | Fixture | Changes? | Why |
+|---|---|---|---|
+| `three-specs.png`, `ticker.png` | `three-specs.json` (3 Draft blueprints) | yes | flat blueprints |
+| `progress.png` | `progress.json` (Planned, 0/10, 4/6, 10/10, 10/30) | yes | stakes, tags, flag, windows |
+| `cutaway.png` | `cutaway.json` (Built 12/12; Planned 22/14 and 0/8) | yes | flag, windows, stakes, tags |
+| `tentative.png` | `tentative.json` (Planned) | yes | stakes |
+| `presence.png` | `presence.json` (Planned) | yes | stakes |
+| `stale.png` | `stale.json` (Built 12/12, Planned 22/14) | yes | flag, windows, stakes |
+| `sample-sheet.png` | `SampleSheet.cs` | to check | depends on its features' status |
+| `empty.png`, `desk-*.png` | no buildings | expected no | a task confirms by running them |
+| `candidates/farm.png` (008, waiting) | map with farm | yes | has to be re-rendered |
+
+Recommendation (QUESTION in spec): keep every approved file as is; render the new scene into `Golden/candidates/<name>.png` and mark that golden test as awaiting approval; the developer approves each image individually. Until then the approved image is the last accepted picture and the skipped test says why. New images (`stages`, `height`, `stakes`, `roof-cutaway` when its mockup exists, `sprites`) are candidates from the start.
+
+## R3 Mockup coverage
+
+`docs/mockups/2026-12-16/` (approved by the developer; approval covers the concept and layout, not golden images).
+
+Covered by `stages.png` and `Stages.dc.html`:
+- flat dashed blueprint (Draft), blueprint with grid and four corner stakes (Planned);
+- the low hologram box (one outline floor, plain cyan edge), with stakes when Planned;
+- the annotated hologram: outline floors, faint line per task, task tags T1 and T2 on the wall;
+- in progress: solid floors, outline above, stakes still there;
+- done: lit windows, a roof flag, no stakes;
+- height examples 5/2, 12/12, 30 and 40/12 (the 30-floor cap line and the 10/20/30 floor ticks in the mockup are annotations, not game elements).
+
+Covered by `agents.png`: an agent working inside a partly built building whose top is open (outline), with the label, the bar and the stakes; this is the placeholder cutaway's look on an unfinished building.
+
+NOT covered, needs a new approved mockup before it is built:
+- the real roof cutaway of a finished or solid building (how the roof opens, what shows inside);
+- a hologram or blueprint with an agent standing in or on it (the scene may show the figure, but the mockup has none);
+- the sprite art itself (the pipeline needs none; real sprites need their own approval);
+- the stage pictures with sprites (the `sprites` golden uses a generated test PNG, not art).
+
+The 004 mockup gate used `[MOCKUP]` on tasks; here a task marked **[MOCKUP NEW]** stops until the developer supplies and approves a mockup.
 
 ## R4 Stage drawings (decided)
-- Blueprint: flat footprint on the ground, hatched, dashed outline, no height.
-- Hologram: wireframe box at the placeholder height, dotted edges, no fill.
-- Annotated hologram: wireframe box at task height, dashed edges, one faint line and one tick mark per floor.
-- Solid: solid-filled floors (brick pattern) for done tasks, dashed wireframe floors above for the remaining ones, faint lines per floor.
-- Colors are an extra layer taken from the style guide, never the only difference.
 
-## R5 Height rules (decided)
-- floors = min(total tasks, 30). solid = done when total <= 30 (one floor per done task); when total > 30 the solid part is 30 x done / total (the developer's rule with the approved mockups, 4 px per floor), taken as whole floors rounded down, at least 1 when done > 0 and at most 29 until done = total. wire = floors - solid. So 40 tasks and 12 done gives 9 solid and 21 wire; 40 tasks and 35 done gives 26 solid and 4 wire; 40 of 40 gives 30 solid and 0 wire; progress bar is the model's number (30% and 87.5%), never solid/floors.
-- No tasks (or a tasks file with zero tasks): placeholder height of 1 floor for hologram, flat for blueprint, no floor lines.
-- Label is `NNN name`, plus the true task count when the feature has tasks, for example `012 Building visuals - 40 tasks`. Shortening a long label is feature 004's edge case and is not repeated here.
-- Floor lines: one per drawn floor, so 30 at most.
+- Blueprint (stage `blueprint`, no tasks): a flat diamond on the ground, dashed edge, no fill beyond a dark tint, no walls, no roof, no floor lines. Planned adds a grid of faint lines (3 by 3 cells) and stakes. Distinguishable from Draft by the grid and the stakes (shape), not the color.
+- Hologram (no tasks, stage not `blueprint`): one outline floor, plain edge, roof outline, no floor lines. Replaces 004's dashed `floor_placeholder`.
+- Annotated hologram (tasks, none done): 004's outline floors and faint lines, plus task tags `T1` and `T2` (box with text) on the left wall at the lowest two floors.
+- Solid (some done): 004's solid and outline floors, unchanged.
+- Finished: solid floors, no outline, lit windows (two on each visible wall, small yellow rectangles) and a roof flag (pole and triangle), no stakes.
+- Colors come from the mockup and are an extra layer; `NotByColorAloneTests` style signature tests prove the six pictures differ with colors ignored.
 
-## R6 Roof flag and stakes (decided)
-- Spec tension P6: FR-003 says a building has a low placeholder height before tasks exist, while US1 sc.1 says a spec-only feature is a flat blueprint overlay. Plan: the placeholder height applies from the hologram stage; the blueprint is flat. Recommendation: keep; the spec may say so in a later edit.
-- Flag iff tasks total > 0 and done = total. Stakes iff status is Planned and not (tasks total > 0 and done = total). A Planned spec with no plan has stakes and the blueprint.
-- Status is read as given; there is no validation (FR-007).
+## R5 Height rule remainder (decided)
 
-## R7 Cutaway (decided, with spec tension P4)
-- `RoofState` is `Cutaway` iff an agent is inside the building and the building has a roof, meaning stage annotated hologram or solid. The agent is drawn inside in every stage.
-- For blueprint and hologram there is no roof to cut (US4 sc.4); the agent is drawn without a cutaway.
+004 has the 30-floor cap and `solid = floor(30 x done / total)` above 30. The developer's rule (`docs/mockups/README.md`, `docs/style-guide/buildings.md`) adds: at least 1 solid floor once a task is done, at most 29 until every task is done. The 29 comes from the rounding down already; the 1 is missing. The same minimum applies to the tentative end in `Floors(done, tentativeDone, remaining)`: the tentative part shows at least 1 floor when `tentativeDone > done` (otherwise a reported task would be invisible above 30 tasks). Existing goldens are unaffected (their only above-30 case, 10 of 40, gives 7).
 
-## R8 PROPOSAL P4: spec wording conflict
-- Spec SC-005 says a cutaway appears if and only if an agent is inside, but US4 scenario 4 says no cutaway at blueprint or hologram stages, and the edge case says an agent at progress 0 gives a cutaway over a wireframe (an annotated hologram). Recommendation: keep R7 and change SC-005 to "a cutaway appears on a building with a roof if and only if an agent is inside". Minor wording edit applied in the analyze remediation; the developer may revert it.
+## R6 Finished, stakes and flag (decided, with one QUESTION)
 
-## R9 Sprite pipeline (decided; granularity moved to plan)
-- **Decision**: a sprite replaces the shape of one part at one stage. Keys: `Blueprint`, `Hologram`, `AnnotatedHologram`, `SolidFloor`, `WireFloor`, `Roof`, `Cutaway`, `Flag`, `Stakes`. `ISpriteSet.TryGet(key)` returns a sprite reference or nothing; the painter emits a `SpriteOp` for the part if found, else the shapes. Floors repeat the floor sprite once per floor.
-- **Rationale**: per part and per stage is the smallest unit that lets art replace one thing at a time, and the shape fallback is per part so a partial set works. Per building would force all-or-nothing sets.
-- **Loading**: `FolderSpriteSet` maps `<key>.png` in a folder to a reference by file existence only. Decoding and drawing pixels belongs to the renderer (004), so the library stays free of an image package.
-- **Alternatives**: One sprite sheet with atlas data (needs an atlas format: later).
+- Finished = `done > 0`, `remaining == 0`, not placeholder. Tentative floors do not count; a feature whose every remaining task is tentative has no flag (004 T043 keeps its dashed roof).
+- Stakes iff the status clears the spec and the feature is not finished. A Planned spec with no plan has stakes and the blueprint grid. Status is read as given (FR-007): case-insensitive compare, no validation, `status_synced` ignored.
+- QUESTION: In progress. Recommendation: cleared. See spec.
 
-## R10 Redraw and deletion (decided)
-- The scene is a pure function of the colony, built each time the model updates (004 FR-001). Redraw on change is therefore: a new `BuildingInput` gives a new display list; tests check different inputs give different lists and a removed feature leaves no ops. `BuildingView` is a record, so equality shows change.
+## R7 Cutaway (decided, with one QUESTION)
 
-## R11 PROPOSAL P5: underway (spec QUESTION)
-- Recommendation (as in the spec): draw only done and not done; solid when at least one task is done. Plan follows it; no underway state is built. Add one only if 003 adds a marker.
+- 004's `Roof()` draws the dashed orange `cutaway` outline in place of the roof for any building with an agent. Change: only when the building has a roof, meaning it has tasks (annotated hologram or solid). For a blueprint or hologram the agent is drawn and no `cutaway` part exists; the hologram keeps its outline top.
+- This also fixes the wording tension P4 of the first plan: SC-005 says cutaway iff an agent is inside on a building that has a roof (spec updated).
+- QUESTION: the real drawing needs a mockup (R3). Recommendation: keep the placeholder until then.
 
-## R13 Mockup gate (decided by the developer)
-- The developer approved the mockups in `docs/mockups/2026-12-16/`, so the mockup gate for the approved scenes is cleared. Golden images still need the developer's approval (R12).
+## R8 Sprite pipeline (decided; granularity moved from the first plan)
 
-## R12 PROPOSAL P2: first golden images
-- The first golden images are stored only after the developer approves them against the approved mockup and, once it exists, the style guide (constitution IV, Picard note 4). Tasks stop at an approval step. Until then the golden tests are marked as waiting, not skipped silently.
+- A sprite replaces the shapes of one part: keys `Blueprint`, `Hologram`, `SolidFloor`, `OutlineFloor`, `Roof`, `Cutaway`, `RoofFlag`, `Window`, `Stakes`. `ISpriteSet.TryGet(key)` returns a reference or nothing; the builder emits a `SpritePrimitive` for the part when found, else its shapes. A floor sprite repeats once per floor.
+- `FolderSpriteSet` maps `<key>.png` in a folder by file existence and PNG signature only; decoding and drawing belong to `MarsTown.Game` (`PrimitiveRenderer`), so `MarsTown.Scene` keeps no image code.
+- 004's `PolishTests` (no asset files in the projects, FR-013) stays true: sprites live in a folder the developer names with `--sprites`, never in the repo; the test PNG is generated at run time.
+- Alternatives: one atlas sheet with a data file (later, if art needs it).
+
+## R9 Redraw and deletion (decided: nothing to build)
+
+The scene is rebuilt from the model (004 FR-001, `MapSession`). Records give equal scenes for equal input. The new elements are functions of the same `FeatureView`, so a changed status or count changes the primitives; tests assert it.
+
+## R10 Fixture stage consistency (decided)
+
+Some 004 fixtures say `stage: solid` with 0 tasks done. Because the floors follow the counts and the stage matters only for features without tasks (plan A3), those fixtures need no edit and keep their meaning. The new fixtures use stages as 003 writes them (`StageOf`: tasks with a done task is `solid`, tasks with none done `annotated-hologram`, a plan `hologram`, else `blueprint`).
+
+## R11 Task tags (QUESTION, small)
+
+`stages.png` shows tags T1 and T2 only, on the lowest two floors of an 8-floor building. Recommendation: draw exactly those two (one tag per task up to two). If the developer wants a tag per task, say so; the tests are one line to change.
