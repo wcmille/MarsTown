@@ -16,8 +16,14 @@ public enum AlienSource
     FailingTest,
 }
 
-/// <summary>A worktree and its branch: aliens never cross it (FR-011).</summary>
-public sealed record WorktreeKey(string WorktreePath, string Branch);
+/// <summary>A worktree and its branch: aliens never cross it (FR-011). The path is compared ignoring case (FR-017).</summary>
+public sealed record WorktreeKey(string WorktreePath, string Branch)
+{
+    public bool Equals(WorktreeKey? other) =>
+        other is not null && string.Equals(WorktreePath, other.WorktreePath, StringComparison.OrdinalIgnoreCase) && string.Equals(Branch, other.Branch, StringComparison.Ordinal);
+
+    public override int GetHashCode() => HashCode.Combine(StringComparer.OrdinalIgnoreCase.GetHashCode(WorktreePath), Branch);
+}
 
 /// <summary>One step of an alien's history: the state it entered, the event that moved it and when.</summary>
 public sealed record AlienEvent(AlienState State, long EventId, string RecordedAt);
