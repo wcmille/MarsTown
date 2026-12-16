@@ -4,7 +4,9 @@
 
 **Created**: 2026-12-16
 
-**Status**: In progress (2026-12-16); built T001-T015 on hodor/008-farm-and-sols; paused by the developer before T017
+**Status**: In progress (2026-12-16); built T001-T030, T032-T036; owed: T016 (the developer's approval of the farm golden candidate), T031 (a Start new day button and run-in-progress indicator on the desk, which need an approved mockup), T037 (the adapter to 009's LostAlienCloser; 009 is Draft)
+
+**History**: 2026-12-16 Planned. 2026-12-16 T001-T015 built, paused by the developer before T017. 2026-12-16 resumed; T016-T036 built on hodor/008-farm-and-sols up to the items owed above; decisions recorded: the permission port takes the actor as a string, the folders are `Plots/` and `Days/`, small files are grouped only when there are two or more.
 
 **Input**: User description: "Feature 8, farm and sols: Start new day runs CodeMetrics, the farm is a gamified treemap (size = cyclomatic complexity, picture = code coverage), daily snapshots, stale handling."
 

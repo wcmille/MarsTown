@@ -8,21 +8,25 @@ ICodeMetricsRunner   Task<RunResult> RunAsync(string repoRoot, CancellationToken
 IReportReader        Report? Read(string reportFolder)       // null when there is no report; never throws for missing files
 IFastTestRunner      Task<TestRunResult> RunAsync(string repoRoot, CancellationToken ct)
                      TestRunResult: Ran(tests: (name, green|red)[]) | Unreadable(message)
-IPermissionGate      GateResult Check(Actor actor, string actionId)     // actionId "start-new-day"; Allowed | Refused(reason)
+IPermissionGate      GateResult Check(string actor, string actionId)    // actor as feature 3 names it (commander, watney, agent); actionId "start-new-day"; Allowed | Refused(reason)
 IColonySource        string DeriveColonyJson(string repoRoot)           // feature 3's colony as JSON
 IGameEvents          void Record(GameEvent e)                           // new_day_ok | new_day_failed
                      GameEvent? LatestNewDay()                          // for the stale mark
+                     void RecordTestResult(TestResultEvent e)           // optional template v2 step (below)
+ITrackedTests        IReadOnlySet<string> TrackedTests()                // feature 009's AlienColony.TrackedTests; optional
+ILostAlienCloser     void Close()                                       // feature 009's LostAlienCloser; the adapter holds the store; optional
 ITestResults         TestResults? Latest(string repoRoot)               // features 7 and 9 read the last recorded run
 IClock               from MarsTown.Store
 ```
 
 Rules:
 - `IPermissionGate` is checked first; a refusal runs nothing, writes nothing, and the refusal event is recorded by the gate (feature 3 FR-012); this feature records no refusal event, so it is never recorded twice.
-- `IGameEvents` writes through `ColonyStore.Report` with actor `commander`, agent `MarsTown`, `place_type` `farm`, kind `progress`, and `detail.event` as named; it never changes the template.
+- `IGameEvents` writes through `ColonyStore.Report` with `template_version` 2, actor `commander`, agent `MarsTown`, `place_type` `farm`, kind `progress`, and `detail.event` as named; it never changes the template. (Version 2 because actor `commander` with agent `MarsTown` is a v2 rule.)
+- The actor is a string, not a type: feature 3 owns `Actor`, and `PermissionGateAdapter` passes the string to its `ActionService` (decided 2026-12-16).
 - The process runners (`CodeMetricsRunner`, `FastTestRunner`) are the only code that starts programs; they are covered only by `Category=Slow` tests.
 - Nothing in this library runs `git commit`, `merge` or `push`.
 
-Public entry points: `NewDay.StartAsync(Actor actor, CancellationToken ct) -> NewDayOutcome`, `NewDay.IsRunning`, `SolCounter.Current(repo)`, `FarmDeriver.Derive(Report?, FarmState, Rect area) -> Farm`, `FarmDrawList.From(Farm)`.
+Public entry points: `NewDay.StartAsync(string actor, CancellationToken ct) -> NewDayOutcome`, `NewDay.CurrentFarm()`, `FarmNow.Read(...)` (read only, for the map), `FarmLayers.From(FarmView)` (004's `FarmLayer`), `NewDay.IsRunning`, `SolCounter.Current(repo)`, `FarmDeriver.Derive(Report?, FarmState, Rect area) -> Farm`, `FarmDrawList.From(Farm)`.
 
 ## Steps that later features join (added by the 2026-12-16 reconciliation)
 

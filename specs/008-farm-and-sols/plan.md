@@ -84,12 +84,12 @@ specs/008-farm-and-sols/
 
 ```text
 src/
-└── MarsTown.Farm/                  # headless library (references MarsTown.Store)
+└── MarsTown.Farm/                  # headless library (references MarsTown.Store, MarsTown.Colony for the adapters, MarsTown.Scene for the farm layer)
     ├── FarmSettings.cs             # the constants above
     ├── Report/                     # ReportReader (Markdown tables), Report, ReportFile
-    ├── Farm/                       # PlotState, Plot, Treemap, FarmDeriver, FarmDrawList
+    ├── Plots/                      # PlotState, Plot, Treemap, FarmDeriver, FarmDrawList, FarmLayers (folder renamed from Farm/: a namespace may not repeat the library name)
     ├── Sols/                       # SnapshotStore, SolCounter, MainCheckout
-    ├── NewDay/                     # NewDay orchestrator, ports, outcomes
+    ├── Days/                       # NewDay orchestrator, outcomes, FarmNow, StoreGameEvents (folder renamed from NewDay/: a namespace may not share its class name)
     └── Runners/                    # CodeMetricsRunner (process), FastTestRunner (process + TRX parser)
 tests/
 └── MarsTown.Farm.Tests/
