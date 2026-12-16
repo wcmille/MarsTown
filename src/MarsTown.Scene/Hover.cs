@@ -29,6 +29,11 @@ public static class Hover
     public static string? ObjectAt(Scene scene, Point2 point)
     {
         ArgumentNullException.ThrowIfNull(scene);
+        if (Beacons.At(scene, point) is string beacon)
+        {
+            return Beacons.Prefix + beacon;
+        }
+
         var hoverParts = scene.Labels.ToHashSet();
         return scene.Primitives.Reverse()
             .OfType<PolygonPrimitive>()
@@ -47,6 +52,11 @@ public static class Hover
     {
         ArgumentNullException.ThrowIfNull(scene);
         ArgumentNullException.ThrowIfNull(view);
+        if (Beacons.At(scene, point) is string beacon)
+        {
+            return BeaconDrawing.Tooltip(view, beacon);
+        }
+
         var hit = Hit(scene, view, point);
         if (hit is null || Name(view, hit.ObjectId) is not string text)
         {

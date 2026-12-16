@@ -33,6 +33,12 @@ public sealed record FindingView(string Id, string Title, bool NeedsDecision);
 /// <summary>The open findings a place lists (014 FR-013), in the order the colony JSON gives them.</summary>
 public sealed record PlaceFindingsView(string PlaceId, EquatableArray<FindingView> Findings);
 
+/// <summary>
+/// One beacon of 006's desk section (<c>desk.beacons[]</c>): its kind, the place it floats over, its label, its count
+/// and how many of its items need a decision (014: Scrooge's findings).
+/// </summary>
+public sealed record BeaconView(string Kind, string Place, string Label, int Count, int NeedsDecision);
+
 /// <summary>One warning from the model.</summary>
 public sealed record WarningView(string? Code, string? Subject, string? Message);
 
@@ -58,6 +64,9 @@ public sealed record ColonyView(
 
     /// <summary>The places that list open findings (014 <c>places[].findings</c>); empty when none does.</summary>
     public EquatableArray<PlaceFindingsView> Findings { get; init; } = [];
+
+    /// <summary>The beacons of things waiting on the developer (006 <c>desk.beacons[]</c>), in registration order; empty when none.</summary>
+    public EquatableArray<BeaconView> Beacons { get; init; } = [];
 
     /// <summary>No features and no agents: only the data core is drawn.</summary>
     public bool IsEmptyColony => Features.Count == 0 && Agents.Count == 0;

@@ -68,6 +68,7 @@ public static class SceneBuilder
         var ordered = objects.OrderBy(o => o.Depth).ThenBy(o => o.Tile.X).ThenBy(o => o.Rank).ToList();
         var banner = view.Refusal ?? (view.IsEmptyColony ? EmptyColonyBanner : null);
         var field = farm is null ? null : FarmDrawing.Field(farm, view.Features.Count);
+        var beacons = BeaconDrawing.Draw(view);
         List<Primitive> primitives =
         [
             .. Background(size),
@@ -76,11 +77,12 @@ public static class SceneBuilder
             .. ordered.SelectMany(o => o.Body.Items),
             .. ordered.SelectMany(o => o.Overlay.Items),
             .. field?.Overlay.Items ?? [],
+            .. beacons.Items,
             .. Banner(banner, size.Width),
             .. TickerStrip(ticker, size),
         ];
         List<MapObject> all = field is null ? ordered : [.. ordered, field];
-        return new Scene(size.Width, size.Height, [.. primitives], banner) { Labels = [.. all.SelectMany(o => o.Body.Labels.Concat(o.Overlay.Labels))] };
+        return new Scene(size.Width, size.Height, [.. primitives], banner) { Labels = [.. all.SelectMany(o => o.Body.Labels.Concat(o.Overlay.Labels)), .. beacons.Labels] };
     }
 
     /// <summary>
