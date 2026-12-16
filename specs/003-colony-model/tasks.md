@@ -17,8 +17,8 @@ Field constraints are cited as `data-model.md` `Entity.field`.
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `src/MarsTown.Colony` (library, references `MarsTown.Store`) and `tests/MarsTown.Colony.Tests` (xUnit, references Colony, Store and Cli; links `../MarsTown.Store.Tests/Harness/FixtureRepo.cs`, `JsonAssert.cs`, `TestClock.cs`), add both to `MarsTown.sln`, and reference Colony from `src/MarsTown.Cli`. Local NuGet cache only; net10.0 comes from `Directory.Build.props` (plan, research R13).
-- [ ] T002 [P] Confirm `pwsh tools/check.ps1 -Only MarsTown.Colony.Tests` builds clean (warnings as errors, format check) on the empty projects.
+- [x] T001 Create `src/MarsTown.Colony` (library, references `MarsTown.Store`) and `tests/MarsTown.Colony.Tests` (xUnit, references Colony, Store and Cli; links `../MarsTown.Store.Tests/Harness/FixtureRepo.cs`, `JsonAssert.cs`, `TestClock.cs`), add both to `MarsTown.sln`, and reference Colony from `src/MarsTown.Cli`. Local NuGet cache only; net10.0 comes from `Directory.Build.props` (plan, research R13).
+- [x] T002 [P] Confirm `pwsh tools/check.ps1 -Only MarsTown.Colony.Tests` builds clean (warnings as errors, format check) on the empty projects.
 
 ## Phase 2: Foundational - scenario harness (US6, P1)
 
