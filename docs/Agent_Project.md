@@ -30,6 +30,9 @@ MarsTown shows the agents at work from reports in the colony store. Every named 
 - Report `started` when you begin a spec, `progress` after each finished task or round (with `detail.tasks_done`: the count of ticked tasks in your spec's `tasks.md`, so the game can show your floors before the merge), `question` or `decision_request` when you wait on a decision, and `done` when you stop. A report expires after 30 minutes, so send `progress` at least that often during long work.
 - A report that is rejected exits 1: fix it and send it again. A tool error (exit 2) never stops your work: say so in your report.
 - The store is local and shared by all worktrees. Never edit the database by hand and never put secrets in a report.
+- Floyd reports each hunt's bugs as one `bug_found` with `template_version` 2: `detail.count` and `detail.bugs` (an `id` and `description` for each, and `test` once the bug has one). Each bug shows as an alien.
+- Floyd then reports `test_result` (`detail.source` `agent`, `detail.outcome` `ok`): `red` when a bug's test is written and fails, naming the bug in `detail.results[].bug` if the report did not give the test, and `green` when it passes.
+- Name each test by its full name, `Namespace.Class.Method`, as the test results file gives it; the game matches tests by that exact name.
 
 ## Tools
 
