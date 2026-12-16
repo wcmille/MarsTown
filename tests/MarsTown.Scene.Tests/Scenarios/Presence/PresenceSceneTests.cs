@@ -83,14 +83,16 @@ public class PresenceSceneTests
     }
 
     [Fact]
-    public void A_sleeping_agent_lies_in_front_of_its_house_with_zZZ_above_it()
+    public void A_sleeping_agent_lies_inside_its_house_with_zZZ_above_it_and_the_roof_cut_away()
     {
+        // 005 US7 (2026-12-16) replaced "lies in front of its house": the sleeper is inside, the house open.
         var scene = Build(null, Agent("Hodor", Row("sleeping")));
 
-        Assert.Equal(HouseFeet(0), Feet(scene, "agent:hodor"));
+        Assert.NotEqual(HouseFeet(0), Feet(scene, "agent:hodor"));
+        Assert.True(SleepingInHouseTests.InsideEaves(0, Feet(scene, "agent:hodor")), "the sleeper is inside the house");
         var tag = Of(scene, "agent:hodor").OfType<TextPrimitive>().Single(t => t.Part == "state_tag");
         Assert.True(tag.Position.Y < HouseFeet(0).Y - 30, "zZZ is above the house");
-        Assert.DoesNotContain(scene.Primitives, p => p.Part == "cutaway");
+        Assert.Contains(Of(scene, "house:hodor"), p => p.Part == "cutaway");
     }
 
     [Theory]

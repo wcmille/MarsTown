@@ -24,7 +24,26 @@ internal static class PresenceDrawing
             .Select(row => MapPlaces.BuildingOf(row.Place, features))
             .OfType<int>();
 
-    internal static IEnumerable<MapObject> Figures(ColonyView view, List<AgentView> housed, Dictionary<string, int> features)
+    /// <summary>The indexes (in <paramref name="housed"/>) of the houses with a sleeper inside (FR-018).</summary>
+    internal static IReadOnlySet<int> Sleepers(List<AgentView> housed, IReadOnlySet<string> unreadable) =>
+        Enumerable.Range(0, housed.Count).Where(i => !unreadable.Contains(housed[i].House!) && DrawnSleeper(housed[i]) is not null).ToHashSet();
+
+    /// <summary>
+    /// The one sleeping row of <paramref name="agent"/> drawn in its house: the first in ordinal worktree-path order, a
+    /// row with no path first (005 FR-020, one figure per house); null when no row sleeps.
+    /// </summary>
+    internal static int? DrawnSleeper(AgentView agent) =>
+        agent.Presence
+            .Select((row, index) => (Row: row, Index: index))
+            .Where(x => x.Row.Animation == SleepingAnimation)
+            .OrderBy(x => x.Row.WorktreePath is not null)
+            .ThenBy(x => x.Row.WorktreePath, StringComparer.Ordinal)
+            .Select(x => (int?)x.Index)
+            .FirstOrDefault();
+
+    private const string SleepingAnimation = "sleeping";
+
+    internal static IEnumerable<MapObject> Figures(ColonyView view, List<AgentView> housed, Dictionary<string, int> features, IReadOnlySet<string> unreadable)
     {
         var farmSlots = FarmSlots(view);
         for (var agentIndex = 0; agentIndex < view.Agents.Count; agentIndex++)
@@ -36,14 +55,15 @@ internal static class PresenceDrawing
             }
 
             var houseIndex = housed.FindIndex(h => ReferenceEquals(h, agent));
+            var sleeper = houseIndex >= 0 && !unreadable.Contains(agent.House!) ? DrawnSleeper(agent) : null;
             for (var row = 0; row < agent.Presence.Count; row++)
             {
                 var id = "agent:" + agent.Name.ToLowerInvariant() + (agent.Presence.Count > 1 ? ":" + row.ToString(CultureInfo.InvariantCulture) : "");
-                var at = new Ends(view, houseIndex, features, farmSlots.GetValueOrDefault((agentIndex, row)));
+                var at = new Ends(view, houseIndex, features, farmSlots.GetValueOrDefault((agentIndex, row)), sleeper == row);
                 var figure = PresenceFigure(at, agent, agentIndex, agent.Presence[row], id);
                 if (figure is not null)
                 {
-                    if (agent.Presence.Count > 1 && agent.Presence[row].Label is string label)
+                    if (agent.Presence.Count > 1 && !at.SleepsInside && agent.Presence[row].Label is string label)
                     {
                         figure.Object.Overlay.Label(label, figure.Feet.X, figure.Feet.Y + 14, Palette.Agent(agent.Name, agentIndex), Palette.LabelText);
                     }
@@ -56,8 +76,11 @@ internal static class PresenceDrawing
 
     private sealed record Figure(MapObject Object, Point2 Feet);
 
-    /// <summary>What a figure's spots depend on: the view, its house, the buildings and its farm tile (014 R13).</summary>
-    private sealed record Ends(ColonyView View, int HouseIndex, Dictionary<string, int> Features, int FarmSlot);
+    /// <summary>
+    /// What a figure's spots depend on: the view, its house, the buildings, its farm tile (014 R13) and whether it is
+    /// the sleeper drawn inside its house (005 US7).
+    /// </summary>
+    private sealed record Ends(ColonyView View, int HouseIndex, Dictionary<string, int> Features, int FarmSlot, bool SleepsInside);
 
     /// <summary>
     /// The farm tile of each row at the farm, working there or walking to or from it (014 research R13): rows in ordinal
@@ -83,7 +106,7 @@ internal static class PresenceDrawing
         var house = at.HouseIndex >= 0 ? MapPlaces.HouseSpot(at.HouseIndex) : ((Tile, Point2)?)null;
         (Tile Tile, Point2 Feet, int Size)? spot = row.Animation switch
         {
-            "sleeping" => house is { } h ? (h.Item1, h.Item2, 1) : null,
+            SleepingAnimation => at.SleepsInside ? (MapPlaces.HouseInside(at.HouseIndex).Tile, MapPlaces.HouseInside(at.HouseIndex).Feet, 1) : null,
             "walking" => WalkSpot(at, row),
             _ => PlaceEnd(at, row, row.Place) is { } place ? (place.Tile, place.Feet, place.Size)
                 : house is { } h2 ? (h2.Item1, h2.Item2, 1) : null,
@@ -97,7 +120,7 @@ internal static class PresenceDrawing
         var color = Palette.Agent(agent.Name, agentIndex);
         switch (row.Animation)
         {
-            case "sleeping":
+            case SleepingAnimation:
                 Sleeping(o, s.Feet, color, agent.Name);
                 break;
             case "walking":
@@ -123,15 +146,16 @@ internal static class PresenceDrawing
         return new Figure(o, s.Feet);
     }
 
-    /// <summary>Lying in front of the house, with zZZ above the roof.</summary>
+    /// <summary>Lying on the floor inside the house, with zZZ above the opening (005 FR-017).</summary>
     private static void Sleeping(MapObject o, Point2 feet, Rgba color, string name)
     {
+        var eavesTop = Shapes.Diamond(o.Tile, 1, AgentDrawing.HouseWallHeight)[0];
         o.Body.Polygon("agent_shadow", Shapes.Ellipse(feet with { Y = feet.Y - 1 }, 12, 3), Fill.Solid, Palette.Shadow, Palette.Shadow);
         o.Body.Polygon("agent_lying", Shapes.Rect(feet.X - 8, feet.Y - 7, 16, 6), Fill.Solid, color, Palette.Edge);
         o.Body.Polygon("agent_head", Shapes.Ellipse(new Point2(feet.X + 12, feet.Y - 4), 4, 4), Fill.Solid, Palette.Helmet, Palette.Edge);
         o.Body.Text("agent_initial", name[..1].ToUpperInvariant(), new Point2(feet.X - 2, feet.Y - 7), 1, Palette.Visor);
         var (width, _) = BitmapFont.Measure(SleepingTag, 1);
-        o.Overlay.Text("state_tag", SleepingTag, new Point2(feet.X - (width / 2), feet.Y - 70), 1, Palette.LabelText);
+        o.Overlay.Text("state_tag", SleepingTag, new Point2(eavesTop.X - (width / 2), eavesTop.Y - 30), 1, Palette.LabelText);
     }
 
     /// <summary>The state's text tag above the figure's head.</summary>

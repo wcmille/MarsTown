@@ -24,11 +24,8 @@ public class AlienFloydTests
         return body.Part == "agent" ? new Point2(body.Points[0].X + 6, body.Points[0].Y + 15) : new Point2(body.Points[0].X + 8, body.Points[0].Y + 7);
     }
 
-    private static Point2 HouseFeet(Scene scene)
-    {
-        var lying = SceneBuilder.Build(View(null, Row("sleeping", null, place: null)), []);
-        return Feet(lying, "agent:floyd");
-    }
+    /// <summary>The house spot (the tile in front of the house), where a figure at the house stands; a sleeper lies inside since 005 US7.</summary>
+    private static Point2 HouseFeet() => Presence.SleepingInHouseTests.HouseSpot(0);
 
     [Fact]
     public void A_working_Floyd_is_drawn_at_the_standing_spot_of_his_worktrees_site()
@@ -53,7 +50,7 @@ public class AlienFloydTests
     [Fact]
     public void A_walking_Floyd_is_on_the_line_between_the_house_and_his_site_by_the_time_both_ways()
     {
-        var house = HouseFeet(SceneBuilder.Build(View(null), []));
+        var house = HouseFeet();
         var spot = SceneBuilder.AlienFloydSpot(1);
         var walkOut = new WalkView("house:floyd", AttackSite, "2026-12-16T10:00:00.000Z", "2026-12-16T10:00:10.000Z");
         var walkHome = new WalkView(AttackSite, "house:floyd", "2026-12-16T10:00:00.000Z", "2026-12-16T10:00:10.000Z");
@@ -66,18 +63,19 @@ public class AlienFloydTests
     }
 
     [Fact]
-    public void A_Floyd_whose_worktree_has_no_site_or_no_worktree_and_a_sleeping_Floyd_are_at_the_house()
+    public void A_Floyd_whose_worktree_has_no_site_or_no_worktree_is_at_the_house_and_a_sleeping_Floyd_is_inside_it()
     {
-        var house = HouseFeet(SceneBuilder.Build(View(null), []));
+        var house = HouseFeet();
 
         Assert.Equal(house, Feet(SceneBuilder.Build(View(null, Row("welding", "C:/work/9")), []), "agent:floyd"));
         Assert.Equal(house, Feet(SceneBuilder.Build(View(null, Row("welding", null)), []), "agent:floyd"));
+        Assert.True(Presence.SleepingInHouseTests.InsideEaves(0, Feet(SceneBuilder.Build(View(null, Row("sleeping", null, place: null)), []), "agent:floyd")));
     }
 
     [Fact]
     public void A_figure_at_another_non_building_place_still_stands_at_its_house()
     {
-        var house = HouseFeet(SceneBuilder.Build(View(null), []));
+        var house = HouseFeet();
 
         Assert.Equal(house, Feet(SceneBuilder.Build(View(null, Row("welding", "C:/work/0", place: "research-facility")), []), "agent:floyd"));
     }

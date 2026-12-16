@@ -3,7 +3,7 @@ namespace MarsTown.Scene;
 /// <summary>Houses, unreadable houses and the figures of agents without presence rows.</summary>
 internal static class AgentDrawing
 {
-    private const int HouseWallHeight = 20;
+    internal const int HouseWallHeight = 20;
     private const int HouseRoofHeight = 14;
 
     /// <summary>
@@ -65,18 +65,18 @@ internal static class AgentDrawing
         o.Body.Text("agent_initial", name[..1].ToUpperInvariant(), new Point2(feet.X - 2, feet.Y - 12), 1, Palette.Visor);
     }
 
-    internal static IEnumerable<MapObject> Houses(List<AgentView> withHouse, bool stale, IReadOnlySet<string> unreadable)
+    internal static IEnumerable<MapObject> Houses(List<AgentView> withHouse, bool stale, IReadOnlySet<string> unreadable, IReadOnlySet<int> sleepers)
     {
         var labels = Layout.UniqueLabels(withHouse.Select(a => a.Name).ToList());
         for (var i = 0; i < withHouse.Count; i++)
         {
             yield return unreadable.Contains(withHouse[i].House!)
                 ? UnreadableHouse(withHouse[i].House!, i)
-                : House(withHouse[i], labels[i], i, stale);
+                : House(withHouse[i], labels[i], i, stale, sleepers.Contains(i));
         }
     }
 
-    private static MapObject House(AgentView agent, string label, int index, bool stale)
+    private static MapObject House(AgentView agent, string label, int index, bool stale, bool open)
     {
         var o = new MapObject(agent.House!, "house", Layout.HouseTile(index), 1);
         var color = Palette.Agent(agent.Name, index);
@@ -90,10 +90,20 @@ internal static class AgentDrawing
 
         var eaves = Shapes.Diamond(o.Tile, 1, HouseWallHeight);
         var apex = new Point2(eaves[0].X, ((eaves[0].Y + eaves[2].Y) / 2) - HouseRoofHeight);
-        o.Body.Polygon("roof", [eaves[0], eaves[1], apex], Fill.Solid, color, Palette.Edge);
-        o.Body.Polygon("roof", [eaves[3], eaves[0], apex], Fill.Solid, color, Palette.Edge);
-        o.Body.Polygon("roof", [eaves[3], eaves[2], apex], Fill.Solid, Palette.Shade(color, 80), Palette.Edge);
-        o.Body.Polygon("roof", [eaves[2], eaves[1], apex], Fill.Solid, Palette.Shade(color, 65), Palette.Edge);
+        if (open)
+        {
+            // Someone sleeps inside (005 FR-018, research R11): the floor and the building cutaway's open roof line.
+            o.Body.Polygon("house_floor", eaves, Fill.Solid, Palette.Shade(color, 38), Palette.Edge);
+            o.Body.Polygon("cutaway", eaves, Fill.Outline, Palette.Cutaway, Palette.Cutaway, dashed: true);
+        }
+        else
+        {
+            o.Body.Polygon("roof", [eaves[0], eaves[1], apex], Fill.Solid, color, Palette.Edge);
+            o.Body.Polygon("roof", [eaves[3], eaves[0], apex], Fill.Solid, color, Palette.Edge);
+            o.Body.Polygon("roof", [eaves[3], eaves[2], apex], Fill.Solid, Palette.Shade(color, 80), Palette.Edge);
+            o.Body.Polygon("roof", [eaves[2], eaves[1], apex], Fill.Solid, Palette.Shade(color, 65), Palette.Edge);
+        }
+
         o.Overlay.Label(label, apex.X, apex.Y - 4, color, Palette.LabelText);
         if (stale)
         {

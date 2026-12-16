@@ -44,13 +44,14 @@ public static class SceneBuilder
         var places = AgentDrawing.AgentPlaces(view, housed, features);
         var agentsStale = Staleness.AgentsStale(view);
         var objects = new List<MapObject> { DataCore() };
-        objects.AddRange(AgentDrawing.Houses(housed, agentsStale, Staleness.UnreadableHouses(view)));
+        var unreadable = Staleness.UnreadableHouses(view);
+        objects.AddRange(AgentDrawing.Houses(housed, agentsStale, unreadable, PresenceDrawing.Sleepers(housed, unreadable)));
         objects.AddRange(BuildingDrawing.Buildings(view, [.. places.Select(p => p.Building).OfType<int>(), .. PresenceDrawing.Occupied(view, features)], sprites));
         objects.AddRange(AlienDrawing.Sites(view));
         objects.AddRange(WorkplaceDrawing.Drawn(view));
         objects.AddRange(FindingsDrawing.Tags(view, features));
         objects.AddRange(places.Select(p => AgentDrawing.AgentFigure(view.Agents[p.AgentIndex], p.AgentIndex, p.Building, p.HouseIndex)));
-        objects.AddRange(PresenceDrawing.Figures(view, housed, features));
+        objects.AddRange(PresenceDrawing.Figures(view, housed, features, unreadable));
 
         var ordered = objects.OrderBy(o => o.Depth).ThenBy(o => o.Tile.X).ThenBy(o => o.Rank).ToList();
         var banner = view.Refusal ?? (view.IsEmptyColony ? EmptyColonyBanner : null);

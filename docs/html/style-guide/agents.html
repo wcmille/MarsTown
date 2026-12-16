@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="marstown-source-sha256" content="2f469f1593d8cf440e89a06bb083ae468d31271da429e1e970cfa9f38958e079">
+<meta name="marstown-source-sha256" content="ac87ec22b992c7f7993134164b8c1a01dbe006f7a0dd1de2e56a22eb24ae43e4">
 <title>Agents</title>
 <style>
 body { font-family: "Segoe UI", sans-serif; max-width: 48em; margin: 2em auto; padding: 0 1em; line-height: 1.5; color: #222; }
@@ -17,17 +17,17 @@ pre { padding: 0.5em; overflow-x: auto; }
 <p>Concept mockup the developer approved on 2026-12-16, with sample data.</p>
 <p><img src="../../mockups/2026-12-16/agents.png" alt="Agents asleep, walking home, working and waiting for a decision, with two timelines and the animation table"></p>
 <p>States shown: asleep (closed house; superseded 2026-12-16 by the section below), walking (10 seconds home), working (cutaway at the place of work) and waiting for a decision (a question bubble and a beacon at the desk). A report expires after 30 minutes, then the agent walks home and sleeps. Picard is always at the colony center.</p>
-<h2>Sleeping inside the house (amendment, awaiting approval 2026-12-16)</h2>
-<p>Developer decisions of 2026-12-16: agents sleep inside their houses instead of on the ground in front of them, and the roof is cut away if someone is in it, as for every other building. Detail board with sample data, not approved yet:</p>
+<h2>Sleeping inside the house (amendment, approved 2026-12-16)</h2>
+<p>Developer decisions of 2026-12-16: agents sleep inside their houses instead of on the ground in front of them, and the roof is cut away if someone is in it, as for every other building. Detail board with sample data, approved by the developer 2026-12-16 (&quot;These look like we discussed. I approve.&quot;); its panel 2, several agents in one house, is superseded by &quot;There's only ever one agent in a sleeping.&quot;:</p>
 <p><img src="../../mockups/2026-12-16/sleeping.png" alt="One sleeper with the roof cut away, an empty house, several agents in one house, walking home and arriving, Picard, hover text, unreadable and stale houses, grayscale check"></p>
 <ul>
 <li>An agent with no live report lies on the floor inside its house. The house loses its four roof triangles and shows the open roof line of a building cutaway (dashed amber) over a dark floor (the house color at 38 percent). A house with nobody inside keeps its roof. Nothing lies in front of a house.</li>
-<li>The tag <code>zZZ</code> (white text, a state tag like <code>&gt;&gt;</code> and <code>?</code>) sits above the opening. Several sleepers (several worktrees of one agent) lie on a diagonal in worktree-path order, at most 3 drawn, and the tag reads <code>zZZ x5</code> with the true count. They are told apart by position and by that tag, never by color alone.</li>
+<li>The tag <code>zZZ</code> (white text, a state tag like <code>&gt;&gt;</code> and <code>?</code>) sits above the opening. A house shows one sleeper, never several: when several worktrees of one agent are asleep, the figure is the first in worktree-path order.</li>
 <li>A walking figure is always outside, on the way to the tile in front of the door. The cutaway appears in the refresh where the walk ends and the roof returns in the refresh where the agent reports again and walks out. There is no door animation.</li>
 <li>Only the sleeping state is inside. An agent awake at its house (its place is not on the map yet) stands in front with the roof on. Picard is never inside: his house stays closed.</li>
-<li>Names show only on hover: a house with sleepers reads <code>Hodor · asleep</code> (or <code>Hodor · 3 asleep</code>), one sleeper reads <code>Hodor · fix-parser · C:/work/a</code>, an empty house reads <code>Hodor</code> (the hover-only rule of the map style guide). The <code>zZZ</code> tags always show.</li>
+<li>Names show only on hover: a house with a sleeper reads <code>Hodor · asleep</code>, the sleeper reads <code>Hodor · fix-parser · C:/work/a</code>, an empty house reads <code>Hodor</code> (the hover-only rule of the map style guide). The <code>zZZ</code> tag always shows.</li>
 <li>An unreadable house keeps its dashed look and never opens; a stale colony's hatch and STALE tag lie over the open roof, the sleeper over them.</li>
 </ul>
-<p>Guesses on the board (G1 to G9) and the decisions D2 (a sleeper per worktree for 60 minutes after it went home) and D3 (agents with no presence rows stay as drawn today) are the developer's to confirm; spec 005 US7 carries them.</p>
+<p>The guesses on the board (G1 to G9, except G4 and G5 for several sleepers) are approved; D2 yes (the data keeps a sleeping row per worktree for 60 minutes after it went home while a sibling works), D3 leave (agents with no presence rows stay as drawn today); spec 005 US7 carries them.</p>
 </body>
 </html>
