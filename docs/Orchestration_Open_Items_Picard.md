@@ -214,3 +214,5 @@ Cross-feature to merge into ONE store template v2 after 002 is done: 006 (answer
 - 2026-12-16 20:45 Developer: feature buildings are 2x2 and go all the way to the edge; he does not want that; amend via speckit. Amendment agent a229ab66d43029c53 started (finds the owning spec, likely 012; inset margin; docs only).
 
 - 2026-12-16 21:00 Spec 012 amended (US6, FR-017-020, SC-009-011, T037-T052): buildings inset 1/4 tile on a drawn lot; docs only, check ok 2085; merged to main. Hodor 012 build is QUEUED until Hodors 004, 005, 008 report (all edit drawing files). Colony center and offices not inset (possible follow-up).
+
+- 2026-12-16 21:15 Hodor 005 (sleeping, one sleeper per house) merged; check ok (2121 tests); main updated. Candidates sleeping-one, sleeping-arrival-walking, sleeping-arrival-inside plus regenerated presence, workplaces-idle/fallback/findings shown to developer; promotion held until hover, farm, inset and +2 ty changes land (all regenerate images), then one promotion pass. Developer: buildings +2 ty; amendment agent a48b9def1ab0bb801. Owed 005: T048 walk in window (developer check), Slow PerformanceTests in Colony.Tests.
