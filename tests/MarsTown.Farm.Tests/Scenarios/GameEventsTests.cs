@@ -67,5 +67,49 @@ public sealed class GameEventsTests : IDisposable
         Assert.Equal("""{"source":"game","outcome":"unreadable","sol":2,"results":[]}""", row["detail"]!.ToJsonString());
     }
 
+    private sealed class FakeHead(GitHead? head) : IGitHead
+    {
+        public GitHead? Read() => head;
+    }
+
+    private string Detail(IGitHead? head)
+    {
+        new StoreGameEvents(Store(), head).RecordTestResult(new TestResultEvent(4, true, [new TestOutcome("T1", TestColor.Red), new TestOutcome("T3", TestColor.Green)]));
+        return Store().History(new HistoryFilter { Kind = "test_result" }).Rows[^1]["detail"]!.ToJsonString();
+    }
+
+    [Fact]
+    public void Us6_in_a_clean_folder_each_green_result_carries_the_head_commit_and_no_red_does()
+    {
+        Assert.Equal(
+            """{"source":"game","outcome":"ok","sol":4,"results":[{"test":"T1","result":"red"},{"test":"T3","result":"green","commit":"abc1234def"}]}""",
+            Detail(new FakeHead(new GitHead("abc1234def", Clean: true))));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Us6_a_dirty_or_unreadable_folder_writes_no_commit(bool unreadable)
+    {
+        var head = unreadable ? null : new GitHead("abc1234def", Clean: false);
+
+        Assert.Equal(
+            """{"source":"game","outcome":"ok","sol":4,"results":[{"test":"T1","result":"red"},{"test":"T3","result":"green"}]}""",
+            Detail(new FakeHead(head)));
+    }
+
+    [Fact]
+    public void The_real_head_of_a_clean_folder_is_its_commit_and_a_change_makes_it_dirty()
+    {
+        var head = new Adapters.FolderGitHead(repo.MainPath);
+        var commit = FixtureRepo.Git(repo.MainPath, "rev-parse", "HEAD");
+
+        Assert.Equal(new GitHead(commit, true), head.Read());
+
+        File.WriteAllText(Path.Combine(repo.MainPath, "new.txt"), "x");
+        Assert.Equal(new GitHead(commit, false), head.Read());
+        Assert.Null(new Adapters.FolderGitHead(repo.OutsidePath).Read());
+    }
+
     public void Dispose() => repo.Dispose();
 }

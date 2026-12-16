@@ -59,6 +59,18 @@ public interface ILostAlienCloser
     void Close();
 }
 
+/// <summary>
+/// The folder's HEAD commit and whether its working tree is clean (009 US6, decision D14), read-only; null when it
+/// cannot be read. The game's green results carry the commit only when the folder is clean.
+/// </summary>
+public interface IGitHead
+{
+    GitHead? Read();
+}
+
+/// <summary>A HEAD commit and whether the working tree has no changes.</summary>
+public sealed record GitHead(string Commit, bool Clean);
+
 /// <summary>A game test run as a <c>test_result</c> event: the sol, readable or not, and the tracked tests' results.</summary>
 public sealed record TestResultEvent(int Sol, bool Readable, IReadOnlyList<TestOutcome> Results);
 
