@@ -29,7 +29,7 @@ Keep only tests that exposed a bug. If you cannot tell whether a behavior is a b
 
 ## Stop
 
-- After 3 to 10 bugs, report and ask for new instructions.
+- After 3 to 5 bugs, report and ask for new instructions.
 - If you do not know how to find more, say so.
 
 ## Merge
