@@ -45,8 +45,33 @@ public static class ColonyReader
             null)
         {
             PresenceAt = Str(root, "presence_at"),
+            Alien = Child(root, "aliens") is JsonElement aliens ? ReadAlienSite(aliens) : null,
         };
     }
+
+    /// <summary>
+    /// Feature 009's <c>aliens</c> section: <c>floyd</c>, <c>count</c>, <c>open_wounded</c> and <c>shapes</c> are
+    /// required, and every shape needs its id, state, posture and slot; anything missing gives no site. At most
+    /// <see cref="AlienSiteView.MaxShapes"/> shapes are kept.
+    /// </summary>
+    private static AlienSiteView? ReadAlienSite(JsonElement aliens)
+    {
+        if (Str(aliens, "floyd") is not string floyd || Int(aliens, "count") is not int count || Int(aliens, "open_wounded") is not int openWounded
+            || !aliens.TryGetProperty("shapes", out var list) || list.ValueKind != JsonValueKind.Array)
+        {
+            return null;
+        }
+
+        var shapes = list.EnumerateArray().Select(ReadAlienShape).ToList();
+        return shapes.Contains(null)
+            ? null
+            : new AlienSiteView(floyd, count, openWounded, Bool(aliens, "stale") ?? false, [.. shapes.OfType<AlienShapeView>().Take(AlienSiteView.MaxShapes)]);
+    }
+
+    private static AlienShapeView? ReadAlienShape(JsonElement s) =>
+        s.ValueKind == JsonValueKind.Object && Str(s, "id") is string id && Str(s, "state") is string state && Str(s, "posture") is string posture && Int(s, "slot") is int slot
+            ? new AlienShapeView(id, state, posture, Bool(s, "stale") ?? false, Str(s, "source"), Str(s, "worktree"), Str(s, "branch"), slot)
+            : null;
 
     private static FeatureView ReadFeature(JsonElement f) => new(
         Str(f, "id"),

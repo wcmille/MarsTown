@@ -41,6 +41,9 @@ public sealed record ColonyView(
     /// <summary>The time the presence rows were derived at (<c>presence_at</c>), used to place walking agents; null when absent.</summary>
     public string? PresenceAt { get; init; }
 
+    /// <summary>The alien site (feature 009's <c>aliens</c> section); null when absent or malformed, so nothing of it is drawn.</summary>
+    public AlienSiteView? Alien { get; init; }
+
     /// <summary>No features and no agents: only the data core is drawn.</summary>
     public bool IsEmptyColony => Features.Count == 0 && Agents.Count == 0;
 }
