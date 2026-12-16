@@ -5,8 +5,11 @@ using MarsTown.Store;
 
 namespace MarsTown.Colony.Permissions;
 
-/// <summary>An <c>act</c> call: the action, the claimed actor, and the feature or text the action needs.</summary>
-public sealed record ActionRequest(string Action, string Actor, string? Feature = null, string? Text = null);
+/// <summary>
+/// An <c>act</c> call: the action, the claimed actor, and the feature or text the action needs. <see cref="Input"/> is
+/// the whole act input, for a later feature's handler that needs more fields.
+/// </summary>
+public sealed record ActionRequest(string Action, string Actor, string? Feature = null, string? Text = null, JsonObject? Input = null);
 
 /// <summary>The answer to an <c>act</c> call (contracts/marstown-cli.md). <see cref="Reason"/> is the refusal reason or the unavailable message.</summary>
 public sealed record ActionResult(string Status, string Action, string Actor, string? Feature, string? Reason)
@@ -22,9 +25,19 @@ public sealed record ActionResult(string Status, string Action, string Actor, st
     {
         Refused => new() { ["status"] = Status, ["by"] = By, ["action"] = Action, ["actor"] = Actor, ["reason"] = Reason },
         Unavailable => new() { ["status"] = Status, ["action"] = Action, ["message"] = Reason },
-        _ when Feature is null => new() { ["status"] = Status, ["action"] = Action },
-        _ => new() { ["status"] = Status, ["action"] = Action, ["feature"] = Feature },
+        _ => WithReason(Feature is null ? new() { ["status"] = Status, ["action"] = Action } : new() { ["status"] = Status, ["action"] = Action, ["feature"] = Feature }),
     };
+
+    /// <summary>A handler's answer (feature 6) can carry a reason, such as the confirmation question.</summary>
+    private JsonObject WithReason(JsonObject json)
+    {
+        if (Reason is not null)
+        {
+            json["reason"] = Reason;
+        }
+
+        return json;
+    }
 }
 
 /// <summary>The action, the actor or the input is not one the game knows; the message lists the known ones.</summary>
@@ -41,6 +54,12 @@ public sealed class ActionService(PermissionTable table, string folder, IStoreRe
     /// <summary>Asked before the table; it can refuse but never allow what the table refuses.</summary>
     public IActionGate? Gate { get; init; }
 
+    /// <summary>
+    /// Handlers of later features' rows (research R15): asked, after the table allows the actor, instead of answering
+    /// <c>unavailable</c>. A handler never runs for a refused actor.
+    /// </summary>
+    public IReadOnlyDictionary<string, Func<ActionRequest, ActionResult>>? Handlers { get; init; }
+
     /// <exception cref="ActionInputException">Unknown action or actor, or missing input.</exception>
     public ActionResult Act(ActionRequest request)
     {
@@ -56,6 +75,11 @@ public sealed class ActionService(PermissionTable table, string folder, IStoreRe
         if (!action.Allows(actor))
         {
             return Refuse(action.Name, actor, request.Feature, action.RefusalReason);
+        }
+
+        if (action.OwnedBy is not null && Handlers?.GetValueOrDefault(action.Name) is { } handle)
+        {
+            return handle(request);
         }
 
         if (action.OwnedBy is { } owner)
