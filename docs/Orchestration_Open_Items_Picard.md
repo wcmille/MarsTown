@@ -153,3 +153,4 @@ Cross-feature to merge into ONE store template v2 after 002 is done: 006 (answer
 - 2026-12-16: Developer approved the nine redrawn images after seeing the contact sheet ('Looks good'). Promoted to Golden/, tests unskipped; Game tests 71 pass. Farm.png still to be re-rendered by Hodor 008.
 - 2026-12-16: Hodor 008 re-rendered farm.png on the final layout; labels checked by a new test; merged to main; check ok, 1640 tests. Owed: approval of farm.png.
 - 2026-12-16: Developer approved farm.png; promoted to Golden/, test runs (Game 73 pass).
+- 2026-12-16: Hodor 012 reported (31 of 36 tasks; check ok, 1731 tests); merged to main. Waiting on the developer: a mockup for the real cutaway (T018-T021, or drop them) and approval of 12 golden candidates (T033). Nothing pushed.
