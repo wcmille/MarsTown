@@ -196,13 +196,13 @@ public sealed class ArrivalScenarios
         Assert.Equal("farm", (string?)atFarm["place"]);
         Assert.False((bool)atFarm["inside_building"]!);
 
-        s.Report("W1", "Wright", kind: "progress", placeType: "Architecture Place");
+        s.Report("W1", "Wright", kind: "progress", placeType: "Research Facility");
         s.Clock.Advance(TimeSpan.FromMinutes(1));
 
-        var atArchitecture = s.Row("Wright");
-        Assert.Equal("architecture-place", (string?)atArchitecture["place"]);
-        Assert.True((bool)atArchitecture["inside_building"]!);
-        Assert.Null((string?)atArchitecture["note"]);
+        var atFacility = s.Row("Wright");
+        Assert.Equal("research-facility", (string?)atFacility["place"]);
+        Assert.True((bool)atFacility["inside_building"]!);
+        Assert.Null((string?)atFacility["note"]);
     }
 
     [Fact]

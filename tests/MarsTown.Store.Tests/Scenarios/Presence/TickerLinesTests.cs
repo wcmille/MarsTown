@@ -77,12 +77,12 @@ public sealed class TickerLinesTests
         s.Report("W1", "Wright", kind: "progress", placeType: "farm");
         s.Clock.Advance(TimeSpan.FromMinutes(1));
         var atFarm = s.Calculator().Snapshot();
-        s.Report("W1", "Wright", kind: "progress", placeType: "architecture-place");
+        s.Report("W1", "Wright", kind: "progress", placeType: "research-facility");
 
         s.Expect(
             """
             [{"source":"Wright","kind":"departure","text":"Wright left farm"},
-             {"source":"Wright","kind":"arrival","text":"Wright arrived at architecture-place"}]
+             {"source":"Wright","kind":"arrival","text":"Wright arrived at research-facility"}]
             """,
             Lines(atFarm, s.Calculator().Snapshot()));
     }

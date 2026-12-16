@@ -55,3 +55,30 @@ Decisions are made unless marked PROPOSAL; proposals are for the developer.
 - **P2**: colony-JSON contributor hook and registrable permission table in 003 (R7, R8). Recommend accept.
 - **P3**: Draft spec "raised by" from the latest status event (R6). Recommend accept.
 - **P4**: panel waits for an approved desk mockup (R10). Recommend accept.
+
+## R13 Beacons on the map, no desk screen (developer decision 2026-12-16)
+- **Decision**: "Xavier suggestions should appear on Xavier's office. Scrooge also has an office, that's where his findings should go. Questions can appear at Watney's location. I think that means we get rid of the desk." / "Clicking on them is where we initiate action." Beacons are drawn over places; the desk screen is retired.
+- **Alternatives**: keep the desk screen and also draw beacons (two ways to the same list; the developer said to get rid of it).
+- **Why only the drawing moves**: `MarsTown.Desk` (registry, actions, permission table, session, JSON) is headless and tested; the screen is the only desk code that knows about the room. Tests pin the old behavior before the drawing moves (T032).
+
+## R14 Panel: overlay or docked (PROPOSAL D1, recommend overlay)
+- **Recommendation**: a centered overlay over the dimmed map. It reuses the approved desk list and confirmation look in one place, needs no layout change of the map and closes with Escape. A docked side panel would keep the map visible but shrinks the map area and changes pan and zoom (004).
+- It is a new class (`BeaconPanel`) so the approved desk goldens keep passing until the developer approves the new ones.
+
+## R15 Beacon placement and the keyboard (PROPOSALS D2, D3)
+- Places: the beacon kind names its place (R13 table in the spec). An undrawn place falls back to the data core (a beacon must never be lost), the tooltip naming the real place. The alternative, hiding it, can lose a waiting decision.
+- Keyboard: the desk had D. A key for "the desk" has no meaning now; B (beacon) cycles focus, Enter opens, Escape closes. Alternative: keep D to open the panel at the first non-empty kind (an extra way, harmless).
+- Hit area: shape plus 6 px; drag over 4 px is a pan (004 pan with the middle button; a left click is not a drag, so the 4 px rule only guards a slipping click).
+
+## R16 Where the colony center and Picard stand
+- Spec 004 US10 draws the colony center at tile (-2, 0), next to Watney's data core, with Picard inside. This spec does not duplicate it; it only makes a click on it open the panel (D5: the first non-empty kind).
+
+## Decisions for the developer (amendment)
+
+| ID | Decision | Recommendation |
+|---|---|---|
+| D1 | List panel: overlay over the dimmed map, or docked | Overlay |
+| D2 | Keyboard: remove D, add B/Shift+B/Enter/Escape, or keep D too | B set, remove D |
+| D3 | Beacon at an undrawn place: float over the data core, or hide | Data core |
+| D4 | Scrooge's beacon counts all open findings (the developer: all findings go to his office) | All, decision ones marked "!" in the list |
+| D5 | Colony-center click: first non-empty kind, or the strip alone | First non-empty kind |

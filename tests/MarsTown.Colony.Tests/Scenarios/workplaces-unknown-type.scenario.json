@@ -1,5 +1,5 @@
 {
-  "description": "014 US3.1: an agent whose workplace type is not in the registry (moon-base) stays at its house and the type is listed as data (workplace-unknown-type), with no error; an agent at a registry type that is not drawn (the architecture place) is valid. Report text with markup and a path is data.",
+  "description": "014 US3.1: an agent whose workplace type is not in the registry (moon-base) stays at its house and the type is listed as data (workplace-unknown-type), with no error; an agent listing architecture-place, removed from the registry by 014 D11, is treated the same way. Report text with markup and a path is data.",
   "fixture": {
     "files": {
       "specs/README.md": [
@@ -51,7 +51,7 @@
         "workplace_types": [
           "architecture-place"
         ],
-        "place": "architecture-place",
+        "place": "house:archie",
         "last_report": {
           "kind": "started",
           "feature": null,
@@ -78,6 +78,11 @@
       }
     ],
     "warnings": [
+      {
+        "code": "workplace-unknown-type",
+        "subject": ".claude/agents/archie.md",
+        "message": "workplace type 'architecture-place' is not in the place registry"
+      },
       {
         "code": "workplace-unknown-type",
         "subject": ".claude/agents/luna.md",

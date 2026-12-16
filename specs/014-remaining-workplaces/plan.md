@@ -127,6 +127,20 @@ docs/
 - **D15** (open) Whether Xavier also goes to the building of the feature he reviews.
 - **D16** (open guess) Scrooge at a building cuts the roof away like Hodor (mockup G11).
 
+## Amendment (2026-12-16): beacons over the offices
+
+The data library keeps its shape. `XavierSuggestionBeaconKind.Place` is `review-office` and `ScroogeFindingBeaconKind.Place` is `audit-office` (006's new `IBeaconKind.Place`, T035); the Scrooge kind counts every open finding; `WorkplaceContributor` lists every open finding at `audit-office` (T052's grouping by feature goes away); `OpenItem.Feature` stays (it names the feature in the list text). The scene drops the findings tag (`SceneBuilder.Workplaces.cs`) and the desk beacon registration of T034 is replaced by 006's beacon layer (`MarsTown.Scene/SceneBuilder.Beacons.cs`, `BeaconPanel`). Presence, the offices, Scrooge at a building and the Wrights are unchanged.
+
+**Red-Green order (binding on tasks T057-T066)**: gate shared with 006 T031; findings to the audit office (T058-T059); beacon kinds (T060-T061, need 006 T035); scene tag removal (T062-T063); pin Scrooge at a building (T064); candidates (T065); docs and check (T066).
+
+### Golden images and candidates that change or go away
+
+No approved golden file is edited or deleted. All are unapproved candidates in `tests/MarsTown.Game.Tests/Golden/candidates/`:
+
+- Replaced and retired (T065) once the developer approves the 006 images: `desk-xavier-beacon.png` and `desk-scrooge-beacon.png` (replaced by 006's `beacons-map`, `beacons-several` and `panel-xavier-list`, `panel-scrooge-list`), `workplaces-findings.png` (the findings tag is gone; replaced by `beacons-map`).
+- Re-rendered as new candidates only if they differ (T065): `workplaces-at-work`, `workplaces-idle`, `workplaces-fallback` (beacons over the offices appear when a fixture has open findings or suggestions), `wrights-*` (should not change). They stay candidates for the developer's individual approval (T043).
+- Approved whole-map and desk images that change (`three-specs`, `tentative`, `presence`, `sample-sheet`, `desk-*`) are 006's candidates (006 plan), not repeated here.
+
 ## Complexity Tracking
 
 | Item | Why | Simpler alternative rejected |

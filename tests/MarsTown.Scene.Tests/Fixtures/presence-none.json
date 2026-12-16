@@ -50,8 +50,7 @@
       "known": true,
       "house": "house:wright",
       "workplace_types": [
-        "farm",
-        "architecture-place"
+        "farm"
       ],
       "place": null
     },

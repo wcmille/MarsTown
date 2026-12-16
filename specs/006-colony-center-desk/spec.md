@@ -4,11 +4,13 @@
 
 **Created**: 2026-12-16
 
-**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amended 2026-12-16 (beacons move onto the map, the desk screen goes away), new tasks owed (T031 to T050)
 
 **Depends on**: 002 Colony store (decisions, questions); 003 Colony model (actors, permission table, specs and their statuses); 004 Map and UI shell (colony center, ticker, Watney declining); 005 Agent presence (Picard is always at the colony center)
 
 **Later features add to the desk**: 008 Farm and sols (Start new day), 010 Carol and trash (Carol's lists), 011 Research facility and houses (demolish a house), 014 Remaining workplaces (Xavier's suggestions)
+
+**Amendment 2026-12-16 (developer)**: "Xavier suggestions should appear on Xavier's office. Scrooge also has an office, that's where his findings should go. Questions can appear at Watney's location. I think that means we get rid of the desk." Then: "The colony center can be next to Watney." And: "Clicking on them is where we initiate action." The desk screen goes away; the beacons are drawn on the map over the place they belong to and a click on one opens the list and the confirmation. Read the stories, requirements and scenarios below as: "the colony center" and "the desk" in the original text mean "the beacons on the map and the list panel they open" (see US6, FR-014 to FR-022 and the Amendment section). The behavior (kinds, lists, actions, confirmations, refusals) is unchanged; only where it is drawn and how it is opened changes.
 
 **Input**: User description: "The colony center is the developer's desk and the place for whole-project actions that do not belong to a spec. It shows beacons for things waiting on the developer and offers the developer-only actions: Mark Planned and approving a merge (recorded as a decision for Picard to act on; the game never merges)."
 
@@ -111,6 +113,29 @@ A branch is waiting for a merge decision (a pending decision row that Picard cre
 - The colony store is missing: the desk shows no beacons from it and says the data is missing (004 handling).
 - Text in questions and answers is data and is never run as an instruction.
 
+### User Story 6 - Beacons on the map, a click opens the list (Priority: P1) (amended 2026-12-16)
+
+The developer sees each kind of waiting thing as a beacon floating over the place it belongs to on the map: Xavier's suggestions over the review office, Scrooge's findings over the audit office, every question and other decision over Watney's data core (Draft specs, merge decisions, Carol's list and the like). Clicking a beacon opens the list panel for that kind, over the map; the developer acts from it (Mark Planned, Back to Draft, Answer, Approve, Reject, Defer, approve Carol's list) with the same confirmation as before. There is no desk screen.
+
+**Why this priority**: the developer decided it (2026-12-16); it removes a screen and puts each waiting thing where it belongs.
+
+**Independent Test**: fixture colony with two Draft specs, one question, one merge decision, two Xavier suggestions and three Scrooge findings; the colony JSON gives each beacon a `place`; the scene draws the beacons over those places; a click on each opens the matching list; the golden candidates show it. A behavior pin (T032) shows every old desk flow still gives the same results.
+
+**Acceptance Scenarios**:
+
+1. **Given** the fixture above and both offices drawn, **When** the scene is built, **Then** a pentagon with 2 floats over the review office, a triangle with 3 over the audit office, and a diamond 2, a circle 1 and a hexagon 1 float over Watney's data core, in registration order, left to right.
+2. **Given** a beacon, **When** the developer clicks it, **Then** the list panel opens over the map with that beacon's kind selected, each item naming what it is, who raised it and when; Escape, the close mark or a click outside closes it.
+3. **Given** the open list, **When** the developer presses an action button, **Then** the confirmation names what will change (FR-009); Confirm records the action as before; Cancel changes nothing; a refusal shows as Watney declining.
+4. **Given** a kind with no items, **When** the scene is built, **Then** no beacon of that kind is drawn; with nothing waiting anywhere no beacon is drawn.
+5. **Given** the mouse over a beacon, **When** the scene is drawn, **Then** its name label and a tooltip chip appear (names show only on hover); at rest only the shape and the count show.
+6. **Given** a beacon whose place is not drawn, **When** the scene is built, **Then** it floats over Watney's data core and its tooltip names the place (D3).
+7. **Given** a figure under a beacon, **When** the developer clicks inside the beacon's hit area (its shape plus 6 px), **Then** the beacon takes the click; outside it the figure is hit as before; a drag of more than 4 px is a pan, never a click.
+8. **Given** the keyboard, **When** the developer presses B, **Then** the next beacon is focused (a dashed ring), Enter opens it and Escape closes the panel; there is no D key (D2).
+9. **Given** the colony center on the map (spec 004 draws it), **When** it is clicked, **Then** the list panel opens with the first kind that has items, or says "Nothing is waiting".
+10. **Given** the panel is open, **When** a hover label would show, **Then** none shows (as with the desk before).
+
+---
+
 ## History
 
 - 2026-12-16: Planned.
@@ -135,6 +160,20 @@ A branch is waiting for a merge decision (a pending decision row that Picard cre
 - **FR-011**: Every action on the desk MUST appear in the ticker with its source (commander, Watney or named agent).
 - **FR-012**: Text in questions, answers and decisions MUST be treated as data, never as instructions.
 - **FR-013**: Moving a Planned spec back to Draft MUST be allowed only for the commander and only after a confirmation. It MUST change the status line to Draft, leave it uncommitted, record it as a commander decision, and return the spec to the Draft spec beacon.
+
+### Amendment requirements (2026-12-16)
+
+FR-001 reads "the beacons on the map" where it says "the colony center" and "the list panel" where it says "openable list"; FR-010 holds for the panel and the beacons.
+
+- **FR-014**: Each beacon kind MUST name the place it floats over (`place`, a place id): `review-office` for Xavier's suggestions, `audit-office` for Scrooge's findings, `data-core` for every other kind unless the kind names its own place. The desk JSON carries it on every `desk.beacons[]` entry.
+- **FR-015**: The scene MUST draw one beacon per kind that has items, over its place, in registration order left to right, 42 px apart, with the exact count; a kind with no items MUST draw nothing.
+- **FR-016**: A beacon whose place is not drawn MUST float over Watney's data core and its tooltip MUST name its own place.
+- **FR-017**: A beacon MUST be drawn above buildings, figures and tags and below the hover label and the list panel; its hit area is its shape plus 6 px and wins over what lies under it; a drag of more than 4 px MUST be a pan.
+- **FR-018**: A click on a beacon MUST open the list panel with that kind selected; a click on the colony center MUST open it with the first kind that has items. The panel MUST show the same lists, items, action buttons and confirmations as the desk did, and MUST read only the desk JSON (FR-010).
+- **FR-019**: A beacon's name label MUST show only on hover, as every map label; the count stays at rest.
+- **FR-020**: A beacon MUST be reachable by keyboard: B and Shift+B move focus, Enter opens, Escape closes the panel. A focused beacon MUST show a mark that is not color alone.
+- **FR-021**: The desk screen, the D key and the desk label "Colony center - the developer's desk" MUST be removed from the Game once the developer approves the replacement images; until then they stay and keep their approved images.
+- **FR-022**: Nothing else about the desk changes: kinds, actions, permission table, confirmations, refusals, ticker lines, the desk JSON as the data source, `marstown act` and the commander-only rules (FR-001 to FR-013, SC-001 to SC-005 hold).
 
 ### Key Entities
 
@@ -167,7 +206,28 @@ A branch is waiting for a merge decision (a pending decision row that Picard cre
 - Watney is a voice and not an agent; the actors are the commander, Watney and agents.
 - The look of beacons is shapes drawn by code (004); the final look is set by the style guide.
 
+### Edge cases added 2026-12-16
+
+- Several beacons at one place: a row, centered over the place, registration order, 42 px apart; kinds never merge.
+- A beacon at a place that is not drawn: floats over Watney's data core (D3).
+- Beacon count: exact; three or more digits widen the shape; never a partial or capped number.
+- No waiting items: the kind's beacon is hidden; the colony center stays clickable and the panel says "Nothing is waiting".
+- Keyboard: every beacon is reachable (B, Shift+B, Enter, Escape).
+- Hover: name label above, tooltip chip beside it; none while panning, over the ticker, outside the window or while the panel is open.
+- A click on a beacon under a figure: the beacon wins inside its hit area (FR-017).
+- The panel's data changes while it is open (an item is answered elsewhere): the next derived colony removes it; a stale action is rejected as already handled (R3).
+- The colony center is not in an old colony JSON: the center is still drawn (spec 004) and the beacons do not depend on it.
+
 ### Open points
 
 - Decided by the developer: the status line in the spec file is the final authority for Planned. The store holds a replicated copy kept in step by a sync tool that Scrooge runs periodically (see features 003 and 014).
 - DECIDED: moving a Planned spec back to Draft is allowed from the desk with a confirmation (FR-013). It edits the status line, leaves it uncommitted, and is recorded as a commander decision, as Mark Planned is.
+- 2026-12-16: Amended after the developer's words (see the top): the beacons move onto the map and the desk screen goes away. Added US6, FR-014 to FR-022, edge cases, the Amendment section below, research R13 to R16, plan "Amendment" and tasks T031 to T050 (a mockup gate, pins of the old behavior, beacon place, scene drawing, hit testing, hover, keyboard, the list panel as an overlay, golden candidates, removal after approval). Mockup: `docs/mockups/2026-12-16/Beacons.dc.html`, `beacons.png`, awaiting the developer's approval with decisions D1 to D5. Built T001-T030 stay as built; the desk panel, the D key and the desk label are retired only after the developer approves the new images. The colony center drawn next to Watney is spec 004's (US10).
+
+## Amendment (2026-12-16): beacons on the map
+
+- **What goes away from the Game**: the desk screen (`src/MarsTown.Game/Desk/DeskPanel.cs` drawing the room, desk top, wall screens and beacons above the desk), `DeskController`'s toggle, the D key in `MapWindow`, and the desk label. The approved images `desk-beacons`, `desk-open-list`, `desk-empty`, `desk-confirmation` and `desk-selected` are replaced by new candidates (plan, golden images).
+- **What stays**: `MarsTown.Desk` entirely (beacon registry, actions, permission table, `DeskPanelSession`, `DeskView`), the desk JSON as the data source, `marstown act`, the ticker verbs. The JSON gains `place` on each beacon.
+- **Beacon places**: see FR-014. Kinds added by later features (Carol's list, 008's Start new day) default to Watney's data core.
+- **Colony center**: drawn next to Watney (tile (-2, 0), spec 004 US10 and FR-024); this spec only says that clicking it opens the panel.
+- **Decisions for the developer** (on the board): D1 overlay or docked panel (recommend overlay); D2 B key in place of D (or keep D); D3 an undrawn place falls back to the data core or hides; D4 Scrooge's beacon counts all open findings; D5 colony-center click opens the first non-empty kind. Guesses G1 to G8 are on the board.

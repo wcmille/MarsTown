@@ -11,7 +11,7 @@ namespace MarsTown.Store.Tests.Scenarios.Presence;
 /// </summary>
 public sealed class SeveralWrightsTests
 {
-    private static readonly AgentDefinition Wright = new("Wright", "house:Wright", ["farm", "architecture-place"]);
+    private static readonly AgentDefinition Wright = new("Wright", "house:Wright", ["farm"]);
     private static readonly ColonyModel NoColony = new([], [], [], [], [], [], [], []);
 
     private static JsonArray Rows(PresenceScenario s) =>

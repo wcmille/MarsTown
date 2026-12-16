@@ -4,15 +4,15 @@ using MarsTown.Colony.Tests.Harness;
 
 namespace MarsTown.Colony.Tests.Unit;
 
-/// <summary>T050 (template-v2 section 9 item 6, research R6): the place registry's eleven names.</summary>
+/// <summary>T050 (template-v2 section 9 item 6, research R6): the place registry's ten names (014 D11 removed architecture-place).</summary>
 public sealed class RegistryTests
 {
     [Fact]
-    public void The_place_registry_has_eleven_stable_names()
+    public void The_place_registry_has_ten_stable_names()
     {
         Assert.Equal(
             ["construction-site", "colony-center", "farm", "alien-attack-site", "research-facility", "trash-area", "house", "data-core",
-             "architecture-place", "audit-office", "review-office"],
+             "audit-office", "review-office"],
             PlaceTypes.All);
         Assert.Equal("audit-office", PlaceTypes.AuditOffice);
         Assert.Equal("review-office", PlaceTypes.ReviewOffice);

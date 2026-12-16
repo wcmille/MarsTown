@@ -6,13 +6,13 @@ namespace MarsTown.Store.Tests.Scenarios.Presence;
 
 /// <summary>
 /// The agents of the presence scenarios: Hodor builds features, Picard has only the colony center, Wright has the
-/// farm and the architecture place, Floyd's alien attack site is not on the map yet. Any other name has no file.
+/// farm and the research facility, Floyd's alien attack site is not on the map yet. Any other name has no file.
 /// </summary>
 public sealed class FakeAgentDirectory : IAgentDirectory
 {
     public static readonly AgentDefinition Hodor = new("Hodor", "house:Hodor", ["construction-site"]);
     public static readonly AgentDefinition Picard = new("Picard", "house:Picard", ["colony-center"]);
-    public static readonly AgentDefinition Wright = new("Wright", "house:Wright", ["farm", "architecture-place"]);
+    public static readonly AgentDefinition Wright = new("Wright", "house:Wright", ["farm", "research-facility"]);
     public static readonly AgentDefinition Floyd = new("Floyd", "house:Floyd", ["alien-attack-site"]);
 
     private readonly List<AgentDefinition> agents;
@@ -28,7 +28,7 @@ public sealed class FakeAgentDirectory : IAgentDirectory
 
 /// <summary>
 /// The map of the presence scenarios: construction sites (buildings) for every feature, generic for a feature with
-/// no spec; the colony center and the farm (outdoors); the architecture place (a building). The alien attack site
+/// no spec; the colony center and the farm (outdoors); the research facility (a building). The alien attack site
 /// is not on the map.
 /// </summary>
 public sealed class FakePlaceDirectory : IPlaceDirectory
@@ -41,7 +41,7 @@ public sealed class FakePlaceDirectory : IPlaceDirectory
         "construction-site" when feature is not null =>
             new PlaceRef(placeType, $"{placeType}:{feature}", IsGeneric: !FeaturesWithSpecs.Contains(feature), IsBuilding: FeaturesWithSpecs.Contains(feature)),
         "colony-center" or "farm" => new PlaceRef(placeType, placeType, IsGeneric: false, IsBuilding: false),
-        "architecture-place" => new PlaceRef(placeType, placeType, IsGeneric: false, IsBuilding: true),
+        "research-facility" => new PlaceRef(placeType, placeType, IsGeneric: false, IsBuilding: true),
         _ => null,
     };
 }

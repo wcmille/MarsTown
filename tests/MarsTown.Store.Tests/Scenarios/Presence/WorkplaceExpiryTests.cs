@@ -12,7 +12,7 @@ public sealed class WorkplaceExpiryTests
 {
     public static readonly AgentDefinition Scrooge = new("Scrooge", "house:Scrooge", ["audit-office"]);
     public static readonly AgentDefinition Xavier = new("Xavier", "house:Xavier", ["review-office"]);
-    public static readonly AgentDefinition WrightToday = new("Wright", "house:Wright", ["farm", "architecture-place"]);
+    public static readonly AgentDefinition Wright = new("Wright", "house:Wright", ["farm"]);
     public static readonly AgentDefinition Luna = new("Luna", "house:Luna", ["moon-base"]);
 
     private static readonly ColonyModel NoColony = new([], [], [], [], [], [], [], []);
@@ -60,7 +60,7 @@ public sealed class WorkplaceExpiryTests
     public void US1_4_Wright_naming_the_farm_works_at_the_farm()
     {
         using var s = new PresenceScenario("W1");
-        var agents = new FakeAgentDirectory(WrightToday);
+        var agents = new FakeAgentDirectory(Wright);
         s.Report("W1", "Wright", kind: "progress", placeType: "farm");
         s.Clock.Advance(TimeSpan.FromMinutes(1));
 
@@ -69,15 +69,39 @@ public sealed class WorkplaceExpiryTests
     }
 
     [Fact]
-    public void US1_4_with_the_two_types_listed_today_a_Wright_report_naming_none_leaves_him_home_with_the_note()
+    public void US1_4_D11_with_the_farm_his_only_type_a_Wright_report_naming_none_works_at_the_farm()
     {
         using var s = new PresenceScenario("W1");
-        var agents = new FakeAgentDirectory(WrightToday);
+        var agents = new FakeAgentDirectory(Wright);
         s.Report("W1", "Wright", kind: "progress");
         s.Clock.Advance(TimeSpan.FromMinutes(1));
 
         var row = Row(s, agents, "Wright");
-        Assert.Equal((null, true, "several workplace types; the report names none"), ((string?)row["place"], (bool)row["at_house"]!, (string?)row["note"]));
+        Assert.Equal(("farm", false, null), ((string?)row["place"], (bool)row["at_house"]!, (string?)row["note"]));
+    }
+
+    [Fact]
+    public void D11_a_Wright_report_still_naming_architecture_place_leaves_him_home_with_the_not_listed_note()
+    {
+        using var s = new PresenceScenario("W1");
+        var agents = new FakeAgentDirectory(Wright);
+        s.Report("W1", "Wright", kind: "progress", placeType: "architecture-place");
+        s.Clock.Advance(TimeSpan.FromMinutes(1));
+
+        var row = Row(s, agents, "Wright");
+        Assert.Equal((null, true, "type not in this agent's Workplace list"), ((string?)row["place"], (bool)row["at_house"]!, (string?)row["note"]));
+    }
+
+    [Fact]
+    public void D11_an_old_Workplace_list_still_naming_architecture_place_gives_the_not_on_the_map_note()
+    {
+        using var s = new PresenceScenario("W1");
+        var agents = new FakeAgentDirectory(new AgentDefinition("Wright", "house:Wright", ["farm", "architecture-place"]));
+        s.Report("W1", "Wright", kind: "progress", placeType: "architecture-place");
+        s.Clock.Advance(TimeSpan.FromMinutes(1));
+
+        var row = Row(s, agents, "Wright");
+        Assert.Equal((null, true, "workplace type not on the map yet: architecture-place"), ((string?)row["place"], (bool)row["at_house"]!, (string?)row["note"]));
     }
 
     [Fact]
