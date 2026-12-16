@@ -136,3 +136,4 @@ Cross-feature to merge into ONE store template v2 after 002 is done: 006 (answer
 - 2026-12-16: Developer approved desk-selected.png and accepted specs 001-006 (MVP). Promoted the image; statuses set to Done in each spec.md and the README. Merged to main for launch. Not pushed.
 - 2026-12-16: Added MarsTown.bat in the root: builds the game in Release and opens it on this folder (or the folder given as its first argument).
 - 2026-12-16: Developer: resume 008 now. Hodor 008 resumed from T017 with its pending decisions accepted, told to merge the orchestrator first and report to the colony.
+- 2026-12-16: Developer decision: floors from Hodor progress reports are tentative; merged tasks.md is definitive. Added 003 T055 and 004 T043 and a tasks_done line to the report rule in docs/Agent_Project.md. Hodors 003 then 004 to build.

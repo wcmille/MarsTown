@@ -27,7 +27,7 @@ These hold for every agent and every run unless the brief says otherwise; the br
 MarsTown shows the agents at work from reports in the colony store. Every named agent reports through the `marstown` command so the game can show it. Format and kinds: `docs/colony-report-template.md`.
 
 - Run it as `dotnet run --project src/MarsTown.Cli -- report` and pipe the JSON report on standard input from Windows PowerShell: `$report | dotnet run --project src/MarsTown.Cli -- report`. Use `template_version` 2, `actor` `agent`, your agent name, and the `feature` (spec folder) you work on.
-- Report `started` when you begin a spec, `progress` after each finished task or round, `question` or `decision_request` when you wait on a decision, and `done` when you stop. A report expires after 30 minutes, so send `progress` at least that often during long work.
+- Report `started` when you begin a spec, `progress` after each finished task or round (with `detail.tasks_done`: the count of ticked tasks in your spec's `tasks.md`, so the game can show your floors before the merge), `question` or `decision_request` when you wait on a decision, and `done` when you stop. A report expires after 30 minutes, so send `progress` at least that often during long work.
 - A report that is rejected exits 1: fix it and send it again. A tool error (exit 2) never stops your work: say so in your report.
 - The store is local and shared by all worktrees. Never edit the database by hand and never put secrets in a report.
 
