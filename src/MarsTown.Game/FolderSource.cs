@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using MarsTown.Aliens;
 using MarsTown.Colony;
 using MarsTown.Colony.Sources;
 using MarsTown.Farm.Days;
@@ -10,14 +11,16 @@ using MarsTown.Store;
 namespace MarsTown.Game;
 
 /// <summary>
-/// Reads a project folder for the window: 003's colony with the folder's store, and presence added through its
-/// contributor (feature 005). Without a git repository there is no store, so no presence. It only reads.
+/// Reads a project folder for the window: 003's colony with the folder's store, and presence (feature 005) and the
+/// aliens (feature 009) added through their contributors. Without a git repository there is no store, so neither.
+/// It only reads.
 /// </summary>
 public sealed class FolderSource
 {
     private readonly string folder;
     private readonly ColonyStore? store;
     private readonly PresenceContributor? presence;
+    private readonly AlienContributor? aliens;
     private readonly IClock clock;
 
     public FolderSource(string folder, IClock clock)
@@ -29,6 +32,7 @@ public sealed class FolderSource
         {
             store = new ColonyStore(RepositoryLocator.Locate(folder), clock);
             presence = new PresenceContributor(store, clock);
+            aliens = new AlienContributor(store);
         }
         catch (RepositoryNotFoundException)
         {
@@ -45,7 +49,7 @@ public sealed class FolderSource
         {
             var colony = store is null
                 ? ColonyOpener.Open(folder, store: null)
-                : ColonyOpener.Open(folder, new StoreReader(store), [presence!]);
+                : ColonyOpener.Open(folder, new StoreReader(store), [presence!, aliens!]);
             return new ColonySnapshot(ColonyJson.Write(colony), HistoryJson()) { Farm = Farm() };
         }
         catch (NoSpecsException)
