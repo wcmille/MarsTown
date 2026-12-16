@@ -79,19 +79,21 @@
 ## Phase 8: Integration and drawing (needs 003 and 004)
 
 - [x] T033 Write the failing test that the `trash` (003's array, with this feature's item keys), `trash_pile` and `desk.beacons[]` sections appear in feature 003's colony JSON for the fixture of T010, in the order and keys of contracts/trash-colony-json.md, and that the colony center holds the beacon; run red; register `TrashSection` with feature 003's contribution point; green. Built (2026-12-16): 003's `TrashRules` now applies research R2 (003's trash tests updated) and Carol's deriver builds on it; `CarolContributor` adds the item keys and `trash_pile`; the beacon is `CarolBeaconKind` in 006's registry, whose kinds may now add fields after the items (006 change, its goldens unchanged). Registering both in the app (`FolderSource`, the desk panel) is left to the drawing tasks.
-- [ ] T034 Gate: the developer approves a detail mockup of the pile (empty, 3, 12 and above, mixed) and the beacon states (awaiting, stale, approved, sweeping) (research P6); record the approval in this file before T035.
+- [ ] T034 Gate (open 2026-12-16: the approved boards in `docs/mockups/2026-12-16` show only a small crate pile with a count label; there is no mockup of the pile above the cap, the remove/keep/ask item lines, the carol-list beacon and its states, or the 48-hour confirmation): the developer approves a detail mockup of the pile (empty, 3, 12 and above, mixed) and the beacon states (awaiting, stale, approved, sweeping) (research P6); record the approval in this file before T035.
 - [ ] T035 [P] Write failing tests for `TrashScene` and `CarolBeaconShape` in `tests/MarsTown.Carol.Tests/Scenarios/DrawModelTests.cs`: draw primitives per contracts/trash-colony-json.md (pile size, label with exact count, item lines starting `[remove]`, `[keep]`, `[ask]`, `[not yet listed]`; beacon outline differs per state; empty trash gives no pile and no label) and the without-color check (US2 sc.9, FR-014: remove, keep, ask, pile and beacon all differ by shape, label or texture alone).
 - [ ] T036 Run T035; confirm red for the right reason.
 - [ ] T037 Implement `Trash/TrashScene.cs` and `Trash/CarolBeaconShape.cs` in feature 004's UI project (shapes by code, no asset files, MonoGame.Framework.DesktopGL 3.8.6.1); the approve action calls `ApprovalService` and shows the 48-hour confirmation naming the items; T035 green.
 - [ ] T038 Write the failing golden-image checks (empty, three items, a pile above the cap, mixed remove/keep/ask; SC-006) using feature 004's golden-image check; run red (no golden exists); render, have the developer approve the images, store them; green.
+
+- [ ] T044 (added by converge 2026-12-16) After T034: register `CarolContributor` in the game's colony composition (`src/MarsTown.Game/FolderSource.cs`) and `CarolBeaconKind` in the desk panel's registry (`src/MarsTown.Game/Desk/DeskController.cs`), test-first through the game's colony JSON; the desk panel then draws a new beacon, so it waits for the mockup gate.
 
 ## Phase 9: Polish and cross-cutting
 
 - [x] T039 Extend `NoGitWriteTests.cs` to run the whole flow (list, approve, double sweep) with the git shim, asserting the game's own calls (everything except `CarolDouble`) used only read subcommands (FR-008); run it red against a deliberately broken variant, restore, green.
 - [x] T040 [P] Write the failing data-not-instructions test in `tests/MarsTown.Carol.Tests/Scenarios/DataOnlyTests.cs`: item names, reasons and messages that look like commands or SQL appear only as text in the JSON and the ticker and cause no action; run red or strengthen until it can fail; green.
 - [x] T041 [P] Write the failing test that the repo state (branch tips, worktree list, status) is identical before and after a commander approval (US5 sc.2, SC-004); red-first by making a temporary broken variant; green. Built (2026-12-16) as `Us5PermissionTests.Sc2`: an approval that also ran `git branch` failed it.
-- [ ] T042 [P] Run `powershell -NoProfile -File tools/check.ps1`, `py tools/complexity.py src/MarsTown.Carol`, and `node tools/check-md-links.mjs specs/010-carol-and-trash`; fix findings.
-- [ ] T043 Update `specs/010-carol-and-trash/quickstart.md` if any command or step changed during the build; do not change `Status` (the developer marks Planned).
+- [x] T042 [P] Run `powershell -NoProfile -File tools/check.ps1`, `py tools/complexity.py src/MarsTown.Carol`, and `node tools/check-md-links.mjs specs/010-carol-and-trash`; fix findings.
+- [x] T043 Update `specs/010-carol-and-trash/quickstart.md` if any command or step changed during the build; do not change `Status` (the developer marks Planned).
 
 ## Dependencies and order
 
