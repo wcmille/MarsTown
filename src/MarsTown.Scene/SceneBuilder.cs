@@ -15,6 +15,7 @@ public static partial class SceneBuilder
     public const string WalkingTag = PresenceDrawing.WalkingTag;
     public const string WeldingTag = PresenceDrawing.WeldingTag;
     public const string WaitingTag = PresenceDrawing.WaitingTag;
+    public const string FarmTitle = FarmDrawing.Title;
     public const string EmptyColonyBanner = "The colony is empty.";
 
     private const int CorePlinthHeight = 8;
@@ -51,7 +52,7 @@ public static partial class SceneBuilder
 
         var ordered = objects.OrderBy(o => o.Depth).ThenBy(o => o.Tile.X).ThenBy(o => o.Rank).ToList();
         var banner = view.Refusal ?? (view.IsEmptyColony ? EmptyColonyBanner : null);
-        var field = farm is null ? null : FarmObject(farm);
+        var field = farm is null ? null : FarmDrawing.Field(farm);
         List<Primitive> primitives =
         [
             .. Ground(field is null ? ordered : [.. ordered, field]),
