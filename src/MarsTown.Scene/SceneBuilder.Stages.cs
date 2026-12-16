@@ -10,27 +10,15 @@ public static partial class SceneBuilder
         f.PlaceholderHeight && string.Equals(f.Stage, "blueprint", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The blueprint: a dashed outline of the footprint on the ground, with no walls, roof or floors.</summary>
-    private static void BlueprintOverlay(MapObject o, bool agentInside)
-    {
+    /// <remarks>It has no roof, so an agent inside is drawn on it with no cutaway (012 FR-008).</remarks>
+    private static void BlueprintOverlay(MapObject o) =>
         o.Body.Polygon("blueprint", Shapes.Diamond(o.Tile, BuildingSize, 0), Fill.Outline, Palette.Blueprint, Palette.Blueprint, dashed: true);
-        if (agentInside)
-        {
-            var colors = new BoxColors(Palette.Blueprint, Palette.Blueprint, Palette.Blueprint, Palette.Blueprint);
-            Roof(o, 0, colors, Fill.Outline, dashed: true, agentInside);
-        }
-    }
 
-    /// <summary>The hologram: one outline floor with a plain edge and an outline top; with an agent inside, the cutaway.</summary>
-    private static void HologramBox(MapObject o, int height, bool agentInside)
+    /// <summary>The hologram: one outline floor with a plain edge and an outline top; it has no roof to cut away (012 FR-008).</summary>
+    private static void HologramBox(MapObject o, int height)
     {
         var holo = new BoxColors(Palette.Hologram, Palette.Hologram, Palette.Hologram, Palette.Hologram);
         o.Body.Walls("floor_hologram", o.Tile, BuildingSize, 0, height, holo, Fill.Outline);
-        if (agentInside)
-        {
-            Roof(o, height, holo, Fill.Outline, dashed: false, agentInside);
-            return;
-        }
-
         o.Body.Top("floor_hologram", o.Tile, BuildingSize, height, holo, Fill.Outline);
     }
 

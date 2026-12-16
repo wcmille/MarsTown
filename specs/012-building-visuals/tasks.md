@@ -57,9 +57,9 @@ description: "Task list for Building Visuals (feature 012), re-scoped 2026-12-16
 
 **Goal**: a cutaway only on a building with a roof (FR-008, SC-005); the real drawing once its mockup exists.
 
-- [ ] T015 [US4] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us4CutawayRuleTests.cs`: an agent at a blueprint building (by `place` and by a presence row) draws its figure and no `cutaway` part; at a hologram building the same, and the `floor_hologram` roof outline stays; at an annotated hologram with progress 0 a `cutaway` part replaces the roof; at a solid building the same (004's `Us3CutawayTests` unchanged); two buildings with one agent give one cutaway (US4 sc.1, sc.2, SC-005).
-- [ ] T016 [US4] Run T015; confirm red for the right reason (004 draws `cutaway` at every stage).
-- [ ] T017 [US4] Implement the `HasRoof` condition in `Roof` in `src/MarsTown.Scene/SceneBuilder.Buildings.cs`; T015 green; `Us3CutawayTests`, `PresenceSceneTests` and the presence golden test stay as they were (the golden's skip, if any, comes from Phase 7).
+- [x] T015 [US4] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us4CutawayRuleTests.cs`: an agent at a blueprint building (by `place` and by a presence row) draws its figure and no `cutaway` part; at a hologram building the same, and the `floor_hologram` roof outline stays; at an annotated hologram with progress 0 a `cutaway` part replaces the roof; at a solid building the same (004's `Us3CutawayTests` unchanged); two buildings with one agent give one cutaway (US4 sc.1, sc.2, SC-005).
+- [x] T016 [US4] Run T015; confirm red for the right reason (004 draws `cutaway` at every stage).
+- [x] T017 [US4] Implement the `HasRoof` condition in `Roof` in `src/MarsTown.Scene/SceneBuilder.Buildings.cs`; T015 green; `Us3CutawayTests`, `PresenceSceneTests` and the presence golden test stay as they were (the golden's skip, if any, comes from Phase 7).
 - [ ] T018 [US4] **[MOCKUP NEW]** STOP: the real roof cutaway of a solid building has no approved mockup (research R3). Ask the developer for one (roof open on a finished and on a partly built building, agent visible, 004's dashed outline as the baseline); do not build T019 to T021 until it is approved. If the developer decides the placeholder is enough, mark T019 to T021 as dropped in History.
 - [ ] T019 [US4] After T018: write failing tests for the approved cutaway in `Us4RealCutawayTests.cs`, with its parts and counts taken from the approved mockup (US4 sc.3).
 - [ ] T020 [US4] Run T019; confirm red for the right reason.

@@ -148,7 +148,7 @@ public static partial class SceneBuilder
     {
         if (IsFlat(feature))
         {
-            BlueprintOverlay(o, agentInside);
+            BlueprintOverlay(o);
             if (IsCleared(feature))
             {
                 BlueprintGrid(o);
@@ -159,7 +159,7 @@ public static partial class SceneBuilder
 
         if (floors.Solid + floors.Tentative + floors.Outline == 0)
         {
-            HologramBox(o, height, agentInside);
+            HologramBox(o, height);
             return;
         }
 
