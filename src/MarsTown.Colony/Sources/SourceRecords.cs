@@ -35,8 +35,11 @@ public sealed record GitState(
     public static GitState NotARepository { get; } = new(false, null, null, [], [], null, new HashSet<string>());
 }
 
-/// <summary>One entry of <c>git worktree list</c>: its path, its branch (null when detached), and whether its folder is gone.</summary>
-public sealed record WorktreeEntry(string Path, string? Branch, bool Prunable);
+/// <summary>
+/// One entry of <c>git worktree list</c>: its path, its branch (null when detached), whether its folder is gone,
+/// its head commit, and its lock reason ("locked" when locked without one; null when not locked).
+/// </summary>
+public sealed record WorktreeEntry(string Path, string? Branch, bool Prunable, string? Head = null, string? Locked = null);
 
 /// <summary>A local branch and the commit at its tip.</summary>
 public sealed record BranchEntry(string Name, string Tip);

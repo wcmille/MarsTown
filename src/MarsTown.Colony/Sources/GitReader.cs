@@ -43,12 +43,17 @@ public static class GitReader
     public static string NormalizePath(string path) =>
         Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
 
-    /// <summary>Parses <c>git worktree list --porcelain</c>: blocks of <c>worktree</c>, <c>branch</c>, <c>prunable</c>, <c>bare</c> lines.</summary>
+    /// <summary>
+    /// Parses <c>git worktree list --porcelain</c>: blocks of <c>worktree</c>, <c>HEAD</c>, <c>branch</c>, <c>locked</c>,
+    /// <c>prunable</c>, <c>bare</c> lines. The main worktree comes first.
+    /// </summary>
     internal static IReadOnlyList<WorktreeEntry> ParseWorktrees(string porcelain)
     {
         var entries = new List<WorktreeEntry>();
         string? path = null;
         string? branch = null;
+        string? head = null;
+        string? locked = null;
         var prunable = false;
         var bare = false;
         foreach (var line in porcelain.Split('\n').Select(l => l.TrimEnd('\r')).Append(string.Empty))
@@ -58,10 +63,10 @@ public static class GitReader
                 if (path is not null && !bare)
                 {
                     var full = NormalizePath(path);
-                    entries.Add(new WorktreeEntry(full, branch, prunable || !Directory.Exists(full)));
+                    entries.Add(new WorktreeEntry(full, branch, prunable || !Directory.Exists(full), head, locked));
                 }
 
-                (path, branch, prunable, bare) = (null, null, false, false);
+                (path, branch, head, locked, prunable, bare) = (null, null, null, null, false, false);
             }
             else if (line.StartsWith("worktree ", StringComparison.Ordinal))
             {
@@ -70,6 +75,18 @@ public static class GitReader
             else if (line.StartsWith("branch refs/heads/", StringComparison.Ordinal))
             {
                 branch = line["branch refs/heads/".Length..];
+            }
+            else if (line.StartsWith("HEAD ", StringComparison.Ordinal))
+            {
+                head = line["HEAD ".Length..];
+            }
+            else if (line == "locked")
+            {
+                locked = "locked";
+            }
+            else if (line.StartsWith("locked ", StringComparison.Ordinal))
+            {
+                locked = line["locked ".Length..];
             }
             else if (line.StartsWith("prunable", StringComparison.Ordinal))
             {
