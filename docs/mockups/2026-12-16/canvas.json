@@ -1,0 +1,50 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-16T06:38:19.798Z"
+ },
+ "title": "MarsTown colony mockup",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Whole colony"
+  },
+  "Stages.dc.html": {
+   "x": 1560,
+   "y": 0,
+   "w": 1440,
+   "h": 990,
+   "title": "Building stages and height"
+  },
+  "Agents.dc.html": {
+   "x": 0,
+   "y": 1080,
+   "w": 1440,
+   "h": 940,
+   "title": "Agent states"
+  },
+  "Desk.dc.html": {
+   "x": 1560,
+   "y": 1110,
+   "w": 1440,
+   "h": 960,
+   "title": "Colony center desk"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Stages.dc.html",
+  "Agents.dc.html",
+  "Desk.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}

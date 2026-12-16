@@ -1,0 +1,9 @@
+# Mockups
+
+Approved by the developer on 2026-12-16 ("Mockups look good. Keep rolling."): the four boards in `2026-12-16/` (`Main.dc.html` whole colony, `Stages.dc.html` building stages and height, `Agents.dc.html` agent states, `Desk.dc.html` colony center desk). Published as a private artifact (slug `673f657b-2c6e-4fde-9dde-768cda8f1fea`).
+
+Approval covers the concept and layout, not golden images; each golden image still needs the developer's approval.
+
+Decisions recorded with the approval:
+- Building height: 4 px per task, capped at 30 floors; the label shows the true count; the solid part is 30 x done/total once a building has more than 30 tasks (otherwise one floor per done task).
+- A Draft spec that already has a plan is drawn as a hologram without stakes (spec 012 as written).

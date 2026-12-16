@@ -7,7 +7,7 @@ All specs are Draft until the developer marks one Planned. Build order is in [ro
 | 001 | [Documentation trees](001-documentation-trees/spec.md) | Planned (2026-12-16) | none |
 | 002 | [Colony store](002-colony-store/spec.md) | In progress (2026-12-16); owed: T003-T036 | none |
 | 003 | [Colony model](003-colony-model/spec.md) | Planned (2026-12-16) | 002 |
-| 004 | [Map, UI shell and Watney's data core](004-map-ui-shell/spec.md) | Draft | 003 |
+| 004 | [Map, UI shell and Watney's data core](004-map-ui-shell/spec.md) | Planned (2026-12-16) | 003 |
 | 005 | [Agent presence](005-agent-presence/spec.md) | Draft | 003, 004 |
 | 006 | [Colony center desk](006-colony-center-desk/spec.md) | Draft | 003, 005 |
 | 007 | [Watney acts](007-watney-acts/spec.md) | Draft | 002 to 006, 008 |
