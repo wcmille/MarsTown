@@ -209,3 +209,4 @@ The store holds a copy of each spec's status (Draft or Planned) as recorded by a
 - 2026-12-16: Planned at the developer's instruction.
 - 2026-12-16: Built test-first (T001-T036) and converged in two rounds (T036a, T036b, documentation). 216 fast tests; no slow tests. Found and fixed while building: INSERT OR REPLACE could overwrite an event, a reader could open the store before its schema existed, a failed open kept the file open, and Windows PowerShell 5.1 pipes a byte-order mark.
 - 2026-12-16: Template v2 built test-first (T037-T057, contracts/template-v2.md): one SQL rule list drives both the validator and the insert trigger; schema 2 migrates a version 1 store. 705 store tests.
+- 2026-12-16: Amended by 009 US6 (tasks T059-T060 of 009): `test_result` results take an optional `commit` (7 to 64 hex characters, only on `green`), the fix commit that 009 uses to hide a dead alien's body once the fix is on main. 002 stays Done.

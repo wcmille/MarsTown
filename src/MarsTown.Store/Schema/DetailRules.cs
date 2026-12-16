@@ -103,6 +103,26 @@ internal sealed class DetailRules
             $"'''' || {bug.Field} || ''' is allowed only when the result is ''red'''",
             bug.From,
             bug.Sub);
+        FixCommit(Element(results, "results", "commit"));
+    }
+
+    /// <summary>Amended by 009 US6: a green result's optional fix commit, 7 to 64 hex characters.</summary>
+    private void FixCommit(Key commit)
+    {
+        Text(commit, required: false, max: 64);
+        Rule(
+            $"{commit.Gate} AND {commit.Type} = 'text' AND length({commit.Value}) > 0 AND length({commit.Value}) <= 64 "
+            + $"AND (length({commit.Value}) < 7 OR {commit.Value} GLOB '*[^0-9a-fA-F]*')",
+            commit.Field,
+            Must(commit, "must be 7 to 64 hex characters"),
+            commit.From,
+            commit.Sub);
+        Rule(
+            $"{commit.Gate} AND {commit.Type} IS NOT NULL AND json_extract(e.value, '$.result') IS NOT 'green'",
+            commit.Field,
+            $"'''' || {commit.Field} || ''' is allowed only when the result is ''green'''",
+            commit.From,
+            commit.Sub);
     }
 
     private void Boolean(Key key) =>

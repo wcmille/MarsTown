@@ -49,7 +49,7 @@ All keys not listed in a shape are allowed and ignored (data). "Required" means 
 
 ### 4.2 `test_result` (v2 only; asked by 009)
 
-`detail`: `source` (`agent` or `game`, the writer's claim), `outcome` (`ok` or `unreadable`; `unreadable` requires `results` to be `[]`), optional `sol` (whole number, 0 or more), `results` (array; each `test` 1-256 chars non-blank, `result` `red` or `green`, optional `bug` 1-64 chars and only with `red`).
+`detail`: `source` (`agent` or `game`, the writer's claim), `outcome` (`ok` or `unreadable`; `unreadable` requires `results` to be `[]`), optional `sol` (whole number, 0 or more), `results` (array; each `test` 1-256 chars non-blank, `result` `red` or `green`, optional `bug` 1-64 chars and only with `red`, optional `commit` 7-64 hex chars and only with `green`: the commit that holds the fix, amended by 009 US6).
 
 ### 4.3 `alien_closed` (v2 only; asked by 009)
 

@@ -160,6 +160,12 @@ public static class V2Cases
         { "bug blank", Results("""[{"test":"t","result":"red","bug":" "}]"""), "detail.results[0].bug", "'detail.results[0].bug' must not be blank" },
         { "bug too long", Results($$"""[{"test":"t","result":"red","bug":"{{Pad('b', 65)}}"}]"""), "detail.results[0].bug", "'detail.results[0].bug' must be at most 64 characters" },
         { "bug on a green result", Results("""[{"test":"t","result":"red"},{"test":"u","result":"green","bug":"B1"}]"""), "detail.results[1].bug", "'detail.results[1].bug' is allowed only when the result is 'red'" },
+        { "commit on a red result (009 US6)", Results("""[{"test":"t","result":"red","commit":"3f2a9c1"}]"""), "detail.results[0].commit", "'detail.results[0].commit' is allowed only when the result is 'green'" },
+        { "commit not hex", Results("""[{"test":"t","result":"green","commit":"xyz1234"}]"""), "detail.results[0].commit", "'detail.results[0].commit' must be 7 to 64 hex characters" },
+        { "commit of 6 characters", Results("""[{"test":"t","result":"green","commit":"3f2a9c"}]"""), "detail.results[0].commit", "'detail.results[0].commit' must be 7 to 64 hex characters" },
+        { "commit of 65 characters", Results($$"""[{"test":"t","result":"green","commit":"{{Pad('a', 65)}}"}]"""), "detail.results[0].commit", "'detail.results[0].commit' must be at most 64 characters" },
+        { "commit empty", Results("""[{"test":"t","result":"green","commit":""}]"""), "detail.results[0].commit", "'detail.results[0].commit' must not be blank" },
+        { "commit not a string", Results("""[{"test":"t","result":"green","commit":3214567}]"""), "detail.results[0].commit", "'detail.results[0].commit' must be a string" },
         { "alien missing", Make("alien_closed", """{"reason":"lost"}""", agent: "MarsTown", actor: "commander"), "detail.alien", "required field 'detail.alien' is missing for kind 'alien_closed'" },
         { "alien blank", Make("alien_closed", """{"alien":" ","reason":"lost"}""", agent: "MarsTown", actor: "commander"), "detail.alien", "'detail.alien' must not be blank" },
         { "alien too long", Make("alien_closed", $$"""{"alien":"{{Pad('a', 129)}}","reason":"lost"}""", agent: "MarsTown", actor: "commander"), "detail.alien", "'detail.alien' must be at most 128 characters" },
@@ -180,6 +186,8 @@ public static class V2Cases
     public static TheoryData<string, string> RecordKindsAccepted => new()
     {
         { "red and green results", Results("""[{"test":"t","result":"red","bug":"B1"},{"test":"u","result":"green"}]""") },
+        { "a green result with a short fix commit (009 US6)", Results("""[{"test":"t","result":"green","commit":"3f2a9c1"}]""") },
+        { "a green result with a full fix commit", Results("""[{"test":"t","result":"green","commit":"3f2a9c1b4d5e6f708192a3b4c5d6e7f8091a2b3c"}]""") },
         { "unreadable without results", Results("[]", "unreadable") },
         { "the game's run on a sol", Make("test_result", """{"source":"game","outcome":"ok","sol":3,"results":[]}""", agent: "MarsTown", actor: "commander") },
         { "alien lost", Make("alien_closed", """{"alien":"alien-7","reason":"lost"}""", agent: "MarsTown", actor: "commander") },
