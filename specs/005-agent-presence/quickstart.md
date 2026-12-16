@@ -12,7 +12,7 @@ Contracts: [presence-library.md](contracts/presence-library.md), [workplace-line
 
 ## Amendment 2026-12-16: sleeping inside the house (US7)
 
-6. Sleeper rows: report as Hodor from two worktrees, send `done` from the first, set the clock to the walk's end and to 60 minutes after it; the first worktree has a sleeping row beside the second's working row, then none (T036).
+6. Sleeper rows (amended 2026-12-16): report as Hodor from two worktrees, send `done` from the first, set the clock to the walk's end: the first worktree has NO row while the second works (SUPERSEDED: a sleeping row for 60 minutes); send `done` from the second and set the clock to its walk's end: Hodor has the one unlabelled sleeping row (T055, T056).
 7. Scene: `dotnet test tests/MarsTown.Scene.Tests --filter "FullyQualifiedName~Sleeping"` (T039, T041, T043).
 8. Look at it: render a colony with a sleeping Hodor, `marstown-game --render tests/MarsTown.Scene.Tests/Fixtures/presence.json out.png`: the house has its roof cut away with the figure lying inside; compare with `docs/mockups/2026-12-16/sleeping.png` (T048).
 9. Candidates (after approval of the board): the new and regenerated images are in `tests/MarsTown.Game.Tests/Golden/candidates/` (`sleeping-*`, `presence`, `workplaces-idle`, `workplaces-fallback`, `workplaces-findings`); none in `Golden/` changes.
