@@ -30,8 +30,15 @@ public static class Layout
 
     public static Tile DataCoreTile => new(0, 0);
 
-    /// <summary>The farm's top tile (feature 8): in front of the data core, left of the first building column.</summary>
-    public static Tile FarmTile => new(-2, 3);
+    /// <summary>
+    /// The farm's top tile (feature 8; docs/style-guide/map.md "Growth directions"): up and left of the first building
+    /// column on screen. Its near edge is fixed at tx = -2, so a larger farm grows toward smaller tx, which is up and
+    /// left; it spans ty -2 to 2, clear of the house row (<see cref="HouseRowY"/> and the agents' tiles below it) and of
+    /// the buildings (tx <see cref="BuildingFirstX"/> and up). It takes no bearing from the data core.
+    /// </summary>
+    public static Tile FarmTile => new(FarmNearEdgeX - FarmSize, -2);
+
+    private const int FarmNearEdgeX = -2;
 
     /// <summary>The screen point of a tile's top corner.</summary>
     public static Point2 Project(int tx, int ty) =>
