@@ -4,8 +4,8 @@ namespace MarsTown.Scene.Tests;
 public class LayoutTests
 {
     [Theory]
-    [InlineData("audit-office", 8, -4)]
-    [InlineData("review-office", 12, -4)]
+    [InlineData("audit-office", 8, 2)]
+    [InlineData("review-office", 12, 2)]
     public void The_offices_stand_at_their_approved_tiles(string type, int tx, int ty)
     {
         // 014 T022, workplaces.png panel 1b, approved 2026-12-16: each office 2 by 2 tiles.
@@ -41,13 +41,13 @@ public class LayoutTests
     }
 
     [Theory]
-    [InlineData(0, -3, -2)]
-    [InlineData(1, -4, -2)]
-    [InlineData(3, -6, -2)]
-    [InlineData(4, -3, -1)]
-    [InlineData(15, -6, 1)]
-    [InlineData(16, -3, -2)]
-    [InlineData(21, -4, -1)]
+    [InlineData(0, -3, 4)]
+    [InlineData(1, -4, 4)]
+    [InlineData(3, -6, 4)]
+    [InlineData(4, -3, 5)]
+    [InlineData(15, -6, 7)]
+    [InlineData(16, -3, 4)]
+    [InlineData(21, -4, 5)]
     public void Farm_figure_tile_k_runs_by_ty_ascending_then_tx_descending_from_the_near_corner_and_wraps(int k, int tx, int ty)
     {
         // 014 T022, research R13 (2026-12-16): Wrights stand on any farm tile in this fixed order.
@@ -74,15 +74,15 @@ public class LayoutTests
     }
 
     [Theory]
-    [InlineData(0, 15, 0)]
-    [InlineData(1, 15, 5)]
-    [InlineData(2, 15, 10)]
-    [InlineData(5, 15, 25)]
-    public void Alien_site_k_stands_at_tile_15_5k(int index, int tx, int ty)
+    [InlineData(0, 15, 6)]
+    [InlineData(1, 15, 11)]
+    [InlineData(2, 15, 16)]
+    [InlineData(5, 15, 31)]
+    public void Alien_site_k_stands_at_tile_15_6_plus_5k(int index, int tx, int ty)
     {
-        // 009 T050, FR-018; first tile (15, 0) and pitch 5 approved by the developer 2026-12-16.
+        // 009 T050, FR-018; first tile (15, 6) in Watney coordinates and pitch 5 approved by the developer 2026-12-16.
         Assert.Equal(new Tile(tx, ty), Layout.AlienSiteTile(index));
-        Assert.Equal((15, 5, 4, 6), (Layout.AlienSiteFirstX, Layout.AlienSitePitch, Layout.AlienSiteSize, Layout.MaxAlienSites));
+        Assert.Equal((15, 6, 5, 4, 6), (Layout.AlienSiteFirstX, Layout.AlienSiteFirstY, Layout.AlienSitePitch, Layout.AlienSiteSize, Layout.MaxAlienSites));
     }
 
     [Fact]
@@ -116,16 +116,16 @@ public class LayoutTests
     public void The_data_core_stands_in_the_first_spot_of_the_house_row()
     {
         // docs/style-guide/map.md, Growth directions (developer decision, 2026-12-16).
-        Assert.Equal(new Tile(0, -6), Layout.DataCoreTile);
+        Assert.Equal(new Tile(0, 0), Layout.DataCoreTile);
     }
 
     [Theory]
-    [InlineData(0, 3, 0)]
-    [InlineData(1, 6, 0)]
-    [InlineData(3, 12, 0)]
-    [InlineData(4, 3, 3)]
-    [InlineData(9, 6, 6)]
-    public void Buildings_go_in_colony_order_four_per_row_from_tile_three_with_pitch_three(int index, int tx, int ty)
+    [InlineData(0, 3, 6)]
+    [InlineData(1, 6, 6)]
+    [InlineData(3, 12, 6)]
+    [InlineData(4, 3, 9)]
+    [InlineData(9, 6, 12)]
+    public void Buildings_go_in_colony_order_four_per_row_from_tile_3_6_with_pitch_three(int index, int tx, int ty)
     {
         Assert.Equal(new Tile(tx, ty), Layout.BuildingTile(index));
     }
@@ -134,9 +134,9 @@ public class LayoutTests
     [InlineData(0, 2)]
     [InlineData(1, 4)]
     [InlineData(5, 12)]
-    public void Houses_follow_the_data_core_in_the_row_at_y_minus_six_with_pitch_two(int index, int tx)
+    public void Houses_follow_the_data_core_in_the_row_at_y_zero_with_pitch_two(int index, int tx)
     {
-        Assert.Equal(new Tile(tx, -6), Layout.HouseTile(index));
+        Assert.Equal(new Tile(tx, 0), Layout.HouseTile(index));
     }
 
     [Fact]
@@ -167,12 +167,14 @@ public class LayoutTests
     {
         var tile = Layout.BuildingTile(7);
 
-        Assert.Equal(new Point2(Layout.OriginX + 288, Layout.OriginY + 240), Layout.Project(tile.X, tile.Y));
+        Assert.Equal(new Point2(688, 400), Layout.Project(tile.X, tile.Y));
     }
 
     [Fact]
     public void The_origin_is_a_fixed_constant()
     {
-        Assert.Equal((400, 160), (Layout.OriginX, Layout.OriginY));
+        // Watney coordinates (developer decision 2026-12-16): the data core is tile (0, 0) and keeps its screen point.
+        Assert.Equal((592, 64), (Layout.OriginX, Layout.OriginY));
+        Assert.Equal(new Point2(592, 64), Layout.Project(Layout.DataCoreTile.X, Layout.DataCoreTile.Y));
     }
 }
