@@ -72,14 +72,14 @@ public static class Layout
     public const int WorkplaceSize = 2;
 
     /// <summary>
-    /// The top tile of the office of <paramref name="type"/> (014, workplaces.png panel 1b, approved 2026-12-16): the audit
-    /// office at (8, 2) and the review office at (12, 2), between the house row and the first building row; null for a
+    /// The top tile of the office of <paramref name="type"/> (014 T055, amended workplaces.png panel 1b, approved 2026-12-16): the audit
+    /// office at (0, 2) and the review office at (4, 2) in Watney coordinates, just below the data core and the first houses; null for a
     /// type with no office.
     /// </summary>
     public static Tile? WorkplaceTile(string type) => type switch
     {
-        "audit-office" => new Tile(8, 2),
-        "review-office" => new Tile(12, 2),
+        "audit-office" => new Tile(0, 2),
+        "review-office" => new Tile(4, 2),
         _ => null,
     };
 

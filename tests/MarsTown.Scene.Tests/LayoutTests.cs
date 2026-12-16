@@ -4,11 +4,11 @@ namespace MarsTown.Scene.Tests;
 public class LayoutTests
 {
     [Theory]
-    [InlineData("audit-office", 8, 2)]
-    [InlineData("review-office", 12, 2)]
+    [InlineData("audit-office", 0, 2)]
+    [InlineData("review-office", 4, 2)]
     public void The_offices_stand_at_their_approved_tiles(string type, int tx, int ty)
     {
-        // 014 T022, workplaces.png panel 1b, approved 2026-12-16: each office 2 by 2 tiles.
+        // 014 T022, T055: amended workplaces.png panel 1b, approved 2026-12-16 in Watney coordinates: each office 2 by 2 tiles.
         Assert.Equal(new Tile(tx, ty), Layout.WorkplaceTile(type));
         Assert.Equal(2, Layout.WorkplaceSize);
     }

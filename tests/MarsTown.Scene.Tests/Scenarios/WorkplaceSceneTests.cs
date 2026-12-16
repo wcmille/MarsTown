@@ -41,7 +41,7 @@ public sealed class WorkplaceSceneTests
         var office = Of(scene, "workplace:audit-office");
         var walls = office.OfType<PolygonPrimitive>().Where(p => p.Part == "office_wall").ToList();
         Assert.Equal(2, walls.Count);
-        Assert.Equal([Layout.Project(8, 4), Layout.Project(10, 4)], walls[0].Points.Take(2));
+        Assert.Equal([Layout.Project(0, 4), Layout.Project(2, 4)], walls[0].Points.Take(2));
         Assert.Equal(4, office.OfType<PolygonPrimitive>().Single(p => p.Part == "office_roof").Points.Count);
         Assert.Contains(office.OfType<TextPrimitive>(), t => t.Part == "label" && t.Text == "AUDIT OFFICE");
         Assert.DoesNotContain(scene.Primitives, p => p.ObjectId == "workplace:review-office");
