@@ -39,3 +39,10 @@ The presence rows of agents whose place is `farm`, ordered by `worktree_path` (o
 ## Colony JSON additions
 
 See [contracts/workplace-data.md](contracts/workplace-data.md).
+
+## Amendment A1 (2026-12-16): where a finding or suggestion is shown
+
+- **Open item**: unchanged. `feature` stays and is used in the list text ("feature 004"), no longer to choose a place.
+- **Place of a finding**: always `audit-office` (replaces "the building of its feature, else the audit office"). **Place of a suggestion**: `review-office` (it never had a place key).
+- **Scrooge's place** (where he stands) is unchanged: the building of the feature his report names, else the audit office.
+- **Beacon** (derived, nothing stored): `scrooge-finding` count = all open findings; `xavier-suggestion` count = all open suggestions; `place` per 006's contract.

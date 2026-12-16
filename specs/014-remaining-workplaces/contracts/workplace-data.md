@@ -42,3 +42,9 @@ One `agents[].presence` row per Wright worktree, each with `worktree_path`, `bra
 ```
 
 The codes are 003's, with hyphens (the old draft of this contract spelled other names; they do not exist). This feature defines no warning of its own. The agent stays at its house and no error is raised.
+
+## Amendment A1 (2026-12-16): findings at the audit office, beacons with a place
+
+- `places[].findings`: every open finding is listed at `audit-office` (not at the building of its feature); no other place has a `findings` key. Each entry keeps `id`, `title`, `needs_decision` and gains `feature` (string or null, as reported) so the list can say which feature it concerns. Supersedes "A finding is listed at the place of the feature in its own report" above (T052).
+- `desk.beacons[]`: `scrooge-finding` has `"place":"audit-office"` and counts every open finding, label "Scrooge: N" (with one item "Scrooge: <title>"); `xavier-suggestion` has `"place":"review-office"`, label "Xavier: N". Items of a finding with `needs_decision` carry `"note":"needs a decision"`. The `place` key is 006's contract.
+- Scrooge's place (`agents[].place`, presence) is unchanged. The note about D18 above is closed: the beacon does not depend on where Scrooge stands, only on whether the office is drawn (006 FR-016).

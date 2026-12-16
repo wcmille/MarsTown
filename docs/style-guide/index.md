@@ -10,5 +10,6 @@ This style guide is the definitive description of the look of MarsTown: when a s
 - [Farm](farm.md): how the code quality farm looks.
 - [Aliens](aliens.md): how bugs appear as aliens.
 - [Trash](trash.md): how the trash area looks.
+- [Beacons](beacons.md): how things waiting on the developer appear on the map.
 
 What MarsTown does is described in the [wiki](../wiki/index.md).

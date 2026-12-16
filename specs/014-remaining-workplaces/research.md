@@ -131,3 +131,18 @@ Dropped as work: the whole old Phase 2 (T003 to T006 gate and store tests), the 
 | ID | Decision | Recommendation |
 |---|---|---|
 | D18 | FR-006 says Scrooge's findings show at his place at all times, but 003 lists the audit office in `places` only while an agent is there, and a contributor cannot add a place; so `places[].findings` shows only while Scrooge's report is current (pinned by `WorkplaceColonyTests.D14_...`). Options: (a) 003 lists a workplace place whenever a known agent lists its type (matches D8's draw rule; changes 003 scenario expectations such as `RegistryTests` and `us2-places`, so it is a change to a built feature); (b) put the list under a top-level key instead (contract change); (c) accept: the findings show while Scrooge works, and decision findings stay on the desk beacon always | (a), with the drawing tasks, since the scene needs the same rule |
+
+## R15 Findings and suggestions as beacons over the offices (developer decision 2026-12-16)
+- **Decided**: Xavier's suggestions float over the review office; Scrooge "also has an office, that's where his findings should go"; clicking a beacon starts the action; the desk goes (spec 006 R13). "ALL Scrooge findings go there now": the per-building tag and the routing by feature (R14's Findings paragraph, T052, T054) are superseded. R14's place rule for Scrooge himself (he stands at the feature building) stands.
+- **Why `places[].findings` stays at the audit office**: the office's tooltip lists its findings (T039), and the list text can read the feature from it. The beacon items come from 006's `DeskView`, not from this key.
+- **Alternative**: drop `places[].findings` altogether. Rejected for now: built tests and the tooltip use it; removing it is a later cleanup.
+- **Counts**: with only some findings needing a decision (US2 sc.4 before), the beacon now counts all open findings; the list marks decision ones.
+- **D18 closed**: the audit office need not be in `places` for the beacon; an undrawn office makes the beacon fall back to Watney's data core (006 D3).
+
+## Decisions added by the amendment (2026-12-16)
+
+| ID | Decision | Recommendation |
+|---|---|---|
+| D19 | Scrooge's beacon counts all open findings (not only needs_decision) | Yes, the developer said all findings go to his office |
+| D20 | Draft spec, question and merge beacons stay at Watney's data core and are 006's | Yes |
+| D21 | Drop the findings tag on buildings and the audit office, nothing replaces it | Yes; the list and the beacon carry the count |

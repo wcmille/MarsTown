@@ -32,3 +32,10 @@ The desk has no tables of its own. It reads and writes the 002 store and the spe
 - Spec: Draft to Planned (commander, confirmed); Planned to Draft (commander, confirmed). Planned to Planned: `unchanged`.
 - Question: open to answered (commander only), never reopened.
 - Merge item: pending to approved or rejected (once; first wins); pending to deferred (stays on the beacon; may later be approved or rejected); approved or rejected to acted on (Picard).
+
+## Amendment (2026-12-16): place of a beacon
+
+- **BeaconKind** gains `place`: the id of the place its beacon floats over (`review-office`, `audit-office`, `data-core`); default `data-core`. Code only, not stored.
+- Kinds: `draft-spec`, `question`, `merge` and Carol's `carol` at `data-core`; `xavier-suggestion` at `review-office`; `scrooge-finding` at `audit-office` (014).
+- Desk JSON: each `desk.beacons[]` entry gains `"place"`. Nothing else in the data changes; no table, no event, no stored state.
+- **BeaconItem** unchanged. The map's beacon state (focus, hover, open kind) is the game's view state, never stored (FR-010).

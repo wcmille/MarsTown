@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Beacons on the map</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:1440px;height:2540px;box-sizing:border-box;background:#0b0e1a;color:#e9eef8;font-family:system-ui,'Segoe UI',sans-serif;display:flex;flex-direction:column;overflow:hidden">
+<svg viewBox="0 0 1440 2540" width="1440" height="2540" role="img" aria-label="Beacons on the map: beacons over the review office, the audit office and Watney, the colony center, the list panel, the confirmation panel and several items at one place">
+<text x="28" y="38" fill="#ffb08a" font-size="24" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">Beacons on the map</text>
+<text x="28" y="62" fill="#cfd8ee" font-size="13" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Spec 006 and 014 amendment detail board. The desk screen goes away: beacons float over the places they belong to, a click opens the list. Tiles in Watney coordinates (data core (0, 0)). Amber G marks a guess; D marks a question for the developer.</text>
+<rect x="1032" y="20" width="380" height="26" fill="#0d1020" stroke="#3a4670" rx="6" ></rect>
+<text x="1222" y="38" fill="#9fb0d0" font-size="13" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif">Detail mockup · sample data · awaiting developer approval</text>
+<rect x="28" y="90" width="1384" height="640" fill="#12172a" stroke="#2a3350" rx="10" ></rect>
+<text x="42" y="116" fill="#ffe9a6" font-size="15" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">1  The map: beacons float over the place they belong to</text>
+<text x="42" y="135" fill="#9fb0d0" font-size="12" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Xavier&#x27;s suggestions over the review office, Scrooge&#x27;s findings over the audit office, every question over Watney&#x27;s data core. At rest no name labels (004: names only on hover); the count stays (state).</text>
+<clipPath id="c1"><rect x="40" y="150" width="1360" height="570"></rect></clipPath><g clip-path="url(#c1)">
+<polygon points="610.0,165.0 1360.0,540.0 850.0,795.0 100.0,420.0" fill="#8e4a36" stroke="#0008" fill-opacity="0.45"></polygon>
+<polygon points="460.0,300.0 580.0,360.0 460.0,420.0 340.0,360.0" fill="#4a8a3a" stroke="#0008" fill-opacity="0.9"></polygon>
+<polygon points="1030.0,645.0 1120.0,690.0 1030.0,735.0 940.0,690.0" fill="#3a1a14" stroke="#ff7a59" stroke-dasharray="3 2" fill-opacity="0.8"></polygon>
+<polygon points="640.0,330.0 700.0,360.0 700.0,330.0 640.0,300.0" fill="#464b54" stroke="#0008" ></polygon>
+<polygon points="700.0,360.0 760.0,330.0 760.0,300.0 700.0,330.0" fill="#565c68" stroke="#0008" ></polygon>
+<polygon points="700.0,270.0 760.0,300.0 700.0,330.0 640.0,300.0" fill="#2b2f38" stroke="#0008" fill-opacity="0.35"></polygon>
+<g transform="translate(700 328.0) scale(0.9)"><ellipse cx="0" cy="0" rx="8" ry="3.5" fill="#000" fill-opacity="0.4"></ellipse><rect x="-6" y="-17" width="12" height="15" fill="#e8c547" rx="5" stroke="#0009"></rect><circle cx="0" cy="-22" r="6.5" fill="#e8eef6" stroke="#0009"></circle><ellipse cx="1" cy="-22" rx="4" ry="3" fill="#1b2a44"></ellipse><text x="0" y="-6" fill="#101420" font-size="10" text-anchor="middle" font-family="system-ui" font-weight="700">P</text></g>
+<polygon points="718.0,351.0 760.0,372.0 760.0,346.0 718.0,325.0" fill="#3a7890" stroke="#0008" ></polygon>
+<polygon points="760.0,372.0 802.0,351.0 802.0,325.0 760.0,346.0" fill="#295667" stroke="#0008" ></polygon>
+<polygon points="760.0,304.0 802.0,325.0 760.0,346.0 718.0,325.0" fill="#7fe4ff" stroke="#0008" ></polygon>
+<polygon points="778.0,381.0 820.0,402.0 820.0,388.0 778.0,367.0" fill="#9a7e30" stroke="#0008" ></polygon>
+<polygon points="820.0,402.0 862.0,381.0 862.0,367.0 820.0,388.0" fill="#7a6224" stroke="#0008" ></polygon>
+<polygon points="820.0,346.0 862.0,367.0 820.0,388.0 778.0,367.0" fill="#d9b956" stroke="#0008" ></polygon>
+<polygon points="640.0,390.0 700.0,420.0 700.0,390.0 640.0,360.0" fill="#b89a3e" stroke="#0008" ></polygon>
+<polygon points="700.0,420.0 760.0,390.0 760.0,360.0 700.0,390.0" fill="#8a722c" stroke="#0008" ></polygon>
+<polygon points="700.0,330.0 760.0,360.0 700.0,390.0 640.0,360.0" fill="#e8cf6e" stroke="#0008" ></polygon>
+<polygon points="838.0,411.0 880.0,432.0 880.0,418.0 838.0,397.0" fill="#9a7e30" stroke="#0008" ></polygon>
+<polygon points="880.0,432.0 922.0,411.0 922.0,397.0 880.0,418.0" fill="#7a6224" stroke="#0008" ></polygon>
+<polygon points="880.0,376.0 922.0,397.0 880.0,418.0 838.0,397.0" fill="#d9b956" stroke="#0008" ></polygon>
+<polygon points="898.0,441.0 940.0,462.0 940.0,448.0 898.0,427.0" fill="#9a7e30" stroke="#0008" ></polygon>
+<polygon points="940.0,462.0 982.0,441.0 982.0,427.0 940.0,448.0" fill="#7a6224" stroke="#0008" ></polygon>
+<polygon points="940.0,406.0 982.0,427.0 940.0,448.0 898.0,427.0" fill="#d9b956" stroke="#0008" ></polygon>
+<polygon points="760.0,450.0 820.0,480.0 820.0,448.0 760.0,418.0" fill="#6f56b8" stroke="#0008" ></polygon>
+<polygon points="820.0,480.0 880.0,450.0 880.0,418.0 820.0,448.0" fill="#533f90" stroke="#0008" ></polygon>
+<polygon points="820.0,388.0 880.0,418.0 820.0,448.0 760.0,418.0" fill="#9a82e0" stroke="#0008" ></polygon>
+<polygon points="958.0,471.0 1000.0,492.0 1000.0,478.0 958.0,457.0" fill="#9a7e30" stroke="#0008" ></polygon>
+<polygon points="1000.0,492.0 1042.0,471.0 1042.0,457.0 1000.0,478.0" fill="#7a6224" stroke="#0008" ></polygon>
+<polygon points="1000.0,436.0 1042.0,457.0 1000.0,478.0 958.0,457.0" fill="#d9b956" stroke="#0008" ></polygon>
+<polygon points="616.0,492.0 670.0,519.0 670.0,501.0 616.0,474.0" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="670.0,519.0 724.0,492.0 724.0,474.0 670.0,501.0" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="670.0,447.0 724.0,474.0 670.0,501.0 616.0,474.0" fill="#b9c4d8" stroke="#0008" ></polygon>
+<polygon points="676.0,522.0 730.0,549.0 730.0,527.0 676.0,500.0" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="730.0,549.0 784.0,522.0 784.0,500.0 730.0,527.0" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="730.0,473.0 784.0,500.0 730.0,527.0 676.0,500.0" fill="#b9c4d8" stroke="#0008" ></polygon>
+<polygon points="556.0,522.0 610.0,549.0 610.0,519.0 556.0,492.0" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="610.0,549.0 664.0,522.0 664.0,492.0 610.0,519.0" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="610.0,465.0 664.0,492.0 610.0,519.0 556.0,492.0" fill="#b9c4d8" stroke="#0008" ></polygon>
+<polygon points="736.0,552.0 790.0,579.0 790.0,553.0 736.0,526.0" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="790.0,579.0 844.0,552.0 844.0,526.0 790.0,553.0" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="790.0,499.0 844.0,526.0 790.0,553.0 736.0,526.0" fill="#b9c4d8" stroke="#0008" ></polygon>
+<polygon points="616.0,552.0 670.0,579.0 670.0,545.0 616.0,518.0" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="670.0,579.0 724.0,552.0 724.0,518.0 670.0,545.0" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="670.0,491.0 724.0,518.0 670.0,545.0 616.0,518.0" fill="#b9c4d8" stroke="#0008" ></polygon>
+<line x1="697.0" y1="246.0" x2="760.0" y2="321.0" stroke="#ffcf3d" stroke-width="2" stroke-dasharray="3 4"></line>
+<polygon points="697.0,214.0 712.0,229.0 697.0,244.0 682.0,229.0" fill="#ffcf3d" stroke="#fff7d0" stroke-width="1.5"></polygon>
+<text x="697.0" y="234.0" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">2</text>
+<line x1="739.0" y1="246.0" x2="760.0" y2="321.0" stroke="#5cc8ff" stroke-width="2" stroke-dasharray="3 4"></line>
+<circle cx="739.0" cy="229.0" r="15" fill="#5cc8ff" stroke="#e3f6ff" stroke-width="1.5"></circle>
+<text x="739.0" y="234.0" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">1</text>
+<line x1="781.0" y1="246.0" x2="760.0" y2="321.0" stroke="#5dd6a2" stroke-width="2" stroke-dasharray="3 4"></line>
+<polygon points="796.0,229.0 788.5,242.0 773.5,242.0 766.0,229.0 773.5,216.0 788.5,216.0" fill="#5dd6a2" stroke="#e0fff0" stroke-width="1.5"></polygon>
+<text x="781.0" y="234.0" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">1</text>
+<line x1="823.0" y1="246.0" x2="760.0" y2="321.0" stroke="#cfd6e4" stroke-width="2" stroke-dasharray="3 4"></line>
+<polygon points="810.2,216.2 835.8,216.2 835.8,241.8 810.2,241.8" fill="#cfd6e4" stroke="#ffffff" stroke-width="1.5"></polygon>
+<text x="823.0" y="234.0" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">1</text>
+<line x1="700.0" y1="319.0" x2="700.0" y2="356.0" stroke="#ff7a59" stroke-width="2" stroke-dasharray="3 4"></line>
+<polygon points="700.0,287.0 715.8,314.0 684.2,314.0" fill="#ff7a59" stroke="#ffe0d6" stroke-width="1.5"></polygon>
+<text x="700.0" y="310.0" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">3</text>
+<line x1="820.0" y1="377.0" x2="820.0" y2="414.0" stroke="#b48cff" stroke-width="2" stroke-dasharray="3 4"></line>
+<polygon points="820.0,345.0 834.3,355.4 828.8,372.1 811.2,372.1 805.7,355.4" fill="#b48cff" stroke="#efe6ff" stroke-width="1.5"></polygon>
+<text x="820.0" y="365.0" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">2</text>
+</g>
+<line x1="70.0" y1="260.0" x2="806.0" y2="338.0" stroke="#9fb0d0" stroke-width="1"></line>
+<text x="70" y="256" fill="#e9eef8" font-size="12" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Xavier&#x27;s suggestions: over the review office (4, 2)</text>
+<line x1="70.0" y1="330.0" x2="686.0" y2="298.0" stroke="#9fb0d0" stroke-width="1"></line>
+<text x="70" y="326" fill="#e9eef8" font-size="12" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Scrooge&#x27;s findings: over the audit office (0, 2)</text>
+<line x1="70.0" y1="200.0" x2="746.0" y2="225.0" stroke="#9fb0d0" stroke-width="1"></line>
+<text x="70" y="196" fill="#e9eef8" font-size="12" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Questions, Draft specs, merge decisions, Carol&#x27;s list: over Watney&#x27;s data core (0, 0)</text>
+<line x1="70.0" y1="400.0" x2="700.0" y2="296.0" stroke="#9fb0d0" stroke-width="1"></line>
+<text x="70" y="396" fill="#e9eef8" font-size="12" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Colony center (-2, 0): Picard inside, roof cut away (spec 004 draws it)</text>
+<text x="70" y="700" fill="#9fb0d0" font-size="12" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Real projection, not to the pixel. A beacon is drawn last: above buildings, figures and the findings tags; never hidden by them. The old per-building findings tag is gone (G7).</text>
+<rect x="40" y="689" width="28" height="15" fill="#1a1608" stroke="#ffcf3d" rx="7" ></rect>
+<text x="54" y="700" fill="#ffe9a6" font-size="10" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">G1</text>
+<rect x="28" y="750" width="684" height="470" fill="#12172a" stroke="#2a3350" rx="10" ></rect>
+<text x="42" y="776" fill="#ffe9a6" font-size="15" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">2  Hover and keyboard focus</text>
+<text x="42" y="795" fill="#9fb0d0" font-size="12" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">The label and a tooltip appear on hover only (G2). A focused beacon wears a dashed white ring (not color alone).</text>
+<clipPath id="c2"><rect x="32" y="810" width="676" height="400"></rect></clipPath><g clip-path="url(#c2)">
+<polygon points="150.0,820.0 650.0,1070.0 310.0,1240.0 -190.0,990.0" fill="#8e4a36" stroke="#0008" fill-opacity="0.45"></polygon>
+<polygon points="50.0,910.0 130.0,950.0 50.0,990.0 -30.0,950.0" fill="#4a8a3a" stroke="#0008" fill-opacity="0.9"></polygon>
+<polygon points="430.0,1140.0 490.0,1170.0 430.0,1200.0 370.0,1170.0" fill="#3a1a14" stroke="#ff7a59" stroke-dasharray="3 2" fill-opacity="0.8"></polygon>
+<polygon points="170.0,930.0 210.0,950.0 210.0,920.0 170.0,900.0" fill="#464b54" stroke="#0008" ></polygon>
+<polygon points="210.0,950.0 250.0,930.0 250.0,900.0 210.0,920.0" fill="#565c68" stroke="#0008" ></polygon>
+<polygon points="210.0,880.0 250.0,900.0 210.0,920.0 170.0,900.0" fill="#2b2f38" stroke="#0008" fill-opacity="0.35"></polygon>
+<g transform="translate(210 928.0) scale(0.9)"><ellipse cx="0" cy="0" rx="8" ry="3.5" fill="#000" fill-opacity="0.4"></ellipse><rect x="-6" y="-17" width="12" height="15" fill="#e8c547" rx="5" stroke="#0009"></rect><circle cx="0" cy="-22" r="6.5" fill="#e8eef6" stroke="#0009"></circle><ellipse cx="1" cy="-22" rx="4" ry="3" fill="#1b2a44"></ellipse><text x="0" y="-6" fill="#101420" font-size="10" text-anchor="middle" font-family="system-ui" font-weight="700">P</text></g>
+<polygon points="222.0,944.0 250.0,958.0 250.0,932.0 222.0,918.0" fill="#3a7890" stroke="#0008" ></polygon>
+<polygon points="250.0,958.0 278.0,944.0 278.0,918.0 250.0,932.0" fill="#295667" stroke="#0008" ></polygon>
+<polygon points="250.0,904.0 278.0,918.0 250.0,932.0 222.0,918.0" fill="#7fe4ff" stroke="#0008" ></polygon>
+<polygon points="262.0,964.0 290.0,978.0 290.0,964.0 262.0,950.0" fill="#9a7e30" stroke="#0008" ></polygon>
+<polygon points="290.0,978.0 318.0,964.0 318.0,950.0 290.0,964.0" fill="#7a6224" stroke="#0008" ></polygon>
+<polygon points="290.0,936.0 318.0,950.0 290.0,964.0 262.0,950.0" fill="#d9b956" stroke="#0008" ></polygon>
+<polygon points="170.0,970.0 210.0,990.0 210.0,960.0 170.0,940.0" fill="#b89a3e" stroke="#0008" ></polygon>
+<polygon points="210.0,990.0 250.0,970.0 250.0,940.0 210.0,960.0" fill="#8a722c" stroke="#0008" ></polygon>
+<polygon points="210.0,920.0 250.0,940.0 210.0,960.0 170.0,940.0" fill="#e8cf6e" stroke="#0008" ></polygon>
+<polygon points="302.0,984.0 330.0,998.0 330.0,984.0 302.0,970.0" fill="#9a7e30" stroke="#0008" ></polygon>
+<polygon points="330.0,998.0 358.0,984.0 358.0,970.0 330.0,984.0" fill="#7a6224" stroke="#0008" ></polygon>
+<polygon points="330.0,956.0 358.0,970.0 330.0,984.0 302.0,970.0" fill="#d9b956" stroke="#0008" ></polygon>
+<polygon points="342.0,1004.0 370.0,1018.0 370.0,1004.0 342.0,990.0" fill="#9a7e30" stroke="#0008" ></polygon>
+<polygon points="370.0,1018.0 398.0,1004.0 398.0,990.0 370.0,1004.0" fill="#7a6224" stroke="#0008" ></polygon>
+<polygon points="370.0,976.0 398.0,990.0 370.0,1004.0 342.0,990.0" fill="#d9b956" stroke="#0008" ></polygon>
+<polygon points="250.0,1010.0 290.0,1030.0 290.0,998.0 250.0,978.0" fill="#6f56b8" stroke="#0008" ></polygon>
+<polygon points="290.0,1030.0 330.0,1010.0 330.0,978.0 290.0,998.0" fill="#533f90" stroke="#0008" ></polygon>
+<polygon points="290.0,958.0 330.0,978.0 290.0,998.0 250.0,978.0" fill="#9a82e0" stroke="#0008" ></polygon>
+<polygon points="382.0,1024.0 410.0,1038.0 410.0,1024.0 382.0,1010.0" fill="#9a7e30" stroke="#0008" ></polygon>
+<polygon points="410.0,1038.0 438.0,1024.0 438.0,1010.0 410.0,1024.0" fill="#7a6224" stroke="#0008" ></polygon>
+<polygon points="410.0,996.0 438.0,1010.0 410.0,1024.0 382.0,1010.0" fill="#d9b956" stroke="#0008" ></polygon>
+<polygon points="154.0,1038.0 190.0,1056.0 190.0,1038.0 154.0,1020.0" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="190.0,1056.0 226.0,1038.0 226.0,1020.0 190.0,1038.0" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="190.0,1002.0 226.0,1020.0 190.0,1038.0 154.0,1020.0" fill="#b9c4d8" stroke="#0008" ></polygon>
+<polygon points="194.0,1058.0 230.0,1076.0 230.0,1054.0 194.0,1036.0" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="230.0,1076.0 266.0,1058.0 266.0,1036.0 230.0,1054.0" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="230.0,1018.0 266.0,1036.0 230.0,1054.0 194.0,1036.0" fill="#b9c4d8" stroke="#0008" ></polygon>
+<polygon points="114.0,1058.0 150.0,1076.0 150.0,1046.0 114.0,1028.0" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="150.0,1076.0 186.0,1058.0 186.0,1028.0 150.0,1046.0" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="150.0,1010.0 186.0,1028.0 150.0,1046.0 114.0,1028.0" fill="#b9c4d8" stroke="#0008" ></polygon>
+<polygon points="234.0,1078.0 270.0,1096.0 270.0,1070.0 234.0,1052.0" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="270.0,1096.0 306.0,1078.0 306.0,1052.0 270.0,1070.0" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="270.0,1034.0 306.0,1052.0 270.0,1070.0 234.0,1052.0" fill="#b9c4d8" stroke="#0008" ></polygon>
+<polygon points="154.0,1078.0 190.0,1096.0 190.0,1062.0 154.0,1044.0" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="190.0,1096.0 226.0,1078.0 226.0,1044.0 190.0,1062.0" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="190.0,1026.0 226.0,1044.0 190.0,1062.0 154.0,1044.0" fill="#b9c4d8" stroke="#0008" ></polygon>
+<line x1="210.0" y1="899.0" x2="210.0" y2="936.0" stroke="#ff7a59" stroke-width="2" stroke-dasharray="3 4"></line>
+<polygon points="210.0,867.0 225.8,894.0 194.2,894.0" fill="#ff7a59" stroke="#ffe0d6" stroke-width="1.5"></polygon>
+<text x="210.0" y="890.0" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">3</text>
+<rect x="149.2" y="834.0" width="121.6" height="20" fill="#0d1020" stroke="#e8c547" rx="5" fill-opacity="0.9"></rect>
+<text x="210.0" y="848.0" fill="#fff" font-size="12" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif">Scrooge findings</text>
+<rect x="234.0" y="860.0" width="188" height="54" fill="#0d1020" stroke="#e8c547" rx="6" fill-opacity="0.95"></rect>
+<text x="244.0" y="878.0" fill="#fff" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">3 open, 1 needs a decision</text>
+<text x="244.0" y="894.0" fill="#cfd8ee" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Click to open the list</text>
+<line x1="290.0" y1="937.0" x2="290.0" y2="974.0" stroke="#b48cff" stroke-width="2" stroke-dasharray="3 4"></line>
+<polygon points="290.0,905.0 304.3,915.4 298.8,932.1 281.2,932.1 275.7,915.4" fill="#b48cff" stroke="#efe6ff" stroke-width="1.5"></polygon>
+<text x="290.0" y="925.0" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">2</text>
+<rect x="269.0" y="899.0" width="42" height="42" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 3" rx="4"></rect>
+</g>
+<text x="46" y="1202" fill="#9fb0d0" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Hovered: Scrooge findings (label above, tooltip chip right). Focused (B key): Xavier suggestions; Enter opens, Escape closes.</text>
+<rect x="650" y="799" width="28" height="15" fill="#1a1608" stroke="#ffcf3d" rx="7" ></rect>
+<text x="664" y="810" fill="#ffe9a6" font-size="10" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">G2</text>
+<rect x="728" y="750" width="684" height="470" fill="#12172a" stroke="#2a3350" rx="10" ></rect>
+<text x="742" y="776" fill="#ffe9a6" font-size="15" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">3  Edge cases: no items, an undrawn place, a figure under a beacon</text>
+<text x="748" y="822" fill="#e9eef8" font-size="12" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">3a  Nothing waiting: no beacon at all</text>
+<clipPath id="c3"><rect x="740" y="830" width="330" height="110"></rect></clipPath><g clip-path="url(#c3)">
+<polygon points="805.0,828.5 1130.0,991.0 909.0,1101.5 584.0,939.0" fill="#8e4a36" stroke="#0008" fill-opacity="0.45"></polygon>
+<polygon points="740.0,887.0 792.0,913.0 740.0,939.0 688.0,913.0" fill="#4a8a3a" stroke="#0008" fill-opacity="0.9"></polygon>
+<polygon points="987.0,1036.5 1026.0,1056.0 987.0,1075.5 948.0,1056.0" fill="#3a1a14" stroke="#ff7a59" stroke-dasharray="3 2" fill-opacity="0.8"></polygon>
+<polygon points="818.0,900.0 844.0,913.0 844.0,883.0 818.0,870.0" fill="#464b54" stroke="#0008" ></polygon>
+<polygon points="844.0,913.0 870.0,900.0 870.0,870.0 844.0,883.0" fill="#565c68" stroke="#0008" ></polygon>
+<polygon points="844.0,857.0 870.0,870.0 844.0,883.0 818.0,870.0" fill="#2b2f38" stroke="#0008" fill-opacity="0.35"></polygon>
+<g transform="translate(844 898.0) scale(0.9)"><ellipse cx="0" cy="0" rx="8" ry="3.5" fill="#000" fill-opacity="0.4"></ellipse><rect x="-6" y="-17" width="12" height="15" fill="#e8c547" rx="5" stroke="#0009"></rect><circle cx="0" cy="-22" r="6.5" fill="#e8eef6" stroke="#0009"></circle><ellipse cx="1" cy="-22" rx="4" ry="3" fill="#1b2a44"></ellipse><text x="0" y="-6" fill="#101420" font-size="10" text-anchor="middle" font-family="system-ui" font-weight="700">P</text></g>
+<polygon points="851.8,909.1 870.0,918.2 870.0,892.2 851.8,883.1" fill="#3a7890" stroke="#0008" ></polygon>
+<polygon points="870.0,918.2 888.2,909.1 888.2,883.1 870.0,892.2" fill="#295667" stroke="#0008" ></polygon>
+<polygon points="870.0,874.0 888.2,883.1 870.0,892.2 851.8,883.1" fill="#7fe4ff" stroke="#0008" ></polygon>
+<polygon points="877.8,922.1 896.0,931.2 896.0,917.2 877.8,908.1" fill="#9a7e30" stroke="#0008" ></polygon>
+<polygon points="896.0,931.2 914.2,922.1 914.2,908.1 896.0,917.2" fill="#7a6224" stroke="#0008" ></polygon>
+<polygon points="896.0,899.0 914.2,908.1 896.0,917.2 877.8,908.1" fill="#d9b956" stroke="#0008" ></polygon>
+<polygon points="818.0,926.0 844.0,939.0 844.0,909.0 818.0,896.0" fill="#b89a3e" stroke="#0008" ></polygon>
+<polygon points="844.0,939.0 870.0,926.0 870.0,896.0 844.0,909.0" fill="#8a722c" stroke="#0008" ></polygon>
+<polygon points="844.0,883.0 870.0,896.0 844.0,909.0 818.0,896.0" fill="#e8cf6e" stroke="#0008" ></polygon>
+<polygon points="903.8,935.1 922.0,944.2 922.0,930.2 903.8,921.1" fill="#9a7e30" stroke="#0008" ></polygon>
+<polygon points="922.0,944.2 940.2,935.1 940.2,921.1 922.0,930.2" fill="#7a6224" stroke="#0008" ></polygon>
+<polygon points="922.0,912.0 940.2,921.1 922.0,930.2 903.8,921.1" fill="#d9b956" stroke="#0008" ></polygon>
+<polygon points="929.8,948.1 948.0,957.2 948.0,943.2 929.8,934.1" fill="#9a7e30" stroke="#0008" ></polygon>
+<polygon points="948.0,957.2 966.2,948.1 966.2,934.1 948.0,943.2" fill="#7a6224" stroke="#0008" ></polygon>
+<polygon points="948.0,925.0 966.2,934.1 948.0,943.2 929.8,934.1" fill="#d9b956" stroke="#0008" ></polygon>
+<polygon points="870.0,952.0 896.0,965.0 896.0,933.0 870.0,920.0" fill="#6f56b8" stroke="#0008" ></polygon>
+<polygon points="896.0,965.0 922.0,952.0 922.0,920.0 896.0,933.0" fill="#533f90" stroke="#0008" ></polygon>
+<polygon points="896.0,907.0 922.0,920.0 896.0,933.0 870.0,920.0" fill="#9a82e0" stroke="#0008" ></polygon>
+<polygon points="955.8,961.1 974.0,970.2 974.0,956.2 955.8,947.1" fill="#9a7e30" stroke="#0008" ></polygon>
+<polygon points="974.0,970.2 992.2,961.1 992.2,947.1 974.0,956.2" fill="#7a6224" stroke="#0008" ></polygon>
+<polygon points="974.0,938.0 992.2,947.1 974.0,956.2 955.8,947.1" fill="#d9b956" stroke="#0008" ></polygon>
+<polygon points="807.6,970.2 831.0,981.9 831.0,963.9 807.6,952.2" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="831.0,981.9 854.4,970.2 854.4,952.2 831.0,963.9" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="831.0,940.5 854.4,952.2 831.0,963.9 807.6,952.2" fill="#b9c4d8" stroke="#0008" ></polygon>
+<polygon points="833.6,983.2 857.0,994.9 857.0,972.9 833.6,961.2" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="857.0,994.9 880.4,983.2 880.4,961.2 857.0,972.9" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="857.0,949.5 880.4,961.2 857.0,972.9 833.6,961.2" fill="#b9c4d8" stroke="#0008" ></polygon>
+<polygon points="781.6,983.2 805.0,994.9 805.0,964.9 781.6,953.2" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="805.0,994.9 828.4,983.2 828.4,953.2 805.0,964.9" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="805.0,941.5 828.4,953.2 805.0,964.9 781.6,953.2" fill="#b9c4d8" stroke="#0008" ></polygon>
+<polygon points="859.6,996.2 883.0,1007.9 883.0,981.9 859.6,970.2" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="883.0,1007.9 906.4,996.2 906.4,970.2 883.0,981.9" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="883.0,958.5 906.4,970.2 883.0,981.9 859.6,970.2" fill="#b9c4d8" stroke="#0008" ></polygon>
+<polygon points="807.6,996.2 831.0,1007.9 831.0,973.9 807.6,962.2" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="831.0,1007.9 854.4,996.2 854.4,962.2 831.0,973.9" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="831.0,950.5 854.4,962.2 831.0,973.9 807.6,962.2" fill="#b9c4d8" stroke="#0008" ></polygon>
+</g>
+<text x="748" y="955" fill="#9fb0d0" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">The colony center stays clickable: it opens the panel, which says</text>
+<text x="748" y="969" fill="#9fb0d0" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">&quot;Nothing is waiting&quot; (desk-empty). Watney&#x27;s ticker says it too.</text>
+<text x="1090" y="822" fill="#e9eef8" font-size="12" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">3b  A place that is not drawn</text>
+<clipPath id="c4"><rect x="1085" y="830" width="320" height="110"></rect></clipPath><g clip-path="url(#c4)">
+<polygon points="1140.0,828.5 1465.0,991.0 1244.0,1101.5 919.0,939.0" fill="#8e4a36" stroke="#0008" fill-opacity="0.45"></polygon>
+<polygon points="1075.0,887.0 1127.0,913.0 1075.0,939.0 1023.0,913.0" fill="#4a8a3a" stroke="#0008" fill-opacity="0.9"></polygon>
+<polygon points="1322.0,1036.5 1361.0,1056.0 1322.0,1075.5 1283.0,1056.0" fill="#3a1a14" stroke="#ff7a59" stroke-dasharray="3 2" fill-opacity="0.8"></polygon>
+<polygon points="1153.0,900.0 1179.0,913.0 1179.0,883.0 1153.0,870.0" fill="#464b54" stroke="#0008" ></polygon>
+<polygon points="1179.0,913.0 1205.0,900.0 1205.0,870.0 1179.0,883.0" fill="#565c68" stroke="#0008" ></polygon>
+<polygon points="1179.0,857.0 1205.0,870.0 1179.0,883.0 1153.0,870.0" fill="#2b2f38" stroke="#0008" fill-opacity="0.35"></polygon>
+<g transform="translate(1179 898.0) scale(0.9)"><ellipse cx="0" cy="0" rx="8" ry="3.5" fill="#000" fill-opacity="0.4"></ellipse><rect x="-6" y="-17" width="12" height="15" fill="#e8c547" rx="5" stroke="#0009"></rect><circle cx="0" cy="-22" r="6.5" fill="#e8eef6" stroke="#0009"></circle><ellipse cx="1" cy="-22" rx="4" ry="3" fill="#1b2a44"></ellipse><text x="0" y="-6" fill="#101420" font-size="10" text-anchor="middle" font-family="system-ui" font-weight="700">P</text></g>
+<polygon points="1186.8,909.1 1205.0,918.2 1205.0,892.2 1186.8,883.1" fill="#3a7890" stroke="#0008" ></polygon>
+<polygon points="1205.0,918.2 1223.2,909.1 1223.2,883.1 1205.0,892.2" fill="#295667" stroke="#0008" ></polygon>
+<polygon points="1205.0,874.0 1223.2,883.1 1205.0,892.2 1186.8,883.1" fill="#7fe4ff" stroke="#0008" ></polygon>
+<polygon points="1212.8,922.1 1231.0,931.2 1231.0,917.2 1212.8,908.1" fill="#9a7e30" stroke="#0008" ></polygon>
+<polygon points="1231.0,931.2 1249.2,922.1 1249.2,908.1 1231.0,917.2" fill="#7a6224" stroke="#0008" ></polygon>
+<polygon points="1231.0,899.0 1249.2,908.1 1231.0,917.2 1212.8,908.1" fill="#d9b956" stroke="#0008" ></polygon>
+<polygon points="1238.8,935.1 1257.0,944.2 1257.0,930.2 1238.8,921.1" fill="#9a7e30" stroke="#0008" ></polygon>
+<polygon points="1257.0,944.2 1275.2,935.1 1275.2,921.1 1257.0,930.2" fill="#7a6224" stroke="#0008" ></polygon>
+<polygon points="1257.0,912.0 1275.2,921.1 1257.0,930.2 1238.8,921.1" fill="#d9b956" stroke="#0008" ></polygon>
+<polygon points="1264.8,948.1 1283.0,957.2 1283.0,943.2 1264.8,934.1" fill="#9a7e30" stroke="#0008" ></polygon>
+<polygon points="1283.0,957.2 1301.2,948.1 1301.2,934.1 1283.0,943.2" fill="#7a6224" stroke="#0008" ></polygon>
+<polygon points="1283.0,925.0 1301.2,934.1 1283.0,943.2 1264.8,934.1" fill="#d9b956" stroke="#0008" ></polygon>
+<polygon points="1290.8,961.1 1309.0,970.2 1309.0,956.2 1290.8,947.1" fill="#9a7e30" stroke="#0008" ></polygon>
+<polygon points="1309.0,970.2 1327.2,961.1 1327.2,947.1 1309.0,956.2" fill="#7a6224" stroke="#0008" ></polygon>
+<polygon points="1309.0,938.0 1327.2,947.1 1309.0,956.2 1290.8,947.1" fill="#d9b956" stroke="#0008" ></polygon>
+<polygon points="1142.6,970.2 1166.0,981.9 1166.0,963.9 1142.6,952.2" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="1166.0,981.9 1189.4,970.2 1189.4,952.2 1166.0,963.9" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="1166.0,940.5 1189.4,952.2 1166.0,963.9 1142.6,952.2" fill="#b9c4d8" stroke="#0008" ></polygon>
+<polygon points="1168.6,983.2 1192.0,994.9 1192.0,972.9 1168.6,961.2" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="1192.0,994.9 1215.4,983.2 1215.4,961.2 1192.0,972.9" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="1192.0,949.5 1215.4,961.2 1192.0,972.9 1168.6,961.2" fill="#b9c4d8" stroke="#0008" ></polygon>
+<polygon points="1116.6,983.2 1140.0,994.9 1140.0,964.9 1116.6,953.2" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="1140.0,994.9 1163.4,983.2 1163.4,953.2 1140.0,964.9" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="1140.0,941.5 1163.4,953.2 1140.0,964.9 1116.6,953.2" fill="#b9c4d8" stroke="#0008" ></polygon>
+<polygon points="1194.6,996.2 1218.0,1007.9 1218.0,981.9 1194.6,970.2" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="1218.0,1007.9 1241.4,996.2 1241.4,970.2 1218.0,981.9" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="1218.0,958.5 1241.4,970.2 1218.0,981.9 1194.6,970.2" fill="#b9c4d8" stroke="#0008" ></polygon>
+<polygon points="1142.6,996.2 1166.0,1007.9 1166.0,973.9 1142.6,962.2" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="1166.0,1007.9 1189.4,996.2 1189.4,962.2 1166.0,973.9" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="1166.0,950.5 1189.4,962.2 1166.0,973.9 1142.6,962.2" fill="#b9c4d8" stroke="#0008" ></polygon>
+<line x1="1205.0" y1="857.1" x2="1205.0" y2="880.1" stroke="#ff7a59" stroke-width="2" stroke-dasharray="3 4"></line>
+<polygon points="1205.0,831.1 1217.6,852.7 1192.4,852.7" fill="#ff7a59" stroke="#ffe0d6" stroke-width="1.5"></polygon>
+<text x="1205.0" y="851.1" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">2</text>
+</g>
+<text x="1090" y="955" fill="#9fb0d0" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">No Scrooge, no audit office on the map: his beacon falls back to</text>
+<text x="1090" y="969" fill="#9fb0d0" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Watney&#x27;s data core; the tooltip says &quot;Scrooge findings (audit office)&quot;.</text>
+<rect x="1370" y="811" width="28" height="15" fill="#1a1608" stroke="#ffcf3d" rx="7" ></rect>
+<text x="1384" y="822" fill="#ffe9a6" font-size="10" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">G3</text>
+<text x="748" y="1012" fill="#e9eef8" font-size="12" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">3c  Click on a beacon with a figure under it</text>
+<rect x="748" y="1022" width="300" height="150" fill="#0f1424" stroke="#2a3350" rx="8" ></rect>
+<g transform="translate(900 1150) scale(1.5)"><ellipse cx="0" cy="0" rx="8" ry="3.5" fill="#000" fill-opacity="0.4"></ellipse><rect x="-6" y="-17" width="12" height="15" fill="#e8c547" rx="5" stroke="#0009"></rect><circle cx="0" cy="-22" r="6.5" fill="#e8eef6" stroke="#0009"></circle><ellipse cx="1" cy="-22" rx="4" ry="3" fill="#1b2a44"></ellipse><text x="0" y="-6" fill="#101420" font-size="10" text-anchor="middle" font-family="system-ui" font-weight="700">S</text></g>
+<line x1="900.0" y1="1112.0" x2="900.0" y2="1128.0" stroke="#ff7a59" stroke-width="2" stroke-dasharray="3 4"></line>
+<polygon points="900.0,1080.0 915.8,1107.0 884.2,1107.0" fill="#ff7a59" stroke="#ffe0d6" stroke-width="1.5"></polygon>
+<text x="900" y="1103" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">3</text>
+<rect x="874" y="1069" width="52" height="52" fill="none" stroke="#9fb0d0" stroke-dasharray="2 3"></rect>
+<text x="1062" y="1050" fill="#cfd8ee" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">The beacon is drawn above the figure, and its hit area</text>
+<text x="1062" y="1064" fill="#cfd8ee" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">(shape plus 6 px, dotted) takes the click: the list opens.</text>
+<text x="1062" y="1082" fill="#cfd8ee" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Outside that area the figure is hit as today (hover</text>
+<text x="1062" y="1096" fill="#cfd8ee" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">label, tooltip). A drag of more than 4 px is a pan,</text>
+<text x="1062" y="1110" fill="#cfd8ee" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">never a click (004, middle button pan).</text>
+<rect x="1370" y="1001" width="28" height="15" fill="#1a1608" stroke="#ffcf3d" rx="7" ></rect>
+<text x="1384" y="1012" fill="#ffe9a6" font-size="10" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">G4</text>
+<rect x="28" y="1250" width="1384" height="500" fill="#12172a" stroke="#2a3350" rx="10" ></rect>
+<text x="42" y="1276" fill="#ffe9a6" font-size="15" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">4  A click on a beacon opens the list panel over the map (the same list as the desk had)</text>
+<text x="42" y="1295" fill="#9fb0d0" font-size="12" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Overlay, centered, the map dimmed behind; Escape, the close mark or a click outside closes it (D1). One panel per kind; the strip at its top shows every kind with its count (the old desk-beacons content).</text>
+<rect x="48" y="1320" width="440" height="310" fill="#12172a" stroke="#5a6a9a" rx="10" ></rect>
+<text x="466" y="1346" fill="#cfd8ee" font-size="16" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">x</text>
+<g transform="translate(84,1348)">
+<polygon points="0.0,-12.0 12.0,0.0 0.0,12.0 -12.0,0.0" fill="#ffcf3d" stroke="#fff7d0" stroke-width="1.5"></polygon>
+<text x="0" y="5" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">2</text>
+</g>
+<g transform="translate(132,1348)">
+<circle cx="0" cy="0" r="12" fill="#5cc8ff" stroke="#e3f6ff" stroke-width="1.5"></circle>
+<text x="0" y="5" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">1</text>
+</g>
+<g transform="translate(180,1348)">
+<polygon points="12.0,0.0 6.0,10.4 -6.0,10.4 -12.0,0.0 -6.0,-10.4 6.0,-10.4" fill="#5dd6a2" stroke="#e0fff0" stroke-width="1.5"></polygon>
+<text x="0" y="5" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">1</text>
+</g>
+<rect x="208" y="1328" width="40" height="40" fill="#1d2540" stroke="#ffe9a6" rx="8" ></rect>
+<g transform="translate(228,1348)">
+<polygon points="0.0,-12.0 12.6,9.6 -12.6,9.6" fill="#ff7a59" stroke="#ffe0d6" stroke-width="1.5"></polygon>
+<text x="0" y="8" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">3</text>
+</g>
+<g transform="translate(276,1348)">
+<polygon points="0.0,-12.0 11.4,-3.7 7.1,9.7 -7.1,9.7 -11.4,-3.7" fill="#b48cff" stroke="#efe6ff" stroke-width="1.5"></polygon>
+<text x="0" y="5" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">2</text>
+</g>
+<text x="318" y="1354" fill="#9fb0d0" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">waiting on you</text>
+<line x1="62.0" y1="1378.0" x2="474.0" y2="1378.0" stroke="#2a3350" stroke-width="1"></line>
+<g transform="translate(78,1406)">
+<polygon points="0.0,-12.0 12.6,9.6 -12.6,9.6" fill="#ff7a59" stroke="#ffe0d6" stroke-width="1.5"></polygon>
+<text x="0" y="8" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">3</text>
+</g>
+<text x="102" y="1411" fill="#ffe9a6" font-size="15" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">Scrooge findings awaiting you</text>
+<line x1="62.0" y1="1432.0" x2="474.0" y2="1432.0" stroke="#2a3350" stroke-width="1"></line>
+<text x="66" y="1450" fill="#e9eef8" font-size="13" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">F-12  004 tasks say Planned, the status line says Draft</text>
+<text x="66" y="1468" fill="#9fb0d0" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Raised by Scrooge · Sol 12 · feature 004 · needs a decision</text>
+<rect x="66" y="1480" width="114.0" height="28" fill="#101a2c" stroke="#ffcf3d" rx="6" ></rect>
+<text x="123.0" y="1499" fill="#e9eef8" font-size="12" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="600">Mark Planned</text>
+<rect x="188.0" y="1480" width="121.5" height="28" fill="#101a2c" stroke="#ffcf3d" rx="6" ></rect>
+<text x="248.75" y="1499" fill="#e9eef8" font-size="12" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="600">Back to Draft</text>
+<line x1="62.0" y1="1516.0" x2="474.0" y2="1516.0" stroke="#2a3350" stroke-width="1"></line>
+<text x="66" y="1534" fill="#e9eef8" font-size="13" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">F-15  roadmap lists 011 before 010</text>
+<text x="66" y="1552" fill="#9fb0d0" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Raised by Scrooge · Sol 12 · no feature · no decision needed</text>
+<g>
+<rect x="500" y="1320" width="440" height="310" fill="#12172a" stroke="#5a6a9a" rx="10" ></rect>
+<text x="918" y="1346" fill="#cfd8ee" font-size="16" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">x</text>
+<g transform="translate(536,1348)">
+<polygon points="0.0,-12.0 12.0,0.0 0.0,12.0 -12.0,0.0" fill="#ffcf3d" stroke="#fff7d0" stroke-width="1.5"></polygon>
+<text x="0" y="5" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">2</text>
+</g>
+<rect x="564" y="1328" width="40" height="40" fill="#1d2540" stroke="#ffe9a6" rx="8" ></rect>
+<g transform="translate(584,1348)">
+<circle cx="0" cy="0" r="12" fill="#5cc8ff" stroke="#e3f6ff" stroke-width="1.5"></circle>
+<text x="0" y="5" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">1</text>
+</g>
+<g transform="translate(632,1348)">
+<polygon points="12.0,0.0 6.0,10.4 -6.0,10.4 -12.0,0.0 -6.0,-10.4 6.0,-10.4" fill="#5dd6a2" stroke="#e0fff0" stroke-width="1.5"></polygon>
+<text x="0" y="5" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">1</text>
+</g>
+<g transform="translate(680,1348)">
+<polygon points="0.0,-12.0 12.6,9.6 -12.6,9.6" fill="#ff7a59" stroke="#ffe0d6" stroke-width="1.5"></polygon>
+<text x="0" y="8" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">3</text>
+</g>
+<g transform="translate(728,1348)">
+<polygon points="0.0,-12.0 11.4,-3.7 7.1,9.7 -7.1,9.7 -11.4,-3.7" fill="#b48cff" stroke="#efe6ff" stroke-width="1.5"></polygon>
+<text x="0" y="5" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">2</text>
+</g>
+<text x="770" y="1354" fill="#9fb0d0" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">waiting on you</text>
+<line x1="514.0" y1="1378.0" x2="926.0" y2="1378.0" stroke="#2a3350" stroke-width="1"></line>
+<g transform="translate(530,1406)">
+<circle cx="0" cy="0" r="12" fill="#5cc8ff" stroke="#e3f6ff" stroke-width="1.5"></circle>
+<text x="0" y="5" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">1</text>
+</g>
+<text x="554" y="1411" fill="#ffe9a6" font-size="15" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">Questions from agents</text>
+<line x1="514.0" y1="1432.0" x2="926.0" y2="1432.0" stroke="#2a3350" stroke-width="1"></line>
+<text x="518" y="1450" fill="#e9eef8" font-size="13" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Hodor asks: &quot;Which of A or B for the sync tool?&quot;</text>
+<text x="518" y="1468" fill="#9fb0d0" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Raised by Hodor · Sol 12, 10:42 · Hodor is waiting for a decision</text>
+<rect x="518" y="1480" width="69.0" height="28" fill="#101a2c" stroke="#5cc8ff" rx="6" ></rect>
+<text x="552.5" y="1499" fill="#e9eef8" font-size="12" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="600">Answer</text>
+</g>
+<rect x="952" y="1320" width="440" height="310" fill="#12172a" stroke="#5a6a9a" rx="10" ></rect>
+<text x="1370" y="1346" fill="#cfd8ee" font-size="16" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">x</text>
+<g transform="translate(988,1348)">
+<polygon points="0.0,-12.0 12.0,0.0 0.0,12.0 -12.0,0.0" fill="#ffcf3d" stroke="#fff7d0" stroke-width="1.5"></polygon>
+<text x="0" y="5" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">2</text>
+</g>
+<g transform="translate(1036,1348)">
+<circle cx="0" cy="0" r="12" fill="#5cc8ff" stroke="#e3f6ff" stroke-width="1.5"></circle>
+<text x="0" y="5" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">1</text>
+</g>
+<g transform="translate(1084,1348)">
+<polygon points="12.0,0.0 6.0,10.4 -6.0,10.4 -12.0,0.0 -6.0,-10.4 6.0,-10.4" fill="#5dd6a2" stroke="#e0fff0" stroke-width="1.5"></polygon>
+<text x="0" y="5" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">1</text>
+</g>
+<g transform="translate(1132,1348)">
+<polygon points="0.0,-12.0 12.6,9.6 -12.6,9.6" fill="#ff7a59" stroke="#ffe0d6" stroke-width="1.5"></polygon>
+<text x="0" y="8" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">3</text>
+</g>
+<rect x="1160" y="1328" width="40" height="40" fill="#1d2540" stroke="#ffe9a6" rx="8" ></rect>
+<g transform="translate(1180,1348)">
+<polygon points="0.0,-12.0 11.4,-3.7 7.1,9.7 -7.1,9.7 -11.4,-3.7" fill="#b48cff" stroke="#efe6ff" stroke-width="1.5"></polygon>
+<text x="0" y="5" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">2</text>
+</g>
+<text x="1222" y="1354" fill="#9fb0d0" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">waiting on you</text>
+<line x1="966.0" y1="1378.0" x2="1378.0" y2="1378.0" stroke="#2a3350" stroke-width="1"></line>
+<g transform="translate(982,1406)">
+<polygon points="0.0,-12.0 11.4,-3.7 7.1,9.7 -7.1,9.7 -11.4,-3.7" fill="#b48cff" stroke="#efe6ff" stroke-width="1.5"></polygon>
+<text x="0" y="5" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">2</text>
+</g>
+<text x="1006" y="1411" fill="#ffe9a6" font-size="15" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">Xavier suggestions</text>
+<line x1="966.0" y1="1432.0" x2="1378.0" y2="1432.0" stroke="#2a3350" stroke-width="1"></line>
+<text x="970" y="1450" fill="#e9eef8" font-size="13" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">S-1  Give Floyd a shorter report line</text>
+<text x="970" y="1468" fill="#9fb0d0" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Raised by Xavier · Sol 12</text>
+<line x1="966.0" y1="1476.0" x2="1378.0" y2="1476.0" stroke="#2a3350" stroke-width="1"></line>
+<text x="970" y="1494" fill="#e9eef8" font-size="13" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">S-2  Merge two near-equal notes files</text>
+<text x="970" y="1512" fill="#9fb0d0" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Raised by Xavier · Sol 11</text>
+<text x="500" y="1650" fill="#9fb0d0" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">A suggestion or finding with no decision is only read; resolving still comes from the agent&#x27;s `resolved` report (014 D5).</text>
+<text x="48" y="1675" fill="#9fb0d0" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Colony-center click: the same panel with the first kind that has items selected; nothing waiting shows &quot;Nothing is waiting&quot;. Beacon click: the panel with that beacon&#x27;s kind selected.</text>
+<rect x="1370" y="1269" width="28" height="15" fill="#1a1608" stroke="#ffcf3d" rx="7" ></rect>
+<text x="1384" y="1280" fill="#ffe9a6" font-size="10" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">G5</text>
+<rect x="28" y="1770" width="684" height="330" fill="#12172a" stroke="#2a3350" rx="10" ></rect>
+<text x="42" y="1796" fill="#ffe9a6" font-size="15" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">5  The confirmation panel (same flow as the desk)</text>
+<text x="42" y="1815" fill="#9fb0d0" font-size="12" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">The click on an action button asks first; nothing changes until Confirm. Approved wording and layout of desk-confirmation are kept.</text>
+<rect x="48" y="1836" width="644" height="150" fill="#12172a" stroke="#5a6a9a" rx="10" ></rect>
+<g transform="translate(78,1862)">
+<polygon points="0.0,-12.0 12.6,9.6 -12.6,9.6" fill="#ff7a59" stroke="#ffe0d6" stroke-width="1.5"></polygon>
+<text x="0" y="8" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">3</text>
+</g>
+<text x="100" y="1868" fill="#ffe9a6" font-size="15" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">Scrooge findings awaiting you</text>
+<text x="68" y="1902" fill="#e9eef8" font-size="13" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">F-12  004 tasks say Planned, the status line says Draft</text>
+<rect x="68" y="1914" width="604" height="52" fill="#1a1608" stroke="#ffcf3d" rx="8" stroke-dasharray="4 3"></rect>
+<text x="80" y="1934" fill="#ffe9a6" font-size="12" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Confirmation: move 004 back to Draft? Its status line changes to Draft.</text>
+<text x="80" y="1952" fill="#ffe9a6" font-size="12" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Picard commits it. Nothing is changed before you confirm.</text>
+<rect x="540" y="1922" width="70" height="34" fill="#2b2410" stroke="#ffcf3d" rx="6" ></rect>
+<text x="575" y="1944" fill="#ffe9a6" font-size="12" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="600">Confirm</text>
+<rect x="616" y="1922" width="68" height="34" fill="#101a2c" stroke="#3a4670" rx="6" ></rect>
+<text x="650" y="1944" fill="#e9eef8" font-size="12" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="600">Cancel</text>
+<text x="48" y="2020" fill="#9fb0d0" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Merge approve, reject, defer, Mark Planned, Back to Draft and Carol&#x27;s list approval ask the same way; a question&#x27;s Answer and an</text>
+<text x="48" y="2036" fill="#9fb0d0" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">agent&#x27;s ask do not (006 R5). Refusals (Watney declining) still show in the ticker.</text>
+<text x="48" y="2058" fill="#9fb0d0" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Behavior does not change; only the place where the developer starts it.</text>
+<rect x="728" y="1770" width="684" height="330" fill="#12172a" stroke="#2a3350" rx="10" ></rect>
+<text x="742" y="1796" fill="#ffe9a6" font-size="15" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">6  Several beacons at one place, and large counts</text>
+<text x="748" y="1836" fill="#e9eef8" font-size="12" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">Watney&#x27;s data core with four kinds (registration order, left to right, centered over the core)</text>
+<clipPath id="c6"><rect x="740" y="1850" width="660" height="140"></rect></clipPath><g clip-path="url(#c6)">
+<polygon points="900.0,1897.0 1300.0,2097.0 1028.0,2233.0 628.0,2033.0" fill="#8e4a36" stroke="#0008" fill-opacity="0.45"></polygon>
+<polygon points="820.0,1969.0 884.0,2001.0 820.0,2033.0 756.0,2001.0" fill="#4a8a3a" stroke="#0008" fill-opacity="0.9"></polygon>
+<polygon points="1124.0,2153.0 1172.0,2177.0 1124.0,2201.0 1076.0,2177.0" fill="#3a1a14" stroke="#ff7a59" stroke-dasharray="3 2" fill-opacity="0.8"></polygon>
+<polygon points="916.0,1985.0 948.0,2001.0 948.0,1971.0 916.0,1955.0" fill="#464b54" stroke="#0008" ></polygon>
+<polygon points="948.0,2001.0 980.0,1985.0 980.0,1955.0 948.0,1971.0" fill="#565c68" stroke="#0008" ></polygon>
+<polygon points="948.0,1939.0 980.0,1955.0 948.0,1971.0 916.0,1955.0" fill="#2b2f38" stroke="#0008" fill-opacity="0.35"></polygon>
+<g transform="translate(948 1983.0) scale(0.9)"><ellipse cx="0" cy="0" rx="8" ry="3.5" fill="#000" fill-opacity="0.4"></ellipse><rect x="-6" y="-17" width="12" height="15" fill="#e8c547" rx="5" stroke="#0009"></rect><circle cx="0" cy="-22" r="6.5" fill="#e8eef6" stroke="#0009"></circle><ellipse cx="1" cy="-22" rx="4" ry="3" fill="#1b2a44"></ellipse><text x="0" y="-6" fill="#101420" font-size="10" text-anchor="middle" font-family="system-ui" font-weight="700">P</text></g>
+<polygon points="957.6,1996.2 980.0,2007.4 980.0,1981.4 957.6,1970.2" fill="#3a7890" stroke="#0008" ></polygon>
+<polygon points="980.0,2007.4 1002.4,1996.2 1002.4,1970.2 980.0,1981.4" fill="#295667" stroke="#0008" ></polygon>
+<polygon points="980.0,1959.0 1002.4,1970.2 980.0,1981.4 957.6,1970.2" fill="#7fe4ff" stroke="#0008" ></polygon>
+<polygon points="989.6,2012.2 1012.0,2023.4 1012.0,2009.4 989.6,1998.2" fill="#9a7e30" stroke="#0008" ></polygon>
+<polygon points="1012.0,2023.4 1034.4,2012.2 1034.4,1998.2 1012.0,2009.4" fill="#7a6224" stroke="#0008" ></polygon>
+<polygon points="1012.0,1987.0 1034.4,1998.2 1012.0,2009.4 989.6,1998.2" fill="#d9b956" stroke="#0008" ></polygon>
+<polygon points="1021.6,2028.2 1044.0,2039.4 1044.0,2025.4 1021.6,2014.2" fill="#9a7e30" stroke="#0008" ></polygon>
+<polygon points="1044.0,2039.4 1066.4,2028.2 1066.4,2014.2 1044.0,2025.4" fill="#7a6224" stroke="#0008" ></polygon>
+<polygon points="1044.0,2003.0 1066.4,2014.2 1044.0,2025.4 1021.6,2014.2" fill="#d9b956" stroke="#0008" ></polygon>
+<polygon points="1053.6,2044.2 1076.0,2055.4 1076.0,2041.4 1053.6,2030.2" fill="#9a7e30" stroke="#0008" ></polygon>
+<polygon points="1076.0,2055.4 1098.4,2044.2 1098.4,2030.2 1076.0,2041.4" fill="#7a6224" stroke="#0008" ></polygon>
+<polygon points="1076.0,2019.0 1098.4,2030.2 1076.0,2041.4 1053.6,2030.2" fill="#d9b956" stroke="#0008" ></polygon>
+<polygon points="1085.6,2060.2 1108.0,2071.4 1108.0,2057.4 1085.6,2046.2" fill="#9a7e30" stroke="#0008" ></polygon>
+<polygon points="1108.0,2071.4 1130.4,2060.2 1130.4,2046.2 1108.0,2057.4" fill="#7a6224" stroke="#0008" ></polygon>
+<polygon points="1108.0,2035.0 1130.4,2046.2 1108.0,2057.4 1085.6,2046.2" fill="#d9b956" stroke="#0008" ></polygon>
+<polygon points="903.2,2071.4 932.0,2085.8 932.0,2067.8 903.2,2053.4" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="932.0,2085.8 960.8,2071.4 960.8,2053.4 932.0,2067.8" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="932.0,2039.0 960.8,2053.4 932.0,2067.8 903.2,2053.4" fill="#b9c4d8" stroke="#0008" ></polygon>
+<polygon points="935.2,2087.4 964.0,2101.8 964.0,2079.8 935.2,2065.4" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="964.0,2101.8 992.8,2087.4 992.8,2065.4 964.0,2079.8" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="964.0,2051.0 992.8,2065.4 964.0,2079.8 935.2,2065.4" fill="#b9c4d8" stroke="#0008" ></polygon>
+<polygon points="871.2,2087.4 900.0,2101.8 900.0,2071.8 871.2,2057.4" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="900.0,2101.8 928.8,2087.4 928.8,2057.4 900.0,2071.8" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="900.0,2043.0 928.8,2057.4 900.0,2071.8 871.2,2057.4" fill="#b9c4d8" stroke="#0008" ></polygon>
+<polygon points="967.2,2103.4 996.0,2117.8 996.0,2091.8 967.2,2077.4" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="996.0,2117.8 1024.8,2103.4 1024.8,2077.4 996.0,2091.8" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="996.0,2063.0 1024.8,2077.4 996.0,2091.8 967.2,2077.4" fill="#b9c4d8" stroke="#0008" ></polygon>
+<polygon points="903.2,2103.4 932.0,2117.8 932.0,2083.8 903.2,2069.4" fill="#8794ad" stroke="#0008" ></polygon>
+<polygon points="932.0,2117.8 960.8,2103.4 960.8,2069.4 932.0,2083.8" fill="#667391" stroke="#0008" ></polygon>
+<polygon points="932.0,2055.0 960.8,2069.4 932.0,2083.8 903.2,2069.4" fill="#b9c4d8" stroke="#0008" ></polygon>
+<line x1="917.0" y1="1935.2" x2="980.0" y2="1967.2" stroke="#ffcf3d" stroke-width="2" stroke-dasharray="3 4"></line>
+<polygon points="917.0,1907.2 930.0,1920.2 917.0,1933.2 904.0,1920.2" fill="#ffcf3d" stroke="#fff7d0" stroke-width="1.5"></polygon>
+<text x="917.0" y="1925.2" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">2</text>
+<line x1="959.0" y1="1935.2" x2="980.0" y2="1967.2" stroke="#5cc8ff" stroke-width="2" stroke-dasharray="3 4"></line>
+<circle cx="959.0" cy="1920.2" r="13" fill="#5cc8ff" stroke="#e3f6ff" stroke-width="1.5"></circle>
+<text x="959.0" y="1925.2" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">1</text>
+<line x1="1001.0" y1="1935.2" x2="980.0" y2="1967.2" stroke="#5dd6a2" stroke-width="2" stroke-dasharray="3 4"></line>
+<polygon points="1014.0,1920.2 1007.5,1931.5 994.5,1931.5 988.0,1920.2 994.5,1908.9 1007.5,1908.9" fill="#5dd6a2" stroke="#e0fff0" stroke-width="1.5"></polygon>
+<text x="1001.0" y="1925.2" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">1</text>
+<line x1="1043.0" y1="1935.2" x2="980.0" y2="1967.2" stroke="#cfd6e4" stroke-width="2" stroke-dasharray="3 4"></line>
+<polygon points="1032.0,1909.2 1054.0,1909.2 1054.0,1931.2 1032.0,1931.2" fill="#cfd6e4" stroke="#ffffff" stroke-width="1.5"></polygon>
+<text x="1043.0" y="1925.2" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">12</text>
+</g>
+<text x="748" y="2018" fill="#9fb0d0" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">Counts are exact: &quot;128&quot; widens the shape. Kinds never merge into one beacon (the shape tells them apart).</text>
+<g transform="translate(790,2066) ">
+<polygon points="0.0,-14.0 14.0,0.0 0.0,14.0 -14.0,0.0" fill="#ffcf3d" stroke="#fff7d0" stroke-width="1.5"></polygon>
+<text x="0" y="5" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">2</text>
+</g>
+<g transform="translate(882,2066) ">
+<polygon points="0.0,-14.0 19.7,11.2 -19.7,11.2" fill="#ff7a59" stroke="#ffe0d6" stroke-width="1.5"></polygon>
+<text x="0" y="8" fill="#10161f" font-size="12" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">128</text>
+</g>
+<g transform="translate(974,2066) ">
+<polygon points="0.0,-14.0 13.3,-4.3 8.2,11.3 -8.2,11.3 -13.3,-4.3" fill="#b48cff" stroke="#efe6ff" stroke-width="1.5"></polygon>
+<text x="0" y="5" fill="#10161f" font-size="14" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">14</text>
+</g>
+<g transform="translate(1066,2066) ">
+<ellipse cx="0" cy="0" rx="19" ry="14" fill="#5cc8ff" stroke="#e3f6ff" stroke-width="1.5"></ellipse>
+<text x="0" y="5" fill="#10161f" font-size="12" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800">128</text>
+</g>
+<text x="1180" y="2070" fill="#9fb0d0" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">count 128, 14 and 2 digits</text>
+<text x="748" y="2040" fill="#9fb0d0" font-size="11" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">More than 6 kinds at one place: a second row above the first (not expected today).</text>
+<rect x="1370" y="1789" width="28" height="15" fill="#1a1608" stroke="#ffcf3d" rx="7" ></rect>
+<text x="1384" y="1800" fill="#ffe9a6" font-size="10" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">G6</text>
+<rect x="28" y="2120" width="1384" height="400" fill="#12172a" stroke="#2a3350" rx="10" ></rect>
+<text x="42" y="2146" fill="#ffe9a6" font-size="15" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif" font-weight="700">Guesses (amber G marks) and decisions for the developer</text>
+<text x="46" y="2186" fill="#e1e6f0" font-size="11.5" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">G1 beacon size is fixed on the screen (about 30 px), floating about 60 px over the place&#x27;s roof, with a dotted stem down to the roof; it moves with pan and zoom but is not scaled by zoom</text>
+<text x="46" y="2208" fill="#e1e6f0" font-size="11.5" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">G2 hover: the kind&#x27;s name label above the beacon (004&#x27;s rule: names only on hover) and a tooltip chip with the counts; the count digit stays visible at rest (state)</text>
+<text x="46" y="2230" fill="#e1e6f0" font-size="11.5" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">G3 a beacon whose place is not drawn (the audit office or review office when no known agent lists its type) floats over Watney&#x27;s data core, its tooltip naming the place it belongs to</text>
+<text x="46" y="2252" fill="#e1e6f0" font-size="11.5" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">G4 a beacon is drawn above figures and buildings; its hit area is its shape plus 6 px; a figure is clicked only outside it</text>
+<text x="46" y="2274" fill="#e1e6f0" font-size="11.5" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">G5 the strip at the top of the list panel repeats every beacon with its count and the selected kind is boxed; clicking a strip icon switches kind</text>
+<text x="46" y="2296" fill="#e1e6f0" font-size="11.5" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">G6 several kinds at one place sit left to right in registration order, 42 px apart; no merge into one</text>
+<text x="46" y="2318" fill="#e1e6f0" font-size="11.5" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">G7 the findings tag on a feature&#x27;s building (014 T030/T031/T054) goes away: all findings are listed in the panel, none is drawn on the building</text>
+<text x="46" y="2340" fill="#e1e6f0" font-size="11.5" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">G8 Carol&#x27;s list uses the fallback square until the developer gives it a shape (010 T034 mockup gate)</text>
+<text x="46" y="2378" fill="#ffe9a6" font-size="11.5" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">D1 Overlay (a centered panel over the dimmed map, Escape closes; recommended) or a docked side panel that leaves the map visible</text>
+<text x="46" y="2400" fill="#ffe9a6" font-size="11.5" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">D2 Keyboard: remove the D key; B moves focus to the next beacon (Shift+B the previous), Enter opens, Escape closes; or keep D as &#x27;open the panel&#x27;</text>
+<text x="46" y="2422" fill="#ffe9a6" font-size="11.5" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">D3 A beacon at an undrawn place falls back to Watney&#x27;s data core (G3), or is hidden until the place is drawn</text>
+<text x="46" y="2444" fill="#ffe9a6" font-size="11.5" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">D4 Scrooge&#x27;s beacon counts all open findings (decision ones marked with &#x27;!&#x27; in the list), not only those that need a decision</text>
+<text x="46" y="2466" fill="#ffe9a6" font-size="11.5" text-anchor="start" font-family="system-ui,Segoe UI,sans-serif">D5 Colony-center click: open the panel with the first non-empty kind, or the strip alone</text>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2540}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
