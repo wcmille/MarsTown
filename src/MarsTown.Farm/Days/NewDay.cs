@@ -1,0 +1,167 @@
+using MarsTown.Farm.Plots;
+using MarsTown.Farm.Report;
+using MarsTown.Farm.Sols;
+using MarsTown.Store;
+
+namespace MarsTown.Farm.Days;
+
+/// <summary>The ports Start new day uses; tests fake every one.</summary>
+public sealed record NewDayPorts(
+    ICodeMetricsRunner CodeMetrics,
+    IReportReader Reader,
+    IFastTestRunner Tests,
+    IPermissionGate Gate,
+    IColonySource Colony,
+    IGameEvents Events,
+    IClock Clock)
+{
+    /// <summary>Feature 009's tracked tests; without it no <c>test_result</c> event is recorded.</summary>
+    public ITrackedTests? Tracked { get; init; }
+
+    /// <summary>Feature 009's lost alien closer; without it nothing is closed.</summary>
+    public ILostAlienCloser? Closer { get; init; }
+}
+
+/// <summary>
+/// Start new day (FR-007): check the gate, run CodeMetrics, re-read the report, run the fast tests, write the
+/// snapshot, advance the sol. Failures change nothing but the stale mark and the messages (FR-008).
+/// </summary>
+public sealed class NewDay(string repoRoot, NewDayPorts ports, PlotRect farmArea, Func<string, bool>? fileExists = null)
+{
+    private readonly Func<string, bool> exists = fileExists ?? (path => File.Exists(Path.Combine(repoRoot, path)));
+    private int running;
+
+    /// <summary>True while a day runs, for the "run in progress" display.</summary>
+    public bool IsRunning => Volatile.Read(ref running) == 1;
+
+    /// <summary>The CodeMetrics report folder: the worktree's <c>dev_tools</c>, or the main checkout's when the worktree has none.</summary>
+    public static string ReportFolder(string repoRoot)
+    {
+        var own = Path.Combine(repoRoot, FarmSettings.ReportFolder);
+        return Directory.Exists(own) ? own : Path.Combine(MainCheckout.Root(repoRoot), FarmSettings.ReportFolder);
+    }
+
+    /// <summary>
+    /// The farm as it stands: the current report, stale when it is flagged or old or the last Start new day failed,
+    /// empty when there is no report. Never throws for a missing report (FR-009).
+    /// </summary>
+    public FarmView CurrentFarm() => FarmNow.Read(repoRoot, ports.Reader, ports.Events, ports.Clock, farmArea, exists);
+
+    public async Task<NewDayOutcome> StartAsync(string actor, CancellationToken ct)
+    {
+        var gate = ports.Gate.Check(actor, FarmSettings.StartNewDayAction);
+        if (!gate.Allowed)
+        {
+            return new NewDayOutcome(NewDayResult.Refused, null, [gate.Reason ?? $"{actor} may not start a new day"]);
+        }
+
+        if (Interlocked.CompareExchange(ref running, 1, 0) != 0)
+        {
+            return new NewDayOutcome(NewDayResult.AlreadyRunning, null, ["A new day is already running."]);
+        }
+
+        try
+        {
+            return await RunAsync(ct);
+        }
+        finally
+        {
+            Volatile.Write(ref running, 0);
+        }
+    }
+
+    private async Task<NewDayOutcome> RunAsync(CancellationToken ct)
+    {
+        var run = await RunCodeMetricsAsync(ct);
+        var report = run.Ok ? ports.Reader.Read(ReportFolder(repoRoot)) : null;
+        if (report is null)
+        {
+            var reason = run.Ok ? "CodeMetrics wrote no report" : run.Message ?? "CodeMetrics failed";
+            return Fail(NewDayResult.FailedCodeMetrics, $"The CodeMetrics run failed; the day did not advance: {reason}", reason);
+        }
+
+        var messages = new List<string>();
+        var tests = await RunTestsAsync(ct);
+        if (!tests.Readable)
+        {
+            messages.Add($"The test run failed; results are unreadable: {tests.Message}");
+        }
+
+        var sol = SolCounter.Next(repoRoot);
+        RecordTestResult(sol, tests);
+        CloseLostAliens(messages);
+        var today = DateOnly.FromDateTime(ports.Clock.UtcNow.UtcDateTime);
+        var farm = FarmDeriver.Derive(report, FarmDeriver.FarmStateOf(report, today), farmArea, exists);
+        try
+        {
+            SnapshotStore.Write(repoRoot, new Snapshot(sol, today, ports.Colony.DeriveColonyJson(repoRoot), farm, tests));
+        }
+        catch (SnapshotWriteException e)
+        {
+            return Fail(NewDayResult.SnapshotWriteFailed, $"The snapshot could not be written; the day did not advance: {e.Message}", e.Message, messages);
+        }
+
+        var line = $"Sol {sol} begins.";
+        ports.Events.Record(new GameEvent(GameEvent.NewDayOk, sol, null, line));
+        messages.Insert(0, line);
+        return new NewDayOutcome(NewDayResult.StartedOk, sol, messages);
+    }
+
+    /// <summary>The optional template v2 step (Phase 10): the tracked tests' results as one <c>test_result</c> event.</summary>
+    private void RecordTestResult(int sol, TestRunResult tests)
+    {
+        if (ports.Tracked is null)
+        {
+            return;
+        }
+
+        var tracked = ports.Tracked.TrackedTests();
+        var results = tests.Readable ? tests.Tests.Where(t => tracked.Contains(t.Name)).ToList() : [];
+        ports.Events.RecordTestResult(new TestResultEvent(sol, tests.Readable, results));
+    }
+
+    /// <summary>The optional step after the test result (Phase 10): feature 009 closes lost aliens; a failure is only a message.</summary>
+    private void CloseLostAliens(List<string> messages)
+    {
+        try
+        {
+            ports.Closer?.Close();
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            messages.Add($"Closing lost aliens failed: {e.Message}");
+        }
+    }
+
+    private NewDayOutcome Fail(NewDayResult result, string line, string reason, List<string>? earlier = null)
+    {
+        ports.Events.Record(new GameEvent(GameEvent.NewDayFailed, null, reason, line));
+        return new NewDayOutcome(result, null, [.. earlier ?? [], line]);
+    }
+
+    /// <summary>The CodeMetrics run; a throw, a timeout or a cancel is a failure, never an error.</summary>
+    private async Task<RunResult> RunCodeMetricsAsync(CancellationToken ct)
+    {
+        try
+        {
+            return await ports.CodeMetrics.RunAsync(repoRoot, ct);
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            return RunResult.Failure(e.Message);
+        }
+    }
+
+    /// <summary>The game's test run; a throw is an unreadable run (FR-016).</summary>
+    private async Task<TestRunResult> RunTestsAsync(CancellationToken ct)
+    {
+        try
+        {
+            return await ports.Tests.RunAsync(repoRoot, ct);
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            return TestRunResult.Unreadable(e.Message);
+        }
+    }
+}

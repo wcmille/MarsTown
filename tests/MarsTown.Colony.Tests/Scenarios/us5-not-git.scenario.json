@@ -10,7 +10,7 @@
   "expected": {
     "model_version": 1,
     "features": [
-      { "id": "001-alpha", "number": 1, "name": "Alpha", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 }
+      { "id": "001-alpha", "number": 1, "name": "Alpha", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0, "tasks_tentative_done": null }
     ],
     "agents": [
       { "name": "Picard", "known": true, "house": "house:picard", "workplace_types": ["colony-center"], "place": "house:picard", "last_report": null }

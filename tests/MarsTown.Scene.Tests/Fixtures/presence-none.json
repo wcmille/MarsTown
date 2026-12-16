@@ -1,0 +1,78 @@
+{
+  "model_version": 1,
+  "features": [
+    {
+      "id": "004-map-ui-shell",
+      "number": 4,
+      "name": "Map and UI shell",
+      "status": "Planned",
+      "status_synced": true,
+      "stage": "solid",
+      "tasks_done": 20,
+      "tasks_remaining": 10,
+      "placeholder_height": false,
+      "progress": 0.6667
+    },
+    {
+      "id": "005-agent-presence",
+      "number": 5,
+      "name": "Agent presence",
+      "status": "Planned",
+      "status_synced": true,
+      "stage": "solid",
+      "tasks_done": 25,
+      "tasks_remaining": 5,
+      "placeholder_height": false,
+      "progress": 0.8333
+    }
+  ],
+  "agents": [
+    {
+      "name": "Hodor",
+      "known": true,
+      "house": "house:hodor",
+      "workplace_types": [
+        "construction-site"
+      ],
+      "place": "construction-site:004-map-ui-shell"
+    },
+    {
+      "name": "Floyd",
+      "known": true,
+      "house": "house:floyd",
+      "workplace_types": [
+        "construction-site"
+      ],
+      "place": null
+    },
+    {
+      "name": "Wright",
+      "known": true,
+      "house": "house:wright",
+      "workplace_types": [
+        "farm",
+        "architecture-place"
+      ],
+      "place": null
+    },
+    {
+      "name": "Scrooge",
+      "known": true,
+      "house": "house:scrooge",
+      "workplace_types": [
+        "construction-site"
+      ],
+      "place": "construction-site:005-agent-presence"
+    },
+    {
+      "name": "Picard",
+      "known": true,
+      "house": "house:picard",
+      "workplace_types": [
+        "colony-center"
+      ],
+      "place": "colony-center"
+    }
+  ],
+  "warnings": []
+}

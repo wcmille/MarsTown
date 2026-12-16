@@ -55,10 +55,10 @@ public sealed class ColonyJsonTests
     {
         var expected = (
             "{'model_version':1,'features':["
-            + "{'id':'001-a','number':1,'name':'A','status':'Draft','status_text':'Draft','status_synced':null,'stage':'annotated-hologram','tasks_done':2,'tasks_remaining':1,'placeholder_height':false,'progress':0.6667},"
-            + "{'id':'002-b','number':2,'name':'B','status':'Planned','status_text':'Planned (2026-12-16)','status_synced':true,'stage':'solid','tasks_done':1,'tasks_remaining':11,'placeholder_height':false,'progress':0.0833},"
-            + "{'id':'alpha','number':null,'name':'alpha','status':'Draft','status_text':'Draft','status_synced':false,'stage':'hologram','tasks_done':0,'tasks_remaining':0,'placeholder_height':true,'progress':0},"
-            + "{'id':'zeta','number':null,'name':'zeta','status':'Draft','status_text':null,'status_synced':null,'stage':'blueprint','tasks_done':0,'tasks_remaining':0,'placeholder_height':true,'progress':0}],"
+            + "{'id':'001-a','number':1,'name':'A','status':'Draft','status_text':'Draft','status_synced':null,'stage':'annotated-hologram','tasks_done':2,'tasks_remaining':1,'placeholder_height':false,'progress':0.6667,'tasks_tentative_done':null},"
+            + "{'id':'002-b','number':2,'name':'B','status':'Planned','status_text':'Planned (2026-12-16)','status_synced':true,'stage':'solid','tasks_done':1,'tasks_remaining':11,'placeholder_height':false,'progress':0.0833,'tasks_tentative_done':null},"
+            + "{'id':'alpha','number':null,'name':'alpha','status':'Draft','status_text':'Draft','status_synced':false,'stage':'hologram','tasks_done':0,'tasks_remaining':0,'placeholder_height':true,'progress':0,'tasks_tentative_done':null},"
+            + "{'id':'zeta','number':null,'name':'zeta','status':'Draft','status_text':null,'status_synced':null,'stage':'blueprint','tasks_done':0,'tasks_remaining':0,'placeholder_height':true,'progress':0,'tasks_tentative_done':null}],"
             + "'agents':["
             + "{'name':'Hodor','known':true,'house':'house:hodor','workplace_types':['construction-site'],'place':'construction-site:002-b','last_report':{'kind':'progress','feature':'002-b','place_type':null,'recorded_at':'2026-12-16T10:00:00.000Z','live':true}},"
             + "{'name':'Picard','known':true,'house':'house:picard','workplace_types':['colony-center'],'place':'house:picard','last_report':null}],"

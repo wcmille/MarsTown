@@ -1,0 +1,13 @@
+{
+  "model_version": 1,
+  "features": [
+    { "id": "001-merged", "number": 1, "name": "Merged only", "status": "Planned", "status_synced": true, "stage": "solid",
+      "tasks_done": 4, "tasks_remaining": 6, "placeholder_height": false, "progress": 0.4, "tasks_tentative_done": null },
+    { "id": "002-reported", "number": 2, "name": "Reported ahead", "status": "Planned", "status_synced": true, "stage": "solid",
+      "tasks_done": 4, "tasks_remaining": 6, "placeholder_height": false, "progress": 0.4, "tasks_tentative_done": 7 },
+    { "id": "003-forty", "number": 3, "name": "Forty tasks", "status": "Planned", "status_synced": true, "stage": "solid",
+      "tasks_done": 10, "tasks_remaining": 30, "placeholder_height": false, "progress": 0.25, "tasks_tentative_done": 20 }
+  ],
+  "agents": [],
+  "warnings": []
+}

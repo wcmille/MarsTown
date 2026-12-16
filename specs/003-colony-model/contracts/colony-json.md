@@ -7,7 +7,7 @@ Single document, compact, UTF-8, LF, properties in the order shown, lists ordere
   "model_version": 1,
   "features": [
     {"id":"002-colony-store","number":2,"name":"Colony Store","status":"Planned","status_text":"Planned (2026-12-16)",
-     "status_synced":true,"stage":"solid","tasks_done":3,"tasks_remaining":33,"placeholder_height":false,"progress":0.0833}
+     "status_synced":true,"stage":"solid","tasks_done":3,"tasks_remaining":33,"placeholder_height":false,"progress":0.0833,"tasks_tentative_done":null}
   ],
   "agents": [
     {"name":"Hodor","known":true,"house":"house:hodor","workplace_types":["construction-site"],

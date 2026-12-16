@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>MarsTown.Farm</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MarsTown.Scene\MarsTown.Scene.csproj" />
+    <ProjectReference Include="..\MarsTown.Colony\MarsTown.Colony.csproj" />
+    <ProjectReference Include="..\MarsTown.Store\MarsTown.Store.csproj" />
+  </ItemGroup>
+
+</Project>

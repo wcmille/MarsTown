@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using static MarsTown.Scene.JsonFields;
 
 namespace MarsTown.Scene;
 
@@ -20,20 +21,8 @@ public static class ColonyReader
 
     public static ColonyView Read(string? json)
     {
-        if (string.IsNullOrWhiteSpace(json))
-        {
-            return ColonyView.Empty;
-        }
-
-        try
-        {
-            using var document = JsonDocument.Parse(json);
-            return document.RootElement.ValueKind == JsonValueKind.Object ? ReadRoot(document.RootElement) : ColonyView.Empty;
-        }
-        catch (JsonException)
-        {
-            return ColonyView.Empty;
-        }
+        using var document = Parse(json);
+        return document?.RootElement.ValueKind == JsonValueKind.Object ? ReadRoot(document.RootElement) : ColonyView.Empty;
     }
 
     private static ColonyView ReadRoot(JsonElement root)
@@ -53,7 +42,10 @@ public static class ColonyReader
             Objects(root, "agents").Select(ReadAgent).OfType<AgentView>().ToList(),
             Objects(root, "warnings").Select(w => new WarningView(Str(w, "code"), Str(w, "subject"), Str(w, "message"))).ToList(),
             Objects(root, "objects").Select(o => Str(o, "kind")).OfType<string>().Distinct(StringComparer.Ordinal).ToList(),
-            null);
+            null)
+        {
+            PresenceAt = Str(root, "presence_at"),
+        };
     }
 
     private static FeatureView ReadFeature(JsonElement f) => new(
@@ -66,28 +58,32 @@ public static class ColonyReader
         Int(f, "tasks_done") ?? 0,
         Int(f, "tasks_remaining") ?? 0,
         Bool(f, "placeholder_height") ?? false,
-        Double(f, "progress") ?? 0.0);
+        Double(f, "progress") ?? 0.0)
+    {
+        TasksTentativeDone = Int(f, "tasks_tentative_done"),
+    };
 
     private static AgentView? ReadAgent(JsonElement a)
     {
         var name = Str(a, "name");
-        return string.IsNullOrWhiteSpace(name) || ReservedNames.Contains(name) ? null : new AgentView(name, Str(a, "house"), Str(a, "place"));
+        return string.IsNullOrWhiteSpace(name) || ReservedNames.Contains(name)
+            ? null
+            : new AgentView(name, Str(a, "house"), Str(a, "place")) { Presence = [.. Objects(a, "presence").Select(ReadPresence).OfType<PresenceView>()] };
     }
 
-    private static IEnumerable<JsonElement> Objects(JsonElement parent, string name) =>
-        parent.TryGetProperty(name, out var list) && list.ValueKind == JsonValueKind.Array
-            ? list.EnumerateArray().Where(e => e.ValueKind == JsonValueKind.Object)
-            : [];
+    /// <summary>A presence row of feature 005; one without a state or an animation is skipped.</summary>
+    private static PresenceView? ReadPresence(JsonElement p)
+    {
+        var state = Str(p, "state");
+        var animation = Str(p, "animation");
+        if (state is null || animation is null)
+        {
+            return null;
+        }
 
-    private static string? Str(JsonElement e, string name) =>
-        e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
-
-    private static int? Int(JsonElement e, string name) =>
-        e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var i) ? i : null;
-
-    private static double? Double(JsonElement e, string name) =>
-        e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : null;
-
-    private static bool? Bool(JsonElement e, string name) =>
-        e.TryGetProperty(name, out var v) && v.ValueKind is JsonValueKind.True or JsonValueKind.False ? v.GetBoolean() : null;
+        var walk = Child(p, "walk") is JsonElement w && Str(w, "started_at") is string started && Str(w, "ends_at") is string ends
+            ? new WalkView(Str(w, "from"), Str(w, "to"), started, ends)
+            : null;
+        return new PresenceView(state, animation, Str(p, "place"), Bool(p, "inside_building") ?? false, walk, Str(p, "label"));
+    }
 }

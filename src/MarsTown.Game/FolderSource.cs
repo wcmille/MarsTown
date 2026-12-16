@@ -1,0 +1,91 @@
+using System.Text.Json.Nodes;
+using MarsTown.Colony;
+using MarsTown.Colony.Sources;
+using MarsTown.Farm.Days;
+using MarsTown.Farm.Plots;
+using MarsTown.Farm.Report;
+using MarsTown.Presence;
+using MarsTown.Store;
+
+namespace MarsTown.Game;
+
+/// <summary>
+/// Reads a project folder for the window: 003's colony with the folder's store, and presence added through its
+/// contributor (feature 005). Without a git repository there is no store, so no presence. It only reads.
+/// </summary>
+public sealed class FolderSource
+{
+    private readonly string folder;
+    private readonly ColonyStore? store;
+    private readonly PresenceContributor? presence;
+    private readonly IClock clock;
+
+    public FolderSource(string folder, IClock clock)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        this.folder = folder;
+        this.clock = clock;
+        try
+        {
+            store = new ColonyStore(RepositoryLocator.Locate(folder), clock);
+            presence = new PresenceContributor(store, clock);
+        }
+        catch (RepositoryNotFoundException)
+        {
+            store = null;
+        }
+    }
+
+    /// <summary>True when the folder has a store, so <see cref="Presence"/> has snapshots.</summary>
+    public bool HasPresence => presence is not null;
+
+    public ColonySnapshot Colony()
+    {
+        try
+        {
+            var colony = store is null
+                ? ColonyOpener.Open(folder, store: null)
+                : ColonyOpener.Open(folder, new StoreReader(store), [presence!]);
+            return new ColonySnapshot(ColonyJson.Write(colony), HistoryJson()) { Farm = Farm() };
+        }
+        catch (NoSpecsException)
+        {
+            return new ColonySnapshot("", "");
+        }
+    }
+
+    /// <summary>Feature 8's farm from the folder's CodeMetrics report, stale after a failed Start new day; it only reads.</summary>
+    private Scene.FarmLayer Farm()
+    {
+        var events = store is null ? null : new StoreGameEvents(store);
+        try
+        {
+            return FarmLayers.From(FarmNow.Read(folder, new ReportReader(), events, clock, FarmNow.MapArea));
+        }
+        catch (StoreException)
+        {
+            return FarmLayers.From(FarmNow.Read(folder, new ReportReader(), null, clock, FarmNow.MapArea));
+        }
+    }
+
+    /// <summary>The store's event history as rows for the ticker; none when there is no readable store.</summary>
+    private string HistoryJson()
+    {
+        if (store is null)
+        {
+            return "";
+        }
+
+        try
+        {
+            return new JsonArray([.. store.History(new HistoryFilter()).Rows.Select(r => r.DeepClone())]).ToJsonString();
+        }
+        catch (StoreException)
+        {
+            return "";
+        }
+    }
+
+    /// <summary>The presence snapshot written into the latest colony read; an empty one before any.</summary>
+    public PresenceSnapshot Presence() => presence?.LastSnapshot ?? new PresenceSnapshot(DateTimeOffset.MinValue, [], []);
+}

@@ -9,32 +9,22 @@ public static partial class SceneBuilder
     private static readonly HashSet<string> NoHouse = new(StringComparer.OrdinalIgnoreCase) { "Watney" };
 
     /// <summary>
-    /// Where each drawn agent is: the index of the feature whose construction site it is at, or null for at its house.
-    /// Agents with no house that are not at a building are not drawn (colony-input.md rules).
+    /// Where each drawn agent without presence rows is: the index of the feature whose construction site it is at, or
+    /// null for at its house. Agents with no house that are not at a building are not drawn (colony-input.md rules).
+    /// Agents with presence rows are drawn by <see cref="PresenceFigures"/>.
     /// </summary>
-    private static List<(int AgentIndex, int? Building, int HouseIndex)> AgentPlaces(ColonyView view, List<AgentView> housed)
+    private static List<(int AgentIndex, int? Building, int HouseIndex)> AgentPlaces(ColonyView view, List<AgentView> housed, Dictionary<string, int> features)
     {
-        var featureIndex = new Dictionary<string, int>(StringComparer.Ordinal);
-        for (var i = 0; i < view.Features.Count; i++)
-        {
-            if (view.Features[i].Id is string id)
-            {
-                featureIndex.TryAdd(id, i);
-            }
-        }
-
         var places = new List<(int, int?, int)>();
         for (var agentIndex = 0; agentIndex < view.Agents.Count; agentIndex++)
         {
             var agent = view.Agents[agentIndex];
-            if (NoHouse.Contains(agent.Name))
+            if (NoHouse.Contains(agent.Name) || agent.Presence.Count > 0)
             {
                 continue;
             }
 
-            const string site = "construction-site:";
-            int? at = agent.Place is string place && place.StartsWith(site, StringComparison.Ordinal)
-                && featureIndex.TryGetValue(place[site.Length..], out var index) ? index : null;
+            var at = BuildingOf(agent.Place, features);
             var houseIndex = housed.FindIndex(h => ReferenceEquals(h, agent));
             if (at is not null || houseIndex >= 0)
             {
@@ -72,12 +62,14 @@ public static partial class SceneBuilder
         return o;
     }
 
-    private static IEnumerable<MapObject> Houses(List<AgentView> withHouse, bool stale)
+    private static IEnumerable<MapObject> Houses(List<AgentView> withHouse, bool stale, IReadOnlySet<string> unreadable)
     {
         var labels = Layout.UniqueLabels(withHouse.Select(a => a.Name).ToList());
         for (var i = 0; i < withHouse.Count; i++)
         {
-            yield return House(withHouse[i], labels[i], i, stale);
+            yield return unreadable.Contains(withHouse[i].House!)
+                ? UnreadableHouse(withHouse[i].House!, i)
+                : House(withHouse[i], labels[i], i, stale);
         }
     }
 
@@ -108,20 +100,17 @@ public static partial class SceneBuilder
         return o;
     }
 
-    /// <summary>A house for an agent file the model could not read: dashed, with "?" and the label "unreadable" (research R8).</summary>
-    private static IEnumerable<MapObject> UnreadableHouses(IReadOnlyList<string> files, int firstIndex)
+    /// <summary>The house of an agent whose file has no name: dashed, with "?" and the label "unreadable" (research R8).</summary>
+    private static MapObject UnreadableHouse(string house, int index)
     {
-        for (var i = 0; i < files.Count; i++)
-        {
-            var o = new MapObject("house:unreadable:" + files[i], "house", Layout.HouseTile(firstIndex + i), 1);
-            var gray = new BoxColors(Palette.Blueprint, Palette.Blueprint, Palette.Blueprint, Palette.Blueprint);
-            o.Body.Walls("wall", o.Tile, 1, 0, HouseWallHeight, gray, Fill.Outline, dashed: true);
-            o.Body.Top("wall", o.Tile, 1, HouseWallHeight, gray, Fill.Outline, dashed: true);
-            var top = Shapes.Diamond(o.Tile, 1, HouseWallHeight);
-            var (width, _) = BitmapFont.Measure("?", 2);
-            o.Body.Text("unreadable_mark", "?", new Point2(top[0].X - (width / 2), top[0].Y + 4), 2, Palette.Blueprint);
-            o.Overlay.Label("unreadable", top[0].X, top[0].Y - 4, Palette.Blueprint, Palette.LabelText);
-            yield return o;
-        }
+        var o = new MapObject(house, "house", Layout.HouseTile(index), 1);
+        var gray = new BoxColors(Palette.Blueprint, Palette.Blueprint, Palette.Blueprint, Palette.Blueprint);
+        o.Body.Walls("wall", o.Tile, 1, 0, HouseWallHeight, gray, Fill.Outline, dashed: true);
+        o.Body.Top("wall", o.Tile, 1, HouseWallHeight, gray, Fill.Outline, dashed: true);
+        var top = Shapes.Diamond(o.Tile, 1, HouseWallHeight);
+        var (width, _) = BitmapFont.Measure("?", 2);
+        o.Body.Text("unreadable_mark", "?", new Point2(top[0].X - (width / 2), top[0].Y + 4), 2, Palette.Blueprint);
+        o.Overlay.Label("unreadable", top[0].X, top[0].Y - 4, Palette.Blueprint, Palette.LabelText);
+        return o;
     }
 }

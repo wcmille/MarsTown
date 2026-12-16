@@ -19,11 +19,11 @@
   "expected": {
     "model_version": 1,
     "features": [
-      { "id": "001-blue", "number": 1, "name": "Blue", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
-      { "id": "002-holo", "number": 2, "name": "Holo", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "hologram", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 },
-      { "id": "003-annot", "number": 3, "name": "Annot", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "annotated-hologram", "tasks_done": 0, "tasks_remaining": 3, "placeholder_height": false, "progress": 0 },
-      { "id": "004-solid", "number": 4, "name": "Solid", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "solid", "tasks_done": 1, "tasks_remaining": 3, "placeholder_height": false, "progress": 0.25 },
-      { "id": "005-empty", "number": 5, "name": "Empty", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "annotated-hologram", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 }
+      { "id": "001-blue", "number": 1, "name": "Blue", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0, "tasks_tentative_done": null },
+      { "id": "002-holo", "number": 2, "name": "Holo", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "hologram", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0, "tasks_tentative_done": null },
+      { "id": "003-annot", "number": 3, "name": "Annot", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "annotated-hologram", "tasks_done": 0, "tasks_remaining": 3, "placeholder_height": false, "progress": 0, "tasks_tentative_done": null },
+      { "id": "004-solid", "number": 4, "name": "Solid", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "solid", "tasks_done": 1, "tasks_remaining": 3, "placeholder_height": false, "progress": 0.25, "tasks_tentative_done": null },
+      { "id": "005-empty", "number": 5, "name": "Empty", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "annotated-hologram", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0, "tasks_tentative_done": null }
     ],
     "agents": [],
     "places": [

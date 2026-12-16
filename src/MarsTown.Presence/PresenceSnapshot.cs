@@ -57,6 +57,7 @@ public sealed record PresenceRow(
         ["worktree_path"] = WorktreePath,
         ["branch"] = Branch,
         ["state"] = StateName(State),
+        ["animation"] = AnimationTable.Name(AnimationTable.Default.For(State)),
         ["place"] = Place,
         ["at_house"] = AtHouse,
         ["inside_building"] = InsideBuilding,

@@ -6,6 +6,7 @@ namespace MarsTown.Presence;
 
 /// <summary>One presence report read back from the store's history. Its text fields are data only (FR-011).</summary>
 internal sealed record StoredReport(
+    long Id,
     DateTimeOffset At,
     string WorktreePath,
     string Branch,
@@ -17,6 +18,7 @@ internal sealed record StoredReport(
 {
     public const string Done = "done";
     public const string Question = "question";
+    public const string Answer = "answer";
 
     /// <summary>True for a <c>question</c> to the developer: one without <c>detail.request</c> (002 template-v2.md 4.4).</summary>
     public bool IsDeveloperQuestion => Kind == Question && !IsTypedRequest;
@@ -35,7 +37,26 @@ internal sealed record StoredReport(
     public static DateTimeOffset ParseTime(string time) =>
         DateTimeOffset.Parse(time, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal);
 
+    /// <summary>
+    /// The time each question was answered, by question id: the developer's <c>answer</c> events (002
+    /// template-v2.md 4.5) recorded at or after <paramref name="since"/>.
+    /// </summary>
+    public static IReadOnlyDictionary<long, DateTimeOffset> Answers(ColonyStore store, DateTimeOffset since)
+    {
+        var answers = new Dictionary<long, DateTimeOffset>();
+        foreach (var row in store.History(new HistoryFilter { Kind = Answer, Since = since }).Rows)
+        {
+            if (row["detail"]?["question_id"]?.GetValue<long>() is { } questionId)
+            {
+                answers.TryAdd(questionId, ParseTime((string)row["recorded_at"]!));
+            }
+        }
+
+        return answers;
+    }
+
     private static StoredReport From(JsonObject row) => new(
+        (long)row["event_id"]!,
         ParseTime((string)row["recorded_at"]!),
         (string)row["worktree_path"]!,
         (string)row["branch"]!,

@@ -1,0 +1,19 @@
+namespace MarsTown.Scene;
+
+/// <summary>A point of the farm in the unit square: U across, V down, both 0 to 1.</summary>
+public readonly record struct UnitPoint(double U, double V);
+
+/// <summary>What a farm mark is drawn as.</summary>
+public enum FarmMarkKind
+{
+    Pane,
+    Line,
+    Triangle,
+    Label,
+}
+
+/// <summary>One mark of the farm (feature 8's draw list in unit coordinates): a pane, a line, a triangle or a label.</summary>
+public sealed record FarmMark(FarmMarkKind Kind, EquatableArray<UnitPoint> Points, Rgba Color, string? Text = null);
+
+/// <summary>The farm drawn on the map (feature 8): its marks, and a state label such as "stale" or "no data".</summary>
+public sealed record FarmLayer(string? Label, EquatableArray<FarmMark> Marks);

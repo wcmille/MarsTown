@@ -11,19 +11,22 @@ public class GoldenTests
 {
     private const string AwaitingApproval = "awaiting developer approval of the candidate image in Golden/candidates/";
 
-    [Fact(Skip = AwaitingApproval + "three-specs.png")]
+    [Fact]
     public void Three_specs_match_the_approved_golden() => AssertGolden("three-specs");
 
-    [Fact(Skip = AwaitingApproval + "progress.png")]
+    [Fact]
+    public void Tentative_floors_match_the_approved_golden() => AssertGolden("tentative");
+
+    [Fact]
     public void Progress_at_none_some_all_and_forty_tasks_matches_the_approved_golden() => AssertGolden("progress");
 
-    [Fact(Skip = AwaitingApproval + "cutaway.png")]
+    [Fact]
     public void An_agent_inside_a_building_with_its_cutaway_matches_the_approved_golden() => AssertGolden("cutaway");
 
-    [Fact(Skip = AwaitingApproval + "empty.png")]
+    [Fact]
     public void An_empty_colony_matches_the_approved_golden() => AssertGolden("empty");
 
-    [Fact(Skip = AwaitingApproval + "stale.png")]
+    [Fact]
     public void Stale_and_unreadable_marks_match_the_approved_golden() => AssertGolden("stale");
 
     [Fact]
@@ -59,12 +62,72 @@ public class GoldenTests
         Assert.False(File.Exists(output));
     }
 
-    internal static byte[] RenderThroughCommand(string fixture)
+    [Fact]
+    public void The_ticker_with_history_events_matches_the_approved_golden()
+    {
+        var actual = RenderThroughCommand("three-specs.json", "events.json");
+        CompareWithGolden("ticker", actual);
+    }
+
+    [Fact]
+    public void Us6_sc3_the_sample_sheet_matches_the_approved_golden()
     {
         var output = Path.Combine(Path.GetTempPath(), $"marstown-{Guid.NewGuid():N}.png");
         try
         {
-            var exit = Program.Run(["--render", Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture), output], TextWriter.Null);
+            Assert.Equal(0, Program.Run(["--render-sheet", output], TextWriter.Null));
+            CompareWithGolden("sample-sheet", File.ReadAllBytes(output));
+        }
+        finally
+        {
+            File.Delete(output);
+        }
+    }
+
+    [Fact]
+    public void The_render_sheet_command_writes_the_sheet_of_every_kind_of_the_model()
+    {
+        var output = Path.Combine(Path.GetTempPath(), $"marstown-{Guid.NewGuid():N}.png");
+        try
+        {
+            Assert.Equal(0, Program.Run(["--render-sheet", output], TextWriter.Null));
+            var expected = SceneImage.Png(SampleSheet.Build(MarsTown.Colony.Registry.ObjectKinds.All));
+            Assert.Equal(expected, File.ReadAllBytes(output));
+        }
+        finally
+        {
+            File.Delete(output);
+        }
+    }
+
+    [Fact]
+    public void Events_given_to_the_render_command_change_the_image()
+    {
+        Assert.NotEqual(RenderThroughCommand("three-specs.json"), RenderThroughCommand("three-specs.json", "events.json"));
+    }
+
+    [Fact]
+    public void The_render_command_reports_a_missing_events_file_and_exits_2()
+    {
+        var output = Path.Combine(Path.GetTempPath(), $"marstown-{Guid.NewGuid():N}.png");
+        var error = new StringWriter();
+
+        var exit = Program.Run(["--render", Path.Combine(AppContext.BaseDirectory, "Fixtures", "three-specs.json"), "--events", "no-such-events.json", output], error);
+
+        Assert.Equal(2, exit);
+        Assert.StartsWith("marstown-game: cannot read no-such-events.json", error.ToString(), StringComparison.Ordinal);
+        Assert.False(File.Exists(output));
+    }
+
+    internal static byte[] RenderThroughCommand(string fixture, string? events = null)
+    {
+        var output = Path.Combine(Path.GetTempPath(), $"marstown-{Guid.NewGuid():N}.png");
+        try
+        {
+            string[] args = events is null
+                ? ["--render", Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture), output]
+                : ["--render", Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture), "--events", Path.Combine(AppContext.BaseDirectory, "Fixtures", events), output];
+            var exit = Program.Run(args, TextWriter.Null);
             Assert.Equal(0, exit);
             return File.ReadAllBytes(output);
         }
@@ -74,9 +137,10 @@ public class GoldenTests
         }
     }
 
-    internal static void AssertGolden(string name)
+    internal static void AssertGolden(string name) => CompareWithGolden(name, RenderThroughCommand(name + ".json"));
+
+    internal static void CompareWithGolden(string name, byte[] actual)
     {
-        var actual = RenderThroughCommand(name + ".json");
         var golden = Path.Combine(AppContext.BaseDirectory, "Golden", name + ".png");
         if (!File.Exists(golden) || !File.ReadAllBytes(golden).AsSpan().SequenceEqual(actual))
         {

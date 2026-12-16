@@ -12,10 +12,10 @@ public sealed class RestingScenarios
         s.Expect(
             """
             {"at":"2026-12-16T10:00:00.000Z","warnings":[],"rows":[
-              {"agent":"Floyd","worktree_path":null,"branch":null,"state":"sleeping","place":null,"at_house":true,"inside_building":false,"walk":null,"since":null,"live":false,"note":null,"label":"Floyd"},
-              {"agent":"Hodor","worktree_path":null,"branch":null,"state":"sleeping","place":null,"at_house":true,"inside_building":false,"walk":null,"since":null,"live":false,"note":null,"label":"Hodor"},
-              {"agent":"Picard","worktree_path":null,"branch":null,"state":"working","place":"colony-center","at_house":false,"inside_building":false,"walk":null,"since":null,"live":false,"note":null,"label":"Picard"},
-              {"agent":"Wright","worktree_path":null,"branch":null,"state":"sleeping","place":null,"at_house":true,"inside_building":false,"walk":null,"since":null,"live":false,"note":null,"label":"Wright"}]}
+              {"agent":"Floyd","worktree_path":null,"branch":null,"state":"sleeping","animation":"sleeping","place":null,"at_house":true,"inside_building":false,"walk":null,"since":null,"live":false,"note":null,"label":"Floyd"},
+              {"agent":"Hodor","worktree_path":null,"branch":null,"state":"sleeping","animation":"sleeping","place":null,"at_house":true,"inside_building":false,"walk":null,"since":null,"live":false,"note":null,"label":"Hodor"},
+              {"agent":"Picard","worktree_path":null,"branch":null,"state":"working","animation":"welding","place":"colony-center","at_house":false,"inside_building":false,"walk":null,"since":null,"live":false,"note":null,"label":"Picard"},
+              {"agent":"Wright","worktree_path":null,"branch":null,"state":"sleeping","animation":"sleeping","place":null,"at_house":true,"inside_building":false,"walk":null,"since":null,"live":false,"note":null,"label":"Wright"}]}
             """,
             s.Snapshot());
     }

@@ -1,0 +1,90 @@
+{
+  "description": "Research R6: a report 30 minutes old is expired and the agent is home; a construction site for a feature with no spec gives place-feature-missing and home.",
+  "fixture": {
+    "files": {
+      "specs/README.md": [
+        "# Specs"
+      ],
+      ".claude/agents/hodor.md": [
+        "---",
+        "name: hodor",
+        "---",
+        "",
+        "Workplace: construction site"
+      ],
+      ".claude/agents/picard.md": [
+        "---",
+        "name: picard",
+        "---",
+        "",
+        "Workplace: colony center"
+      ]
+    }
+  },
+  "script": [
+    {
+      "step": "report",
+      "report": {
+        "actor": "agent",
+        "agent": "Picard",
+        "kind": "progress"
+      }
+    },
+    {
+      "step": "advance-clock",
+      "minutes": 30
+    },
+    {
+      "step": "report",
+      "report": {
+        "actor": "agent",
+        "agent": "Hodor",
+        "kind": "progress",
+        "feature": "009-missing"
+      }
+    }
+  ],
+  "expected": {
+    "agents": [
+      {
+        "name": "Hodor",
+        "known": true,
+        "house": "house:hodor",
+        "workplace_types": [
+          "construction-site"
+        ],
+        "place": "house:hodor",
+        "last_report": {
+          "kind": "progress",
+          "feature": "009-missing",
+          "place_type": null,
+          "recorded_at": "2026-12-16T10:30:00.000Z",
+          "live": true
+        }
+      },
+      {
+        "name": "Picard",
+        "known": true,
+        "house": "house:picard",
+        "workplace_types": [
+          "colony-center"
+        ],
+        "place": "house:picard",
+        "last_report": {
+          "kind": "progress",
+          "feature": null,
+          "place_type": null,
+          "recorded_at": "2026-12-16T10:00:00.000Z",
+          "live": false
+        }
+      }
+    ],
+    "warnings": [
+      {
+        "code": "place-feature-missing",
+        "subject": "Hodor",
+        "message": "report names feature '009-missing', which has no spec; the agent stays at its house"
+      }
+    ]
+  }
+}

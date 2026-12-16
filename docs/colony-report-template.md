@@ -31,7 +31,7 @@ Kinds:
 
 - `started`, `progress`, `question`, `bug_found` and `decision` put the agent on its `feature` and in its worktree. `done` takes it off.
 - `narration` is one of Watney's lines. It does not change who is on what.
-- `spec_status` records a spec's status as a status sync read it from the spec file, which stays the authority. It needs `feature` and `detail.status` (`Draft` or `Planned`); `detail.changed_by` and `detail.changed_at` are optional strings. It does not change who is on what.
+- `spec_status` records a spec's status as a status sync read it from the spec file, which stays the authority. It needs `feature` and `detail.status` (`Draft` or `Planned`); `detail.changed_by` and `detail.changed_at` are optional strings. 003's status sync also writes `detail.from` (the status before) when it finds a change made outside the game; such a change is flagged for the developer's review. It does not change who is on what.
 
 A report expires when it is 30 minutes old or older (the one setting `settings.expiry_minutes`): an agent whose latest report is expired is no longer on anything.
 
@@ -74,7 +74,7 @@ A `decision` in version 2 has a shape, chosen by the first of these keys in its 
 
 First recorded wins: a second `answer` to a question, a second `approve` or `reject` for a request, and a second `decision_acted` for a decision are rejected as "already handled", also when two writers race. A `defer` is never blocked and does not close a request.
 
-Conventions the store does not check (the features that read them define them): `progress` with `detail.red` (test, behavior, reason) or `detail.code_change` (path, test, behavior); `progress` by `MarsTown` at the `farm` with `detail.event` `new_day_ok` or `new_day_failed`, `detail.sol` and `detail.reason`; Carol's `started` and `done` with `detail.type` `carol_sweep` and `detail.list_id`, and on `done` `detail.removed` and `detail.failed`.
+Conventions the store does not check (the features that read them define them): `progress` with `detail.red` (test, behavior, reason) or `detail.code_change` (path, test, behavior); `progress` by `MarsTown` at the `farm` with `detail.event` `new_day_ok` or `new_day_failed`, `detail.sol` and `detail.reason`; Carol's `started` and `done` with `detail.type` `carol_sweep` and `detail.list_id`, and on `done` `detail.removed` and `detail.failed`; an agent's `progress` on its `feature` with `detail.tasks_done` (a whole number, 0 or more: the ticked tasks in its own `tasks.md`), which the colony shows as tentative floors (`tasks_tentative_done`) while that report is live and ahead of the merged `tasks.md`, which stays definitive.
 
 Reserved agent names, not agents: `Commander` (the developer acting through the game), `Watney` (the game's voice), `StatusSync` (the status sync) and `MarsTown` (the game's own automatic work). Place types in reports use the registry names, for example `farm`, `colony-center` or `review-office`.
 
