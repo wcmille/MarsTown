@@ -41,6 +41,7 @@ public static partial class SceneBuilder
         var objects = new List<MapObject> { DataCore() };
         objects.AddRange(Houses(housed, agentsStale, Staleness.UnreadableHouses(view)));
         objects.AddRange(Buildings(view, [.. places.Select(p => p.Building).OfType<int>(), .. PresenceOccupied(view, features)], sprites));
+        objects.AddRange(AlienSites(view));
         objects.AddRange(places.Select(p => AgentFigure(view.Agents[p.AgentIndex], p.AgentIndex, p.Building, p.HouseIndex)));
         objects.AddRange(PresenceFigures(view, housed, features));
 

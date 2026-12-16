@@ -63,7 +63,9 @@ public static partial class SceneBuilder
         {
             "sleeping" => house is { } h ? (h.Item1, h.Item2, 1) : null,
             "walking" => WalkSpot(view, row, houseIndex, features),
-            _ => BuildingOf(row.Place, features) is int b ? (Layout.BuildingTile(b), BuildingSpot(b), BuildingSize) : house is { } h2 ? (h2.Item1, h2.Item2, 1) : null,
+            _ => BuildingOf(row.Place, features) is int b ? (Layout.BuildingTile(b), BuildingSpot(b), BuildingSize)
+                : SiteEnd(view, row, row.Place) is { } site ? (site.Tile, site.Feet, site.Size)
+                : house is { } h2 ? (h2.Item1, h2.Item2, 1) : null,
         };
         if (spot is not { } s)
         {
@@ -79,7 +81,7 @@ public static partial class SceneBuilder
                 break;
             case "walking":
                 Standing(o, s.Feet, color, agent.Name);
-                Footprints(o, s.Feet, WalkDirection(row, houseIndex, features));
+                Footprints(o, s.Feet, WalkDirection(view, row, houseIndex, features));
                 Tag(o, WalkingTag, s.Feet);
                 break;
             case "standing_with_question_mark":
@@ -147,7 +149,7 @@ public static partial class SceneBuilder
     /// </summary>
     private static (Tile, Point2, int)? WalkSpot(ColonyView view, PresenceView row, int houseIndex, Dictionary<string, int> features)
     {
-        var ends = WalkEnds(row, houseIndex, features);
+        var ends = WalkEnds(view, row, houseIndex, features);
         if (ends is not { } e)
         {
             return null;
@@ -161,9 +163,9 @@ public static partial class SceneBuilder
         return (deeper.Tile, feet, deeper.Size);
     }
 
-    private static (double X, double Y) WalkDirection(PresenceView row, int houseIndex, Dictionary<string, int> features)
+    private static (double X, double Y) WalkDirection(ColonyView view, PresenceView row, int houseIndex, Dictionary<string, int> features)
     {
-        if (WalkEnds(row, houseIndex, features) is not { } e)
+        if (WalkEnds(view, row, houseIndex, features) is not { } e)
         {
             return (1, 0);
         }
@@ -178,10 +180,10 @@ public static partial class SceneBuilder
     private static int Depth(End end) => end.Tile.X + end.Tile.Y + end.Size;
 
     /// <summary>The two ends of a walk: a construction site of a drawn feature or the agent's house; an unknown end is the house.</summary>
-    private static (End From, End To)? WalkEnds(PresenceView row, int houseIndex, Dictionary<string, int> features)
+    private static (End From, End To)? WalkEnds(ColonyView view, PresenceView row, int houseIndex, Dictionary<string, int> features)
     {
         End? house = houseIndex >= 0 ? new End(HouseSpot(houseIndex).Tile, HouseSpot(houseIndex).Feet, 1) : null;
-        End? At(string? place) => BuildingOf(place, features) is int b ? new End(Layout.BuildingTile(b), BuildingSpot(b), BuildingSize) : house;
+        End? At(string? place) => BuildingOf(place, features) is int b ? new End(Layout.BuildingTile(b), BuildingSpot(b), BuildingSize) : SiteEnd(view, row, place) ?? house;
         return At(row.Walk?.From) is { } from && At(row.Walk?.To ?? row.Place) is { } to ? (from, to) : null;
     }
 

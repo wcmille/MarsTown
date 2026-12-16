@@ -1,6 +1,6 @@
 namespace MarsTown.Scene;
 
-/// <summary>What the mouse is over: the full name of the building or house, for a tooltip (research R7).</summary>
+/// <summary>What the mouse is over: the full name of the building or house, or an alien's worktree and branch (009), for a tooltip (research R7).</summary>
 public static class Hover
 {
     /// <summary>The full name of the topmost building or house drawn under <paramref name="point"/> (map pixels), or null.</summary>
@@ -10,12 +10,17 @@ public static class Hover
         ArgumentNullException.ThrowIfNull(view);
         var hit = scene.Primitives.Reverse()
             .OfType<PolygonPrimitive>()
-            .FirstOrDefault(p => p.Kind is "building" or "house" && Contains(p.Points, point));
+            .FirstOrDefault(p => p.Kind is "building" or "house" or "alien" && Contains(p.Points, point));
         return hit is null ? null : Name(view, hit.ObjectId);
     }
 
     private static string? Name(ColonyView view, string objectId)
     {
+        if (SceneBuilder.AlienTooltip(view, objectId) is string alien)
+        {
+            return alien;
+        }
+
         const string building = "building:";
         if (objectId.StartsWith(building, StringComparison.Ordinal))
         {
