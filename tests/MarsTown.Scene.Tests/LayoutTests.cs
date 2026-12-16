@@ -30,7 +30,7 @@ public class LayoutTests
         taken.UnionWith(Enumerable.Range(0, 16).SelectMany(i => Footprint(Layout.BuildingTile(i), 2)));
         taken.UnionWith(Enumerable.Range(0, 8).SelectMany(i => new[] { Layout.HouseTile(i), Layout.HouseTile(i) with { Y = Layout.HouseRowY + 1 } }));
         taken.Add(Layout.DataCoreTile);
-        taken.UnionWith(Footprint(Layout.FarmTile, Layout.FarmSize));
+        taken.UnionWith(FarmFootprint(16));
         taken.UnionWith(Enumerable.Range(0, Layout.MaxAlienSites).SelectMany(i => Footprint(Layout.AlienSiteTile(i), Layout.AlienSiteSize)));
         var audit = Footprint(Layout.WorkplaceTile("audit-office")!.Value, Layout.WorkplaceSize).ToList();
         var review = Footprint(Layout.WorkplaceTile("review-office")!.Value, Layout.WorkplaceSize).ToList();
@@ -62,6 +62,78 @@ public class LayoutTests
 
         Assert.All(tiles, t => Assert.Contains(t, farm));
         Assert.Equal(16, tiles.Take(16).Distinct().Count());
+    }
+
+    [Theory]
+    [InlineData(0, 4)]
+    [InlineData(1, 4)]
+    [InlineData(4, 4)]
+    [InlineData(5, 7)]
+    [InlineData(8, 7)]
+    [InlineData(9, 10)]
+    [InlineData(12, 10)]
+    [InlineData(13, 13)]
+    [InlineData(17, 16)]
+    public void The_farm_is_as_deep_as_the_building_rows(int buildings, int depth)
+    {
+        // 008 T038, FR-018, US5 sc.1, SC-006: max(4, 3 x rows + 1).
+        Assert.Equal(depth, Layout.FarmDepth(buildings));
+    }
+
+    [Fact]
+    public void The_farms_near_edge_is_the_far_edge_of_the_last_building_row_and_never_under_four()
+    {
+        // 008 T038, US5 sc.2 and the 4 by 4 minimum, for any count.
+        for (var n = 0; n <= 60; n++)
+        {
+            var extent = n == 0 ? 0 : Layout.BuildingTile(n - 1).Y + 2 - Layout.FarmTile.Y; // a building is 2 tiles deep
+            Assert.Equal(Math.Max(Layout.FarmMinDepth, extent), Layout.FarmDepth(n));
+            Assert.True(Layout.FarmDepth(n) >= 4, $"{n} buildings");
+        }
+    }
+
+    /// <summary>The farm's tiles with <paramref name="buildings"/> buildings: <see cref="Layout.FarmWidth"/> by <see cref="Layout.FarmDepth"/>.</summary>
+    private static IEnumerable<Tile> FarmFootprint(int buildings) =>
+        from dx in Enumerable.Range(0, Layout.FarmWidth)
+        from dy in Enumerable.Range(0, Layout.FarmDepth(buildings))
+        select new Tile(Layout.FarmTile.X + dx, Layout.FarmTile.Y + dy);
+
+    [Fact]
+    public void The_farm_overlaps_no_other_object_at_any_building_count()
+    {
+        // 008 T040, FR-019, US5 sc.3: buildings, 12 houses and their agent tiles, the data core, the colony center
+        // (-2, 0), the offices and the alien sites.
+        var fixedTaken = new HashSet<Tile>(Enumerable.Range(0, 12).SelectMany(i => new[] { Layout.HouseTile(i), Layout.HouseTile(i) with { Y = Layout.HouseRowY + 1 } }));
+        fixedTaken.Add(Layout.DataCoreTile);
+        fixedTaken.UnionWith(Footprint(new Tile(-2, 0), 2));
+        fixedTaken.UnionWith(Footprint(Layout.WorkplaceTile("audit-office")!.Value, Layout.WorkplaceSize));
+        fixedTaken.UnionWith(Footprint(Layout.WorkplaceTile("review-office")!.Value, Layout.WorkplaceSize));
+        fixedTaken.UnionWith(Enumerable.Range(0, Layout.MaxAlienSites).SelectMany(i => Footprint(Layout.AlienSiteTile(i), Layout.AlienSiteSize)));
+        for (var n = 0; n <= 40; n++)
+        {
+            var taken = new HashSet<Tile>(fixedTaken);
+            taken.UnionWith(Enumerable.Range(0, n).SelectMany(i => Footprint(Layout.BuildingTile(i), 2)));
+
+            Assert.DoesNotContain(FarmFootprint(n), taken.Contains);
+        }
+    }
+
+    [Theory]
+    [InlineData(5)]
+    [InlineData(9)]
+    public void The_farms_near_edge_is_level_with_the_last_building_rows_far_edge(int buildings)
+    {
+        // 008 T040, US5 sc.3.
+        var nearEdge = FarmFootprint(buildings).Max(t => t.Y) + 1;
+
+        Assert.Equal(Layout.BuildingTile(buildings - 1).Y + 2, nearEdge);
+    }
+
+    [Fact]
+    public void The_farm_keeps_its_width_and_top_tile()
+    {
+        Assert.Equal(4, Layout.FarmWidth);
+        Assert.Equal(new Tile(-6, 4), Layout.FarmTile);
     }
 
     [Fact]
@@ -104,7 +176,7 @@ public class LayoutTests
             Enumerable.Range(0, size).SelectMany(dx => Enumerable.Range(0, size).Select(dy => new Tile(top.X + dx, top.Y + dy)));
 
         var taken = new HashSet<Tile>(Enumerable.Range(0, 40).SelectMany(i => Cells(Layout.BuildingTile(i), 3)));
-        taken.UnionWith(Cells(Layout.FarmTile, Layout.FarmSize));
+        taken.UnionWith(FarmFootprint(40));
         taken.UnionWith(Enumerable.Range(0, 20).Select(Layout.HouseTile).Append(Layout.DataCoreTile));
         var sites = Enumerable.Range(0, Layout.MaxAlienSites).Select(i => Cells(Layout.AlienSiteTile(i), Layout.AlienSiteSize).ToList()).ToList();
 

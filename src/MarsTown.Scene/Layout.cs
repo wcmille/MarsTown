@@ -47,6 +47,23 @@ public static class Layout
     /// </summary>
     public static Tile FarmTile => new(FarmNearEdgeX - FarmSize, FarmTopY);
 
+    /// <summary>The farm's width in tiles along tx (008 FR-018): fixed.</summary>
+    public const int FarmWidth = 4;
+
+    /// <summary>The farm's depth with one row of buildings or none: the 4 by 4 farm.</summary>
+    public const int FarmMinDepth = 4;
+
+    /// <summary>
+    /// The farm's depth in tiles along ty (008 FR-018, plan "Farm depth"): its near edge is level with the far edge of the
+    /// last building row, and it is never under <see cref="FarmMinDepth"/>. The last row counts in full (decision D2); no cap (D1).
+    /// </summary>
+    public static int FarmDepth(int buildingCount)
+    {
+        var rows = (Math.Max(0, buildingCount) + BuildingsPerRow - 1) / BuildingsPerRow;
+        var farEdge = BuildingFirstY + (BuildingPitch * (rows - 1)) + BuildingSize;
+        return rows == 0 ? FarmMinDepth : Math.Max(FarmMinDepth, farEdge - FarmTopY);
+    }
+
     private const int FarmNearEdgeX = -2;
 
     private const int FarmTopY = 4;
