@@ -64,6 +64,38 @@ public sealed class ColonyFixture : IDisposable
         }
     }
 
+    /// <summary>Removes worktree <paramref name="name"/> with git; its branch stays.</summary>
+    public void RemoveWorktree(string name)
+    {
+        RequireGit("remove-worktree");
+        Repo.RemoveWorktree(name);
+    }
+
+    /// <summary>Deletes worktree <paramref name="name"/>'s folder behind git's back, so git sees it as prunable.</summary>
+    public void DeleteWorktreeFolder(string name)
+    {
+        var path = PathOf(name);
+        foreach (var file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
+        {
+            File.SetAttributes(file, FileAttributes.Normal);
+        }
+
+        Directory.Delete(path, recursive: true);
+    }
+
+    /// <summary>Merges <paramref name="branch"/> into the opened folder's branch with a merge commit.</summary>
+    public void Merge(string branch)
+    {
+        RequireGit("merge");
+        FixtureRepo.Git(Folder, "-c", $"user.name={FixtureAuthor}", "-c", "user.email=fixture@example.invalid", "merge", "-q", "--no-ff", "-m", $"merge {branch}", branch);
+    }
+
+    public void RenameBranch(string from, string to)
+    {
+        RequireGit("rename-branch");
+        FixtureRepo.Git(Folder, "branch", "-m", from, to);
+    }
+
     public void Dispose() => Repo.Dispose();
 
     private void RequireGit(string step)

@@ -18,12 +18,33 @@ public sealed record TaskCounts(int Done, int Remaining)
 /// </summary>
 public sealed record AgentDefinition(string RelativePath, string? Name, IReadOnlyList<string>? WorkplaceTypes);
 
-/// <summary>What git says about the opened folder (data-model.md <c>GitState</c>).</summary>
-public sealed record GitState(bool IsRepository);
+/// <summary>
+/// What git says about the opened folder (data-model.md <c>GitState</c>). Paths are full and normalized;
+/// <see cref="DefaultBranch"/> is <c>main</c>, else <c>master</c>, else null; <see cref="Merged"/> holds the local
+/// branches merged into the default branch.
+/// </summary>
+public sealed record GitState(
+    bool IsRepository,
+    string? TopLevel,
+    string? CurrentBranch,
+    IReadOnlyList<WorktreeEntry> Worktrees,
+    IReadOnlyList<BranchEntry> Branches,
+    string? DefaultBranch,
+    IReadOnlySet<string> Merged)
+{
+    public static GitState NotARepository { get; } = new(false, null, null, [], [], null, new HashSet<string>());
+}
+
+/// <summary>One entry of <c>git worktree list</c>: its path, its branch (null when detached), and whether its folder is gone.</summary>
+public sealed record WorktreeEntry(string Path, string? Branch, bool Prunable);
+
+/// <summary>A local branch and the commit at its tip.</summary>
+public sealed record BranchEntry(string Name, string Tip);
 
 /// <summary>Everything the deriver reads; the deriver itself does no input or output.</summary>
 public sealed record ColonySources(
     IReadOnlyList<SpecFolder> Specs,
     IReadOnlyList<AgentDefinition> Agents,
     GitState Git,
-    StoreState Store);
+    StoreState Store,
+    IReadOnlyCollection<string> LiveWorktrees);

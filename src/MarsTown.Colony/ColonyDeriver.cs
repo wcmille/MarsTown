@@ -18,8 +18,24 @@ public static class ColonyDeriver
 
         AddFeatures(colony, sources.Specs);
         AddAgents(colony, sources.Agents);
+        AddTrash(colony, sources);
         colony.Warnings.AddRange(SourceWarnings(sources));
         return colony.Build();
+    }
+
+    private static void AddTrash(Builder colony, ColonySources sources)
+    {
+        colony.Trash.AddRange(TrashRules.Derive(sources.Git, sources.LiveWorktrees));
+        if (colony.Trash.Count == 0)
+        {
+            return;
+        }
+
+        colony.AddPlace(PlaceTypes.TrashArea, PlaceTypes.TrashArea);
+        foreach (var item in colony.Trash)
+        {
+            colony.Objects.Add(new MapObject($"{ObjectKinds.TrashItem}:{item.Kind}:{item.Name}", ObjectKinds.TrashItem, PlaceTypes.TrashArea, item.Name));
+        }
     }
 
     private static void AddFeatures(Builder colony, IReadOnlyList<SpecFolder> specs)
@@ -113,6 +129,11 @@ public static class ColonyDeriver
         {
             yield return new Warning("not-a-git-repository", "git", "not a git repository; worktrees, branches and the store are not read");
             yield break;
+        }
+
+        if (sources.Git.DefaultBranch is null)
+        {
+            yield return new Warning("default-branch-missing", "git", "no main or master branch; branches are not judged as trash");
         }
 
         switch (sources.Store)

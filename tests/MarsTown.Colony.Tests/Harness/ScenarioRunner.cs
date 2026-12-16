@@ -7,7 +7,10 @@ namespace MarsTown.Colony.Tests.Harness;
 /// <summary>What a deriver sees after the script has been played.</summary>
 public sealed record ScenarioContext(ColonyFixture Fixture, FakeStore Store, TestClock Clock)
 {
-    public string Folder => Fixture.Folder;
+    /// <summary>The worktree the colony is opened on; null is the fixture's main folder.</summary>
+    public string? OpenWorktree { get; init; }
+
+    public string Folder => Fixture.PathOf(OpenWorktree);
 }
 
 /// <summary>The outcome of one scenario: the derived JSON and the differences from the expected colony.</summary>
@@ -26,9 +29,13 @@ public sealed record ScenarioResult(string Name, string Derived, IReadOnlyList<s
 /// </summary>
 /// <remarks>
 /// Scenario file: <c>fixture</c> (<c>git</c>, default true; <c>files</c>, a map of relative path to text or to an
-/// array of lines joined with LF, committed as the first commit), <c>script</c> (steps, played in order) and
-/// <c>expected</c> (the colony). Steps: <c>write-file</c>, <c>commit</c>, <c>add-worktree</c>, <c>add-branch</c>,
-/// <c>set-clock</c>, <c>report</c>. The steps <c>act</c> and <c>sync</c> come with 003 T025 to T029.
+/// array of lines joined with LF, committed as the first commit; <c>store</c>, <c>missing</c> (default),
+/// <c>empty</c> or <c>newer-version</c>), <c>script</c> (steps, played in order), <c>open</c> (optional worktree name
+/// to open instead of the main folder) and <c>expected</c> (the colony). Steps: <c>write-file</c>, <c>commit</c>,
+/// <c>add-worktree</c>, <c>remove-worktree</c>, <c>delete-worktree-folder</c>, <c>add-branch</c>,
+/// <c>rename-branch</c>, <c>merge</c>, <c>set-clock</c>, <c>advance-clock</c>, <c>report</c> (a report's
+/// <c>worktree</c> name is stored as that worktree's path). The steps <c>act</c> and <c>sync</c> come with 003 T025
+/// to T029.
 /// </remarks>
 public static class ScenarioRunner
 {
@@ -37,9 +44,16 @@ public static class ScenarioRunner
         ["write-file"] = (c, s) => c.Fixture.WriteFile(Text(s, "path"), Content(s), Optional(s, "worktree")),
         ["commit"] = (c, s) => c.Fixture.Commit(Optional(s, "message") ?? "scenario", Optional(s, "worktree"), Optional(s, "author")),
         ["add-worktree"] = (c, s) => c.Fixture.AddWorktree(Text(s, "name"), Text(s, "branch")),
+        ["remove-worktree"] = (c, s) => c.Fixture.RemoveWorktree(Text(s, "name")),
+        ["delete-worktree-folder"] = (c, s) => c.Fixture.DeleteWorktreeFolder(Text(s, "name")),
         ["add-branch"] = (c, s) => c.Fixture.AddBranch(Text(s, "name"), Optional(s, "from")),
+        ["rename-branch"] = (c, s) => c.Fixture.RenameBranch(Text(s, "from"), Text(s, "to")),
+        ["merge"] = (c, s) => c.Fixture.Merge(Text(s, "branch")),
         ["set-clock"] = (c, s) => c.Clock.UtcNow = DateTimeOffset.Parse(Text(s, "at"), System.Globalization.CultureInfo.InvariantCulture),
-        ["report"] = (c, s) => c.Store.Report(s["report"]?.AsObject() ?? throw new InvalidOperationException("step 'report' needs a 'report' object"), c.Clock.UtcNow),
+        ["advance-clock"] = (c, s) => c.Clock.Advance(TimeSpan.FromMinutes(double.Parse(
+            s["minutes"]?.ToJsonString() ?? throw new InvalidOperationException("step 'advance-clock' needs 'minutes'"),
+            System.Globalization.CultureInfo.InvariantCulture))),
+        ["report"] = Report,
     };
 
     /// <summary>Reads <c>Scenarios/&lt;name&gt;.scenario.json</c> from the test output folder.</summary>
@@ -54,14 +68,15 @@ public static class ScenarioRunner
     {
         var fixtureSpec = scenario["fixture"]?.AsObject() ?? [];
         using var fixture = new ColonyFixture(git: fixtureSpec["git"]?.GetValue<bool>() ?? true);
-        var context = new ScenarioContext(fixture, new FakeStore { State = StoreStateOf(fixtureSpec) }, new TestClock());
+        var clock = new TestClock();
+        var context = new ScenarioContext(fixture, new FakeStore(clock) { State = StoreStateOf(fixtureSpec) }, clock);
         WriteFixtureFiles(fixture, fixtureSpec);
         foreach (var step in scenario["script"]?.AsArray() ?? [])
         {
             Play(context, step!.AsObject());
         }
 
-        var derived = derive(context);
+        var derived = derive(context with { OpenWorktree = scenario["open"]?.GetValue<string>() });
         var differences = JsonDiff.Differences(scenario["expected"], JsonNode.Parse(derived));
         return new ScenarioResult(name, derived, differences);
     }
@@ -80,6 +95,30 @@ public static class ScenarioRunner
     /// <summary>The model's own derivation, as the command and the UI use it.</summary>
     public static string DeriveColony(ScenarioContext context) =>
         ColonyJson.Write(ColonyOpener.Open(context.Folder, context.Store));
+
+    /// <summary>A deriver that keeps only the named top-level parts of the colony, for scenarios about one part.</summary>
+    public static Func<ScenarioContext, string> DeriveParts(params string[] parts) => context =>
+    {
+        var colony = JsonNode.Parse(DeriveColony(context))!.AsObject();
+        var kept = new JsonObject();
+        foreach (var part in parts)
+        {
+            kept[part] = colony[part]?.DeepClone();
+        }
+
+        return kept.ToJsonString();
+    };
+
+    private static void Report(ScenarioContext context, JsonObject step)
+    {
+        var report = (JsonObject)(step["report"]?.DeepClone() ?? throw new InvalidOperationException("step 'report' needs a 'report' object"));
+        if (report["worktree"]?.GetValue<string>() is { } worktree)
+        {
+            report["worktree"] = context.Fixture.PathOf(worktree);
+        }
+
+        context.Store.Report(report, context.Clock.UtcNow);
+    }
 
     private static StoreState StoreStateOf(JsonObject fixtureSpec) => fixtureSpec["store"]?.GetValue<string>() switch
     {

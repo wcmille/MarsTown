@@ -4,13 +4,84 @@ using System.Text;
 
 namespace MarsTown.Colony.Sources;
 
-/// <summary>Reads the opened folder's git state by running <c>git</c>; never writes.</summary>
+/// <summary>Reads the opened folder's git state by running <c>git</c>; never writes. Five git calls per read.</summary>
 public static class GitReader
 {
+    private static readonly string[] DefaultBranchNames = ["main", "master"];
+
     public static GitState Read(string folder)
     {
-        var inside = Run(folder, "rev-parse", "--is-inside-work-tree");
-        return new GitState(inside is { ExitCode: 0, Output: "true" });
+        var repo = Run(folder, "rev-parse", "--is-inside-work-tree", "--show-toplevel");
+        var lines = Lines(repo.Output);
+        if (repo.ExitCode != 0 || lines.Count < 2 || lines[0] != "true")
+        {
+            return GitState.NotARepository;
+        }
+
+        var current = Run(folder, "branch", "--show-current").Output;
+        var worktrees = ParseWorktrees(Run(folder, "worktree", "list", "--porcelain").Output);
+        var branches = Lines(Run(folder, "for-each-ref", "refs/heads", "--format=%(refname:short)%09%(objectname)").Output)
+            .Select(l => l.Split('\t'))
+            .Where(p => p.Length == 2)
+            .Select(p => new BranchEntry(p[0], p[1]))
+            .ToList();
+        var defaultBranch = DefaultBranchNames.FirstOrDefault(name => branches.Any(b => b.Name == name));
+        var merged = defaultBranch is null
+            ? new HashSet<string>(StringComparer.Ordinal)
+            : Lines(Run(folder, "branch", "--merged", defaultBranch, "--format=%(refname:short)").Output).ToHashSet(StringComparer.Ordinal);
+        return new GitState(
+            true,
+            NormalizePath(lines[1]),
+            current.Length == 0 ? null : current,
+            worktrees,
+            branches,
+            defaultBranch,
+            merged);
+    }
+
+    /// <summary>A full path without a trailing separator, with the platform's separators.</summary>
+    public static string NormalizePath(string path) =>
+        Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+    /// <summary>Parses <c>git worktree list --porcelain</c>: blocks of <c>worktree</c>, <c>branch</c>, <c>prunable</c>, <c>bare</c> lines.</summary>
+    internal static IReadOnlyList<WorktreeEntry> ParseWorktrees(string porcelain)
+    {
+        var entries = new List<WorktreeEntry>();
+        string? path = null;
+        string? branch = null;
+        var prunable = false;
+        var bare = false;
+        foreach (var line in porcelain.Split('\n').Select(l => l.TrimEnd('\r')).Append(string.Empty))
+        {
+            if (line.Length == 0)
+            {
+                if (path is not null && !bare)
+                {
+                    var full = NormalizePath(path);
+                    entries.Add(new WorktreeEntry(full, branch, prunable || !Directory.Exists(full)));
+                }
+
+                (path, branch, prunable, bare) = (null, null, false, false);
+            }
+            else if (line.StartsWith("worktree ", StringComparison.Ordinal))
+            {
+                path = line["worktree ".Length..];
+            }
+            else if (line.StartsWith("branch refs/heads/", StringComparison.Ordinal))
+            {
+                branch = line["branch refs/heads/".Length..];
+            }
+            else if (line.StartsWith("prunable", StringComparison.Ordinal))
+            {
+                prunable = true;
+            }
+            else if (line == "bare")
+            {
+                bare = true;
+            }
+        }
+
+        return entries;
     }
 
     /// <summary>Runs git in <paramref name="folder"/>; a git that cannot start counts as a failed call.</summary>
@@ -48,4 +119,7 @@ public static class GitReader
             return (-1, string.Empty);
         }
     }
+
+    private static List<string> Lines(string output) =>
+        [.. output.Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Length > 0)];
 }

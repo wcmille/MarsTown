@@ -15,4 +15,7 @@ public enum StoreState
 public interface IStoreReader
 {
     StoreState State { get; }
+
+    /// <summary>Full paths of the worktrees that hold a live agent report (002's <c>v_in_worktree</c>, live only).</summary>
+    IReadOnlyCollection<string> LiveWorktrees();
 }
