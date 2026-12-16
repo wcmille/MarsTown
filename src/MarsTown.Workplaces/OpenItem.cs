@@ -11,4 +11,5 @@ namespace MarsTown.Workplaces;
 /// <param name="NeedsDecision">A finding's <c>detail.needs_decision</c>; false when absent.</param>
 /// <param name="RaisedAt">When the first event was recorded, as the store writes it.</param>
 /// <param name="EventId">The first event's id.</param>
-public sealed record OpenItem(string Agent, string Kind, string Id, string Title, bool NeedsDecision, string RaisedAt, long EventId);
+/// <param name="Feature">The first event's <c>feature</c>, as reported; null when it names none.</param>
+public sealed record OpenItem(string Agent, string Kind, string Id, string Title, bool NeedsDecision, string RaisedAt, long EventId, string? Feature = null);

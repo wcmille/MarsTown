@@ -83,7 +83,7 @@ public static class Reports
     public static JsonObject Suggestion(string id, string title, string agent = "Xavier") =>
         Make(agent, "suggestion", new JsonObject { ["id"] = id, ["title"] = title });
 
-    public static JsonObject Finding(string id, string title, bool? needsDecision = null, string agent = "Scrooge")
+    public static JsonObject Finding(string id, string title, bool? needsDecision = null, string agent = "Scrooge", string? feature = null)
     {
         var detail = new JsonObject { ["id"] = id, ["title"] = title };
         if (needsDecision is { } needs)
@@ -91,7 +91,13 @@ public static class Reports
             detail["needs_decision"] = needs;
         }
 
-        return Make(agent, "finding", detail);
+        var report = Make(agent, "finding", detail);
+        if (feature is not null)
+        {
+            report["feature"] = feature;
+        }
+
+        return report;
     }
 
     /// <summary>A <c>resolved</c> naming <paramref name="reference"/> for <paramref name="agent"/>'s item, by any actor.</summary>

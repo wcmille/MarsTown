@@ -92,6 +92,24 @@ public sealed class OpenItemsTests : IDisposable
     }
 
     [Fact]
+    public void T051_a_finding_carries_the_feature_of_its_report_and_null_when_absent()
+    {
+        s.Report(Reports.Finding("F-1", "a", feature: "004-map-ui-shell"));
+        s.Report(Reports.Finding("F-2", "b"));
+
+        Assert.Equal([("F-1", "004-map-ui-shell"), ("F-2", null)], Open().Select(i => (i.Id, i.Feature)));
+    }
+
+    [Fact]
+    public void T051_a_repeated_id_keeps_the_first_events_feature()
+    {
+        s.Report(Reports.Finding("F-1", "a", feature: "004"));
+        s.Report(Reports.Finding("F-1", "a again", feature: "005"));
+
+        Assert.Equal("004", Assert.Single(Open()).Feature);
+    }
+
+    [Fact]
     public void Report_text_with_markup_or_a_path_stays_data()
     {
         const string Title = "<script>alert(1)</script> see C:\\Windows\\system32 and ../../etc";

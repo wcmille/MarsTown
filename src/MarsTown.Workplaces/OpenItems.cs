@@ -73,5 +73,6 @@ public static class OpenItems
         (string)detail["title"]!,
         detail["needs_decision"] is JsonValue needs && needs.GetValue<bool>(),
         row["recorded_at"]!.GetValue<string>(),
-        row["event_id"]!.GetValue<long>());
+        row["event_id"]!.GetValue<long>(),
+        (string?)row["feature"]);
 }
