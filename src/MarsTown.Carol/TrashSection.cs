@@ -51,8 +51,21 @@ public static class TrashSection
     public static TrashView Build(string repoPath, ColonyStore store, IClock clock)
     {
         var entries = TrashDeriver.Derive(GitFacts.Read(repoPath));
-        var items = entries.Select(e => new ShownItem(e, ReasonOf(e), ShownItem.NotYetListed, string.Empty, false, false)).ToList();
+        var list = CarolEvents.Lists(store).LastOrDefault();
+        var items = entries.Select(e => Classify(e, list, ItemSafety.Of(e, inUseBy: null))).ToList();
         return new TrashView(items, items.Count, None);
+    }
+
+    /// <summary>The item with Carol's class lowered by the guard (research R5), or not yet listed.</summary>
+    private static ShownItem Classify(TrashEntry entry, CarolList? list, Safety safety)
+    {
+        if (list?.Find(entry.Kind, entry.Name) is not { } listed)
+        {
+            return new ShownItem(entry, ReasonOf(entry), ShownItem.NotYetListed, safety.Reason, false, !safety.SafeToRemove);
+        }
+
+        var (cls, reason, overridden) = ItemSafety.Shown(listed.Class, listed.Reason, safety);
+        return new ShownItem(entry, ReasonOf(entry), cls, reason, overridden, cls != ItemSafety.Remove);
     }
 
     /// <summary>003's short reason the item counts as trash: its folder is gone, or it is merged or not.</summary>
