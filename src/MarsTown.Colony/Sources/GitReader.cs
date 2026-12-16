@@ -57,9 +57,12 @@ public static class GitReader
         return author is null ? Uncommitted : author["author ".Length..];
     }
 
-    /// <summary>A full path without a trailing separator, with the platform's separators.</summary>
-    public static string NormalizePath(string path) =>
-        Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+    /// <summary>A full path without a trailing separator, with the platform's separators; a drive or filesystem root keeps its own.</summary>
+    public static string NormalizePath(string path)
+    {
+        var full = Path.GetFullPath(path);
+        return full.Length > Path.GetPathRoot(full)?.Length ? full.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) : full;
+    }
 
     /// <summary>
     /// Parses <c>git worktree list --porcelain</c>: blocks of <c>worktree</c>, <c>HEAD</c>, <c>branch</c>, <c>locked</c>,
