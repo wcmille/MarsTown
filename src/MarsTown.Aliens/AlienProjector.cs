@@ -123,7 +123,10 @@ public static class AlienProjector
             return bugs.Count;
         }
 
-        /// <summary>Each red result wounds its alien or makes one; each green kills a wounded alien (data-model.md transitions).</summary>
+        /// <summary>
+        /// Each red result wounds its alien or makes one; each green kills a wounded alien (data-model.md transitions), or
+        /// gives its commit to the test's latest alien when that one is dead with no fix commit.
+        /// </summary>
         private void TestResult(EventRow row)
         {
             var results = row.Detail?["results"] as JsonArray ?? [];
@@ -151,9 +154,17 @@ public static class AlienProjector
                         wounded.FixCommit = Text(result, "commit");
                         wounded.Enter(AlienState.Dead, row);
                         break;
+                    case "green" when Text(result, "commit") is { } commit && Latest(key, test) is { State: AlienState.Dead, FixCommit: null } dead:
+                        // A later green names the fix of an alien that died without one (US6); state and history stay.
+                        dead.FixCommit = commit;
+                        break;
                 }
             }
         }
+
+        /// <summary>The most recent alien of the test in the worktree, whatever its state.</summary>
+        private Builder? Latest(WorktreeKey key, string test) =>
+            aliens.LastOrDefault(a => a.Worktree == key && string.Equals(a.Test, test, StringComparison.Ordinal));
 
         /// <summary>
         /// Wounds the active alien of the test, or the open alien of the named bug that has no test yet (A6); otherwise a

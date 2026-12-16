@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amended 2026-12-16 (US6: a dead alien's body leaves when its fix is on main); US6 built (T059-T070), awaiting developer acceptance
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amended 2026-12-16 (US6: a dead alien's body leaves when its fix is on main); US6 built (T059-T072), awaiting developer acceptance
 
 **Input**: User description: "Feature 9, Floyd and aliens: Floyd leaves his house and wanders the town looking for bugs, reports N bugs, N aliens attack him; an alien is wounded at red and dies at green; failing tests also show as aliens."
 
@@ -123,7 +123,7 @@ Added 2026-12-16 (developer decision: "bug bodies disappear when those bugs have
 
 **Independent Test**: script two dead aliens in one worktree, each with its own fix commit, and a fake main that holds only the first commit; check that only the second body is drawn.
 
-**How an alien is tied to its fix**: by the `commit` on the green result that killed it (`detail.results[].commit` of the `test_result` that moved it from wounded to dead; research R18). That commit holds the fix. An alien that died without a commit has no fix to look up and keeps its body (until the site is retired by the existing rule). Open, wounded, closed and stale aliens have no fix and are never touched.
+**How an alien is tied to its fix**: by the `commit` on the green result that killed it (`detail.results[].commit` of the `test_result` that moved it from wounded to dead; research R18). That commit holds the fix. An alien that died without a commit gets one from a later green result with a `commit` for the same test in the same worktree, while it is that test's most recent alien there; until then it has no fix to look up and keeps its body (until the site is retired by the existing rule). Open, wounded, closed and stale aliens have no fix and are never touched.
 
 **Already built**: the dead state and its flat posture, the rule that dead aliens are not counted, and the retire rule for a site with only dead or closed aliens. **Not built**: the `commit` field, the alien's link to it, the port that asks whether a commit is on main, and the hiding.
 
@@ -136,6 +136,7 @@ Added 2026-12-16 (developer decision: "bug bodies disappear when those bugs have
 5. **Given** main cannot be read (no `main` or `master` branch, git missing, an error), **When** the colony is read, **Then** every body stays and nothing is reported as an error or a warning.
 6. **Given** a site whose last bodies all left and its Floyd home, **When** the colony is read, **Then** the site is no longer listed (the retire rule of FR-019: no alien is left at it).
 7. **Given** a dead alien whose test fails again, **When** the colony is read, **Then** the new wounded alien is drawn; the dead one's body follows its own fix.
+8. **Given** a dead alien that died without a commit and a later green result for its test in its worktree with a commit on main, **When** the colony is read, **Then** its body is not drawn.
 
 ---
 
@@ -182,7 +183,7 @@ Added 2026-12-16 (developer decision: "bug bodies disappear when those bugs have
 - **FR-022**: The lost-alien closer stays per worktree: it closes only the open aliens of the worktree whose store runs Start new day.
 
 - **FR-023**: A dead alien's body MUST NOT be drawn once the commit its fix is tied to (FR-024) is on main (an ancestor of the local `main`, else `master`). The check is per alien; open, wounded, closed and stale aliens, and dead aliens whose fix is not on main or has no commit, MUST stay drawn exactly as today.
-- **FR-024**: An alien's fix is the optional `commit` of the green result that killed it (a hex hash of 7 to 64 characters, allowed only on a `green` result). Floyd reports it after committing the fix (research R18). The alien keeps the commit of the green that killed it.
+- **FR-024**: An alien's fix is the optional `commit` of the green result that killed it (a hex hash of 7 to 64 characters, allowed only on a `green` result). Floyd reports it after committing the fix (research R18). The alien keeps the commit of the green that killed it. A dead alien with no commit takes the `commit` of a later green result for its test in its worktree while it is that test's most recent alien there; this changes no state, history or count, and a commit once set is never replaced.
 - **FR-025**: The question "which of these commits are on main" MUST be asked through a port in `MarsTown.Aliens` with a fake in tests, as the other git readers are ported; fast tests MUST NOT run git. The real reader runs only read-only git and is covered by a slow test.
 - **FR-026**: When main cannot be read, every body MUST stay; there is no error, no warning and no stale mark (as with a store that cannot be read, which adds nothing).
 - **FR-027**: A hidden body MUST stay in the history and in `AlienColony.Aliens`; only the site's alien list, its shapes and its listing change. The count label (open and wounded) is unaffected, and a site left with no alien and no hunting Floyd is no longer listed (FR-019).
@@ -242,3 +243,4 @@ Added 2026-12-16 (developer decision: "bug bodies disappear when those bugs have
 - 2026-12-16: Amended after the developer's decision "bug bodies disappear when those bugs have been committed to main", clarified to "not all the aliens, just the ones that are associated with checkins to main". Added US6, FR-023 to FR-027, SC-007: a dead alien's body leaves the map once the fix commit named on its own green result is an ancestor of main; per alien, never per site; no commit or an unreadable main keeps the body; the retire rule is reused. Needs a new optional `commit` on a green result (002's template v2 amended, T059-T060), one line for Floyd in `docs/Agent_Project.md`, a port in `MarsTown.Aliens` and tasks T059 to T070. No mockup; no approved golden image changes (research R18). Awaiting the developer's answers to D13 to D15 (plan).
 - 2026-12-16: Developer decision ("The feature buildings should move +2 in the ty direction to allow more whitespace between those buildings and the Office Buildings"): the first building row is at ty 8, so the first alien site (level with it) moves from (15, 6) to (15, 8) and site k to (15, 8 + 5k). One constant change owned by 004 T081; owed here: T071 (re-render the alien candidates, pin check). No other behavior changes.
 - 2026-12-16: US6 built on hodor/009-floyd-and-aliens (T059-T070): 002's test_result takes an optional `commit` on green (D13); `Alien.FixCommit`; `Project(rows, landed)` leaves dead aliens whose fix is on main out of the sites (they stay in the data and the count); `IMainHistory` and the read-only `GitMainHistory` (merge-base --is-ancestor), registered in the game's `FolderSource`; the game's green results carry the clean folder's HEAD (`IGitHead`, `FolderGitHead`, D14; used when 008's Start new day is wired). Squash and rebase merges keep the body until the site retires (D15). No drawing, mockup or golden change. Walked: two fixes on a side branch, only the first merged into main; the game drew the second dead body and not the first, count unchanged. Awaiting the developer's acceptance.
+- 2026-12-16: US6 gap fixed (T071-T072): a green result with a `commit` for a test whose most recent alien in that worktree is dead with no fix commit gives that alien its fix commit (no change of state, history or count; a set commit is never replaced; a green with no commit, an alien that is not dead and a test with no dead alien are unchanged). Found when Floyd's 11 commitless kills, re-reported with commits, kept their bodies. Awaiting developer acceptance.

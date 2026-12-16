@@ -122,6 +122,20 @@ public sealed class LandedBodiesTests
     }
 
     [Fact]
+    public void A_dead_alien_that_died_with_no_commit_leaves_once_a_later_green_names_a_commit_on_main()
+    {
+        Killed("B1", "N.C.A", null, W1);
+        Killed("B2", "N.C.B", null, W1);
+        Killed("C1", "N.C.A", null, W2);
+        events.Add(Reports.AgentResults(new Result("N.C.A", "green", Commit: "aaa1111"), new Result("N.C.B", "green", Commit: "bbb2222")), W1);
+
+        var view = Layout(Landed("aaa1111"));
+
+        Assert.Equal([(W1.WorktreePath, 1), (W2.WorktreePath, 1)], view.Sites.Select(s => (s.WorktreePath, s.Shapes.Count)));
+        Assert.Equal(2, Layout(null).Sites[0].Shapes.Count);
+    }
+
+    [Fact]
     public void The_same_commit_in_two_worktrees_hides_both_bodies_since_a_commit_is_repo_wide()
     {
         Killed("B1", "N.C.A", "aaa1111", W1);
