@@ -22,6 +22,9 @@ public sealed record AgentView(string Name, string? House, string? Place)
 {
     /// <summary>The agent's presence rows (feature 005); empty when the colony JSON has none.</summary>
     public EquatableArray<PresenceView> Presence { get; init; } = [];
+
+    /// <summary>The agent's workplace types (003 <c>workplace_types</c>); a listed office type puts the office on the map (014 FR-010).</summary>
+    public EquatableArray<string> WorkplaceTypes { get; init; } = [];
 }
 
 /// <summary>One warning from the model.</summary>

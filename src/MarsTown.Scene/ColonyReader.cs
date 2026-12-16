@@ -118,8 +118,18 @@ public static class ColonyReader
         var name = Str(a, "name");
         return string.IsNullOrWhiteSpace(name) || ReservedNames.Contains(name)
             ? null
-            : new AgentView(name, Str(a, "house"), Str(a, "place")) { Presence = [.. Objects(a, "presence").Select(ReadPresence).OfType<PresenceView>()] };
+            : new AgentView(name, Str(a, "house"), Str(a, "place"))
+            {
+                Presence = [.. Objects(a, "presence").Select(ReadPresence).OfType<PresenceView>()],
+                WorkplaceTypes = [.. Strings(a, "workplace_types")],
+            };
     }
+
+    /// <summary>The string items of the array <paramref name="name"/>; other items are skipped.</summary>
+    private static IEnumerable<string> Strings(JsonElement e, string name) =>
+        Array(e, name) is JsonElement list
+            ? list.EnumerateArray().Where(i => i.ValueKind == JsonValueKind.String).Select(i => i.GetString()!)
+            : [];
 
     /// <summary>A presence row of feature 005; one without a state or an animation is skipped.</summary>
     private static PresenceView? ReadPresence(JsonElement p)

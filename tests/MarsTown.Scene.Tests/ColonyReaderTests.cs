@@ -23,7 +23,7 @@ public class ColonyReaderTests
 
         Assert.Equal(
             [
-                new AgentView("Hodor", "house:hodor", "construction-site:004-map-ui-shell"),
+                new AgentView("Hodor", "house:hodor", "construction-site:004-map-ui-shell") { WorkplaceTypes = ["construction-site"] },
                 new AgentView("Floyd", "house:floyd", null),
             ],
             view.Agents);
