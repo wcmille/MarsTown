@@ -68,9 +68,9 @@ description: "Task list for Map, UI Shell and Watney's Data Core (feature 004)"
 
 ## Phase 7: User Story 5 - Follow events in the ticker (P2)
 
-- [ ] T028 [US5] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us5TickerTests.cs` from event fixtures: sc.1 "Hodor reports starting feature 004" gives a line naming Hodor and 004; sc.2 a refusal event (a `decision` row with `detail.refused` true) gives "Watney declined: {action}, asked by {who}"; sc.3 a commander event shows source commander; sc.4 a Watney narration is shown in place of the template line, or as its own line when it references no event (research R5); one test per template kind; `TickerLine.Source` and `TickerLine.FromWatney` as defined in data-model.md; a narration with no `detail.replaces_event_id` is its own line (and one with it replaces that event's line once 002's template v2 exists; test both, the second against a fixture row); last 50 lines, oldest first; text from the database is never interpreted (FR-010, FR-011; data-model.md TickerLine).
-- [ ] T029 [US5] Run T028; confirm red.
-- [ ] T030 [US5] Implement `src/MarsTown.Scene/Ticker.cs`; T028 green.
+- [x] T028 [US5] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us5TickerTests.cs` from event fixtures: sc.1 "Hodor reports starting feature 004" gives a line naming Hodor and 004; sc.2 a refusal event (a `decision` row with `detail.refused` true) gives "Watney declined: {action}, asked by {who}"; sc.3 a commander event shows source commander; sc.4 a Watney narration is shown in place of the template line, or as its own line when it references no event (research R5); one test per template kind; `TickerLine.Source` and `TickerLine.FromWatney` as defined in data-model.md; a narration with no `detail.replaces_event_id` is its own line (and one with it replaces that event's line once 002's template v2 exists; test both, the second against a fixture row); last 50 lines, oldest first; text from the database is never interpreted (FR-010, FR-011; data-model.md TickerLine).
+- [x] T029 [US5] Run T028; confirm red.
+- [x] T030 [US5] Implement `src/MarsTown.Scene/Ticker.cs`; T028 green.
 - [ ] T031 [US5] **[MOCKUP]** Draw the ticker strip at the bottom of the scene in `SceneBuilder.cs` with a failing-first test for its primitives (source word drawn as text, so source is not color alone) and an approved golden.
 
 ## Phase 8: User Story 6 - Approve the look with the sample sheet (P3)
