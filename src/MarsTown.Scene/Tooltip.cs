@@ -10,7 +10,7 @@ public static class Tooltip
     {
         ArgumentNullException.ThrowIfNull(text);
         var (width, _) = BitmapFont.Measure(text, 1);
-        var center = mouse.X + Gap + (width / 2) + 4 + width + 8 > SceneBuilder.Width
+        var center = mouse.X + Gap + width + 8 > SceneBuilder.Width
             ? mouse.X - Gap - (width / 2) - 4
             : mouse.X + Gap + (width / 2) + 4;
         var shapes = new Shapes("tooltip", "tooltip");
