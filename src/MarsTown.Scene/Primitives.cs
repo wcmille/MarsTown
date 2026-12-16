@@ -46,5 +46,16 @@ public sealed record TextPrimitive(
     int Scale,
     Rgba Color) : Primitive(ObjectId, Kind, Part);
 
+/// <summary>A sprite image drawn into a box in place of a part's shapes (012 US5); the game decodes <see cref="Path"/>.</summary>
+public sealed record SpritePrimitive(
+    string ObjectId,
+    string Kind,
+    string Part,
+    Sprites.SpriteKey Key,
+    Point2 TopLeft,
+    int Width,
+    int Height,
+    string Path) : Primitive(ObjectId, Kind, Part);
+
 /// <summary>What is drawn for one colony state: primitives in painter's order, back to front.</summary>
 public sealed record Scene(int Width, int Height, EquatableArray<Primitive> Primitives, string? Banner);

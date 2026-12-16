@@ -78,14 +78,16 @@ public static partial class SceneBuilder
             ? Math.Min(t, Math.Max(0, f.TasksDone) + Math.Max(0, f.TasksRemaining))
             : null;
 
-    private static IEnumerable<MapObject> Buildings(ColonyView view, HashSet<int> occupied)
+    private static IEnumerable<MapObject> Buildings(ColonyView view, HashSet<int> occupied, Sprites.ISpriteSet sprites)
     {
         var features = view.Features;
         var names = features.Select(f => Layout.Shorten(BuildingName(f), MaxLabelChars).Text).ToList();
         var labels = Layout.UniqueLabels(names);
         for (var i = 0; i < features.Count; i++)
         {
-            yield return Building(features[i], labels[i], i, occupied.Contains(i), Staleness.IsFeatureStale(view, features[i]));
+            var building = Building(features[i], labels[i], i, occupied.Contains(i), Staleness.IsFeatureStale(view, features[i]));
+            ApplySprites(building, sprites, BuildingFloors(features[i]));
+            yield return building;
         }
     }
 

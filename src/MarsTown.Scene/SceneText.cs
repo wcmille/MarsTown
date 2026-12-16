@@ -31,6 +31,7 @@ public static class SceneText
         LinePrimitive l => Invariant(
             $"line {Head(l)} {Hex(l.Color)}{(l.Dashed ? " dashed" : "")}{(l.Faint ? " faint" : "")} {Point(l.From)} {Point(l.To)}"),
         TextPrimitive t => Invariant($"text {Head(t)} {Hex(t.Color)} x{t.Scale} {Point(t.Position)} {t.Text}"),
+        SpritePrimitive s => Invariant($"sprite {Head(s)} {s.Key} {Point(s.TopLeft)} {s.Width}x{s.Height} {s.Path}"),
         _ => throw new ArgumentOutOfRangeException(nameof(primitive), primitive.GetType().Name, "unknown primitive type"),
     };
 

@@ -25,8 +25,13 @@ public static partial class SceneBuilder
     public static Scene Build(ColonyView view, IReadOnlyList<TickerLine> ticker) => Build(view, ticker, null);
 
     /// <summary>The scene with the ticker lines and, when given, feature 8's farm on its tiles (<see cref="Layout.FarmTile"/>).</summary>
-    public static Scene Build(ColonyView view, IReadOnlyList<TickerLine> ticker, FarmLayer? farm)
+    public static Scene Build(ColonyView view, IReadOnlyList<TickerLine> ticker, FarmLayer? farm) =>
+        Build(view, ticker, farm, Sprites.EmptySpriteSet.Instance);
+
+    /// <summary>The scene with the given sprites in place of the parts they cover (012 US5); a part without a sprite stays shapes.</summary>
+    public static Scene Build(ColonyView view, IReadOnlyList<TickerLine> ticker, FarmLayer? farm, Sprites.ISpriteSet sprites)
     {
+        ArgumentNullException.ThrowIfNull(sprites);
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(ticker);
         var housed = view.Agents.Where(a => a.House is not null && !NoHouse.Contains(a.Name)).ToList();
@@ -35,7 +40,7 @@ public static partial class SceneBuilder
         var agentsStale = Staleness.AgentsStale(view);
         var objects = new List<MapObject> { DataCore() };
         objects.AddRange(Houses(housed, agentsStale, Staleness.UnreadableHouses(view)));
-        objects.AddRange(Buildings(view, [.. places.Select(p => p.Building).OfType<int>(), .. PresenceOccupied(view, features)]));
+        objects.AddRange(Buildings(view, [.. places.Select(p => p.Building).OfType<int>(), .. PresenceOccupied(view, features)], sprites));
         objects.AddRange(places.Select(p => AgentFigure(view.Agents[p.AgentIndex], p.AgentIndex, p.Building, p.HouseIndex)));
         objects.AddRange(PresenceFigures(view, housed, features));
 
