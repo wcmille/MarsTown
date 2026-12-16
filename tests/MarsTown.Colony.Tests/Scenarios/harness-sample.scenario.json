@@ -1,0 +1,26 @@
+{
+  "description": "Harness self-test: every fixture step is played; the stub deriver lists what it sees.",
+  "fixture": {
+    "git": true,
+    "files": {
+      "specs/001-a/spec.md": ["# Feature Specification: A", "", "**Status**: Draft"]
+    }
+  },
+  "script": [
+    { "step": "write-file", "path": "specs/002-b/spec.md", "lines": ["# Feature Specification: B"] },
+    { "step": "commit", "message": "add b" },
+    { "step": "add-worktree", "name": "w1", "branch": "b1" },
+    { "step": "write-file", "worktree": "w1", "path": "notes.txt", "text": "in w1\n" },
+    { "step": "commit", "worktree": "w1", "message": "notes", "author": "Someone" },
+    { "step": "add-branch", "name": "b2" },
+    { "step": "set-clock", "at": "2026-12-16T11:00:00Z" },
+    { "step": "report", "report": { "agent": "Hodor", "kind": "started", "feature": "001-a" } }
+  ],
+  "expected": {
+    "files": ["specs/001-a/spec.md", "specs/002-b/spec.md"],
+    "branches": ["b1", "b2", "main"],
+    "worktrees": ["main", "w1"],
+    "w1_author": "Someone",
+    "reports": [{ "agent": "Hodor", "kind": "started", "feature": "001-a", "recorded_at": "2026-12-16T11:00:00.000Z" }]
+  }
+}

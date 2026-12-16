@@ -56,3 +56,7 @@ running --snapshot write fails--> idle, sol unchanged, message
 idle --StartAsync(other actor)--> refused, nothing runs
 running --StartAsync--> ignored (already running)
 ```
+
+## Test result event (optional, template v2)
+
+Written by `NewDay` after the fast tests: `source` `game`, `outcome` `ok` or `unreadable` (the run `status` above, `ran` maps to `ok`), `sol`, and `results` limited to tests with an active alien (empty when unreadable). The snapshot keeps the full list; the event carries only the tracked tests.

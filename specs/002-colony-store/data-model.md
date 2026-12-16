@@ -37,7 +37,7 @@ Detail rules by kind:
 | `detail` | text, null | CHECK `json_valid` and object |
 | `report` | text, not null | the original report JSON, CHECK `json_valid`, length |
 
-Triggers: BEFORE INSERT cross-checks that the columns match the `report` JSON and that per-kind rules hold (with `RAISE(ABORT, <message>)`); BEFORE UPDATE and BEFORE DELETE always abort.
+Triggers: BEFORE INSERT cross-checks that the columns match the `report` JSON and that per-kind rules hold (with `RAISE(ABORT, <message>)`), and refuses an `id` that already exists (INSERT OR REPLACE would otherwise delete the old row without firing the delete trigger); AFTER INSERT refuses an explicit `id` below a stored one, so ids keep the recorded order; BEFORE UPDATE and BEFORE DELETE always abort.
 
 ## Supporting tables
 
@@ -47,9 +47,10 @@ Triggers: BEFORE INSERT cross-checks that the columns match the `report` JSON an
 ## Views (the current picture)
 
 - `v_latest_per_agent`: one row per agent, its latest event.
-- `v_latest_per_agent_feature`: latest event per (agent, feature) where feature is not null.
+- `v_latest_per_agent_feature`: latest presence event per (agent, feature) where feature is not null. Presence kinds are `started`, `progress`, `question`, `bug_found`, `decision` and `done` (the state transitions below); `narration` and `spec_status` neither put an agent on nor take it off.
+- `v_latest_per_agent_worktree`: latest presence event per (agent, worktree_path).
 - `v_on_feature`: rows of `v_latest_per_agent_feature` whose kind is not `done` and within expiry.
-- `v_in_worktree`: latest event per (agent, worktree_path) not `done` and within expiry.
+- `v_in_worktree`: rows of `v_latest_per_agent_worktree` whose kind is not `done` and within expiry.
 - `v_spec_status`: latest `spec_status` event per feature (status, changed_by, changed_at, worktree).
 
 ## State transitions

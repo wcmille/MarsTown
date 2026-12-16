@@ -1,0 +1,38 @@
+{
+  "description": "US5 sc.3, FR-019: a folder that is not a git repository gives buildings and houses, empty store parts and the warning not-a-git-repository.",
+  "fixture": {
+    "git": false,
+    "files": {
+      "specs/001-alpha/spec.md": ["# Feature Specification: Alpha", "", "**Status**: Draft"],
+      ".claude/agents/picard.md": ["---", "name: Picard", "Workplace: colony-center", "---", "", "You are Picard."]
+    }
+  },
+  "expected": {
+    "model_version": 1,
+    "features": [
+      { "id": "001-alpha", "number": 1, "name": "Alpha", "status": "Draft", "status_text": "Draft", "status_synced": null, "stage": "blueprint", "tasks_done": 0, "tasks_remaining": 0, "placeholder_height": true, "progress": 0 }
+    ],
+    "agents": [
+      { "name": "Picard", "known": true, "house": "house:picard", "workplace_types": ["colony-center"], "place": "house:picard", "last_report": null }
+    ],
+    "places": [
+      { "id": "colony-center", "type": "colony-center" },
+      { "id": "construction-site:001-alpha", "type": "construction-site" },
+      { "id": "data-core", "type": "data-core" },
+      { "id": "house:picard", "type": "house" }
+    ],
+    "objects": [
+      { "id": "agent:picard", "kind": "agent", "place": "house:picard", "label": "Picard" },
+      { "id": "building:001-alpha", "kind": "building", "place": "construction-site:001-alpha", "label": "001" },
+      { "id": "colony-center", "kind": "colony-center", "place": "colony-center", "label": "Colony Center" },
+      { "id": "data-core", "kind": "data-core", "place": "data-core", "label": "Data Core" },
+      { "id": "house:picard", "kind": "house", "place": "house:picard", "label": "Picard" }
+    ],
+    "trash": [],
+    "messages": [],
+    "review_flags": [],
+    "warnings": [
+      { "code": "not-a-git-repository", "subject": "git", "message": "not a git repository; worktrees, branches and the store are not read" }
+    ]
+  }
+}

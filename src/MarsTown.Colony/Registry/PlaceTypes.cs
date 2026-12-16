@@ -1,0 +1,20 @@
+namespace MarsTown.Colony.Registry;
+
+/// <summary>The place registry: stable type names (FR-006, research R6).</summary>
+public static class PlaceTypes
+{
+    public const string ConstructionSite = "construction-site";
+    public const string ColonyCenter = "colony-center";
+    public const string Farm = "farm";
+    public const string AlienAttackSite = "alien-attack-site";
+    public const string ResearchFacility = "research-facility";
+    public const string TrashArea = "trash-area";
+    public const string House = "house";
+    public const string DataCore = "data-core";
+    public const string ArchitecturePlace = "architecture-place";
+
+    public static IReadOnlyList<string> All { get; } =
+    [
+        ConstructionSite, ColonyCenter, Farm, AlienAttackSite, ResearchFacility, TrashArea, House, DataCore, ArchitecturePlace,
+    ];
+}

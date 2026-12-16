@@ -106,7 +106,7 @@ The constitution states that the Markdown trees are definitive and that the HTML
 - A Markdown file in a nested folder several levels deep: the HTML page appears at the same relative path.
 - A Markdown file that is empty: an HTML page is still produced, so the check does not report it missing.
 - A Markdown link to a page that does not exist: the generator reports it (a warning or a failure is a plan-level choice, see Assumptions).
-- Non-Markdown files in a tree (for example an image): not mirrored and not reported.
+- Non-Markdown files in a tree (for example an image): not mirrored and not reported. A Markdown image reference to such a file is rendered as an image (FR-017).
 - File names with spaces or capitals: mirrored with the same name apart from the extension.
 - The check run in a fresh clone, where file times may all be equal or reset: no false failure, because staleness uses a content hash, not file times (User Story 3, scenario 4).
 - The developer edits an HTML page by hand: the next generator run overwrites it; the check does not treat hand edits as authoritative.
@@ -131,6 +131,7 @@ The constitution states that the Markdown trees are definitive and that the HTML
 - **FR-014**: The generator and check MUST work on a docs folder given to them, so tests can run against a small fixture folder instead of the real `docs/`.
 - **FR-015**: All text in the skeletons MUST use American spelling.
 - **FR-016**: The generator and the check MUST be built Red-Green TDD, with the acceptance scenarios above written as scenario-harness tests (fixture docs folder, a script of steps such as add, edit, generate and check, and the expected check output).
+- **FR-017** (added 2026-12-16, developer request to embed the approved mockups in the style guide): The generator MUST render a Markdown image reference (`![alt text](relative/path.png)`) as an image in the HTML page, with the alt text kept. The path is relative to the Markdown file and MUST be rewritten so it still reaches the same file from the page in the mirror tree. The image file is not copied; the generator checks that it exists, and a missing file is a warning, not a failure.
 
 ### Key Entities
 
@@ -158,6 +159,6 @@ The constitution states that the Markdown trees are definitive and that the HTML
 - DECIDED: staleness uses a content hash. Each generated page carries a hash of its Markdown source, since a fresh clone resets file times. (The developer's original wording said "older"; the hash replaces it.)
 - DECIDED: the generated HTML is committed to git beside the Markdown.
 - A link to a page that does not exist is reported by the generator; whether that blocks the build is a plan-level choice.
-- The mirror mirrors Markdown pages only; images and other files are out of scope for now.
+- The mirror mirrors Markdown pages only; image files are not copied, but a Markdown image reference renders as an image (FR-017, added 2026-12-16 at the developer's request).
 - The specs follow the Markdown: when a spec and the style guide disagree, the style guide wins and the spec is corrected. This feature only records the rule; it does not check specs against the guide.
 - The tools are C# for Windows per the constitution; this spec does not choose a Markdown converter.

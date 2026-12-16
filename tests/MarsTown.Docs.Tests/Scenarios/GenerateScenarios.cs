@@ -197,6 +197,65 @@ public sealed class GenerateScenarios
     }
 
     [Fact]
+    public void FR017_an_image_renders_as_img_with_its_alt_text_and_a_src_that_reaches_the_same_file_from_the_mirror()
+    {
+        using var folder = new FixtureFolder(new Dictionary<string, string>
+        {
+            ["wiki/index.md"] = "# Wiki\n\n![The map](../other/pic.png)\n",
+            ["other/pic.png"] = "not really a picture",
+        });
+        var steps = new StepRunner(folder);
+
+        ScenarioAssert.Output(0, ["wrote html/wiki/index.html"], steps.Generate());
+
+        Assert.Contains("<p><img src=\"../../other/pic.png\" alt=\"The map\"></p>", folder.Read("html/wiki/index.html"));
+        Assert.True(File.Exists(Path.Combine(Path.GetDirectoryName(folder.FullPath("html/wiki/index.html"))!, "../../other/pic.png")));
+        Assert.Equal(["html/wiki/index.html", "other/pic.png", "wiki/index.md"], folder.Files());
+        ScenarioAssert.Output(0, [], steps.Check());
+    }
+
+    [Fact]
+    public void FR017_a_missing_image_file_is_a_warning_and_generate_and_check_still_succeed()
+    {
+        using var folder = new FixtureFolder(new Dictionary<string, string>
+        {
+            ["wiki/index.md"] = "# Wiki\n\n![Gone](gone.png)\n",
+        });
+        var steps = new StepRunner(folder);
+
+        ScenarioAssert.Output(
+            0,
+            ["wrote html/wiki/index.html", "WARN wiki/index.md: image file not found: gone.png"],
+            steps.Generate());
+        Assert.Contains("<img src=\"../../wiki/gone.png\" alt=\"Gone\">", folder.Read("html/wiki/index.html"));
+        ScenarioAssert.Output(0, [], steps.Check());
+    }
+
+    [Fact]
+    public void FR017_a_page_without_an_image_is_unchanged_byte_for_byte()
+    {
+        using var folder = new FixtureFolder(new Dictionary<string, string>
+        {
+            ["wiki/index.md"] = "# Wiki\n\nWow! See [setup](setup.md)! And ![draft] stays.\n",
+            ["wiki/setup.md"] = "# Setup\n",
+        });
+
+        new StepRunner(folder).Generate();
+
+        Assert.Equal(
+            "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n" +
+            "<meta name=\"marstown-source-sha256\" content=\"" + SourceHash.Of(folder.Read("wiki/index.md")) + "\">\n" +
+            "<title>Wiki</title>\n<style>\n" +
+            "body { font-family: \"Segoe UI\", sans-serif; max-width: 48em; margin: 2em auto; padding: 0 1em; line-height: 1.5; color: #222; }\n" +
+            "code, pre { font-family: Consolas, monospace; background: #f4f4f4; }\n" +
+            "pre { padding: 0.5em; overflow-x: auto; }\n" +
+            "</style>\n</head>\n<body>\n" +
+            "<h1>Wiki</h1>\n<p>Wow! See <a href=\"setup.html\">setup</a>! And ![draft] stays.</p>\n" +
+            "</body>\n</html>\n",
+            folder.Read("html/wiki/index.html"));
+    }
+
+    [Fact]
     public void Mirror_page_is_utf8_without_bom_with_lf_line_endings()
     {
         using var folder = new FixtureFolder(new Dictionary<string, string> { ["wiki/index.md"] = "# Wiki\r\n\r\nMars — red.\r\n" });

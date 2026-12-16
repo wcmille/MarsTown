@@ -57,3 +57,20 @@ Choices that are technology choices or tough decisions are marked **PROPOSAL** w
 ## R13 Test project layout
 - **Decision**: new `MarsTown.Colony.Tests` with the three harness files linked from `MarsTown.Store.Tests/Harness`, because a test project should not reference another test project and copying would drift.
 - **Alternative**: move the harness into a shared test-support project (cleaner, touches feature 002's project; suggest to Wright later).
+
+## Template v2 asks (from `specs/002-colony-store/contracts/template-v2.md` section 9)
+
+## R14 Reserved agent names
+- **Decision**: `Commander`, `Watney`, `StatusSync`, `MarsTown` (case-insensitive) are reserved. Reports from them stay in the store but the colony gives them no agent entry, no house, no place and no `agent-unknown` warning.
+
+## R15 Registrable permission table
+- **Decision**: `PermissionTable` is an instance with `Register(action, actors)`. Names are kebab-case; duplicates and bad names throw. Later features register their rows at start-up (list in tasks T042). The `act` payload names the feature as `feature`.
+
+## R16 Action gate
+- **Decision**: optional `IActionGate.Check(action, actor, feature)` is consulted before the table (spec 013 uses it). It can only refuse; a refusal uses the same shape and is recorded as a `decision` event. **Recommendation**: accept.
+
+## R17 Colony JSON contributors
+- **Decision**: `IColonyContributor` receives a read-only `ColonyContext` (the derived colony and the store reader) and may add: a top-level key, extra fields on `agents[]`, `places[]` and `trash[]` items, and extra `objects[]` of registered kinds. Order of registration is order of output; a failing contributor yields warning `contributor-failed`. The registry names and `kinds` stay owned by 003. Used by 005 (`agents[].presence`), 006 (`desk`), 009 (alien objects), 010 (`trash_pile`), 011 (facility state), 014 (`places[].findings`).
+
+## R18 Destroyed houses and facility
+- **Decision**: `IStoreReader.SubjectStates()` returns the latest shape-5 state per subject (002's `v_subject_state`). A house whose state is `destroyed` is hidden (agent stays, `house` null, no `house` object); the `research-facility` place gets `locked` true when its latest state is `destroyed`. A newer `built` event restores it.

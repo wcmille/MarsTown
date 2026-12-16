@@ -107,3 +107,7 @@ Tasks that use the store (reader adapter, sync, refusal events, Watney message) 
 ## Complexity Tracking
 
 No constitution violations. Empty.
+
+## Template v2 asks (appended)
+
+Feature 002's `contracts/template-v2.md` section 9 asks 003 for: reserved agent names, a registrable permission table, a colony-JSON contributor hook, an optional `IActionGate`, hiding destroyed houses and locking the destroyed facility, and the place types `audit-office` and `review-office`. Design: research R14 to R18. Work: tasks T040 to T052, built after T001 to T018 and appended without renumbering. The place registry is now eleven types. New source files: `Registry/ReservedNames.cs`, `Permissions/IActionGate.cs`, `Contributors/IColonyContributor.cs`.

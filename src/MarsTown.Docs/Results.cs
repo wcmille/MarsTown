@@ -1,9 +1,17 @@
 namespace MarsTown.Docs;
 
-/// <summary>A link from a page to a Markdown page that does not exist.</summary>
-public sealed record LinkWarning(PageId Page, string Target)
+public enum LinkWarningKind
 {
-    public string Line => $"WARN {Page.SourceName}: link to a missing page: {Target}";
+    MissingPage,
+    MissingImage,
+}
+
+/// <summary>A link from a page to a Markdown page that does not exist, or an image whose file does not exist.</summary>
+public sealed record LinkWarning(PageId Page, string Target, LinkWarningKind Kind = LinkWarningKind.MissingPage)
+{
+    public string Line => Kind == LinkWarningKind.MissingImage
+        ? $"WARN {Page.SourceName}: image file not found: {Target}"
+        : $"WARN {Page.SourceName}: link to a missing page: {Target}";
 }
 
 /// <summary>What <see cref="MirrorGenerator"/> did.</summary>

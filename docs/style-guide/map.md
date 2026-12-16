@@ -1,3 +1,20 @@
 # Map
 
 How the colony map looks: the ground, the layout of places and the view. To be filled in by later features.
+
+
+## Approved mockups (2026-12-16)
+
+Concept mockups the developer approved on 2026-12-16. They show sample data, not real golden images; golden images are added here once approved.
+
+### Whole colony
+
+![The whole colony: buildings, houses, the farm, the alien site, the trash area and the colony center](../mockups/2026-12-16/colony.png)
+
+Buildings stand on the isometric ground. Houses stand in a row, the farm and the alien site have their own ground, and the colony center sits in the middle with a floating beacon for decisions waiting. The ticker line at the bottom is Watney's.
+
+### Colony center desk
+
+![The colony center cut away, with Picard at the desk, three wall screens and three beacons](../mockups/2026-12-16/desk.png)
+
+The roof is cut away so Picard shows at the desk. Each kind of decision has its own beacon shape: a diamond for Draft specs, a circle for a question and a hexagon for a merge decision.

@@ -21,7 +21,7 @@ Input: `name` (R3 rules), `job` (1-100 characters, non-blank, no line breaks, no
 | Event field | Value |
 |---|---|
 | `actor` | `commander` |
-| `agent` | `Developer` (never the house's agent) |
+| `agent` | `Commander` (never the house's agent) |
 | `detail.action` | `build-house`, `demolish-house`, `build-facility` or `demolish-facility` |
 | `detail.subject` | `house` or `facility` |
 | `detail.agent` | the house's agent name (houses only; Belle's for the facility's house event) |
@@ -50,8 +50,8 @@ State per (`subject`, `agent`): the latest event by id wins; no event means buil
 
 | Event | kind | place_type | detail |
 |---|---|---|---|
-| request (by Belle) | `question` | `research facility` | `request: "download"`, `download_id`, `title`, `size_kb` |
-| approval (by developer) | `decision` | `research facility` | `approval: "download"`, `download_id` |
+| request (by Belle) | `question` | `research-facility` | `request: "download"`, `download_id`, `title`, `size_kb` |
+| approval (by developer) | `decision` | `research-facility` | `approval: "download"`, `download_id` |
 
 Pending = a request whose `download_id` has no approval event. State: pending -> approved (never back). Beacon `download-approval` is shown at the colony center while any are pending.
 

@@ -84,7 +84,7 @@ src/
 │   ├── PlaybackSpeeds.cs             # the speed constants
 │   ├── TimeLapseGate.cs              # read-only refusal for game actions
 │   └── TimeLapseNarration.cs         # ticker templates
-└── MarsTown.App/                     # feature 4's project (name set there)
+└── MarsTown.Game/                     # feature 4's project (name set there)
     └── TimeLapse/
         ├── UnavailableSolScene.cs    # placard drawn for a sol with no usable snapshot
         └── TimeLapsePanel.cs         # play, pause, step, jump, speed, return-to-present controls

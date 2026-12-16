@@ -113,3 +113,5 @@ FR-014 (the farm is Wright's workplace type) needs no code here: the farm place 
 ## Complexity Tracking
 
 No constitution violations. Empty.
+
+- **Steps that later features join** (optional, ports.md): after the fast tests and before the snapshot, `NewDay` records a template v2 `test_result` event (agent `MarsTown`, red and green results of tracked tests only) and then calls feature 009's `LostAlienCloser`; tasks T034 to T037. Build order is unchanged: the day works without them.

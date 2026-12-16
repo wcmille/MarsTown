@@ -1,6 +1,6 @@
 # Data Model: Remaining Workplaces
 
-## Report kinds added (template v2, proposal P1)
+## Report kinds added (defined in [002 template-v2.md](../002-colony-store/contracts/template-v2.md) 4.8; copied here for reading only)
 
 | Kind | Required detail | Optional detail | Meaning |
 |---|---|---|---|
@@ -14,9 +14,9 @@ Common fields are those of template v1. `place_type` is optional and not needed 
 
 | Name | Label | Shape | Agent |
 |---|---|---|---|
-| `audit_office` | AUDIT OFFICE | rectangle | Scrooge |
-| `review_office` | REVIEW OFFICE | hexagon | Xavier |
-| `architecture_office` | ARCHITECTURE OFFICE | trapezoid | Wright (beyond the farm) |
+| `audit-office` | AUDIT OFFICE | rectangle | Scrooge |
+| `review-office` | REVIEW OFFICE | hexagon | Xavier |
+| `architecture-place` | ARCHITECTURE OFFICE | trapezoid | Wright (beyond the farm) |
 
 Layout slot: tile rectangle in the workplace row (R2). The farm (`farm`) is feature 8's and is unchanged.
 

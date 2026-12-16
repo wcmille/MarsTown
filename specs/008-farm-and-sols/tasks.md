@@ -86,3 +86,12 @@ Phase 1, then 2, then US1 (T006 to T015) and the sol tasks T017 to T018 can run 
 ## Implementation strategy
 
 MVP is US1 plus US2 with fakes (T001 to T021). Then US3, US4, the real tools and the store events, and last the blocked adapters.
+
+## Phase 10: Steps that later features join (optional; BLOCKED until 002 template v2 and 009 exist)
+
+Added by the 2026-12-16 reconciliation ([contracts/ports.md](contracts/ports.md) "Steps that later features join"). `NewDay` builds and ships without them; T034 and T036 are independent of each other.
+
+- [ ] T034 Write failing scenarios in `tests/MarsTown.Farm.Tests/Scenarios/TestResultEventTests.cs` with fakes (`FakeGameEvents`, `FakeTrackedTests`): after the fast tests run and before the snapshot is written, `NewDay` records one `test_result` event (`source` `game`, `outcome` `ok` or `unreadable`, `sol`, and the red and green results only of tests in the tracked list; `results` is `[]` when unreadable; data-model.md `Test result.status`); actor `commander`, agent `MarsTown`; with no tracked-tests source or no template v2 the step is skipped and the day is unchanged; a failed CodeMetrics run records no `test_result`; the order is tests, event, snapshot. Run red against a compiling stub that records nothing.
+- [ ] T035 Implement the step in `src/MarsTown.Farm/NewDay/NewDay.cs` and `StoreGameEvents.cs` (a `ITrackedTests` port supplying feature 009's `AlienColony.TrackedTests`); T034 green; add one scenario against a real `FixtureRepo` store once 002's template v2 block exists.
+- [ ] T036 Write failing scenarios in `tests/MarsTown.Farm.Tests/Scenarios/LostAlienCloserTests.cs` with a `FakeLostAlienCloser`: after the `test_result` event `NewDay` calls `ILostAlienCloser.Close(store)` once per successful day and not on a failed day or a refusal; a throwing closer does not stop the day or the snapshot (the failure is a message). Run red against a stub that never calls it.
+- [ ] T037 Implement the call in `src/MarsTown.Farm/NewDay/NewDay.cs` and the adapter to feature 009's `LostAlienCloser` in `src/MarsTown.Farm/Adapters/LostAlienCloserAdapter.cs`; T036 green (adapter BLOCKED on 009).
