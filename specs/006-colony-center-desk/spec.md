@@ -167,6 +167,7 @@ Start new day (008), demolish a house (011), Xavier's suggestions (014) and Caro
 
 ## Assumptions
 
+- DECIDED: "awaiting merge decision" is a decision row that Picard creates; the developer acts on it and the game never merges.
 - Mark Planned is recorded by changing the spec's status line in its spec file, because specs are files in the repo and the vision says the game and repo share data in the database or in repo files. The developer decided that the file is the final authority and the database holds a replicated copy kept in step by the status sync (features 2, 3 and 14). The file edit is not a commit; Picard commits it.
 - Moving a Planned spec back to Draft is allowed for the commander, since only the vision's Mark Planned is named; this is easy to remove.
 - The initial actions of the desk are Mark Planned, approve, reject and defer a merge, ask and answer a question. Start new day, demolish a house, Carol's lists and Xavier's suggestions come in their own features.
@@ -179,4 +180,4 @@ Start new day (008), demolish a house (011), Xavier's suggestions (014) and Caro
 ### Open points
 
 - Decided by the developer: the status line in the spec file is the final authority for Planned. The store holds a replicated copy kept in step by a sync tool that Scrooge runs periodically (see features 003 and 014).
-- [NEEDS CLARIFICATION: Should a Planned spec be allowed to go back to Draft from the desk, and if so should it ask for a confirmation?]
+- DECIDED: allowed from the desk with a confirmation. It edits the status line, leaves it uncommitted, and is recorded as a commander decision, as Mark Planned is.

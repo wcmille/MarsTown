@@ -163,6 +163,8 @@ Each agent state maps to an animation through one table (for example working is 
 
 ## Assumptions
 
+- DECIDED: agent states are sleeping, walking, working and waiting for a decision (Picard is present at the colony center).
+- DECIDED: a `Workplace:` line in the agent file names the kind of place where the agent appears; this feature fixes its format.
 - The expiry time is a default of 30 minutes, adjustable in one place. The vision does not give a value. See the clarification below.
 - Agent states in this version are working, moving, sleeping and (for Picard) present; the model (003) owns the final list.
 - Places for Floyd, Wright, Carol, Belle, Scrooge and Xavier come from their own features (009, 008, 010, 011, 014). Until then those agents are shown by their houses with a note.
@@ -173,5 +175,5 @@ Each agent state maps to an animation through one table (for example working is 
 
 ### Open points
 
-- [NEEDS CLARIFICATION: What expiry time should a report have? A default of 30 minutes is assumed; the developer may prefer a shorter time (for example 10 minutes) or a different time per agent.]
-- [NEEDS CLARIFICATION: When two agents report the same feature building, are both shown (assumed) or is the second refused with a warning?]
+- DECIDED: 30 minutes, one setting for all agents.
+- DECIDED: both are shown; the second is not refused.

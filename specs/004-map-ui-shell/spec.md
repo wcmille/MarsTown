@@ -161,6 +161,7 @@ The developer can show a sample sheet: every map-object kind (feature building a
 
 ## Assumptions
 
+- DECIDED: the game writes ticker lines from templates; Watney's own lines are a report kind stored by feature 2.
 - The UI technology is not decided. MonoGame with isometric 2D is recommended, not confirmed. See the clarification below.
 - The final look is set by the style guide (feature 001's tree, not yet written). This spec uses the approved mockup (the whole-colony scene, concept with sample data) as the target for the sample sheet.
 - Agent places other than houses and feature buildings (farm, alien site, trash area, research facility) are not drawn here. Their features add them.
@@ -172,6 +173,6 @@ The developer can show a sample sheet: every map-object kind (feature building a
 
 ### Open points
 
-- [NEEDS CLARIFICATION: Which UI technology is used for the map? Recommended: MonoGame, isometric 2D; not confirmed. This affects how golden images are rendered in tests.]
-- [NEEDS CLARIFICATION: How are tall buildings scaled for very large task counts (for example 200 tasks)? Options: cap the height and show the true count in the label, scale per floor, or scroll.]
-- [NEEDS CLARIFICATION: Is the sample sheet shown inside the game (a menu item) or only as a rendered image from a test command?]
+- DECIDED: MonoGame, isometric 2D. It is C# and can render a frame to PNG without a window for golden-image tests.
+- DECIDED: a fixed floor height up to 30 tasks; above that the height stops at 30 floors and the label shows the true task count. Feature 12 owns the rule.
+- DECIDED: for the first version a test command renders the sample sheet to PNG; a menu item in the game can come later.

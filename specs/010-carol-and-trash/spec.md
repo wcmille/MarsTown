@@ -161,6 +161,6 @@ Approving Carol's list is a developer-only action. If an agent or Watney attempt
 
 ### Open Questions
 
-- [NEEDS CLARIFICATION: How is trash drawn and scaled when there are very many items (for example 40 worktrees): individual objects, stacks with a count, or a pile whose size grows to a cap?]
-- [NEEDS CLARIFICATION: Does Carol's 48-hour rest rule apply to a sweep the developer has just approved, or does approval override it?]
-- [NEEDS CLARIFICATION: Where is Carol's list stored: in the colony store as an event, or as a file in the repo that other agents can read?]
+- DECIDED: one pile that grows to a cap, with an exact count label
+- DECIDED: the developer's approval overrides the 48-hour rest rule; the confirmation names any item younger than 48 hours
+- DECIDED: the list is stored as an event in the colony store; it is derived from the repo, so it can be rebuilt

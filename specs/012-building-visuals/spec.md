@@ -163,6 +163,6 @@ The MVP draws shapes by code with no asset files. This feature adds the pipeline
 
 ### Open Questions
 
-- [NEEDS CLARIFICATION: How are tall buildings scaled for very large task counts (a cap, a logarithmic scale, or a change of floor height)? The vision lists this as open.]
-- [NEEDS CLARIFICATION: Do stakes disappear when construction is complete, or stay as a permanent mark of the approval?]
-- [NEEDS CLARIFICATION: Is a feature with all tasks done shown as a finished building in a distinct way (for example a lit roof or flag), or only as fully solid?]
+- DECIDED: a fixed floor height up to 30 tasks; above that the height stops at 30 floors and the label shows the true count
+- DECIDED: the stakes disappear when the last task is done
+- DECIDED: a finished building shows a flag on the roof, so done looks different from in progress

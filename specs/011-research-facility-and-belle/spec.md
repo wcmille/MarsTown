@@ -157,6 +157,6 @@ Belle, adapted from the Starcross project's Belle, is the librarian of a researc
 
 ### Open Questions
 
-- [NEEDS CLARIFICATION: What does building the research facility cost or require: a developer action only, or a condition such as a minimum number of completed features?]
-- [NEEDS CLARIFICATION: Can the research facility be demolished after Belle is unlocked, and if so does Belle's house go with it or stay?]
-- [NEEDS CLARIFICATION: Should MarsTown grant Belle a standing download allowance like Starcross (arxiv.org, 1.5 MB or less, 8 per run), or ask for every download?]
+- DECIDED: a developer action only, with no other condition
+- DECIDED: demolishing the facility is refused while Belle's house stands; her house must be demolished first
+- DECIDED: Belle asks the developer for every download, as the project rule says; a standing allowance like Starcross's can be added later

@@ -173,10 +173,11 @@ Text stored in reports (notes, questions, narration) is returned as data and is 
 
 ## Assumptions
 
+- DECIDED: Watney's lines are a report kind in the store, shown in place of the template ticker line.
 - The expiry age after which a silent agent counts as gone is a setting with a default; its value is decided in planning. (The vision says reports expire; feature 5 uses the same rule.)
 - The set of report kinds (for example started, progress, done, question, bug found, decision) and the exact fields are decided in planning from the use cases of features 5 to 11; this feature fixes the mechanism, the version rule and the constraints.
 - The database technology and file location inside git's common directory are plan-level choices; the spec fixes only "one per repository, found through git's common directory".
-- The database file itself is not committed to git (it is local state of one clone); whether it can be exported is out of scope. [NEEDS CLARIFICATION: is the database local to each clone only, or must some of it (decisions, aliens, snapshots) be exportable to files in the repo so another clone sees it?]
+- The database file itself is not committed to git (it is local state of one clone); whether it can be exported is out of scope. DECIDED: the database is local and git-ignored, shared by all worktrees of one clone. Each sol's snapshot is also written as a JSON file in the repo and committed (features 8 and 13); decisions and aliens stay in the database.
 - Hooks that report automatically come later; the first version uses the explicit report tool.
 - The `marstown` command is created here with only `report` and `query`; feature 3 and later add `act` and more. MCP tool generation is left to feature 3 and 7.
 - Concurrency between agents is handled by the store (several writers at once); the mechanism is a plan-level choice.

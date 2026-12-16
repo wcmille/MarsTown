@@ -115,8 +115,8 @@ The time-lapse shows a clear state when there is little to replay and keeps goin
 - **FR-012**: The messages ticker MUST show templated narration that states which sol is being shown, filled in from the snapshot data.
 - **FR-013**: Every scene MUST be checkable two ways: the colony at a sol as JSON from a fixture repo with stored snapshots (scenario harness), and the scene rendered to an image compared with an approved golden image.
 - **FR-014**: The time-lapse MUST work on any project folder that has a `specs/` directory and stored snapshots.
-- **FR-015**: Snapshot retention: the system MUST keep every snapshot Start new day stores until the developer decides otherwise [NEEDS CLARIFICATION: how long are snapshots kept, and may the developer prune them? Pruning would be a developer-only action outside this feature.]
-- **FR-016**: Heights of buildings with very large task counts MUST follow the scaling rule the project adopts [NEEDS CLARIFICATION: the vision leaves open how tall buildings scale for very large task counts; the time-lapse must use whatever feature 12 decides, so past and live views match].
+- **FR-015**: Snapshot retention: the system MUST keep every snapshot Start new day stores until the developer decides otherwise DECIDED: every snapshot is kept; pruning would be a developer-only action in a later feature
+- **FR-016**: Heights of buildings with very large task counts MUST follow the scaling rule the project adopts DECIDED: the time-lapse uses the same height function as feature 12 (30-floor cap, true count in the label).
 
 ### Key Entities
 

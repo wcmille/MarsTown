@@ -79,7 +79,7 @@ Each new day adds a dated snapshot, so later features can replay the colony. Sna
 
 ### Edge Cases
 
-- The report contains a file that no longer exists in the repo: its plot is dropped or marked gone [NEEDS CLARIFICATION: when a reported file has been deleted since the report, does the farm drop the plot or show it as gone?].
+- The report contains a file that no longer exists in the repo: its plot is dropped or marked gone DECIDED: the plot is dropped and the file is listed in the snapshot.
 - Cyclomatic complexity of zero or a missing value: the plot has a minimum visible size and is labeled.
 - A very large report: the treemap still fits the farm area; very small plots are grouped.
 - CodeMetrics takes a long time: the day does not advance until it ends; the game stays usable and shows that a run is in progress.
@@ -104,7 +104,7 @@ Each new day adds a dated snapshot, so later features can replay the colony. Sna
 - **FR-012**: Snapshots MUST be stored as dated JSON, shared by all worktrees of the repository, so the time-lapse feature can replay them.
 - **FR-013**: The sol counter MUST be derived from stored data, not kept as private game state.
 - **FR-014**: The farm MUST be the place for Wright's code quality work (the farm is Wright's workplace type); this feature shows the farm, not Wright's presence, which is feature 5's concern.
-- **FR-015**: Where the CodeMetrics report gives coverage per file is [NEEDS CLARIFICATION: does the report carry coverage for every file, or only for some? The current report lists coverage in `hotspots.md` for the 40 riskiest files only, and lists unmeasured files as "not measured"].
+- **FR-015**: Where the CodeMetrics report gives coverage per file is DECIDED: files with no coverage figure show as a gray fallow plot marked "not measured", never red. Asking CodeMetrics to report coverage for every file is a separate change for the developer to decide.
 
 ### Key Entities
 
@@ -126,6 +126,7 @@ Each new day adds a dated snapshot, so later features can replay the colony. Sna
 
 ## Assumptions
 
+- DECIDED: sol numbering starts at 1.
 - CodeMetrics is a separate Python program in its own repository, `..\CodeMetrics`. It writes Markdown reports (`summary.md`, `hotspots.md`, `functions.md`, `classes.md`, `coupling.md`, `cycles.md`, `tests.md`) and an `index.html` next to them. The game reads the Markdown, never `index.html`.
 - The report gives, per file among the 40 riskiest, size, complexity, branch coverage, line coverage and fast-test coverage, and lists files with no measurement as "not measured" with a reason. `summary.md` says when coverage was measured and flags it STALE at 30 or more commits old. Whether coverage is available for all files is an open point (see FR-015); this spec does not decide it.
 - CodeMetrics can be run with options that skip its HTML output; the exact command is a planning matter.

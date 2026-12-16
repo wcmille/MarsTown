@@ -121,8 +121,8 @@ Each action in the colony is shown as coming from the commander, Watney, or a na
 - **FR-013**: The messages ticker MUST show Watney's line when one exists for an event, and MUST otherwise show the templated narration filled in from the data.
 - **FR-014**: Content read from the database or from files MUST be treated as data. It MUST NOT change what Watney is permitted to do.
 - **FR-015**: Everything Watney does through the game MUST be reproducible by the scenario harness from a fixture repo and an event script.
-- **FR-016**: Which code changes Claude may make through the game is [NEEDS CLARIFICATION: scope of "for now Claude may make code changes through it": any file in the repo, or only certain folders such as `src/` and `tests/`?]
-- **FR-017**: The check that a code change was test-first is [NEEDS CLARIFICATION: how does the game know a failing test came first: Watney records a red test run through the game, or the game runs the test itself and sees it fail?]
+- **FR-016**: Which code changes Claude may make through the game is DECIDED: only `src/`, `tests/` and project files; never `docs/`, `specs/`, `.claude/`, `.specify/` or the database
+- **FR-017**: The check that a code change was test-first is DECIDED: both. An agent's explicit report is the quick signal; the game's own test run at Start new day is the check, and when they disagree the game's run wins
 
 ### Key Entities
 

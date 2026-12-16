@@ -41,7 +41,7 @@ The developer sees where Scrooge (audits specs and roadmap), Xavier (reviews age
 
 ### User Story 2 - Findings and suggestions are visible (Priority: P2)
 
-The developer can see Scrooge's findings and Xavier's suggestions without reading files. Xavier's suggestions appear as beacons at the colony center. Scrooge's findings are visible at his place or as beacons [NEEDS CLARIFICATION: where do Scrooge's findings show, at his place, as beacons at the colony center, or both?].
+The developer can see Scrooge's findings and Xavier's suggestions without reading files. Xavier's suggestions appear as beacons at the colony center. Scrooge's findings are visible at his place or as beacons DECIDED: his findings show at his place always, and as a beacon at the desk only when a finding needs the developer's decision.
 
 **Why this priority**: The agents only help if their output is seen.
 

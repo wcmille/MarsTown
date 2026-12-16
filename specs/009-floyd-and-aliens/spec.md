@@ -43,7 +43,7 @@ An alien is wounded when its test is written and fails (red), and it dies when t
 2. **Given** a wounded alien, **When** the same test is reported green, **Then** the alien's state is dead and it is shown dead.
 3. **Given** an open alien with no test yet, **When** a test result for another bug goes green, **Then** this alien stays open.
 4. **Given** all of Floyd's aliens are dead, **When** the colony is read, **Then** Floyd goes home and sleeps.
-5. **Given** a dead alien, **When** its test fails again, **Then** a new open or wounded alien is shown [NEEDS CLARIFICATION: does a regression reopen the dead alien or create a new alien?].
+5. **Given** a dead alien, **When** its test fails again, **Then** a new open or wounded alien is shown DECIDED: a new alien is created, linked to the dead one; the dead one stays in history.
 
 ---
 
@@ -82,7 +82,7 @@ Aliens are stored events with a state (open, wounded, dead). The history shows w
 ### Edge Cases
 
 - Floyd reports N bugs but a number is negative or not a whole number: the report is rejected.
-- Floyd reports a very large N: the attack site shows a capped number of alien shapes with a count label; the count is exact in the data [NEEDS CLARIFICATION: is the cap on shown aliens a fixed number or scaled to the site size? Not needed for the first scenario run; the default is a fixed cap].
+- Floyd reports a very large N: the attack site shows a capped number of alien shapes with a count label; the count is exact in the data DECIDED: a fixed cap of 12 alien shapes plus an exact count label.
 - Two worktrees see different failing tests: aliens are keyed by worktree, and each shows with its worktree and branch.
 - The test run cannot be read: failing-test aliens are marked stale and existing aliens keep their state.
 - A test is renamed: it is treated as a new test; the old alien stays until its own test goes green or the developer closes it [see assumptions].
@@ -106,7 +106,7 @@ Aliens are stored events with a state (open, wounded, dead). The history shows w
 - **FR-012**: Alien reports MUST use the fixed, versioned report template; malformed reports MUST be rejected.
 - **FR-013**: The game MUST NOT run Floyd or fix bugs itself; it only shows what Floyd and the tests report. It MUST NOT commit, merge or push.
 - **FR-014**: When test results are missing or cannot be read, aliens MUST show as stale, never as an error and never as dead by default.
-- **FR-015**: How the game learns of failing tests and green tests is [NEEDS CLARIFICATION: from a report an agent writes with the explicit report tool, from the game reading test output itself, or both? The vision says failing tests show as aliens but not where the result comes from].
+- **FR-015**: How the game learns of failing tests and green tests is DECIDED: both. An agent's explicit report is the quick signal; the game's own test run at Start new day is the check, and when they disagree the game's run wins.
 
 ### Key Entities
 
