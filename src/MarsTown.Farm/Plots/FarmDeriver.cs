@@ -16,7 +16,7 @@ public static class FarmDeriver
     {
         if (report is null)
         {
-            return new FarmView(FarmState.Empty, LabelOf(FarmState.Empty), null, [], []);
+            return new FarmView(FarmState.Empty, LabelOf(FarmState.Empty), null, [], []) { Area = area };
         }
 
         var exists = fileExists ?? (_ => true);
@@ -24,7 +24,7 @@ public static class FarmDeriver
         var gone = candidates.Where(c => !exists(c.Path)).Select(c => c.Path).Order(StringComparer.Ordinal).ToList();
         var plots = Group([.. candidates.Where(c => exists(c.Path))]);
         var rects = Treemap.Layout([.. plots.Select(p => p.Weight)], area);
-        return new FarmView(state, LabelOf(state), report, [.. plots.Select((p, i) => p with { Rect = rects[i] })], gone);
+        return new FarmView(state, LabelOf(state), report, [.. plots.Select((p, i) => p with { Rect = rects[i] })], gone) { Area = area };
     }
 
     /// <summary>

@@ -29,4 +29,8 @@ public enum FarmState
 }
 
 /// <summary>The derived farm: its state, a label for empty or stale, the plots and the report files gone from the repo.</summary>
-public sealed record FarmView(FarmState State, string? Label, Report.CodeReport? Report, IReadOnlyList<Plot> Plots, IReadOnlyList<string> GoneFiles);
+public sealed record FarmView(FarmState State, string? Label, Report.CodeReport? Report, IReadOnlyList<Plot> Plots, IReadOnlyList<string> GoneFiles)
+{
+    /// <summary>The farm area the plots fill.</summary>
+    public PlotRect Area { get; init; }
+}
