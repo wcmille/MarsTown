@@ -12,21 +12,118 @@ CREATE TABLE IF NOT EXISTS settings (
 );
 INSERT OR IGNORE INTO settings (key, value) VALUES ('expiry_minutes', '30');
 
+-- The table checks are a backstop: the insert trigger below checks first, with messages naming the problem.
 CREATE TABLE IF NOT EXISTS events (
     id               INTEGER PRIMARY KEY AUTOINCREMENT,
     recorded_at      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     worktree_path    TEXT NOT NULL,
     branch           TEXT NOT NULL,
     template_version INTEGER NOT NULL REFERENCES template_versions (version),
-    actor            TEXT NOT NULL,
-    agent            TEXT NOT NULL,
-    kind             TEXT NOT NULL,
+    actor            TEXT NOT NULL CONSTRAINT actor CHECK (actor IN ('commander', 'watney', 'agent')),
+    agent            TEXT NOT NULL CONSTRAINT agent CHECK (length(agent) BETWEEN 1 AND 64),
+    kind             TEXT NOT NULL CONSTRAINT kind CHECK (kind IN ('started', 'progress', 'done', 'question', 'bug_found', 'decision', 'narration', 'spec_status')),
     feature          TEXT,
     place_type       TEXT,
     message          TEXT,
-    detail           TEXT,
-    report           TEXT NOT NULL
+    detail           TEXT CONSTRAINT detail CHECK (detail IS NULL OR json_valid(detail)),
+    report           TEXT NOT NULL CONSTRAINT report CHECK (json_valid(report) AND length(CAST(report AS BLOB)) <= 65536)
 );
+
+-- Template version 1 rules, in the same order and with the same messages as ReportValidator (FR-005, FR-013).
+-- Each message starts with the field it names.
+CREATE TRIGGER IF NOT EXISTS events_check_insert BEFORE INSERT ON events
+BEGIN
+    SELECT RAISE(ABORT, '$: report is larger than 65536 bytes')
+     WHERE length(CAST(NEW.report AS BLOB)) > 65536;
+    SELECT RAISE(ABORT, '$: not valid JSON')
+     WHERE typeof(NEW.report) <> 'text' OR NOT json_valid(NEW.report);
+    SELECT RAISE(ABORT, '$: report must be a JSON object')
+     WHERE json_type(NEW.report) <> 'object';
+
+    SELECT RAISE(ABORT, key || ': unknown field ''' || key || '''; allowed fields: template_version, actor, agent, kind, feature, place_type, message, detail')
+      FROM (SELECT key FROM json_each(NEW.report)
+             WHERE key NOT IN ('template_version', 'actor', 'agent', 'kind', 'feature', 'place_type', 'message', 'detail')
+             ORDER BY id LIMIT 1);
+    SELECT RAISE(ABORT, key || ': duplicate field ''' || key || '''')
+      FROM (SELECT key FROM json_each(NEW.report) GROUP BY key HAVING count(*) > 1 ORDER BY min(id) LIMIT 1);
+
+    SELECT RAISE(ABORT, 'template_version: required field ''template_version'' is missing')
+     WHERE json_type(NEW.report, '$.template_version') IS NULL;
+    SELECT RAISE(ABORT, 'template_version: ''template_version'' must be an integer')
+     WHERE json_type(NEW.report, '$.template_version') <> 'integer';
+    SELECT RAISE(ABORT, 'template_version: unknown template version ' || json_extract(NEW.report, '$.template_version')
+                        || '; accepted versions: ' || (SELECT group_concat(version, ', ') FROM (SELECT version FROM template_versions ORDER BY version)))
+     WHERE NOT EXISTS (SELECT 1 FROM template_versions WHERE version = json_extract(NEW.report, '$.template_version'));
+
+    SELECT RAISE(ABORT, 'actor: required field ''actor'' is missing')
+     WHERE json_type(NEW.report, '$.actor') IS NULL;
+    SELECT RAISE(ABORT, 'actor: ''actor'' must be a string')
+     WHERE json_type(NEW.report, '$.actor') <> 'text';
+    SELECT RAISE(ABORT, 'actor: unknown actor ''' || json_extract(NEW.report, '$.actor') || '''; allowed actors: commander, watney, agent')
+     WHERE json_extract(NEW.report, '$.actor') NOT IN ('commander', 'watney', 'agent');
+
+    SELECT RAISE(ABORT, 'agent: required field ''agent'' is missing')
+     WHERE json_type(NEW.report, '$.agent') IS NULL;
+    SELECT RAISE(ABORT, 'agent: ''agent'' must be a string')
+     WHERE json_type(NEW.report, '$.agent') <> 'text';
+    SELECT RAISE(ABORT, 'agent: ''agent'' must not be blank')
+     WHERE trim(json_extract(NEW.report, '$.agent'), ' ' || char(9, 10, 13)) = '';
+    SELECT RAISE(ABORT, 'agent: ''agent'' must be at most 64 characters')
+     WHERE length(json_extract(NEW.report, '$.agent')) > 64;
+
+    SELECT RAISE(ABORT, 'kind: required field ''kind'' is missing')
+     WHERE json_type(NEW.report, '$.kind') IS NULL;
+    SELECT RAISE(ABORT, 'kind: ''kind'' must be a string')
+     WHERE json_type(NEW.report, '$.kind') <> 'text';
+    SELECT RAISE(ABORT, 'kind: unknown kind ''' || json_extract(NEW.report, '$.kind')
+                        || '''; allowed kinds: started, progress, done, question, bug_found, decision, narration, spec_status')
+     WHERE json_extract(NEW.report, '$.kind') NOT IN ('started', 'progress', 'done', 'question', 'bug_found', 'decision', 'narration', 'spec_status');
+
+    SELECT RAISE(ABORT, 'feature: ''feature'' must be a string')
+     WHERE json_type(NEW.report, '$.feature') <> 'text';
+    SELECT RAISE(ABORT, 'feature: ''feature'' must not be blank')
+     WHERE trim(json_extract(NEW.report, '$.feature'), ' ' || char(9, 10, 13)) = '';
+    SELECT RAISE(ABORT, 'feature: ''feature'' must be at most 128 characters')
+     WHERE length(json_extract(NEW.report, '$.feature')) > 128;
+
+    SELECT RAISE(ABORT, 'place_type: ''place_type'' must be a string')
+     WHERE json_type(NEW.report, '$.place_type') <> 'text';
+    SELECT RAISE(ABORT, 'place_type: ''place_type'' must not be blank')
+     WHERE trim(json_extract(NEW.report, '$.place_type'), ' ' || char(9, 10, 13)) = '';
+    SELECT RAISE(ABORT, 'place_type: ''place_type'' must be at most 64 characters')
+     WHERE length(json_extract(NEW.report, '$.place_type')) > 64;
+
+    SELECT RAISE(ABORT, 'message: ''message'' must be a string')
+     WHERE json_type(NEW.report, '$.message') <> 'text';
+    SELECT RAISE(ABORT, 'message: ''message'' must be at most 2000 characters')
+     WHERE length(json_extract(NEW.report, '$.message')) > 2000;
+
+    SELECT RAISE(ABORT, 'detail: ''detail'' must be an object')
+     WHERE json_type(NEW.report, '$.detail') <> 'object';
+
+    -- Direct inserts only: the worktree key, and columns that must repeat the report.
+    SELECT RAISE(ABORT, 'worktree_path: ''worktree_path'' must not be blank')
+     WHERE NEW.worktree_path IS NULL OR trim(NEW.worktree_path, ' ' || char(9, 10, 13)) = '';
+    SELECT RAISE(ABORT, 'branch: ''branch'' must not be blank')
+     WHERE NEW.branch IS NULL OR trim(NEW.branch, ' ' || char(9, 10, 13)) = '';
+    SELECT RAISE(ABORT, 'template_version: column ''template_version'' does not match the report')
+     WHERE NEW.template_version IS NOT json_extract(NEW.report, '$.template_version');
+    SELECT RAISE(ABORT, 'actor: column ''actor'' does not match the report')
+     WHERE NEW.actor IS NOT json_extract(NEW.report, '$.actor');
+    SELECT RAISE(ABORT, 'agent: column ''agent'' does not match the report')
+     WHERE NEW.agent IS NOT json_extract(NEW.report, '$.agent');
+    SELECT RAISE(ABORT, 'kind: column ''kind'' does not match the report')
+     WHERE NEW.kind IS NOT json_extract(NEW.report, '$.kind');
+    SELECT RAISE(ABORT, 'feature: column ''feature'' does not match the report')
+     WHERE NEW.feature IS NOT json_extract(NEW.report, '$.feature');
+    SELECT RAISE(ABORT, 'place_type: column ''place_type'' does not match the report')
+     WHERE NEW.place_type IS NOT json_extract(NEW.report, '$.place_type');
+    SELECT RAISE(ABORT, 'message: column ''message'' does not match the report')
+     WHERE NEW.message IS NOT json_extract(NEW.report, '$.message');
+    SELECT RAISE(ABORT, 'detail: column ''detail'' does not match the report')
+     WHERE (CASE WHEN NEW.detail IS NULL THEN NULL WHEN json_valid(NEW.detail) THEN json(NEW.detail) ELSE '' END)
+           IS NOT json_extract(NEW.report, '$.detail');
+END;
 
 CREATE INDEX IF NOT EXISTS ix_events_agent ON events (agent);
 CREATE INDEX IF NOT EXISTS ix_events_feature ON events (feature);

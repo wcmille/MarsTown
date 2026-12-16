@@ -31,15 +31,15 @@ description: "Task list for Colony Store (feature 002)"
 - [x] T006 [US1] Write failing scenario tests US1 sc.1 to sc.3 (one event keyed by worktree and branch with content and timestamp; second report leaves the first unchanged; template version stored; sc.4 place type kept and returned; sc.5 agent with no definition file and feature with no spec accepted) and the `report` output JSON `status: stored` with `event_id` in `tests/MarsTown.Store.Tests/Scenarios/Us1ReportTests.cs` (FR-001, FR-002, FR-004, FR-007, FR-009, FR-021).
 - [x] T007 [US1] Run T006; confirm red.
 - [x] T008 [US1] Implement `Schema/schema.sql` (the `place_type` column included and indexes on `agent`, `feature`, `worktree_path`, `recorded_at`; tables `events`, `template_versions`, `settings`; WAL, busy timeout; data-model.md `Event`, `settings`) and the `ColonyStore.Report` write path in `src/MarsTown.Store/ColonyStore.cs`; T006 green.
-- [ ] T009 [US1] Write the failing CLI test for `marstown report` (`--json`, stdin; exit 0 stored) in `tests/MarsTown.Store.Tests/CliReportTests.cs`, run it red, then implement `report` in `src/MarsTown.Cli/Program.cs` (contracts/marstown-cli.md).
+- [ ] T009 [US1] (Done after T017: the command needs the repository locator.) Write the failing CLI test for `marstown report` (`--json`, stdin; exit 0 stored) in `tests/MarsTown.Store.Tests/CliReportTests.cs`, run it red, then implement `report` in `src/MarsTown.Cli/Program.cs` (contracts/marstown-cli.md).
 
 ## Phase 4: User Story 2 - Malformed reports rejected (P1)
 
-- [ ] T010 [US2] Write failing scenario tests US2 sc.1 to sc.4 (missing agent names the field and the store is unchanged; unknown version names accepted versions; not JSON; unknown kind names allowed kinds), unknown top-level field, wrong type, blank or over-long `place_type`, the report size limit set in the plan (A3), store byte-unchanged after each rejection (SC-001), in `Scenarios/Us2RejectionTests.cs` (FR-005, FR-006).
-- [ ] T011 [US2] Write failing constraint tests US2 sc.5 for the direct-insert path in `tests/MarsTown.Store.Tests/Constraints/DirectInsertTests.cs`: a malformed row is rejected by the database triggers with a message naming the problem and the store is unchanged; a valid row is stored and a later query returns it (FR-013, contracts/sql-contract.md, `Event` triggers in data-model.md).
-- [ ] T012 [US2] Run T010 and T011; confirm red.
-- [ ] T013 [US2] Implement `ReportValidator` in `src/MarsTown.Store/ReportValidator.cs` (rules of data-model.md `Report`, including the `spec_status` detail rule and actor values) and the rejected-output JSON; T010 green.
-- [ ] T014 [US2] Add the CHECK constraints and BEFORE INSERT triggers (columns match `report`, per-kind rules, size) to `Schema/schema.sql`, with the same messages as the validator; T011 green.
+- [x] T010 [US2] Write failing scenario tests US2 sc.1 to sc.4 (missing agent names the field and the store is unchanged; unknown version names accepted versions; not JSON; unknown kind names allowed kinds), unknown top-level field, wrong type, blank or over-long `place_type`, the report size limit set in the plan (A3), store byte-unchanged after each rejection (SC-001), in `Scenarios/Us2RejectionTests.cs` (FR-005, FR-006).
+- [x] T011 [US2] Write failing constraint tests US2 sc.5 for the direct-insert path in `tests/MarsTown.Store.Tests/Constraints/DirectInsertTests.cs`: a malformed row is rejected by the database triggers with a message naming the problem and the store is unchanged; a valid row is stored and a later query returns it (FR-013, contracts/sql-contract.md, `Event` triggers in data-model.md).
+- [x] T012 [US2] Run T010 and T011; confirm red.
+- [x] T013 [US2] Implement `ReportValidator` in `src/MarsTown.Store/ReportValidator.cs` (rules of data-model.md `Report`, including the `spec_status` detail rule and actor values) and the rejected-output JSON; T010 green.
+- [x] T014 [US2] Add the CHECK constraints and BEFORE INSERT triggers (columns match `report`, per-kind rules, size) to `Schema/schema.sql`, with the same messages as the validator; T011 green.
 
 ## Phase 5: User Story 3 - One store per repository (P1)
 

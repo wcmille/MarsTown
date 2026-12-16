@@ -1,7 +1,5 @@
 using System.Globalization;
-using System.Text.Json;
 using System.Text.Json.Nodes;
-using Microsoft.Data.Sqlite;
 
 namespace MarsTown.Store;
 
@@ -24,8 +22,12 @@ public sealed class ColonyStore(RepositoryInfo repository, IClock clock)
     /// <summary>Appends a report as an event, with the caller's worktree, branch and the store's time.</summary>
     public ReportResult Report(string reportJson)
     {
-        using var document = JsonDocument.Parse(reportJson);
-        var root = document.RootElement;
+        var validation = ReportValidator.Validate(reportJson);
+        if (validation.Report is not { } report)
+        {
+            return new ReportRejected(validation.Reasons);
+        }
+
         var recordedAt = FormatTime(Clock.UtcNow);
 
         using var connection = ColonyDatabase.OpenForWrite(Repository.DatabasePath, BusyTimeout);
@@ -40,14 +42,14 @@ public sealed class ColonyStore(RepositoryInfo repository, IClock clock)
         command.Parameters.AddWithValue("$recorded_at", recordedAt);
         command.Parameters.AddWithValue("$worktree_path", Repository.WorktreePath);
         command.Parameters.AddWithValue("$branch", Repository.Branch);
-        command.Parameters.AddWithValue("$template_version", root.GetProperty("template_version").GetInt64());
-        command.Parameters.AddWithValue("$actor", root.GetProperty("actor").GetString());
-        command.Parameters.AddWithValue("$agent", root.GetProperty("agent").GetString());
-        command.Parameters.AddWithValue("$kind", root.GetProperty("kind").GetString());
-        command.Parameters.AddWithValue("$feature", OptionalText(root, "feature"));
-        command.Parameters.AddWithValue("$place_type", OptionalText(root, "place_type"));
-        command.Parameters.AddWithValue("$message", OptionalText(root, "message"));
-        command.Parameters.AddWithValue("$detail", root.TryGetProperty("detail", out var detail) ? detail.GetRawText() : DBNull.Value);
+        command.Parameters.AddWithValue("$template_version", report.TemplateVersion);
+        command.Parameters.AddWithValue("$actor", report.Actor);
+        command.Parameters.AddWithValue("$agent", report.Agent);
+        command.Parameters.AddWithValue("$kind", report.Kind);
+        command.Parameters.AddWithValue("$feature", Nullable(report.Feature));
+        command.Parameters.AddWithValue("$place_type", Nullable(report.PlaceType));
+        command.Parameters.AddWithValue("$message", Nullable(report.Message));
+        command.Parameters.AddWithValue("$detail", Nullable(report.DetailJson));
         command.Parameters.AddWithValue("$report", reportJson);
         var id = (long)command.ExecuteScalar()!;
         return new ReportStored(id, recordedAt);
@@ -72,6 +74,5 @@ public sealed class ColonyStore(RepositoryInfo repository, IClock clock)
         return new QueryResult("history", null, rows, []);
     }
 
-    private static object OptionalText(JsonElement root, string name) =>
-        root.TryGetProperty(name, out var value) ? value.GetString()! : DBNull.Value;
+    private static object Nullable(string? value) => value is null ? DBNull.Value : value;
 }
