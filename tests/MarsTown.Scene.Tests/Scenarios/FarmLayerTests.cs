@@ -21,8 +21,8 @@ public class FarmLayerTests
     private static Point2 At(double u, double v)
     {
         var tile = Layout.FarmTile;
-        var x = tile.X + (u * Layout.FarmSize);
-        var y = tile.Y + (v * Layout.FarmSize);
+        var x = tile.X + (u * Layout.FarmWidth);
+        var y = tile.Y + (v * Layout.FarmDepth(3)); // three-specs.json: 3 buildings
         return new Point2(
             (int)Math.Round(Layout.OriginX + ((x - y) * Layout.TileWidth / 2), MidpointRounding.AwayFromZero),
             (int)Math.Round(Layout.OriginY + ((x + y) * Layout.TileHeight / 2), MidpointRounding.AwayFromZero));
@@ -46,7 +46,7 @@ public class FarmLayerTests
     {
         var farm = Layout.FarmTile;
         bool Overlaps(Tile tile, int size) =>
-            tile.X < farm.X + Layout.FarmSize && farm.X < tile.X + size && tile.Y < farm.Y + Layout.FarmSize && farm.Y < tile.Y + size;
+            tile.X < farm.X + Layout.FarmWidth && farm.X < tile.X + size && tile.Y < farm.Y + Layout.FarmDepth(40) && farm.Y < tile.Y + size;
 
         Assert.False(Overlaps(Layout.DataCoreTile, 1));
         Assert.True(farm.Y > Layout.HouseRowY + 1, "the farm stays clear of the house row and its agents");
@@ -95,6 +95,92 @@ public class FarmLayerTests
     {
         Assert.Contains(FarmItems(Build(Farm()).WithHover("farm")), p => p is TextPrimitive { Text: "Farm" });
         Assert.Contains(FarmItems(Build(Farm("stale")).WithHover("farm")), p => p is TextPrimitive { Text: "Farm · stale" });
+    }
+
+    private static readonly FeatureView Feature = new("004-map-ui-shell", 4, "Map", "Planned", true, "solid", 4, 6, false, 0.4);
+
+    /// <summary>A colony of <paramref name="buildings"/> features and the given farm (008 US5).</summary>
+    private static Scene WithBuildings(int buildings, FarmLayer farm) => SceneBuilder.Build(
+        ColonyView.Empty with { Features = [.. Enumerable.Range(1, buildings).Select(i => Feature with { Id = $"1{i:00}-f", Number = 100 + i })] },
+        [],
+        farm);
+
+    /// <summary>A unit-square point on a farm <paramref name="depth"/> tiles deep.</summary>
+    private static Point2 At(double u, double v, int depth)
+    {
+        var tile = Layout.FarmTile;
+        var x = tile.X + (u * Layout.FarmWidth);
+        var y = tile.Y + (v * depth);
+        return new Point2(
+            (int)Math.Round(Layout.OriginX + ((x - y) * Layout.TileWidth / 2), MidpointRounding.AwayFromZero),
+            (int)Math.Round(Layout.OriginY + ((x + y) * Layout.TileHeight / 2), MidpointRounding.AwayFromZero));
+    }
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(5)]
+    [InlineData(9)]
+    public void T044_the_farms_marks_fill_a_footprint_as_deep_as_the_building_rows(int buildings)
+    {
+        var depth = Layout.FarmDepth(buildings);
+        // 008 T044, FR-018: unit u spans the 4 tiles of width, unit v the depth.
+        var items = FarmItems(WithBuildings(buildings, Farm()));
+
+        var pane = Assert.IsType<PolygonPrimitive>(items.First(p => p.Part == "farm_pane"));
+        Assert.Equal([At(0, 0, depth), At(1, 0, depth), At(1, 1, depth), At(0, 1, depth)], pane.Points);
+        var text = Assert.IsType<TextPrimitive>(Assert.Single(items, p => p.Part == "farm_text"));
+        Assert.Equal(At(0.5, 0.5, depth), text.Position);
+        var line = Assert.IsType<LinePrimitive>(Assert.Single(items, p => p.Part == "farm_line"));
+        Assert.Equal((At(0.25, 0.5, depth), At(0.25, 0.25, depth)), (line.From, line.To));
+    }
+
+    [Fact]
+    public void T044_the_farm_title_stays_at_the_top_corner_of_a_deeper_farm()
+    {
+        // D5: the title (shown on hover, 004) sits above the top corner, which does not move.
+        static Point2? Title(Scene scene) => FarmItems(scene).OfType<TextPrimitive>().FirstOrDefault(t => t.Text.StartsWith("Farm", StringComparison.Ordinal))?.Position;
+
+        Assert.Equal(Title(WithBuildings(3, Farm())), Title(WithBuildings(9, Farm())));
+    }
+
+    [Fact]
+    public void T044_a_stale_deeper_farm_is_shaded_over_its_whole_footprint_and_marked_STALE_at_the_top()
+    {
+        var items = FarmItems(WithBuildings(9, Farm("stale") with { Stale = true }));
+        var d = Layout.FarmDepth(9);
+
+        var shade = Assert.IsType<PolygonPrimitive>(Assert.Single(items, p => p.Part == "stale_mark"));
+        Assert.Equal([At(0, 0, d), At(1, 0, d), At(1, 1, d), At(0, 1, d)], shade.Points);
+        Assert.Equal(Fill.Hatch, shade.Fill);
+        var stale = Assert.IsType<TextPrimitive>(Assert.Single(items, p => p is TextPrimitive { Text: "STALE" }));
+        Assert.InRange(stale.Position.Y, At(0, 0, d).Y, At(0, 0, d).Y + 24);
+        Assert.InRange(stale.Position.X, At(0, 1, d).X, At(1, 0, d).X);
+    }
+
+    [Fact]
+    public void T044_a_fresh_farm_has_no_stale_shade()
+    {
+        Assert.DoesNotContain(FarmItems(WithBuildings(9, Farm())), p => p.Part == "stale_mark");
+    }
+
+    [Fact]
+    public void T044_the_deeper_farm_is_drawn_behind_the_buildings_beside_it()
+    {
+        var list = WithBuildings(9, Farm()).Primitives.ToList();
+
+        var lastFarmBody = list.FindLastIndex(p => p.ObjectId == "farm" && p.Part is "farm_pane" or "farm_line" or "farm_triangle" or "farm_text");
+        var firstBuilding = list.FindIndex(p => p.Kind == "building");
+        Assert.True(lastFarmBody >= 0 && lastFarmBody < firstBuilding, $"farm body ends at {lastFarmBody}, buildings start at {firstBuilding}");
+    }
+
+    [Fact]
+    public void T044_the_ground_reaches_the_deeper_farms_near_and_left_corners()
+    {
+        var ground = (PolygonPrimitive)WithBuildings(9, Farm()).Primitives.First(p => p.Part == "ground");
+        var d = Layout.FarmDepth(9);
+
+        Assert.True(ground.Points.Max(p => p.Y) >= At(1, 1, d).Y, "the ground reaches the farm's front corner");
+        Assert.True(ground.Points.Min(p => p.X) <= At(0, 1, d).X, "the ground reaches the farm's left corner");
     }
 
     [Fact]

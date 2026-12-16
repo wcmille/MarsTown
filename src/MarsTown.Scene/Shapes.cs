@@ -32,15 +32,18 @@ internal sealed class Shapes(string objectId, string kind)
         new(a.X + ((b.X - a.X) * num / den), a.Y + ((b.Y - a.Y) * num / den) - up);
 
     /// <summary>The four screen corners of a footprint of <paramref name="size"/> tiles, raised by <paramref name="lift"/> pixels: top, right, bottom, left.</summary>
-    public static Point2[] Diamond(Tile tile, int size, int lift)
+    public static Point2[] Diamond(Tile tile, int size, int lift) => Diamond(tile, size, size, lift);
+
+    /// <summary>As <see cref="Diamond(Tile, int, int)"/> for a footprint <paramref name="sizeX"/> tiles along tx and <paramref name="sizeY"/> along ty.</summary>
+    public static Point2[] Diamond(Tile tile, int sizeX, int sizeY, int lift)
     {
         Point2 Up(Point2 p) => new(p.X, p.Y - lift);
         return
         [
             Up(Layout.Project(tile.X, tile.Y)),
-            Up(Layout.Project(tile.X + size, tile.Y)),
-            Up(Layout.Project(tile.X + size, tile.Y + size)),
-            Up(Layout.Project(tile.X, tile.Y + size)),
+            Up(Layout.Project(tile.X + sizeX, tile.Y)),
+            Up(Layout.Project(tile.X + sizeX, tile.Y + sizeY)),
+            Up(Layout.Project(tile.X, tile.Y + sizeY)),
         ];
     }
 

@@ -245,7 +245,7 @@ internal static class PresenceDrawing
 
         if (place == FarmPlace)
         {
-            var tile = Layout.FarmFigureTile(at.FarmSlot);
+            var tile = Layout.FarmFigureTile(at.FarmSlot, Layout.FarmDepth(at.View.Features.Count));
             var top = Layout.Project(tile.X, tile.Y);
             return new End(tile, top with { Y = top.Y + (Layout.TileHeight / 2) }, 1);
         }

@@ -17,6 +17,9 @@ public static class FarmDrawList
     private const double StemHeight = 8;
     private const double LabelHeight = 14;
 
+    /// <summary>A label's inset from its plot's top corner, in area units.</summary>
+    internal const double Inset = 4;
+
     private static readonly DrawColor HealthyPane = new(46, 125, 50);
     private static readonly DrawColor HealthyStem = new(200, 240, 160);
     private static readonly DrawColor StrugglingPane = new(150, 150, 50);
@@ -24,7 +27,7 @@ public static class FarmDrawList
     private static readonly DrawColor BrokenPane = new(160, 40, 40);
     private static readonly DrawColor Weed = new(70, 15, 15);
     private static readonly DrawColor Crack = new(240, 220, 220);
-    private static readonly DrawColor FallowPane = new(120, 120, 120);
+    internal static readonly DrawColor FallowPane = new(120, 120, 120);
 
     public static IReadOnlyList<DrawItem> From(FarmView farm)
     {
@@ -53,7 +56,7 @@ public static class FarmDrawList
             _ => (FallowPane, Fallow),
         };
         items.Add(new DrawRect(r, fill, pattern));
-        items.Add(new DrawLabel(r.X + 4, r.Y + 4, plot.Label));
+        items.Add(new DrawLabel(r.X + Inset, r.Y + Inset, plot.Label));
         var field = new PlotRect(r.X + 4, r.Y + LabelHeight + 4, r.Width - 8, r.Height - LabelHeight - 8);
         switch (plot.State)
         {

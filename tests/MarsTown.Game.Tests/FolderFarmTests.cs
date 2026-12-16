@@ -99,7 +99,8 @@ public sealed class FolderFarmTests : IDisposable
         var session = Open(folder, clock);
 
         Assert.Contains("Farm · no data", FarmTexts(session));
-        Assert.DoesNotContain(session.Scene.Primitives, p => p.Part == "farm_pane");
+        Assert.Contains("no data", FarmTexts(session));
+        Assert.Single(session.Scene.Primitives, p => p.Part == "farm_pane"); // 008 D5: one fallow slab
     }
 
     [Fact]
@@ -134,6 +135,54 @@ public sealed class FolderFarmTests : IDisposable
 
         Assert.Contains("Farm · stale", FarmTexts(session));
         Assert.Single(session.Scene.Primitives, p => p.Part == "farm_pane");
+    }
+
+    /// <summary>The screen point of unit point (u, v) on a farm <paramref name="depth"/> tiles deep (008 US5).</summary>
+    private static Point2 At(double u, double v, int depth)
+    {
+        var x = Layout.FarmTile.X + (u * Layout.FarmWidth);
+        var y = Layout.FarmTile.Y + (v * depth);
+        return new Point2(
+            (int)Math.Round(Layout.OriginX + ((x - y) * Layout.TileWidth / 2), MidpointRounding.AwayFromZero),
+            (int)Math.Round(Layout.OriginY + ((x + y) * Layout.TileHeight / 2), MidpointRounding.AwayFromZero));
+    }
+
+    private void WriteSpecs(int count)
+    {
+        for (var i = 1; i < count; i++)
+        {
+            Write($"specs/10{i}-extra/spec.md", $"# Feature Specification: Extra {i}\n\n**Status**: Planned\n");
+        }
+    }
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(5)]
+    public void T045_the_farm_is_as_deep_as_the_folders_building_rows_and_its_plots_fill_it(int specs)
+    {
+        // 008 T045, US5: one spec is written by the constructor; five specs are two building rows.
+        WriteSpecs(specs);
+        WriteReport();
+        var depth = Layout.FarmDepth(specs);
+
+        var session = Open(folder, clock);
+
+        var pane = Assert.IsType<PolygonPrimitive>(Assert.Single(session.Scene.Primitives, p => p.Part == "farm_pane"));
+        Assert.Equal([At(0, 0, depth), At(1, 0, depth), At(1, 1, depth), At(0, 1, depth)], pane.Points);
+        var label = session.Scene.Primitives.OfType<TextPrimitive>().Single(t => t.Text == "A.cs");
+        Assert.Equal(At(4.0 / 400, 4.0 / (100 * depth), depth), label.Position);
+    }
+
+    [Fact]
+    public void T045_with_five_specs_and_no_report_the_fallow_slab_covers_the_deeper_farm()
+    {
+        WriteSpecs(5);
+
+        var session = Open(folder, clock);
+
+        var pane = Assert.IsType<PolygonPrimitive>(Assert.Single(session.Scene.Primitives, p => p.Part == "farm_pane"));
+        var depth = Layout.FarmDepth(5);
+        Assert.Equal([At(0, 0, depth), At(1, 0, depth), At(1, 1, depth), At(0, 1, depth)], pane.Points);
     }
 
     [Fact]

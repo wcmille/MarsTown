@@ -18,7 +18,11 @@ public sealed class Us10ColonyCenterTests
     {
         Assert.Equal(new Tile(0, 2), Layout.ColonyCenterTile);
         Assert.Equal(2, Layout.ColonyCenterSize);
-        var others = new List<(string, Tile, int)> { ("data core", Layout.DataCoreTile, 1), ("farm", Layout.FarmTile, Layout.FarmSize) };
+        var others = new List<(string, Tile, int)> { ("data core", Layout.DataCoreTile, 1) };
+        Assert.False(
+            Layout.ColonyCenterTile.X < Layout.FarmTile.X + Layout.FarmWidth && Layout.FarmTile.X < Layout.ColonyCenterTile.X + Layout.ColonyCenterSize
+                && Layout.ColonyCenterTile.Y < Layout.FarmTile.Y + Layout.FarmDepth(52) && Layout.FarmTile.Y < Layout.ColonyCenterTile.Y + Layout.ColonyCenterSize,
+            "the colony center overlaps the farm");
         others.AddRange(new[] { "audit-office", "review-office" }.Select(t => (t, Layout.WorkplaceTile(t)!.Value, Layout.WorkplaceSize)));
         others.AddRange(Enumerable.Range(0, 10).Select(i => ($"house {i}", Layout.HouseTile(i), 1)));
         others.AddRange(Enumerable.Range(0, 52).Select(i => ($"building {i}", Layout.BuildingTile(i), 2)));
