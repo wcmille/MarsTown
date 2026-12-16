@@ -1,0 +1,145 @@
+# Feature Specification: Floyd and Aliens
+
+**Feature Branch**: `n/a (spec directory 009-floyd-and-aliens; no branch is created for a draft)`
+
+**Created**: 2026-12-16
+
+**Status**: Draft
+
+**Input**: User description: "Feature 9, Floyd and aliens: Floyd leaves his house and wanders the town looking for bugs, reports N bugs, N aliens attack him; an alien is wounded at red and dies at green; failing tests also show as aliens."
+
+## User Scenarios & Testing *(mandatory)*
+
+Every scenario below is written to become a scenario-harness test (a small fixture repo, a script of events, the expected colony as JSON) or a golden-image check of the alien attack site.
+
+### User Story 1 - Floyd finds bugs and the aliens attack (Priority: P1)
+
+Floyd leaves his house and wanders the town looking for bugs. When he reports that he found N bugs, N aliens appear at the alien attack site and attack him. The developer sees at once how many bugs are open.
+
+**Why this priority**: This is the core of the feature and shows the developer the bug count without reading a report.
+
+**Independent Test**: Script a Floyd report of three bugs in a fixture repo and check the colony has three open aliens and Floyd at the attack site.
+
+**Acceptance Scenarios**:
+
+1. **Given** Floyd asleep in his house, **When** Floyd starts a hunt, **Then** Floyd is shown out of his house wandering the town.
+2. **Given** Floyd hunting, **When** Floyd reports that he found 3 bugs, **Then** 3 aliens exist with state open, each tied to one bug, and Floyd is at the alien attack site.
+3. **Given** Floyd reports that he found 0 bugs, **When** the colony is read, **Then** no alien exists and Floyd goes home.
+4. **Given** 3 open aliens, **When** the scene is rendered, **Then** three alien shapes appear at the attack site and match the golden image.
+
+---
+
+### User Story 2 - Aliens are wounded at red and die at green (Priority: P1)
+
+An alien is wounded when its test is written and fails (red), and it dies when that test goes green. Then Floyd, with no open aliens left, goes home.
+
+**Why this priority**: It turns the Red-Green rule into something the developer can watch.
+
+**Independent Test**: Script test results for one alien's test, red then green, and check its state at each step.
+
+**Acceptance Scenarios**:
+
+1. **Given** an open alien for bug B, **When** a failing test for B is reported (red), **Then** the alien's state is wounded and it is shown wounded.
+2. **Given** a wounded alien, **When** the same test is reported green, **Then** the alien's state is dead and it is shown dead.
+3. **Given** an open alien with no test yet, **When** a test result for another bug goes green, **Then** this alien stays open.
+4. **Given** all of Floyd's aliens are dead, **When** the colony is read, **Then** Floyd goes home and sleeps.
+5. **Given** a dead alien, **When** its test fails again, **Then** a new open or wounded alien is shown [NEEDS CLARIFICATION: does a regression reopen the dead alien or create a new alien?].
+
+---
+
+### User Story 3 - Failing tests are aliens too (Priority: P1)
+
+Failing tests in the repo also show as aliens, so unfixed bugs do not vanish when a session ends. When a new session starts, the aliens from earlier sessions are still there.
+
+**Why this priority**: Without this, a bug would disappear from view as soon as Floyd's session ended.
+
+**Independent Test**: Run a fixture repo with a failing test and no Floyd session; check an alien exists. Fix the test and check it dies.
+
+**Acceptance Scenarios**:
+
+1. **Given** a fixture repo whose test run has one failing test and no Floyd report, **When** the colony is derived, **Then** one wounded alien exists for that test (it is red, so it is wounded).
+2. **Given** that alien and the test later goes green, **When** the colony is derived, **Then** the alien is dead.
+3. **Given** an alien from a Floyd report in an earlier session and a new session, **When** the colony is read, **Then** the alien is still there with the same state.
+4. **Given** a failing test that matches an alien Floyd already reported, **When** the colony is derived, **Then** there is one alien, not two.
+
+---
+
+### User Story 4 - Alien events are kept (Priority: P2)
+
+Aliens are stored events with a state (open, wounded, dead). The history shows when each was found, wounded and killed, so the time-lapse and the messages can use it.
+
+**Why this priority**: It is mostly the storage rule behind stories 1 to 3 and supports later features.
+
+**Independent Test**: Script an alien from open to dead and check the event list and the current view.
+
+**Acceptance Scenarios**:
+
+1. **Given** an alien that went open, wounded, dead, **When** its events are listed, **Then** there are three events in order with their times, and the current state is dead.
+2. **Given** malformed alien data in a report, **When** it is written, **Then** it is rejected and no alien appears.
+
+---
+
+### Edge Cases
+
+- Floyd reports N bugs but a number is negative or not a whole number: the report is rejected.
+- Floyd reports a very large N: the attack site shows a capped number of alien shapes with a count label; the count is exact in the data [NEEDS CLARIFICATION: is the cap on shown aliens a fixed number or scaled to the site size? Not needed for the first scenario run; the default is a fixed cap].
+- Two worktrees see different failing tests: aliens are keyed by worktree, and each shows with its worktree and branch.
+- The test run cannot be read: failing-test aliens are marked stale and existing aliens keep their state.
+- A test is renamed: it is treated as a new test; the old alien stays until its own test goes green or the developer closes it [see assumptions].
+- Floyd is already out hunting when asked to hunt again: the second hunt is ignored; one hunt at a time.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: Floyd MUST leave his house when a hunt starts and MUST be shown wandering the town until he reports.
+- **FR-002**: When Floyd reports that he found N bugs, exactly N aliens MUST appear at the alien attack site, each with state open, and Floyd MUST be shown at that site under attack.
+- **FR-003**: An alien MUST become wounded when a test for its bug is written and fails (red).
+- **FR-004**: An alien MUST die when its test goes green.
+- **FR-005**: When none of Floyd's aliens is open or wounded, Floyd MUST go home.
+- **FR-006**: Failing tests in the repo MUST also show as aliens, so unfixed bugs persist across sessions.
+- **FR-007**: A failing test and a Floyd-reported bug that refer to the same test MUST be one alien.
+- **FR-008**: Aliens MUST be stored as events with a state (open, wounded, dead); the current picture MUST come from a shared view over the events, and events MUST be append-only.
+- **FR-009**: An alien's state MUST be shown by shape or posture as well as color, so that open, wounded and dead differ in a grayscale image.
+- **FR-010**: The alien attack site MUST be the place for Floyd's work.
+- **FR-011**: Aliens MUST be keyed by worktree (path and branch), like every row.
+- **FR-012**: Alien reports MUST use the fixed, versioned report template; malformed reports MUST be rejected.
+- **FR-013**: The game MUST NOT run Floyd or fix bugs itself; it only shows what Floyd and the tests report. It MUST NOT commit, merge or push.
+- **FR-014**: When test results are missing or cannot be read, aliens MUST show as stale, never as an error and never as dead by default.
+- **FR-015**: How the game learns of failing tests and green tests is [NEEDS CLARIFICATION: from a report an agent writes with the explicit report tool, from the game reading test output itself, or both? The vision says failing tests show as aliens but not where the result comes from].
+
+### Key Entities
+
+- **Alien**: one open bug: id, link to its bug and test, worktree, branch, source (Floyd report or failing test), and state.
+- **Alien state**: open (reported, no failing test yet), wounded (its test is written and red), dead (its test is green).
+- **Hunt**: Floyd's search: a start, a report with N, and an end when he goes home.
+- **Bug report**: Floyd's report of N bugs with a description of each.
+- **Test result**: the red or green outcome for a named test, used to move an alien.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: For any scripted Floyd report of N bugs, the colony has exactly N open aliens, for N from 0 to 20.
+- **SC-002**: In scripted scenarios, 100% of aliens go open to wounded on red and wounded to dead on green, and never skip a rule.
+- **SC-003**: After a session ends, 100% of failing tests still show as aliens in the next session.
+- **SC-004**: The open, wounded and dead aliens can be told apart in a grayscale golden image.
+- **SC-005**: The developer can read the number of unfixed bugs from the attack site at a glance, with no report.
+
+## Assumptions
+
+- Floyd's workplace type is the alien attack site, as stated in his agent definition's workplace.
+- The test-first rule is the one in the constitution: a bug's test is written and seen to fail before the fix.
+- A renamed test is a new test; no automatic linking between old and new names is attempted in the first version.
+- The developer can close an open alien that no test will ever match; this action is out of scope here and may be added with feature 6.
+- Floyd's own work (finding and fixing bugs) is done by the Floyd agent, not by this feature.
+- Presence, walking and animation come from features 4 and 5; this feature adds the alien kinds and their states.
+- MVP graphics are shapes drawn by code, with no asset files.
+- Real fast-test runs are separate from slow tests; which tests count for aliens is decided in planning.
+
+## Dependencies
+
+- **Feature 2, Colony store**: the database, the report template and the write and query tools; aliens are stored events.
+- **Feature 3, Colony model**: the headless model, the place registry (the alien attack site), map-object kinds and the scenario harness.
+- **Feature 4, Map, UI shell and Watney's data core**: the map, the houses and the messages ticker.
+- **Feature 5, Agent presence**: Floyd leaves his house, appears at the site and goes home.
