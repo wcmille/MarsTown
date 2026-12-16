@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: In progress (2026-12-16); data side built (T001-T026, T034, T035, T037, T038, T036's Agent_Project note); owed: T027 the alien-site detail mockup and tile, then T028-T033 (drawing, golden candidates), T036's style guide, T039 in the game window, T040
+**Status**: In progress (2026-12-16); data side built (T001-T026, T034, T035, T037, T038, T036's Agent_Project note); amended 2026-12-16 for one attack site per Floyd (US5, FR-017 to FR-022; T041-T058 added, the built tests named there change); owed: T027 the alien-site detail mockup (revised, panel 8) and tile, then T028-T033 and T050-T058 (drawing, golden candidates), T036's style guide, T039 in the game window, T040
 
 **Input**: User description: "Feature 9, Floyd and aliens: Floyd leaves his house and wanders the town looking for bugs, reports N bugs, N aliens attack him; an alien is wounded at red and dies at green; failing tests also show as aliens."
 
@@ -94,6 +94,27 @@ Aliens are stored events with a state (open, wounded, dead). The history shows w
 
 ---
 
+### User Story 5 - Each Floyd has his own attack site (Priority: P1)
+
+Several Floyds can work at once, like several Hodors: one shared house, one agent name, told apart by their worktree. Each running Floyd gets his own alien attack site. The first site is at tile (15, 0); each next site is down and left of the one before, so the developer sees at once which worktree's bugs are which.
+
+**Why this priority**: with one shared site, two Floyds' aliens and attacks mix and the label adds them together.
+
+**Independent Test**: script two Floyds in two worktrees, each reporting bugs; check two sites, each with its own aliens, label and Floyd.
+
+**Already built**: aliens carry their worktree path and branch (FR-011), and the lost-alien closer works in one worktree. **Not built**: grouping by worktree, a hunt state per worktree, one `aliens` section entry per site, the site tiles and the drawing.
+
+**Acceptance Scenarios**:
+
+1. **Given** Floyd in worktree W1 reports 3 bugs and Floyd in worktree W2 reports 2, **When** the colony is read, **Then** there are two sites: W1's with 3 aliens and W2's with 2, each with its own count label and its own 12-shape cap, and each Floyd is at his own site.
+2. **Given** two sites, **When** the scene is rendered, **Then** site 1 stands at tile (15, 0) and site 2 at tile (15, 5), down and left of site 1, and both match the golden image candidates.
+3. **Given** three Floyds in three worktrees, **When** the colony is read, **Then** the sites are in worktree path order (the order 005 uses for its rows), the same input always gives the same order, and there is still one Floyd house.
+4. **Given** a Floyd who has started a hunt and found nothing yet, **When** the colony is read, **Then** his site is listed with no shapes and no alien, and he is shown hunting.
+5. **Given** two sites and Floyd in W1 with all his aliens dead and Floyd home, **When** the next Start new day has run, **Then** site 1 is retired and W2's site moves up to tile (15, 0).
+6. **Given** more than six worktrees with aliens, **When** the scene is rendered, **Then** six sites are drawn and the sixth shows a label giving how many more sites there are and how many open and wounded aliens they hold; the data holds all of them.
+
+---
+
 ### Edge Cases
 
 - Floyd reports N bugs but a number is negative or not a whole number: the report is rejected.
@@ -101,14 +122,20 @@ Aliens are stored events with a state (open, wounded, dead). The history shows w
 - Two worktrees see different failing tests: aliens are keyed by worktree, and each shows with its worktree and branch.
 - The test run cannot be read: failing-test aliens are marked stale and existing aliens keep their state.
 - A test is renamed: it is treated as a new test; the old alien stays until its own test goes green.
-- Floyd is already out hunting when asked to hunt again: the second hunt is ignored; one hunt at a time.
+- Floyd is already out hunting when asked to hunt again: the second hunt is ignored; one hunt at a time, per worktree.
+- Several Floyds: one Floyd is one worktree path, compared ignoring case as 005 compares them; the branch only labels him, "Floyd (branch)", as 005 labels several Hodors. Sites are ordered by worktree path, ordinal, the order 005 uses for its rows. A site changes tile only when a site before it appears (a path that sorts earlier) or is retired. DECIDED by the developer (2026-12-16): each Floyd has his own attack site, down and left of the first; "multiple Floyds is like multiple Hodors".
+- More sites than the cap: at most 6 sites are drawn (a proposal, D10), the first six in order; the sixth shows a label such as "+2 more sites (7 aliens)", the number of open and wounded aliens in the hidden sites; the data holds every alien.
+- A Floyd with no alien and not hunting has no site. A site with only dead or closed aliens and its Floyd home is drawn at rest until the next Start new day after its last alien event, then retired (a proposal, D11); a hunting Floyd with no alien yet has a site with no shapes.
+- A stale Floyd (a worktree whose presence has expired): 005 sends him home and asleep; his open and wounded aliens stay, so his site stays drawn with no figure until the aliens die or are closed. A worktree removed from disk keeps its site until its aliens are closed or dead and a Start new day has passed.
+- Failing-test aliens recorded by the game's own run belong to the game's worktree path and get a site of their own, with no Floyd figure unless a Floyd presence row exists for that worktree.
+- Two branches in one worktree path share one site (the branch shows in each alien's tooltip).
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: Floyd MUST leave his house when a hunt starts and MUST be shown wandering the town until he reports.
-- **FR-002**: When Floyd reports that he found N bugs, exactly N aliens MUST appear at the alien attack site, each with state open, and Floyd MUST be shown at that site under attack.
+- **FR-002**: When Floyd reports that he found N bugs, exactly N aliens MUST appear at that Floyd's alien attack site (FR-017), each with state open, and he MUST be shown at that site under attack.
 - **FR-003**: An alien MUST become wounded when a test for its bug is written and fails (red).
 - **FR-004**: An alien MUST die when its test goes green.
 - **FR-005**: When none of Floyd's aliens is open or wounded, Floyd MUST go home.
@@ -122,13 +149,20 @@ Aliens are stored events with a state (open, wounded, dead). The history shows w
 - **FR-013**: The game MUST NOT run Floyd or fix bugs itself; it only shows what Floyd and the tests report. It MUST NOT commit, merge or push.
 - **FR-014**: When test results are missing or cannot be read, aliens MUST show as stale, never as an error and never as dead by default.
 - **FR-015**: How the game learns of failing tests and green tests is DECIDED: both. An agent's explicit report is the quick signal; the game's own test run at Start new day (owned by feature 8) is the check, and when they disagree the game's run wins. Failing-test aliens are current as of the last Start new day or report. Feature 8 is built, so both signals exist. The game's run records the red result of every failing test, and the green result of each test that has an active alien (the plan's A2 and A5; this changes what 008 records, see Dependencies).
-- **FR-016**: The alien attack site MUST show at most 12 alien shapes, with a count label giving the exact number of open and wounded aliens; the data MUST hold every alien.
+- **FR-016**: Each alien attack site MUST show at most 12 alien shapes, with a count label giving the exact number of open and wounded aliens of that site; the data MUST hold every alien.
+- **FR-017**: Each Floyd MUST have his own alien attack site. One Floyd is one worktree path (compared ignoring case); aliens and the hunt state are grouped by it. Several Floyds share one house and the name Floyd, as several Hodors do (005, 003).
+- **FR-018**: Sites MUST be ordered by worktree path (ordinal, as 005 orders its rows), the same input always giving the same order. Site k stands at tile (15, 5k) (4 by 4 tiles and a 1 tile gap), so each next site is down and left of the one before. The first site's tile (15, 0) is the developer's to confirm (D2).
+- **FR-019**: A site MUST be listed while its worktree has an open or wounded alien or its Floyd is hunting or at the site; with only dead or closed aliens and Floyd home it MUST be listed until the next Start new day after its last alien event, then retired (D11). A colony with no site MUST draw nothing of the sites (R15 still holds).
+- **FR-020**: At most 6 sites MUST be drawn (D10); the sixth MUST show the number of hidden sites and their open and wounded aliens; the data MUST hold every site and alien.
+- **FR-021**: A Floyd MUST be drawn at his own site, found by matching his presence row's worktree to the site's worktree, not by a place id of his own; 003's place type `alien-attack-site` and 005's place id stay as they are. A Floyd whose worktree has no listed site is drawn at his house.
+- **FR-022**: The lost-alien closer stays per worktree: it closes only the open aliens of the worktree whose store runs Start new day.
 
 ### Key Entities
 
 - **Alien**: one open bug: id, link to its bug and test, worktree, branch, source (Floyd report or failing test), and state.
 - **Alien state**: open (reported, no failing test yet), wounded (its test is written and red), dead (its test is green), or closed as lost (no matching test for a full sol).
-- **Hunt**: Floyd's search: a start, a report with N, and an end when he goes home.
+- **Hunt**: Floyd's search: a start, a report with N, and an end when he goes home; one at a time per worktree.
+- **Attack site**: one per Floyd (worktree path): its aliens, his hunt state, its tile and its count label.
 - **Bug report**: Floyd's report of N bugs with a description of each.
 - **Test result**: the red or green outcome for a named test, used to move an alien.
 
@@ -141,6 +175,7 @@ Aliens are stored events with a state (open, wounded, dead). The history shows w
 - **SC-003**: After a session ends, 100% of tests that failed at the last Start new day or in the last agent report still show as aliens in the next session.
 - **SC-004**: The open, wounded and dead aliens can be told apart in a grayscale golden image.
 - **SC-005**: The developer can read the number of unfixed bugs from the attack site at a glance, with no report.
+- **SC-006**: With two or three Floyds at once, each site shows only its own worktree's aliens and its own count, the order is the same on every read, and no alien appears at two sites.
 
 ## Assumptions
 
@@ -151,7 +186,7 @@ Aliens are stored events with a state (open, wounded, dead). The history shows w
 - Presence, walking and animation come from features 4 and 5; this feature adds the alien kinds and their states.
 - MVP graphics are shapes drawn by code, with no asset files.
 - DECIDED (plan, 2026-12-16, awaiting the developer's reply): the alien site is drawn only while an alien exists or Floyd is out hunting, so the empty colony and every approved golden image stay as they are (the farm is drawn only when it has data, as the precedent).
-- The alien site goes downward and right of the buildings (`docs/style-guide/map.md`, Growth directions). The concept board `colony.png` draws it nearer the colony center; the style guide's text is followed, and the exact tile is the developer's choice in the detail mockup.
+- The first alien site goes downward and right of the buildings (`docs/style-guide/map.md`, Growth directions), proposed at tile (15, 0); the next Floyds' sites go down and left of it at (15, 5), (15, 10) and so on (developer decision 2026-12-16; the town grows down and left, and a larger ty is down and left on screen). The concept board `colony.png` draws one site nearer the colony center; the style guide's text is followed, and the exact first tile is the developer's choice in the detail mockup.
 - Real fast-test runs are separate from slow tests; which tests count for aliens is decided in planning: the fast tests the game's run covers (feature 8 runs `Category!=Slow`).
 
 ## Dependencies
@@ -159,7 +194,7 @@ Aliens are stored events with a state (open, wounded, dead). The history shows w
 - **Feature 2, Colony store** (done, templates v1 and v2): the database, the report template and the write and query tools; aliens are stored events. The alien kinds are built there.
 - **Feature 3, Colony model** (done): the place registry (the alien attack site), map-object kinds, the contributor hook and the scenario harness.
 - **Feature 4, Map, UI shell and Watney's data core** (done): the map, the houses, the golden-image test command and the messages ticker.
-- **Feature 5, Agent presence** (done): Floyd leaves his house, appears at the site and goes home (the walk and the place id are built; drawing Floyd at a non-building place is not).
+- **Feature 5, Agent presence** (done): Floyd leaves his house, appears at the site and goes home (the walk and the place id are built; drawing Floyd at a non-building place is not). It keeps one row per agent and worktree path, labeled "Agent (branch)" when an agent has several, ordered by path; several Floyds are handled as several Hodors (no change to 005; the scene reads the row's worktree).
 - **Feature 8, Farm and sols** (built T001-T036): owns the game's own test run at Start new day, which sets when failing-test aliens are current and calls the lost alien closer. This feature owes it three small edits (008 T037, the red-results change, and the contributor registration), each kept to the smallest change.
 - **Feature 10, Carol and trash** (built; drawing owed): the pattern to follow for a headless library that adds a section to the colony JSON through the contributor hook. This feature registers its contributor beside Carol's.
 - **Feature 12, Building visuals** (extends `MarsTown.Scene`; merged): the pattern for adding drawing to the scene and for golden candidates. The alien drawing is another part of that scene.
@@ -170,3 +205,4 @@ Aliens are stored events with a state (open, wounded, dead). The history shows w
 - 2026-12-16: Developer's decisions written into the spec as DECIDED lines.
 - 2026-12-16: Planned and re-scoped against 003-006, 008, 010 and 012. Dropped as work: all store changes (template v2, the alien kinds, the presence-view skips and the documentation are built in 002), the private store gate and scenarios, the alien object kind and place type (003), the Start new day sequence and test run (008). Kept and reshaped: the projection, layout and closer in `MarsTown.Aliens`; a contributor in place of a separate JSON path; drawing as a new part of `MarsTown.Scene`; the 008 hand-offs. Added: record every red test (008 edit), Floyd drawn at the site, ticker verbs for `test_result` and `alien_closed`. Owed to the developer: the detail mockup, the site's tile, each golden candidate, and Floyd's reporting instructions (research R12). Nothing built yet.
 - 2026-12-16: Data side built on hodor/009-floyd-and-aliens (T001-T026, T034, T035, T037, T038, the Agent_Project note of T036): `MarsTown.Aliens` (reader, projector, 12-shape layout, contributor, lost-alien closer), the scene's reader of the `aliens` section and two ticker verbs, the game's registration, and the 008 hand-offs (every red test recorded, T037's adapters in `MarsTown.Farm`). Developer decisions applied: the lost rule as the spec words it (closed at the first Start new day after the report, D6), the adapters in Farm (D8), Floyd's definition not edited (D7). Readings made while building: only Floyd's own `bug_found` makes aliens; a bug that names the test of an alien already fighting joins it (FR-007); a store that cannot be read adds no section and no warning; the game's record leaves out test names over 256 characters and caps at 200 results. Stopped at T027 (the mockup gate).
+- 2026-12-16: Amended after the developer's decision "If there is more than one Floyd working, each Floyd will have its own Alien Attack site. Each attack site can be down and left of the first site" and his clarification "Multiple Floyds is like multiple Hodors". Added US5, FR-017 to FR-022, SC-006, edge cases; one Floyd is one worktree path (as 005 tells Hodors apart); sites at tiles (15, 5k), ordered by path; cap of 6 sites and a retire rule proposed (D10, D11). The built data side changes (tasks T041 to T049, the tests named there); the drawing tasks and the detail mockup (panel 8) carry the sites (T050 to T058). 003, 004 and 005 need no change.

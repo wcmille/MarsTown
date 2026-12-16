@@ -21,7 +21,7 @@ One stored event read back: `Id`, `RecordedAt`, `WorktreePath`, `Branch`, `Templ
 | Field | Notes |
 |---|---|
 | `Id` | `<event id>-<index>` for a Floyd bug, `<event id>-t<index>` for a failing-test alien (A3) |
-| `WorktreePath`, `Branch` | the key; aliens never cross worktrees |
+| `WorktreePath`, `Branch` | the key; aliens never cross worktrees. The alien's site is the one of its `WorktreePath` (compared ignoring case); the branch only labels (amended 2026-12-16) |
 | `Source` | `FloydReport` or `FailingTest` |
 | `BugId`, `Description` | from Floyd's report (null for a failing-test alien) |
 | `Test` | test name; null until known |
@@ -46,24 +46,29 @@ Wounded stays wounded on a repeated red. Dead and ClosedLost never change.
 
 ## Derived: FloydState
 
-`Home`, `Hunting`, `AtSite`.
+`Home`, `Hunting`, `AtSite`, kept per worktree path (one Floyd is one worktree path, as 005 tells several Hodors apart; amended 2026-12-16).
 
+- All of the following is per worktree path: a `started` in W1 does not make W2's Floyd hunt.
 - Home: no Floyd event yet; after `done`; after a report of 0; after no alien from his reports is open or wounded.
 - Hunting: his `started` while Home. A `started` while already Hunting or AtSite is ignored (one hunt at a time).
 - AtSite: a report of N > 0 while any alien from his reports is open or wounded.
 
 ## Derived: AlienColony
 
-`Aliens` (all, ordered by first event), `Floyd` (FloydState), `OpenWoundedCount` (the label number), `TestsStale` per worktree key (the game's latest run unreadable and no readable game run since), `TrackedTests` (test names of active aliens, for the game's recording).
+`Aliens` (all, ordered by first event), `Sites` (the listed sites, see AlienSite), `FloydOf(path)` (FloydState of one worktree path; replaces the single `Floyd`), `OpenWoundedCount` (open and wounded of every site), `TestsStale` per worktree key (the game's latest run unreadable and no readable game run since), `TrackedTests` (test names of active aliens, for the game's recording).
+
+## Derived: AlienSite (new, 2026-12-16)
+
+One per worktree path that is listed: `WorktreePath`, `Branch` (the branch of its latest event, a label), `Floyd` (FloydState of the path), `Aliens` (the aliens of the path, ordered by first event) and `Index`. Listed while the path has an open or wounded alien or its Floyd is `Hunting` or `AtSite`; a path with only dead or closed aliens and Floyd `Home` is listed until a game test run (a `test_result` of source `game`, any worktree) newer than its last alien event, then retired (D11). `Index` is the 0-based rank of the listed sites in worktree path order (ordinal); the scene puts site `Index` at tile (15, 5 x `Index`). A retired site's aliens stay in `AlienColony.Aliens` and in the history.
 
 ## Derived: AlienSiteLayout
 
-`Shapes` (at most 12: `AlienId`, `State`, `Posture` upright/tilted/flat/outline, `Stale`, `WorktreePath`, `Branch`, `Slot` 0-11) and `CountLabel` (the exact `OpenWoundedCount`, shown whenever at least one shape is drawn). Order: open, wounded, dead, closed; inside each, newest first; slots left to right, back to front.
+Built per site: `Shapes` (at most 12: `AlienId`, `State`, `Posture` upright/tilted/flat/outline, `Stale`, `WorktreePath`, `Branch`, `Slot` 0-11) and `CountLabel` (the exact open and wounded count of that site, shown whenever at least one of its shapes is drawn). Order inside a site: open, wounded, dead, closed; inside each, newest first; slots left to right, back to front. `Build` keeps the first 6 sites (`MaxSites`, D10) and gives `HiddenSites` and `HiddenOpenWounded` for the rest. (Before the amendment `Build` made one list of shapes for the whole colony.)
 
 ## Derived: AlienSiteView (the colony JSON section)
 
-`Floyd` (`home`, `hunting`, `at_site`), `Count`, `OpenWounded`, `Stale`, `Shapes` (the layout above) and `TrackedTests`; written as the `aliens` key of the colony JSON by `AlienContributor` ([contracts/aliens-colony-json.md](contracts/aliens-colony-json.md)). Absent when there is no alien and Floyd is home. The scene's `ColonyView` reads it as `AlienSiteView` and draws the site, the shapes and the label; it never changes it.
+`Count`, `OpenWounded`, `Stale`, `Sites` (each: `Index`, worktree, branch, `Floyd` as `home`, `hunting` or `at_site`, its own count, open and wounded count and `Shapes`), `HiddenSites`, `HiddenOpenWounded` and `TrackedTests`; written as the `aliens` key of the colony JSON by `AlienContributor` ([contracts/aliens-colony-json.md](contracts/aliens-colony-json.md)). Absent when there is no site. The scene's `ColonyView` reads it as `AlienSiteView` and draws the site, the shapes and the label; it never changes it.
 
 ## What is not modeled here
 
-Floyd's position and animation come from 005's presence row (place `alien-attack-site`), not from `FloydState`; `FloydState` only chooses the site's posture and label (research R10).
+Floyd's position and animation come from 005's presence row (place `alien-attack-site`, one row per worktree path), not from `FloydState`; the scene finds his site by the row's worktree path (research R10, R17). `FloydState` only chooses the site's posture and label.

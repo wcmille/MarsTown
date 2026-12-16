@@ -8,6 +8,10 @@
 
 Aliens are not stored as their own rows. Floyd's reports, the game's and agents' test results and the lost-alien closes are events in the colony store (002, template v2, already built). The alien picture is a pure projection over those events in a new headless library `MarsTown.Aliens`: each alien gets an id, state (open, wounded, dead, closed as lost), source, worktree, branch and history, and Floyd gets a hunt state. A second step turns the aliens into a layout of at most 12 shapes and an exact count label. A contributor adds the result to the colony JSON (003's hook, as Carol's does), `MarsTown.Scene` reads it and draws the alien site as a new part of the scene (as 012 added stakes and flags), and Floyd is drawn at the site from 005's presence row. Feature 8 already calls a closer and records the game's test run through ports; this plan supplies the closer and the adapters, and changes the run's record so red tests that have no alien yet are stored. The game never runs Floyd, fixes bugs, commits, merges or pushes. Everything is built Red-Green, the projection tested in memory (fast) and a few scenarios through the real store.
 
+## Amendment 2026-12-16: one attack site per Floyd
+
+Several Floyds work like several Hodors (developer decision): one shared house, one name, told apart by worktree path. Each gets his own site; site k at tile (15, 5k), down and left of the first, ordered by path as 005 orders rows, at most 6 drawn, each with its own 12-shape cap and count label, Floyd drawn at his own site by matching his presence row's worktree. Reasoning and alternatives: [research.md](research.md) R17. Built parts that change: the projector (hunt state per worktree path, `Sites`), `AlienColony.Floyd`, `AlienSiteLayout.Build`, the contributor's JSON, the scene reader and `ColonyView.Alien`, and the tests listed on tasks T041 to T049. Unchanged: the store and templates (002), 003's registry and place type, 004's ticker, 005, the closer, the 008 adapters. Tasks: Phase 9 (data side) and Phase 10 (drawing), in [tasks.md](tasks.md).
+
 ## What changed in the re-scope
 
 The first plan had a store phase (template v2, triggers, views, documentation), a private store gate, an Alien layout drawn "in feature 4's UI project", a call into 008 owed "once 008 exists" and a closer taking the store as an argument. Now: the store work is built and accepted (002); the drawing goes into `MarsTown.Scene` and the render and golden checks into `MarsTown.Game.Tests` (012's path); 008 exists and its ports take no store argument, so the closer takes the store in its constructor. The audit is [research.md](research.md) R0.
@@ -92,8 +96,9 @@ src/
 ├── MarsTown.Scene/                 # extended
 │   ├── ColonyView.cs, ColonyReader.cs      # read the `aliens` section (AlienSiteView)
 │   ├── SceneBuilder.Aliens.cs              # the site, the shapes, the label, Floyd's spot
-│   ├── Layout.cs                           # AlienSiteTile (developer's choice, D2)
-│   ├── SceneBuilder.Presence.cs            # a standing or walking figure may use the site
+│   ├── Layout.cs                           # AlienSiteTile(index): (15, 5 x index) (developer's choice, D2)
+│   ├── SceneBuilder.Presence.cs            # a standing or walking figure may use its Floyd's site (by worktree path)
+│   ├── Presence/PresenceView.cs            # reads worktree_path and branch of a presence row (amended)
 │   └── Ticker.cs                           # verbs for test_result and alien_closed
 └── MarsTown.Game/FolderSource.cs   # register AlienContributor beside PresenceContributor
 tests/
@@ -119,7 +124,8 @@ tests/
 - **A5**: Which tests count for aliens: the fast tests the game's run covers (008 runs `Category!=Slow`). Agents may report any test.
 - **A6**: A bug with no test yet is tied to a later test by the bug's id: a red `test_result` entry that names `bug` adopts that id's open alien and gives it the test name.
 - **A7**: "Lost": at Start new day, after the game's results are recorded, each open alien that came from a Floyd report, has no test and was reported before that moment, is closed as lost (research R6 for the stricter reading).
-- **A8**: The site is drawn only while an alien exists or Floyd is out (R15).
+- **A8**: A site is drawn only while it is listed: an alien exists (see the retire rule) or its Floyd is out (R15, amended: per worktree path).
+- **A10**: One Floyd is one worktree path; sites are ordered by worktree path and stand at (15, 5k); at most 6 (R17).
 - **A9**: Test names are the full names the TRX gives (`Namespace.Class.Method`); Floyd reports the same (R5, R12).
 
 ## Decisions needed from the developer
@@ -133,6 +139,10 @@ Listed with a recommendation each in [research.md](research.md) and in the repor
 - **D5 008 edit**: record every red test (R13).
 - **D6 Lost rule**: the spec's wording or the stricter reading (R6).
 - **D7 Floyd's instructions**: Floyd's definition file must tell him to report (R12); not edited here.
+- **D9 One Floyd = one worktree path** (R17), sites in worktree path order at tiles (15, 5k).
+- **D10 Site cap**: 6 sites, the sixth with a "+N more sites" label.
+- **D11 Retire rule**: a site with only dead or closed aliens and Floyd home goes away after the next Start new day.
+- **D12 Order**: worktree path (as 005) or first appearance (R17 alternative b).
 - **D8 Adapters**: in `MarsTown.Farm` (008 T037) or in `MarsTown.Game` (R7).
 - No download, no new package, no new technology.
 

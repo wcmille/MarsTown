@@ -8,4 +8,4 @@ Decisions recorded with the approval:
 - Building height: 4 px per task, capped at 30 floors; the label shows the true count; the solid part is 30 x done/total once a building has more than 30 tasks (otherwise one floor per done task).
 - A Draft spec that already has a plan is drawn as a hologram without stakes (spec 012 as written).
 
-Detail board for the alien attack site (spec 009, T027): `2026-12-16/Aliens.dc.html`, image `2026-12-16/aliens.png`. It awaits developer approval, including the site tile (D2); it is not approved yet.
+Detail board for the alien attack site (spec 009, T027): `2026-12-16/Aliens.dc.html`, image `2026-12-16/aliens.png`. It awaits developer approval, including the site tile (D2); it is not approved yet. Amended 2026-12-16 for several Floyds: panel 8 shows three sites, one per Floyd, down and left of the first, and panel 1 shows the extra tiles.
