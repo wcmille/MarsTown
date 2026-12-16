@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Draft
+**Status**: Planned (2026-12-16)
 
 **Depends on**: 002 Colony store (report template, events, shared views); 003 Colony model (place registry, agent definition files, actors); 004 Map and UI shell (drawing, roof cutaway placeholder)
 
