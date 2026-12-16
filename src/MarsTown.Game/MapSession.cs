@@ -3,8 +3,11 @@ using MarsTown.Scene;
 
 namespace MarsTown.Game;
 
-/// <summary>The colony JSON and history events JSON read at one moment.</summary>
-public sealed record ColonySnapshot(string Colony, string Events);
+/// <summary>The colony JSON and history events JSON read at one moment, and feature 8's farm when there is one.</summary>
+public sealed record ColonySnapshot(string Colony, string Events)
+{
+    public FarmLayer? Farm { get; init; }
+}
 
 /// <summary>
 /// The window's state: the camera and the latest scene. The scene is rebuilt from the source every
@@ -79,7 +82,7 @@ public sealed class MapSession
         var snapshot = source();
         View = ColonyReader.Read(snapshot.Colony);
         ReadPresence();
-        Scene = SceneBuilder.Build(View, WithPresence(Ticker.Compose(View, Ticker.Read(snapshot.Events))));
+        Scene = SceneBuilder.Build(View, WithPresence(Ticker.Compose(View, Ticker.Read(snapshot.Events))), snapshot.Farm);
         return true;
     }
 

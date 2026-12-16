@@ -22,7 +22,10 @@ public static partial class SceneBuilder
     public static Scene Build(ColonyView view) => Build(view, Ticker.Compose(view ?? throw new ArgumentNullException(nameof(view)), []));
 
     /// <summary>The scene with the given ticker lines in the strip at the bottom.</summary>
-    public static Scene Build(ColonyView view, IReadOnlyList<TickerLine> ticker)
+    public static Scene Build(ColonyView view, IReadOnlyList<TickerLine> ticker) => Build(view, ticker, null);
+
+    /// <summary>The scene with the ticker lines and, when given, feature 8's farm on its tiles (<see cref="Layout.FarmTile"/>).</summary>
+    public static Scene Build(ColonyView view, IReadOnlyList<TickerLine> ticker, FarmLayer? farm)
     {
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(ticker);
@@ -38,11 +41,14 @@ public static partial class SceneBuilder
 
         var ordered = objects.OrderBy(o => o.Depth).ThenBy(o => o.Tile.X).ThenBy(o => o.Rank).ToList();
         var banner = view.Refusal ?? (view.IsEmptyColony ? EmptyColonyBanner : null);
+        var field = farm is null ? null : FarmObject(farm);
         List<Primitive> primitives =
         [
-            .. Ground(ordered),
+            .. Ground(field is null ? ordered : [.. ordered, field]),
+            .. field?.Body.Items ?? [],
             .. ordered.SelectMany(o => o.Body.Items),
             .. ordered.SelectMany(o => o.Overlay.Items),
+            .. field?.Overlay.Items ?? [],
             .. Banner(banner),
             .. TickerStrip(ticker),
         ];
