@@ -105,3 +105,9 @@ Dropped as work: the whole old Phase 2 (T003 to T006 gate and store tests), the 
 | D11 | Is `architecture-place` still needed (nothing in the spec uses it now that Wright works at the farm)? Options: (a) remove it from the registry and from `Workplace` entries; (b) keep it as a registry type that nobody uses yet; (c) give it a job the developer names. And change `docs/Agent_Workplaces.md` to `wright: farm`? | (a) in a separate approved change, and `wright: farm`; until decided nothing here draws or tests it beyond the built tests |
 | D12 | Wrights on the four apron squares along the farm's near edge, ordered by worktree path, cap 4, overflow chip (R13) | Accept; draw it in the new mockup |
 | D13 | Wright figures at the farm: the mockup must show 1, 3 and 5 Wrights | Include in the D3 board |
+
+## Decisions added by the build (2026-12-16)
+
+| ID | Decision | Recommendation |
+|---|---|---|
+| D14 | FR-006 says Scrooge's findings show at his place at all times, but 003 lists the audit office in `places` only while an agent is there, and a contributor cannot add a place; so `places[].findings` shows only while Scrooge's report is current (pinned by `WorkplaceColonyTests.D14_...`). Options: (a) 003 lists a workplace place whenever a known agent lists its type (matches D8's draw rule; changes 003 scenario expectations such as `RegistryTests` and `us2-places`, so it is a change to a built feature); (b) put the list under a top-level key instead (contract change); (c) accept: the findings show while Scrooge works, and decision findings stay on the desk beacon always | (a), with the drawing tasks, since the scene needs the same rule |
