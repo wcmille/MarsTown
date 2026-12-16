@@ -28,7 +28,8 @@ public static class Layout
 
     public const int FarmSize = 4;
 
-    public static Tile DataCoreTile => new(0, 0);
+    /// <summary>Watney's data core: the first spot of the house row (docs/style-guide/map.md, Growth directions).</summary>
+    public static Tile DataCoreTile => new(0, HouseRowY);
 
     /// <summary>
     /// The farm's top tile (feature 8; docs/style-guide/map.md "Growth directions"): up and left of the first building
@@ -47,7 +48,8 @@ public static class Layout
     public static Tile BuildingTile(int index) =>
         new(BuildingFirstX + (BuildingPitch * (index % BuildingsPerRow)), BuildingPitch * (index / BuildingsPerRow));
 
-    public static Tile HouseTile(int index) => new(HousePitch * index, HouseRowY);
+    /// <summary>The houses follow the data core along its row.</summary>
+    public static Tile HouseTile(int index) => new(HousePitch * (index + 1), HouseRowY);
 
     /// <summary>Repeated labels get " (2)", " (3)" in the order given; the first keeps its text.</summary>
     public static IReadOnlyList<string> UniqueLabels(IReadOnlyList<string> labels)

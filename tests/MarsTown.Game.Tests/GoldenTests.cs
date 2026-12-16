@@ -9,6 +9,9 @@ namespace MarsTown.Game.Tests;
 /// </summary>
 public class GoldenTests
 {
+    /// <summary>Why a golden test is skipped while its image is redrawn for the new layout (data core first in the house row).</summary>
+    internal const string LayoutMoved = "layout moved (docs/style-guide/map.md, Growth directions: the data core stands first in the house row); the old approved image is kept and the new render awaits approval in Golden/candidates/";
+
     private const string AwaitingApproval = "awaiting developer approval of the candidate image in Golden/candidates/";
 
     [Fact(Skip = AwaitingApproval + "three-specs.png")]
@@ -45,7 +48,7 @@ public class GoldenTests
 
         Assert.Equal((SceneBuilder.Width, SceneBuilder.Height), (image.Width, image.Height));
         Assert.Equal(Rgb(Palette.Background), image.Pixel(2, 2));
-        var lid = Layout.Project(0, 0);
+        var lid = Layout.Project(Layout.DataCoreTile.X, Layout.DataCoreTile.Y);
         Assert.Equal(Rgb(Palette.CoreLid), image.Pixel(lid.X - 12, lid.Y + 16 - 8 - 30));
     }
 
