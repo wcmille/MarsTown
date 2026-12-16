@@ -81,6 +81,61 @@ public static class V2Cases
         { "version 1 decision keeps free detail", Make("decision", """{"choice":"maybe"}""", version: 1) },
     };
 
+    private static string Refusal(string detail) => Make("decision", detail, agent: "Watney", actor: "watney");
+
+    private static string Commanded(string detail) => Make("decision", detail, agent: "Commander", actor: "commander");
+
+    private const string Refused = "\"refused\":true,\"action\":\"approve-merge\",\"actor\":\"agent\",\"reason\":\"only the commander approves\"";
+
+    /// <summary>Contract 4.10: decision shapes 1, 3, 4 and 5.</summary>
+    public static TheoryData<string, string, string, string> DecisionShapesRejected => new()
+    {
+        { "refused false", Refusal("""{"refused":false,"action":"a","actor":"agent","reason":"r"}"""), "detail.refused", "'detail.refused' must be true" },
+        { "refused as text", Refusal("""{"refused":"yes","action":"a","actor":"agent","reason":"r"}"""), "detail.refused", "'detail.refused' must be true" },
+        { "refusal without action", Refusal("""{"refused":true,"actor":"agent","reason":"r"}"""), "detail.action", "required field 'detail.action' is missing for a refusal" },
+        { "refusal without actor", Refusal("""{"refused":true,"action":"a","reason":"r"}"""), "detail.actor", "required field 'detail.actor' is missing for a refusal" },
+        { "refusal without reason", Refusal("""{"refused":true,"action":"a","actor":"agent"}"""), "detail.reason", "required field 'detail.reason' is missing for a refusal" },
+        { "refusal action blank", Refusal("""{"refused":true,"action":"","actor":"agent","reason":"r"}"""), "detail.action", "'detail.action' must not be blank" },
+        { "refusal target blank", Refusal($$"""{{{Refused}},"target":" "}"""), "detail.target", "'detail.target' must not be blank" },
+        { "refusal reason too long", Refusal($$"""{"refused":true,"action":"a","actor":"agent","reason":"{{Pad('r', 2001)}}"}"""), "detail.reason", "'detail.reason' must be at most 2000 characters" },
+        { "type unknown", Make("decision", """{"type":"carol_dance"}""", agent: "Carol"), "detail.type", "unknown value 'carol_dance' for 'detail.type'; allowed: carol_list, carol_approval" },
+        { "list without fingerprint", Make("decision", """{"type":"carol_list","items":[]}""", agent: "Carol"), "detail.fingerprint", "required field 'detail.fingerprint' is missing for type 'carol_list'" },
+        { "list without items", Make("decision", """{"type":"carol_list","fingerprint":"ab"}""", agent: "Carol"), "detail.items", "required field 'detail.items' is missing for type 'carol_list'" },
+        { "list items not array", Make("decision", """{"type":"carol_list","fingerprint":"ab","items":{}}""", agent: "Carol"), "detail.items", "'detail.items' must be an array" },
+        { "approval without list", Commanded("""{"type":"carol_approval","remove_count":1,"overrides_rest_rule":[]}"""), "detail.list_id", "required field 'detail.list_id' is missing for type 'carol_approval'" },
+        { "approval list zero", Commanded("""{"type":"carol_approval","list_id":0,"remove_count":1,"overrides_rest_rule":[]}"""), "detail.list_id", "'detail.list_id' must be a whole number greater than 0" },
+        { "approval count negative", Commanded("""{"type":"carol_approval","list_id":3,"remove_count":-1,"overrides_rest_rule":[]}"""), "detail.remove_count", "'detail.remove_count' must be a whole number of 0 or more" },
+        { "approval without overrides", Commanded("""{"type":"carol_approval","list_id":3,"remove_count":1}"""), "detail.overrides_rest_rule", "required field 'detail.overrides_rest_rule' is missing for type 'carol_approval'" },
+        { "approval overrides not array", Commanded("""{"type":"carol_approval","list_id":3,"remove_count":1,"overrides_rest_rule":true}"""), "detail.overrides_rest_rule", "'detail.overrides_rest_rule' must be an array" },
+        { "download approval unknown", Commanded("""{"approval":"upload","download_id":"x"}"""), "detail.approval", "unknown value 'upload' for 'detail.approval'; allowed: download" },
+        { "download without id", Commanded("""{"approval":"download"}"""), "detail.download_id", "required field 'detail.download_id' is missing for a download approval" },
+        { "download id blank", Commanded("""{"approval":"download","download_id":" "}"""), "detail.download_id", "'detail.download_id' must not be blank" },
+        { "state unknown", Commanded("""{"state":"burnt","subject":"facility","action":"demolish-facility","result":"done"}"""), "detail.state", "unknown value 'burnt' for 'detail.state'; allowed: built, destroyed" },
+        { "state without subject", Commanded("""{"state":"built","action":"build-facility","result":"done"}"""), "detail.subject", "required field 'detail.subject' is missing for a state event" },
+        { "state subject unknown", Commanded("""{"state":"built","subject":"barn","action":"build-facility","result":"done"}"""), "detail.subject", "unknown value 'barn' for 'detail.subject'; allowed: house, facility" },
+        { "house without agent", Commanded("""{"state":"built","subject":"house","action":"build-house","result":"done"}"""), "detail.agent", "required field 'detail.agent' is missing for a house" },
+        { "house agent blank", Commanded("""{"state":"built","subject":"house","agent":"","action":"build-house","result":"done"}"""), "detail.agent", "'detail.agent' must not be blank" },
+        { "state without action", Commanded("""{"state":"built","subject":"facility","result":"done"}"""), "detail.action", "required field 'detail.action' is missing for a state event" },
+        { "state action unknown", Commanded("""{"state":"built","subject":"facility","action":"paint","result":"done"}"""), "detail.action", "unknown value 'paint' for 'detail.action'; allowed: build-house, demolish-house, build-facility, demolish-facility" },
+        { "state without result", Commanded("""{"state":"built","subject":"facility","action":"build-facility"}"""), "detail.result", "required field 'detail.result' is missing for a state event" },
+        { "state result unknown", Commanded("""{"state":"built","subject":"facility","action":"build-facility","result":"pending"}"""), "detail.result", "unknown value 'pending' for 'detail.result'; allowed: done" },
+        { "refused wins over a bad choice", Refusal("""{"refused":"no","choice":"approve","request_id":1}"""), "detail.refused", "'detail.refused' must be true" },
+    };
+
+    public static TheoryData<string, string> DecisionShapesAccepted => new()
+    {
+        { "refusal", Refusal($$"""{{{Refused}},"target":"hodor/002"}""") },
+        { "carol list", Make("decision", """{"type":"carol_list","fingerprint":"ab12","items":[{"kind":"branch","name":"old"}]}""", agent: "Carol") },
+        { "carol approval", Commanded("""{"type":"carol_approval","list_id":123,"remove_count":3,"overrides_rest_rule":["agent-a1"]}""") },
+        { "download approval", Commanded("""{"approval":"download","download_id":"arXiv:2401.01234"}""") },
+        { "house built", Commanded("""{"state":"built","subject":"house","agent":"Ada","action":"build-house","result":"done"}""") },
+        { "facility destroyed", Commanded("""{"state":"destroyed","subject":"facility","action":"demolish-facility","result":"done"}""") },
+        { "a refusal ignores a bad choice", Refusal($$"""{{{Refused}},"choice":"maybe"}""") },
+        { "a choice ignores a bad state", Commanded("""{"choice":"back_to_draft","subject":"003-colony-model","state":"burnt"}""") },
+        { "carol type ignores a bad approval", Commanded("""{"type":"carol_approval","list_id":1,"remove_count":0,"overrides_rest_rule":[],"approval":"upload"}""") },
+        { "approval ignores a bad state", Commanded("""{"approval":"download","download_id":"x","state":"burnt"}""") },
+    };
+
     public static TheoryData<string, string> DetailOfVersion1KindsAccepted => new()
     {
         { "no bugs", Bugs(0, "[]") },

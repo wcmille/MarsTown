@@ -66,6 +66,44 @@ internal sealed class DetailRules
         Text(Top("question", "request"), required: false, max: 64);
         Whole(Top("narration", "replaces_event_id"), required: false, min: 1);
         Conversation();
+        OtherDecisionShapes();
+    }
+
+    /// <summary>Contract 4.10: refusal (1), Carol's list and approval (3), download approval (4), state event (5).</summary>
+    private void OtherDecisionShapes()
+    {
+        var refusal = DecisionShape(1);
+        var aRefusal = Literal("a refusal");
+        Rule($"{refusal} AND json_type({report}, '$.detail.refused') <> 'true'", Literal("detail.refused"), Literal("'detail.refused' must be true"));
+        Text(TopIn(refusal, "action"), required: true, max: 256, missingFor: aRefusal);
+        Text(TopIn(refusal, "actor"), required: true, max: 256, missingFor: aRefusal);
+        Text(TopIn(refusal, "reason"), required: true, max: 2000, missingFor: aRefusal);
+        Text(TopIn(refusal, "target"), required: false, max: 256);
+
+        var carol = DecisionShape(3);
+        var type = $"json_extract({report}, '$.detail.type')";
+        var forType = $"'type ''' || {type} || ''''";
+        Enum(TopIn(carol, "type"), required: false, null, "carol_list", "carol_approval");
+        var list = $"{carol} AND {type} = 'carol_list'";
+        Text(TopIn(list, "fingerprint"), required: true, max: 256, missingFor: forType);
+        IsArray(TopIn(list, "items"), required: true, forType);
+        var approval = $"{carol} AND {type} = 'carol_approval'";
+        Whole(TopIn(approval, "list_id"), required: true, min: 1, forType);
+        Whole(TopIn(approval, "remove_count"), required: true, min: 0, forType);
+        IsArray(TopIn(approval, "overrides_rest_rule"), required: true, forType);
+
+        var download = DecisionShape(4);
+        Enum(TopIn(download, "approval"), required: false, null, "download");
+        Text(TopIn(download, "download_id"), required: true, max: 256, missingFor: Literal("a download approval"));
+
+        var state = DecisionShape(5);
+        var aState = Literal("a state event");
+        Enum(TopIn(state, "state"), required: false, null, "built", "destroyed");
+        Enum(TopIn(state, "subject"), required: true, aState, "house", "facility");
+        Text(TopIn($"{state} AND json_extract({report}, '$.detail.subject') = 'house'", "agent"), required: true, max: 64, missingFor: Literal("a house"));
+        Text(TopIn($"{state} AND json_extract({report}, '$.detail.subject') IS NOT 'house'", "agent"), required: false, max: 64);
+        Enum(TopIn(state, "action"), required: true, aState, "build-house", "demolish-house", "build-facility", "demolish-facility");
+        Enum(TopIn(state, "result"), required: true, aState, "done");
     }
 
     /// <summary>
@@ -85,14 +123,14 @@ internal sealed class DetailRules
     private void Conversation()
     {
         Whole(Top("answer", "question_id"), required: true, min: 1);
-        Enum(Top("decision_request", "subject_kind"), required: true, "merge");
+        Enum(Top("decision_request", "subject_kind"), required: true, null, "merge");
         Text(Top("decision_request", "subject"), required: true, max: 256);
         Whole(Top("decision_acted", "decision_id"), required: true, min: 1);
 
         var choiceGate = DecisionShape(2);
         var choice = $"json_extract({report}, '$.detail.choice')";
         var forChoice = $"'choice ''' || {choice} || ''''";
-        Enum(TopIn(choiceGate, "choice"), required: false, "approve", "reject", "defer", "back_to_draft");
+        Enum(TopIn(choiceGate, "choice"), required: false, null, "approve", "reject", "defer", "back_to_draft");
         Whole(TopIn($"{choiceGate} AND {choice} IN ('approve', 'reject', 'defer')", "request_id"), required: true, min: 1, forChoice);
         Text(TopIn($"{choiceGate} AND {choice} = 'back_to_draft'", "subject"), required: true, max: 128, missingFor: forChoice);
     }
@@ -188,11 +226,11 @@ internal sealed class DetailRules
         Rule($"{key.Gate} AND {key.Type} IS NOT NULL AND ({key.Type} <> 'integer' OR {key.Value} < {min})", key.Field, Must(key, text), key.From, key.Sub);
     }
 
-    private void Enum(Key key, bool required, params string[] values)
+    private void Enum(Key key, bool required, string? missingFor, params string[] values)
     {
         if (required)
         {
-            Required(key, null);
+            Required(key, missingFor);
         }
 
         Rule($"{key.Gate} AND {key.Type} <> 'text'", key.Field, Must(key, "must be a string"), key.From, key.Sub);
