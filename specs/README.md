@@ -6,7 +6,7 @@ Only the developer moves a spec from Draft to Planned. Build order is in [roadma
 |---|---|---|---|
 | 001 | [Documentation trees](001-documentation-trees/spec.md) | Built (2026-12-16); owed: developer acceptance | none |
 | 002 | [Colony store](002-colony-store/spec.md) | Done (2026-12-16), templates v1 and v2 | none |
-| 003 | [Colony model](003-colony-model/spec.md) | Built (2026-12-16); owed: the Slow test T035, developer acceptance | 002 |
+| 003 | [Colony model](003-colony-model/spec.md) | Built (2026-12-16); Slow test T035 passed 2026-12-16; owed: developer acceptance | 002 |
 | 004 | [Map, UI shell and Watney's data core](004-map-ui-shell/spec.md) | Built (2026-12-16), T001-T042; 7 golden images approved 2026-12-16; owed: developer acceptance | 002, 003 |
 | 005 | [Agent presence](005-agent-presence/spec.md) | Built (2026-12-16), T001-T031; presence.png approved 2026-12-16; owed: developer acceptance | 002, 003, 004 |
 | 006 | [Colony center desk](006-colony-center-desk/spec.md) | In progress (2026-12-16); built T001-T030; owed: developer approval of golden candidate desk-selected.png (T028) | 002 to 005 |
