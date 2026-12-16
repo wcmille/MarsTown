@@ -34,6 +34,18 @@ public sealed class NewDay(string repoRoot, NewDayPorts ports, PlotRect farmArea
         return Directory.Exists(own) ? own : Path.Combine(MainCheckout.Root(repoRoot), FarmSettings.ReportFolder);
     }
 
+    /// <summary>
+    /// The farm as it stands: the current report, stale when it is flagged or old or the last Start new day failed,
+    /// empty when there is no report. Never throws for a missing report (FR-009).
+    /// </summary>
+    public FarmView CurrentFarm()
+    {
+        var report = ports.Reader.Read(ReportFolder(repoRoot));
+        var today = DateOnly.FromDateTime(ports.Clock.UtcNow.UtcDateTime);
+        var lastDayFailed = ports.Events.LatestNewDay()?.Event == GameEvent.NewDayFailed;
+        return FarmDeriver.Derive(report, FarmDeriver.FarmStateOf(report, today, lastDayFailed), farmArea, exists);
+    }
+
     public async Task<NewDayOutcome> StartAsync(string actor, CancellationToken ct)
     {
         var gate = ports.Gate.Check(actor, FarmSettings.StartNewDayAction);
