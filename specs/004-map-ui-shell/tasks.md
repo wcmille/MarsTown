@@ -89,12 +89,12 @@ description: "Task list for Map, UI Shell and Watney's Data Core (feature 004)"
 ## Phase 10: Integration with the real model
 
 - [x] T039 `contracts/colony-input.md` was reconciled with feature 003's colony JSON contract in the 2026-12-16 reconciliation. Update every fixture and test written from the first-draft names (`kinds`, `no_tasks`, `readable`, `stale`, `stale_sections`, string `number`, `place.type` `feature_construction_site`) to the new names (red first, then green), and re-check the contract against 003's real output once 003 is built.
-- [ ] T040 When 003 is built: write failing end-to-end scenarios using the 002 `FixtureRepo` harness for US1 sc.4 (the MarsTown repo's own specs appear as buildings) and US4 sc.1 (specs folder, no database), run red, wire the 003 model library into `MarsTown.Game` in place of fixture JSON; green.
+- [x] T040 When 003 is built: write failing end-to-end scenarios using the 002 `FixtureRepo` harness for US1 sc.4 (the MarsTown repo's own specs appear as buildings) and US4 sc.1 (specs folder, no database), run red, wire the 003 model library into `MarsTown.Game` in place of fixture JSON; green.
 
 ## Phase 11: Polish
 
-- [ ] T041 [P] Add a failing-first test that no asset files are used (FR-013): the game and scene projects contain no content, font, image or audio files and no `Content.Load` calls. Then run the whole fast suite and `dotnet format --verify-no-changes`; check every acceptance scenario in spec.md has a test (SC-005) and every state that differs by color also differs by shape or text (SC-006) with one test that scans primitives for fill-only distinctions.
-- [ ] T042 [P] Run `quickstart.md` end to end; list owed slow tests (golden tests if they exceed the fast-test budget).
+- [x] T041 [P] Add a failing-first test that no asset files are used (FR-013): the game and scene projects contain no content, font, image or audio files and no `Content.Load` calls. Then run the whole fast suite and `dotnet format --verify-no-changes`; check every acceptance scenario in spec.md has a test (SC-005) and every state that differs by color also differs by shape or text (SC-006) with one test that scans primitives for fill-only distinctions.
+- [x] T042 [P] Run `quickstart.md` end to end; list owed slow tests (golden tests if they exceed the fast-test budget).
 
 ## Dependencies
 

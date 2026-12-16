@@ -6,6 +6,9 @@ internal sealed record Placement(PlaceRef? Place, string? Note);
 /// <summary>The state and place rules of one agent in one worktree (research R2, data-model.md).</summary>
 internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory places, DateTimeOffset now)
 {
+    /// <summary>When each answered question was answered, by question id; an answered question no longer waits (FR-016).</summary>
+    public IReadOnlyDictionary<long, DateTimeOffset> Answers { get; init; } = new Dictionary<long, DateTimeOffset>();
+
     public const string NoWorkplaceLine = "no Workplace line";
     public const string NoPlaceTypeNamed = "several workplace types; the report names none";
     public const string NotInWorkplaceList = "type not in this agent's Workplace list";
@@ -50,8 +53,8 @@ internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory p
             return row;
         }
 
-        var state = latest.IsDeveloperQuestion ? AgentState.WaitingForDecision : AgentState.Working;
-        return row with { State = state, Since = RunStart(reports, StintStart(reports)).At, Live = true };
+        var state = Waits(latest) ? AgentState.WaitingForDecision : AgentState.Working;
+        return row with { State = state, Since = RunStart(reports, StintStart(reports)), Live = true };
     }
 
     /// <summary>Where <paramref name="report"/> puts <paramref name="agent"/>; notes are fixed text, never report text.</summary>
@@ -138,8 +141,8 @@ internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory p
         }
 
         var arrived = arrival ? arrives : stint.At;
-        var runStart = RunStart(reports, stint).At;
-        var state = latest.IsDeveloperQuestion ? AgentState.WaitingForDecision : AgentState.Working;
+        var runStart = RunStart(reports, stint);
+        var state = Waits(latest) ? AgentState.WaitingForDecision : AgentState.Working;
         return Make(agent, latest, state, placement.Place, null, runStart > arrived ? runStart : arrived, live: true, placement.Note);
     }
 
@@ -179,7 +182,11 @@ internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory p
     /// The start of the reports read: twice the expiry plus the walk before now (research R3, widened by one
     /// expiry so that a stint start within expiry plus walk is known to be an arrival).
     /// </summary>
-    public DateTimeOffset ReadFrom => now - settings.Expiry - settings.Expiry - settings.Walk;
+    public DateTimeOffset ReadFrom => ReadStart(settings, now);
+
+    /// <inheritdoc cref="ReadFrom"/>
+    public static DateTimeOffset ReadStart(PresenceSettings settings, DateTimeOffset now) =>
+        now - settings.Expiry - settings.Expiry - settings.Walk;
 
     /// <summary>
     /// True when the stint started with the agent at its house. A stint that starts with the oldest report read
@@ -189,17 +196,23 @@ internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory p
     private bool IsArrival(IReadOnlyList<StoredReport> reports, StoredReport stint) =>
         !ReferenceEquals(stint, reports[0]) || stint.At >= ReadFrom + settings.Expiry;
 
-    /// <summary>The first of the latest reports of the stint that all give the same state (working, or waiting).</summary>
-    private static StoredReport RunStart(IReadOnlyList<StoredReport> reports, StoredReport stint)
+    /// <summary>A developer question with no answer yet.</summary>
+    private bool Waits(StoredReport report) => report.IsDeveloperQuestion && !Answers.ContainsKey(report.Id);
+
+    /// <summary>
+    /// When the current state began within the stint: the first of the latest reports that all give the same state
+    /// (working, or waiting); an answered question starts working again at its answer's time.
+    /// </summary>
+    private DateTimeOffset RunStart(IReadOnlyList<StoredReport> reports, StoredReport stint)
     {
-        var waiting = reports[^1].IsDeveloperQuestion;
+        var waiting = Waits(reports[^1]);
         var start = reports.Count - 1;
-        while (!ReferenceEquals(reports[start], stint) && reports[start - 1].IsDeveloperQuestion == waiting)
+        while (!ReferenceEquals(reports[start], stint) && !Answers.ContainsKey(reports[start].Id) && Waits(reports[start - 1]) == waiting)
         {
             start--;
         }
 
-        return reports[start];
+        return Answers.TryGetValue(reports[start].Id, out var answeredAt) ? answeredAt : reports[start].At;
     }
 
     private static PresenceRow Make(

@@ -1,4 +1,5 @@
 using MarsTown.Presence;
+using MarsTown.Store.Tests.Harness;
 
 namespace MarsTown.Store.Tests.Scenarios.Presence;
 
@@ -17,7 +18,7 @@ public sealed class ArrivalScenarios
         s.Expect(
             """
             {"at":"2026-12-16T10:01:00.000Z","warnings":[],"rows":[
-              {"agent":"Hodor","worktree_path":"{W1}","branch":"b1","state":"working","place":"construction-site:004-map-ui-shell",
+              {"agent":"Hodor","worktree_path":"{W1}","branch":"b1","state":"working","animation":"welding","place":"construction-site:004-map-ui-shell",
                "at_house":false,"inside_building":true,"walk":null,"since":"2026-12-16T10:00:10.000Z","live":true,"note":null,"label":"Hodor"}]}
             """,
             s.Snapshot());
@@ -44,7 +45,7 @@ public sealed class ArrivalScenarios
 
         s.Expect(
             """
-            {"agent":"Hodor","worktree_path":"{W1}","branch":"b1","state":"walking","place":null,"at_house":true,"inside_building":false,
+            {"agent":"Hodor","worktree_path":"{W1}","branch":"b1","state":"walking","animation":"walking","place":null,"at_house":true,"inside_building":false,
              "walk":{"from":"construction-site:004-map-ui-shell","to":"house:Hodor","started_at":"2026-12-16T10:05:00.000Z","ends_at":"2026-12-16T10:05:10.000Z","reason":"done"},
              "since":"2026-12-16T10:05:00.000Z","live":false,"note":null,"label":"Hodor"}
             """,
@@ -76,7 +77,7 @@ public sealed class ArrivalScenarios
 
         s.Expect(
             """
-            {"agent":"Floyd","worktree_path":"{W1}","branch":"b1","state":"working","place":null,"at_house":true,"inside_building":false,
+            {"agent":"Floyd","worktree_path":"{W1}","branch":"b1","state":"working","animation":"welding","place":null,"at_house":true,"inside_building":false,
              "walk":null,"since":"2026-12-16T10:00:00.000Z","live":true,"note":"workplace type not on the map yet: alien-attack-site","label":"Floyd"}
             """,
             s.Row("Floyd"));
@@ -121,6 +122,41 @@ public sealed class ArrivalScenarios
         Assert.Equal("construction-site:004-map-ui-shell", (string?)row["place"]);
         Assert.True((bool)row["inside_building"]!);
         Assert.Equal("2026-12-16T10:02:00.000Z", (string?)row["since"]);
+    }
+
+    [Fact]
+    public void US1_5_when_the_developer_answers_the_question_Hodor_returns_to_working()
+    {
+        using var s = new PresenceScenario("W1") { Agents = new(FakeAgentDirectory.Hodor) };
+        s.Report("W1", "Hodor", feature: F004);
+        s.Clock.Advance(TimeSpan.FromMinutes(2));
+        var question = s.Script.Report("W1", Reports.Make(agent: "Hodor", kind: "question", feature: F004, message: "Which layout?"));
+        s.Clock.Advance(TimeSpan.FromMinutes(3));
+        var answer = s.Script.Report(
+            "main",
+            Reports.Make(agent: "Commander", actor: "commander", kind: "answer", version: 2, message: "The grid.", detailJson: $$"""{"question_id":{{(long)question["event_id"]!}}}"""));
+        Assert.Equal("stored", (string?)answer["status"]);
+        s.Clock.Advance(TimeSpan.FromMinutes(1));
+
+        var row = s.Row("Hodor");
+        Assert.Equal("working", (string?)row["state"]);
+        Assert.Equal("construction-site:004-map-ui-shell", (string?)row["place"]);
+        Assert.Equal("2026-12-16T10:05:00.000Z", (string?)row["since"]);
+    }
+
+    [Fact]
+    public void US1_5_an_answer_to_another_question_leaves_Hodor_waiting()
+    {
+        using var s = new PresenceScenario("W1") { Agents = new(FakeAgentDirectory.Hodor) };
+        var other = s.Script.Report("W1", Reports.Make(agent: "Wright", kind: "question", placeType: "farm"));
+        s.Report("W1", "Hodor", feature: F004);
+        s.Report("W1", "Hodor", kind: "question", feature: F004);
+        s.Script.Report(
+            "main",
+            Reports.Make(agent: "Commander", actor: "commander", kind: "answer", version: 2, detailJson: $$"""{"question_id":{{(long)other["event_id"]!}}}"""));
+        s.Clock.Advance(TimeSpan.FromMinutes(1));
+
+        Assert.Equal("waiting_for_decision", (string?)s.Row("Hodor")["state"]);
     }
 
     [Fact]

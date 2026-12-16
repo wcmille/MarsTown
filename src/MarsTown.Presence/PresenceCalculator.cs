@@ -35,8 +35,10 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
         ILookup<string?, StoredReport> reports;
         try
         {
-            rules = new PresenceRules(PresenceSettings.Read(store), places, now);
-            reports = StoredReport.ReadAll(store, new HistoryFilter { Since = rules.ReadFrom })
+            var settings = PresenceSettings.Read(store);
+            var readFrom = PresenceRules.ReadStart(settings, now);
+            rules = new PresenceRules(settings, places, now) { Answers = StoredReport.Answers(store, readFrom) };
+            reports = StoredReport.ReadAll(store, new HistoryFilter { Since = readFrom })
                 .ToLookup(r => agents.Find(r.Agent)?.Name);
         }
         catch (SqliteException)
@@ -93,7 +95,7 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
     public PresenceAnswer Ask(OnWhat what, string value)
     {
         var who = what == OnWhat.Feature ? store.OnFeature(value) : store.InWorktree(value);
-        var readFrom = new PresenceRules(PresenceSettings.Read(store), places, clock.UtcNow).ReadFrom;
+        var readFrom = PresenceRules.ReadStart(PresenceSettings.Read(store), clock.UtcNow);
         var rows = who.Rows.Select(row =>
         {
             var agent = (string)row["agent"]!;

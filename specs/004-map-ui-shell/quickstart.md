@@ -2,10 +2,12 @@
 
 Prerequisites: .NET 10 SDK, packages restored from the local NuGet cache (MonoGame DesktopGL 3.8.6.1 included).
 
-1. Fast scene tests (no graphics): `pwsh tools/check.ps1 -Only MarsTown.Scene.Tests`.
-2. Golden tests: `pwsh tools/check.ps1 -Only MarsTown.Game.Tests`. On a mismatch, look at `*.actual.png` and `*.diff.png` in the test output folder.
+1. Fast scene tests (no graphics): `powershell -NoProfile -File tools/check.ps1 -Only MarsTown.Scene.Tests`.
+2. Golden tests: `powershell -NoProfile -File tools/check.ps1 -Only MarsTown.Game.Tests`. On a mismatch the test writes `<name>.actual.png` in the test output folder and names it in its message. New images wait in `Golden/candidates/` with their tests skipped by name until approved.
 3. Render the sample sheet: `dotnet run --project src/MarsTown.Game -- --render-sheet sheet.png`; open it and compare with the approved mockup. Approving it means copying it to `tests/MarsTown.Game.Tests/Golden/sample-sheet.png`.
 4. Render a colony: `dotnet run --project src/MarsTown.Game -- --render tests/MarsTown.Scene.Tests/Fixtures/three-specs.json out.png` (spec US1 sc.1).
-5. Open a folder: `dotnet run --project src/MarsTown.Game -- <folder>`; a folder without `specs/` shows the plain message.
+5. Open a folder: `dotnet run --project src/MarsTown.Game -- <folder>`; arrow keys pan, the wheel zooms, hovering a building or house shows its full name; the map and ticker refresh every 2 seconds from the folder and its colony store, reading only. A folder without `specs/` shows the plain message.
 
 Expected: tests green, images match goldens, two renders of the same JSON are byte-identical (SC-001).
+
+Last run (T042, 2026-12-16): steps 1 and 2 green (Scene 134 tests in under 0.1 s, Game 31 tests in about 5 s, so no golden test is moved to the slow suite); steps 3 and 4 gave PNGs byte-identical to the approved `sample-sheet.png` and `three-specs.png`; a missing colony file gave one line on standard error and exit 2. Step 5 opens a window; its logic is covered by `MapSessionTests` and `EndToEndTests`. No slow tests are owed.

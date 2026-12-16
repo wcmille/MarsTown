@@ -22,6 +22,15 @@ These hold for every agent and every run unless the brief says otherwise; the br
 - Park questions in the report and keep working.
 - Report in about 30 lines: branch and commits, red and green evidence, checks run, what is owed, what you left and why, decisions needed, lessons. Give complexity figures from `tools/complexity.py`, not by hand.
 
+## Report to the colony
+
+MarsTown shows the agents at work from reports in the colony store. Every named agent reports through the `marstown` command so the game can show it. Format and kinds: `docs/colony-report-template.md`.
+
+- Run it as `dotnet run --project src/MarsTown.Cli -- report` and pipe the JSON report on standard input from Windows PowerShell: `$report | dotnet run --project src/MarsTown.Cli -- report`. Use `template_version` 2, `actor` `agent`, your agent name, and the `feature` (spec folder) you work on.
+- Report `started` when you begin a spec, `progress` after each finished task or round, `question` or `decision_request` when you wait on a decision, and `done` when you stop. A report expires after 30 minutes, so send `progress` at least that often during long work.
+- A report that is rejected exits 1: fix it and send it again. A tool error (exit 2) never stops your work: say so in your report.
+- The store is local and shared by all worktrees. Never edit the database by hand and never put secrets in a report.
+
 ## Tools
 
 Scripts in `tools/`. Run `.ps1` as `powershell -NoProfile -File tools/<name>.ps1`; they use only Windows PowerShell 5.1 features.

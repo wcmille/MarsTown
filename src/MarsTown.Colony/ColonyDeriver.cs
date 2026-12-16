@@ -142,7 +142,7 @@ public static class ColonyDeriver
         }
         else if (status.WarningCode == SpecReader.StatusUnrecognized)
         {
-            warnings.Add(new Warning(SpecReader.StatusUnrecognized, spec.Id, $"status '{status.Text}' is not Draft, Planned, In progress or Done; shown as Draft"));
+            warnings.Add(new Warning(SpecReader.StatusUnrecognized, spec.Id, $"status '{status.Text}' is not Draft, Planned, In progress, Built or Done; shown as Draft"));
         }
 
         var tasks = SpecReader.CountTasks(spec.TasksText);

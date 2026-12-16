@@ -23,7 +23,7 @@ The model has no tables. These are the derived records and the inputs they come 
 | `id` | spec directory name, for example `002-colony-store` |
 | `number` | integer from the directory prefix, or null |
 | `name` | title after `# Feature Specification:`; else the directory name without its prefix |
-| `status` | `Draft` or `Planned` (research R2); `status_text` is the raw value |
+| `status` | `Draft` or `Planned` (research R2: Planned, In progress, Built and Done all give Planned); `status_text` is the raw value |
 | `status_synced` | true, false (out of step with the store), or null (no store) |
 | `stage` | `blueprint`, `hologram`, `annotated-hologram`, `solid` (R3) |
 | `tasks_done`, `tasks_remaining` | counts from task lines |

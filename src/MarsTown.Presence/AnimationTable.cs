@@ -23,6 +23,16 @@ public sealed class AnimationTable(IReadOnlyDictionary<AgentState, AnimationId> 
 
     public IReadOnlyDictionary<AgentState, AnimationId> Entries { get; } = entries;
 
+    /// <summary>The animation's name in the colony JSON, which the map draws by (lowercase words joined by underscores).</summary>
+    public static string Name(AnimationId animation) => animation switch
+    {
+        AnimationId.Sleeping => "sleeping",
+        AnimationId.Walking => "walking",
+        AnimationId.Welding => "welding",
+        AnimationId.StandingWithQuestionMark => "standing_with_question_mark",
+        _ => throw new ArgumentOutOfRangeException(nameof(animation), animation, "no JSON name"),
+    };
+
     /// <summary>The states that have no entry, in enum order.</summary>
     public IReadOnlyList<AgentState> MissingStates() => [.. Enum.GetValues<AgentState>().Where(state => !Entries.ContainsKey(state))];
 

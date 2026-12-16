@@ -139,7 +139,7 @@ public static class Ticker
 
         var detail = Child(row, "detail");
         return new TickerEvent(
-            Long(row, "id") ?? 0,
+            Long(row, "event_id") ?? Long(row, "id") ?? 0,
             Str(row, "agent"),
             Str(row, "actor"),
             kind,
