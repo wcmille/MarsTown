@@ -129,10 +129,10 @@ public sealed class LostAlienTests : IDisposable
         s.Report(Reports.Started());
         s.Report(Reports.BugFound(new Bug("B1")));
         s.Report(Reports.GameResults(1));
-        Assert.Equal(FloydState.AtSite, Colony().Floyd);
+        Assert.Equal(FloydState.AtSite, Colony().FloydOf(s.Worktree().WorktreePath));
 
         Closer().Close();
 
-        Assert.Equal(FloydState.Home, Colony().Floyd);
+        Assert.Equal(FloydState.Home, Colony().FloydOf(s.Worktree().WorktreePath));
     }
 }

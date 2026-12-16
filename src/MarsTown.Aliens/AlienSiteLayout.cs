@@ -68,7 +68,7 @@ public static class AlienSiteLayout
             .Select((a, slot) => new AlienShape(a.alien.Id, a.alien.State, PostureOf(a.alien.State), a.alien.Stale, a.alien.Source, a.alien.Worktree, slot))
             .ToList();
         return new AlienSiteView(
-            colony.Floyd,
+            colony.Floyds.Values.Contains(FloydState.AtSite) ? FloydState.AtSite : colony.Floyds.Values.Contains(FloydState.Hunting) ? FloydState.Hunting : FloydState.Home,
             colony.Aliens.Count,
             colony.OpenWoundedCount,
             colony.StaleWorktrees.Count > 0,

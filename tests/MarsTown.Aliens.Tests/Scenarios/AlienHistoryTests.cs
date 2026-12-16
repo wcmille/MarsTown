@@ -26,7 +26,7 @@ public sealed class AlienHistoryTests : IDisposable
 
         JsonAssert.Equal(
             $$"""
-            {"floyd":"at_site","stale_worktrees":[],"tracked_tests":[],
+            {"floyds":[{"worktree":"{{w}}","floyd":"at_site"}],"stale_worktrees":[],"tracked_tests":[],
              "aliens":[
               {"id":"{{report}}-0","worktree":"{{w}}","branch":"b1","source":"floyd_report","bug":"B1","description":"null name","test":"N.C.A","state":"dead","previous":null,"stale":false,
                "history":[{"state":"open","event_id":{{report}},"recorded_at":"{{Time(report)}}"},
@@ -55,7 +55,7 @@ public sealed class AlienHistoryTests : IDisposable
     [Fact]
     public void A_store_with_no_database_gives_the_empty_colony()
     {
-        JsonAssert.Equal("""{"floyd":"home","stale_worktrees":[],"tracked_tests":[],"aliens":[]}""", Colony().ToJson());
+        JsonAssert.Equal("""{"floyds":[],"stale_worktrees":[],"tracked_tests":[],"aliens":[]}""", Colony().ToJson());
     }
 
     [Fact]

@@ -18,7 +18,7 @@ public sealed class ProjectorTests
         var colony = events.Project();
 
         Assert.Empty(colony.Aliens);
-        Assert.Equal(FloydState.Home, colony.Floyd);
+        Assert.Equal(FloydState.Home, colony.FloydOf(W1.WorktreePath));
         Assert.Equal(0, colony.OpenWoundedCount);
     }
 
@@ -29,7 +29,7 @@ public sealed class ProjectorTests
 
         var colony = events.Project();
 
-        Assert.Equal(FloydState.Hunting, colony.Floyd);
+        Assert.Equal(FloydState.Hunting, colony.FloydOf(W1.WorktreePath));
         Assert.Empty(colony.Aliens);
     }
 
@@ -41,7 +41,7 @@ public sealed class ProjectorTests
 
         var colony = events.Project();
 
-        Assert.Equal(FloydState.AtSite, colony.Floyd);
+        Assert.Equal(FloydState.AtSite, colony.FloydOf(W1.WorktreePath));
         Assert.Equal(
             [
                 new Alien($"{report}-0", W1, AlienSource.FloydReport, "B1", "null name", null, AlienState.Open, null, false, NoHistory),
@@ -62,7 +62,7 @@ public sealed class ProjectorTests
         var colony = events.Project();
 
         Assert.Empty(colony.Aliens);
-        Assert.Equal(FloydState.Home, colony.Floyd);
+        Assert.Equal(FloydState.Home, colony.FloydOf(W1.WorktreePath));
     }
 
     [Theory]
@@ -88,7 +88,7 @@ public sealed class ProjectorTests
 
         var colony = events.Project();
 
-        Assert.Equal(FloydState.Home, colony.Floyd);
+        Assert.Equal(FloydState.Home, colony.FloydOf(W1.WorktreePath));
         Assert.Equal(AlienState.Open, Assert.Single(colony.Aliens).State);
     }
 
@@ -97,11 +97,11 @@ public sealed class ProjectorTests
     {
         events.Add(Reports.Started());
         events.Add(Reports.Started());
-        Assert.Equal(FloydState.Hunting, events.Project().Floyd);
+        Assert.Equal(FloydState.Hunting, events.Project().FloydOf(W1.WorktreePath));
 
         events.Add(Reports.BugFound(new Bug("B1")));
         events.Add(Reports.Started());
-        Assert.Equal(FloydState.AtSite, events.Project().Floyd);
+        Assert.Equal(FloydState.AtSite, events.Project().FloydOf(W1.WorktreePath));
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public sealed class ProjectorTests
         events.Add(Reports.Done());
         events.Add(Reports.Started());
 
-        Assert.Equal(FloydState.Hunting, events.Project().Floyd);
+        Assert.Equal(FloydState.Hunting, events.Project().FloydOf(W1.WorktreePath));
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public sealed class ProjectorTests
         var colony = events.Project();
 
         Assert.Empty(colony.Aliens);
-        Assert.Equal(FloydState.Home, colony.Floyd);
+        Assert.Equal(FloydState.Home, colony.FloydOf(W1.WorktreePath));
     }
 
     [Fact]
@@ -145,7 +145,7 @@ public sealed class ProjectorTests
         var colony = events.Project();
 
         Assert.Empty(colony.Aliens);
-        Assert.Equal(FloydState.Home, colony.Floyd);
+        Assert.Equal(FloydState.Home, colony.FloydOf(W1.WorktreePath));
     }
 
     // ---- US2: wounded at red, dead at green (T011) ----
@@ -236,11 +236,11 @@ public sealed class ProjectorTests
         events.Add(Reports.BugFound(new Bug("B1", Test: "N.C.A"), new Bug("B2", Test: "N.C.B")));
         events.Add(Reports.AgentResults(new Result("N.C.A", "red"), new Result("N.C.B", "red")));
         events.Add(Reports.AgentResults(new Result("N.C.A", "green")));
-        Assert.Equal(FloydState.AtSite, events.Project().Floyd);
+        Assert.Equal(FloydState.AtSite, events.Project().FloydOf(W1.WorktreePath));
 
         events.Add(Reports.AgentResults(new Result("N.C.B", "green")));
 
-        Assert.Equal(FloydState.Home, events.Project().Floyd);
+        Assert.Equal(FloydState.Home, events.Project().FloydOf(W1.WorktreePath));
     }
 
     [Fact]
@@ -272,7 +272,7 @@ public sealed class ProjectorTests
             new Alien($"{run}-t1", W1, AlienSource.FailingTest, null, null, "N.C.Fail", AlienState.Wounded, null, false, NoHistory),
             alien with { History = NoHistory });
         Assert.Equal([new AlienEvent(AlienState.Wounded, run, TimeOf(run))], alien.History);
-        Assert.Equal(FloydState.Home, events.Project().Floyd);
+        Assert.Equal(FloydState.Home, events.Project().FloydOf(W1.WorktreePath));
     }
 
     [Fact]
@@ -305,7 +305,7 @@ public sealed class ProjectorTests
 
         var alien = Assert.Single(colony.Aliens);
         Assert.Equal(($"{run}-t0", "B1", "the failing one", AlienState.Wounded), (alien.Id, alien.BugId, alien.Description, alien.State));
-        Assert.Equal(FloydState.AtSite, colony.Floyd);
+        Assert.Equal(FloydState.AtSite, colony.FloydOf(W1.WorktreePath));
     }
 
     [Fact]
@@ -407,7 +407,7 @@ public sealed class ProjectorTests
         var second = AlienProjector.Project([.. events.Rows]);
 
         Assert.Equal(Describe(first), Describe(second));
-        Assert.Equal(first.Floyd, second.Floyd);
+        Assert.Equal(first.FloydOf(W1.WorktreePath), second.FloydOf(W1.WorktreePath));
     }
 
     [Fact]
@@ -421,6 +421,132 @@ public sealed class ProjectorTests
         var tracked = events.Project().TrackedTests;
 
         Assert.Equal(["N.C.Open", "N.C.Stale", "N.C.Wounded"], tracked.Order(StringComparer.Ordinal));
+    }
+
+    // ---- US5: one attack site per Floyd (T041) ----
+
+    private static readonly WorktreeKey W1Upper = new("C:/REPO/W1", "b1");
+    private static readonly WorktreeKey W1Other = new("C:/repo/W1", "b9");
+
+    [Fact]
+    public void Us5_a_hunt_in_one_worktree_leaves_the_Floyd_of_another_home()
+    {
+        events.Add(Reports.Started(), W1);
+
+        var colony = events.Project();
+
+        Assert.Equal(FloydState.Hunting, colony.FloydOf(W1.WorktreePath));
+        Assert.Equal(FloydState.Home, colony.FloydOf(W2.WorktreePath));
+    }
+
+    [Fact]
+    public void Us5_a_second_start_in_the_same_path_is_ignored_and_in_another_path_starts_a_second_hunt()
+    {
+        events.Add(Reports.Started(), W1);
+        events.Add(Reports.BugFound(new Bug("B1")), W1);
+        events.Add(Reports.Started(), W1);
+        events.Add(Reports.Started(), W2);
+
+        var colony = events.Project();
+
+        Assert.Equal(FloydState.AtSite, colony.FloydOf(W1.WorktreePath));
+        Assert.Equal(FloydState.Hunting, colony.FloydOf(W2.WorktreePath));
+    }
+
+    [Fact]
+    public void Us5_sc1_two_Floyds_with_3_and_2_bugs_give_two_sites_with_their_own_aliens()
+    {
+        events.Add(Reports.BugFound(new Bug("A1"), new Bug("A2"), new Bug("A3")), W1);
+        events.Add(Reports.BugFound(new Bug("B1"), new Bug("B2")), W2);
+
+        var sites = events.Project().Sites;
+
+        Assert.Equal([(W1.WorktreePath, 3, 0), (W2.WorktreePath, 2, 1)], sites.Select(s => (s.WorktreePath, s.Aliens.Count, s.Index)));
+        Assert.Empty(sites[0].Aliens.Select(a => a.Id).Intersect(sites[1].Aliens.Select(a => a.Id)));
+        Assert.All(sites, s => Assert.Equal(FloydState.AtSite, s.Floyd));
+    }
+
+    [Fact]
+    public void Us5_paths_differing_only_by_case_and_two_branches_of_one_path_are_one_site_labeled_by_the_latest_branch()
+    {
+        events.Add(Reports.BugFound(new Bug("A1")), W1);
+        events.Add(Reports.BugFound(new Bug("A2")), W1Upper);
+        events.Add(Reports.BugFound(new Bug("A3")), W1Other);
+
+        var site = Assert.Single(events.Project().Sites);
+
+        Assert.Equal(3, site.Aliens.Count);
+        Assert.Equal("b9", site.Branch);
+        Assert.Equal(FloydState.AtSite, events.Project().FloydOf(W1Upper.WorktreePath));
+    }
+
+    [Fact]
+    public void Us5_sc3_sites_are_in_worktree_path_order_whatever_the_order_of_the_events()
+    {
+        var w0 = new WorktreeKey("C:/repo/A0", "a");
+        events.Add(Reports.BugFound(new Bug("B1")), W2);
+        events.Add(Reports.BugFound(new Bug("B1")), W1);
+        events.Add(Reports.Started(), w0);
+
+        var colony = events.Project();
+        var reversed = AlienProjector.Project([.. events.Rows.Reverse()]);
+
+        Assert.Equal([w0.WorktreePath, W1.WorktreePath, W2.WorktreePath], colony.Sites.Select(s => s.WorktreePath));
+        Assert.Equal([0, 1, 2], colony.Sites.Select(s => s.Index));
+        Assert.Equal(colony.Sites.Select(s => (s.WorktreePath, s.Index)), reversed.Sites.Select(s => (s.WorktreePath, s.Index)));
+    }
+
+    [Fact]
+    public void Us5_sc4_a_hunting_Floyd_with_no_alien_has_a_site_with_no_aliens_and_a_Floyd_home_has_none()
+    {
+        events.Add(Reports.Started(), W1);
+        events.Add(Reports.Started(), W2);
+        events.Add(Reports.Done(), W2);
+
+        var site = Assert.Single(events.Project().Sites);
+
+        Assert.Equal((W1.WorktreePath, FloydState.Hunting, 0), (site.WorktreePath, site.Floyd, site.Aliens.Count));
+    }
+
+    [Fact]
+    public void Us5_sc5_a_site_with_only_dead_aliens_and_Floyd_home_is_retired_by_the_next_game_run_and_the_later_sites_move_up()
+    {
+        events.Add(Reports.BugFound(new Bug("A1", Test: "N.C.A")), W1);
+        events.Add(Reports.BugFound(new Bug("B1")), W2);
+        events.Add(Reports.AgentResults(new Result("N.C.A", "red")), W1);
+        events.Add(Reports.AgentResults(new Result("N.C.A", "green")), W1);
+
+        var before = events.Project();
+        Assert.Equal(FloydState.Home, before.FloydOf(W1.WorktreePath));
+        Assert.Equal([(W1.WorktreePath, 0), (W2.WorktreePath, 1)], before.Sites.Select(s => (s.WorktreePath, s.Index)));
+
+        events.Add(Reports.GameResults(1), W2);
+
+        var after = events.Project();
+        Assert.Equal([(W2.WorktreePath, 0)], after.Sites.Select(s => (s.WorktreePath, s.Index)));
+        Assert.Equal(2, after.Aliens.Count);
+    }
+
+    [Fact]
+    public void Us5_an_open_alien_keeps_its_site_after_a_game_run_and_its_Floyd_home()
+    {
+        events.Add(Reports.BugFound(new Bug("A1")), W1);
+        events.Add(Reports.Done(), W1);
+        events.Add(Reports.GameResults(1), W1);
+
+        Assert.Equal(W1.WorktreePath, Assert.Single(events.Project().Sites).WorktreePath);
+    }
+
+    [Fact]
+    public void Us5_the_failing_test_aliens_of_the_games_worktree_get_a_site_of_their_own()
+    {
+        events.Add(Reports.BugFound(new Bug("A1")), W1);
+        events.Add(Reports.GameResults(1, new Result("N.C.Fail", "red")), W2);
+
+        var sites = events.Project().Sites;
+
+        Assert.Equal([W1.WorktreePath, W2.WorktreePath], sites.Select(s => s.WorktreePath));
+        Assert.Equal((FloydState.Home, AlienSource.FailingTest), (sites[1].Floyd, Assert.Single(sites[1].Aliens).Source));
     }
 
     private static string Describe(AlienColony colony) => string.Join(

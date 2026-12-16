@@ -18,25 +18,31 @@ public static class AlienProjector
         return fold.Result();
     }
 
+    /// <summary>One Floyd's hunt state with his latest event and its worktree, for the site's label.</summary>
+    private sealed record FloydMark(FloydState State, long LastId, WorktreeKey Key);
+
     /// <summary>The state of the fold: the aliens so far, in the order they appeared, and Floyd's hunt.</summary>
     private sealed class Fold
     {
         private readonly List<Builder> aliens = [];
         private readonly List<WorktreeKey> stale = [];
-        private FloydState floyd = FloydState.Home;
+
+        // One Floyd per worktree path, compared ignoring case (FR-017, research R17).
+        private readonly Dictionary<string, FloydMark> floyds = new(StringComparer.OrdinalIgnoreCase);
+        private long lastGameRun;
 
         public void Apply(EventRow row)
         {
             switch (row.Kind)
             {
                 case "started" when row.Agent == StoreEventReader.Floyd:
-                    floyd = floyd == FloydState.Home ? FloydState.Hunting : floyd;
+                    SetFloyd(row, FloydOf(row.WorktreePath) == FloydState.Home ? FloydState.Hunting : FloydOf(row.WorktreePath));
                     break;
                 case "done" when row.Agent == StoreEventReader.Floyd:
-                    floyd = FloydState.Home;
+                    SetFloyd(row, FloydState.Home);
                     break;
                 case "bug_found" when row.Agent == StoreEventReader.Floyd && row.TemplateVersion >= 2:
-                    BugFound(row);
+                    SetFloyd(row, BugFound(row) > 0 ? FloydState.AtSite : FloydState.Home);
                     break;
                 case "test_result":
                     TestResult(row);
@@ -46,11 +52,27 @@ public static class AlienProjector
                     break;
             }
 
-            if (floyd == FloydState.AtSite && !aliens.Any(a => a.BugId is not null && a.IsActive))
+            SendHomeWithoutAliens();
+        }
+
+        private FloydState FloydOf(string path) => floyds.TryGetValue(path, out var mark) ? mark.State : FloydState.Home;
+
+        private void SetFloyd(EventRow row, FloydState state) =>
+            floyds[row.WorktreePath] = new FloydMark(state, row.Id, new WorktreeKey(row.WorktreePath, row.Branch));
+
+        /// <summary>A Floyd at his site goes home when none of his aliens is open or wounded (FR-005), per worktree path.</summary>
+        private void SendHomeWithoutAliens()
+        {
+            foreach (var (path, mark) in floyds.Where(f => f.Value.State == FloydState.AtSite).ToList())
             {
-                floyd = FloydState.Home;
+                if (!aliens.Any(a => a.BugId is not null && a.IsActive && SamePath(a.Worktree.WorktreePath, path)))
+                {
+                    floyds[path] = mark with { State = FloydState.Home };
+                }
             }
         }
+
+        private static bool SamePath(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
         /// <summary>The colony; a failing-test alien is stale while its worktree's latest game run is unreadable (FR-014).</summary>
         public AlienColony Result()
@@ -60,11 +82,15 @@ public static class AlienProjector
                 .Where(a => a.Test is not null && (a.IsActive || a.Stale))
                 .Select(a => a.Test!)
                 .ToHashSet(StringComparer.Ordinal);
-            return new AlienColony(built, floyd, [.. stale], tracked);
+            var states = floyds.ToDictionary(f => f.Key, f => f.Value.State, StringComparer.OrdinalIgnoreCase);
+            return new AlienColony(built, states, [.. stale], tracked)
+            {
+                Sites = AlienSites.List(built, [.. floyds.Values.Select(f => (f.State, f.LastId, f.Key))], lastGameRun),
+            };
         }
 
-        /// <summary>One open alien per bug, <c>&lt;event id&gt;-&lt;index&gt;</c> (A3); Floyd at the site while any is active.</summary>
-        private void BugFound(EventRow row)
+        /// <summary>One open alien per bug, <c>&lt;event id&gt;-&lt;index&gt;</c> (A3); gives the number of bugs.</summary>
+        private int BugFound(EventRow row)
         {
             var bugs = row.Detail?["bugs"] as JsonArray ?? [];
             var key = new WorktreeKey(row.WorktreePath, row.Branch);
@@ -90,7 +116,7 @@ public static class AlienProjector
                 aliens.Add(alien);
             }
 
-            floyd = bugs.Count > 0 ? FloydState.AtSite : FloydState.Home;
+            return bugs.Count;
         }
 
         /// <summary>Each red result wounds its alien or makes one; each green kills a wounded alien (data-model.md transitions).</summary>
@@ -100,6 +126,7 @@ public static class AlienProjector
             var key = new WorktreeKey(row.WorktreePath, row.Branch);
             if (Text(row.Detail, "source") == "game")
             {
+                lastGameRun = row.Id;
                 MarkStale(key, Text(row.Detail, "outcome") == "unreadable");
             }
 

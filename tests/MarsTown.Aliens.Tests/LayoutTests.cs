@@ -9,7 +9,7 @@ public sealed class LayoutTests
         new($"{n}-0", worktree ?? W1, AlienSource.FloydReport, $"B{n}", "bug", null, state, null, stale, []);
 
     private static AlienColony Colony(IEnumerable<Alien> aliens, FloydState floyd = FloydState.AtSite) =>
-        AlienColony.Empty with { Aliens = [.. aliens], Floyd = floyd };
+        AlienColony.Empty with { Aliens = [.. aliens], Floyds = new Dictionary<string, FloydState> { [W1.WorktreePath] = floyd } };
 
     private static AlienColony Open(int count) => Colony(Enumerable.Range(1, count).Select(n => Make(n, AlienState.Open)));
 
