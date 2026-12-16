@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amended 2026-12-16 (US7: agents sleep inside their houses, the roof cut away, one figure per house), US7 built 2026-12-16 and awaiting the developer's acceptance; owed: T046 promote the US7 candidates, T048 walk in the game window
+**Status**: Planned (2026-12-16, amendment tasks T055-T059 only, scope checked by Picard; was Done (2026-12-16): built; accepted by the developer 2026-12-16; amended 2026-12-16 (US7: agents sleep inside their houses, the roof cut away, one figure per house), US7 built 2026-12-16 and awaiting the developer's acceptance; owed: T046 promote the US7 candidates, T048 walk in the game window)
 
 **Depends on**: 002 Colony store (report template, events, shared views); 003 Colony model (place registry, agent definition files, actors); 004 Map and UI shell (drawing, roof cutaway placeholder)
 
