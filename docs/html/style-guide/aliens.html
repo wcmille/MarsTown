@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="marstown-source-sha256" content="4b244b874cf24ecd281a175ed683ce2e729716eef7c295559ed433a6082e17bb">
+<meta name="marstown-source-sha256" content="26fc49b31832c6524688c765cb7ba1790c52e2f56416f0f9d57f224915d4e69e">
 <title>Aliens</title>
 <style>
 body { font-family: "Segoe UI", sans-serif; max-width: 48em; margin: 2em auto; padding: 0 1em; line-height: 1.5; color: #222; }
@@ -17,7 +17,7 @@ pre { padding: 0.5em; overflow-x: auto; }
 <h2>The site</h2>
 <ul>
 <li>Each Floyd has his own alien attack site. One Floyd is one worktree path; all Floyds share one house and the name Floyd, as several Hodors do.</li>
-<li>A site is a dark crater on a 4 by 4 tile ground with a dashed orange edge. The first site stands at tile (15, 0), down and right of the buildings. Site k stands at tile (15, 5k), each next site down and left of the one before.</li>
+<li>A site is a dark crater on a 4 by 4 tile ground with a dashed orange edge. The first site stands at tile (15, 6) in Watney coordinates (<a href="map.html">map.md</a>), down and right of the buildings. Site k stands at tile (15, 6 + 5k), each next site down and left of the one before.</li>
 <li>Sites are ordered by worktree path, the order the agents' presence rows use.</li>
 <li>At most 6 sites are drawn. When there are more, the sixth shows a chip such as &quot;+2 more sites (7 aliens)&quot;: the hidden sites and their open and wounded aliens.</li>
 <li>A site is drawn while it has an open or wounded alien or its Floyd is out. With only dead or closed aliens and Floyd home it stays until the next Start new day, then goes away, and the later sites move up one place.</li>

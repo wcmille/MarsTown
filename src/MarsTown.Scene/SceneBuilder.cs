@@ -146,9 +146,9 @@ public static class SceneBuilder
     private static IEnumerable<Primitive> Ground(IReadOnlyList<MapObject> objects)
     {
         var minX = Math.Min(-2, objects.Min(o => o.Tile.X) - 1);
-        var minY = Math.Min(-5, objects.Min(o => o.Tile.Y) - 2);
+        var minY = Math.Min(1, objects.Min(o => o.Tile.Y) - 2);
         var maxX = objects.Max(o => o.Tile.X + o.Size) + 2;
-        var maxY = Math.Max(4, objects.Max(o => o.Tile.Y + o.Size) + 2);
+        var maxY = Math.Max(10, objects.Max(o => o.Tile.Y + o.Size) + 2);
         var ground = new Shapes("ground", "ground");
         Point2 P(int x, int y) => Layout.Project(x, y);
         Point2 Down(Point2 p) => p with { Y = p.Y + 12 };

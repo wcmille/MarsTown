@@ -44,7 +44,7 @@ public static class SampleSheet
         var missing = MissingDrawings(kinds);
         for (var i = 0; i < missing.Count; i++)
         {
-            Placeholder(extra, missing[i], new Tile(3 + (3 * i), 5));
+            Placeholder(extra, missing[i], new Tile(3 + (3 * i), 11));
         }
 
         Captions(extra);
@@ -54,7 +54,7 @@ public static class SampleSheet
     /// <summary>The colony center: a flat paved square beside the data core (the desk on it belongs to feature 006).</summary>
     private static void ColonyCenter(List<Primitive> into)
     {
-        var tile = new Tile(0, 2);
+        var tile = new Tile(0, 8);
         Point2[] square = [Layout.Project(tile.X, tile.Y), Layout.Project(tile.X + 2, tile.Y), Layout.Project(tile.X + 2, tile.Y + 2), Layout.Project(tile.X, tile.Y + 2)];
         into.Add(new PolygonPrimitive("colony-center", "colony-center", "plaza", [.. square], Fill.Solid, Palette.Plaza, Palette.Edge, false));
     }
@@ -74,7 +74,7 @@ public static class SampleSheet
         Caption(into, Below(Layout.BuildingTile(3), 2), 0, "stale mark");
         Caption(into, Below(Layout.HouseTile(0), 1), 0, "house");
         Caption(into, Below(Layout.DataCoreTile, 1), 0, "data-core");
-        Caption(into, Below(new Tile(0, 2), 2), 0, "colony-center");
+        Caption(into, Below(new Tile(0, 8), 2), 0, "colony-center");
     }
 
     private static Point2 Below(Tile tile, int size) => Layout.Project(tile.X + size, tile.Y + size) with { Y = Layout.Project(tile.X + size, tile.Y + size).Y + 4 };
