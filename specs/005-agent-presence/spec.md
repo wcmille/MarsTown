@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Planned (2026-12-16); T001-T025 built; owed: T006 (agent Workplace lines), T016, T026-T030
+**Status**: Planned (2026-12-16); T001-T025 built; owed: T016, T026-T030
 
 **Depends on**: 002 Colony store (report template, events, shared views); 003 Colony model (place registry, agent definition files, actors); 004 Map and UI shell (drawing, roof cutaway placeholder)
 
@@ -166,7 +166,7 @@ Each agent state maps to an animation through one table (for example working is 
 ## Assumptions
 
 - DECIDED: agent states are sleeping, walking, working and waiting for a decision (Picard is present at the colony center).
-- DECIDED: a `Workplace:` line in the agent file names the kind of place where the agent appears; this feature fixes its format.
+- DECIDED: the kind of place where an agent appears is named in `docs/Agent_Workplaces.md` (one line per agent; developer decision 2026-12-16, so the agent definition files stay unedited); a `Workplace:` line in an agent file, if present, takes precedence. This feature fixes the line format.
 - The expiry time is a default of 30 minutes, adjustable in one place (see the open points).
 - The model (003) owns the final list of agent states; the DECIDED line above is the current list.
 - "Waiting for a decision" is triggered by an open question from that agent (feature 006); the question's answer ends it.

@@ -18,7 +18,7 @@
 
 - [x] T004 RED: test the `Workplace:` line parser (one type, several types, missing line, extra spaces, unknown spelling kept as text) per contracts/workplace-line.md in `tests/MarsTown.Store.Tests/Scenarios/Presence/WorkplaceLineTests.cs`; run and see it fail (stub `WorkplaceLine.Parse` returning empty).
 - [x] T005 GREEN: implement `src/MarsTown.Presence/WorkplaceLine.cs`.
-- [ ] T006 [P] Add the `Workplace:` line to each file in `.claude/agents/` (Picard `colony-center`; Hodor `construction-site`; Wright `farm, architecture-place`; others per Characters.md and spec 014 notes, left out where undecided) and document the format in the agent documentation under `docs/` (Markdown definitive, constitution IV). Outside this feature's folder: needs the orchestrator's go-ahead.
+- [x] T006 [P] (changed by the developer 2026-12-16: agent files are not edited) The workplaces and their format live in `docs/Agent_Workplaces.md`; the colony model reads that file for any agent whose definition file has no `Workplace:` line (003 task T053). Done by Picard.
 - [x] T007 RED: test `PresenceSettings` reads expiry from `settings.expiry_minutes` (30) and `walk_seconds` (default 10 when absent, row value when present) in `tests/MarsTown.Store.Tests/Scenarios/Presence/PresenceSettingsTests.cs`; see it fail.
 - [x] T008 GREEN: implement `src/MarsTown.Presence/PresenceSettings.cs` (data-model.md `PresenceRow.live`, research R4).
 
