@@ -85,3 +85,8 @@ Claude Code ignores unknown keys in `.claude/agents/*.md` without an error (docs
 - The `docs/Quality_CSharp.md` link to `../tests/README.md` is dead until the tests folder exists.
 
 - 2026-12-16: the developer told Picard in chat to mark specs 001 and 002 Planned and start their Hodors, after Picard checked them for scope creep (recorded as a commander decision; Picard edited the status lines at the developer's instruction, uncommitted by the game).
+
+## State at 2026-12-16 (parallel start)
+- Developer approved the MonoGame.Framework.DesktopGL 3.8.6.1 download. It is restored in the local NuGet cache with MonoGame.Library.SDL and MonoGame.Library.OpenAL (about 49 MB in all). Spec 004 may use it.
+- Developer asked for all possible speckit work in parallel. Running now: Hodor 002 (hodor/002-colony-store), Hodor 001 (worktree hodor-001, branch hodor/001-documentation-trees, cut from d872266), one plan/tasks/analyze agent per spec 003 to 014 (each writes only its own folder; specs stay Draft), and one mockup agent (building heights, detail mockups).
+- Picard commits and merges when each reports. Hodor 002's uncommitted task ticks (T003 to T005) landed in the orchestrator worktree by mistake; the copy is in the scratchpad (tasks-002-wrongtree.md) and the file was reset. Hodor 002 re-ticks on its branch.
