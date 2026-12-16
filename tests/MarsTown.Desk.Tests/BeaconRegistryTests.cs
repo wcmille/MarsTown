@@ -1,13 +1,14 @@
 using System.Text.Json.Nodes;
-using MarsTown.Desk;
 using MarsTown.Desk.Beacons;
+using MarsTown.Desk.Tests.Harness;
 using MarsTown.Store.Tests.Harness;
 
 namespace MarsTown.Desk.Tests;
 
-public sealed class BeaconRegistryTests
+/// <summary>T008 (FR-001, moved-to-plan note): the beacon registry and the desk JSON section.</summary>
+public sealed class BeaconRegistryTests : IDisposable
 {
-    private static readonly DeskContext Context = new("C:/fixture");
+    private readonly DeskFixture fixture = new();
 
     private sealed class FakeKind(string name, string label, params BeaconItem[] items) : IBeaconKind
     {
@@ -18,33 +19,36 @@ public sealed class BeaconRegistryTests
         public IReadOnlyList<BeaconItem> List(DeskContext context) => items;
     }
 
-    private static JsonNode? Desk(BeaconRegistry registry) => JsonNode.Parse(DeskView.Write(registry, Context));
+    public void Dispose() => fixture.Dispose();
+
+    private JsonNode Desk(BeaconRegistry registry) =>
+        JsonNode.Parse(DeskView.Write(registry, DeskContext.Open(fixture.Folder, fixture.Store)))!["desk"]!;
 
     [Fact]
     public void A_registered_kind_appears_with_its_count_and_items()
     {
         var registry = new BeaconRegistry();
         registry.Register(new FakeKind("fake", "Fake things",
-            new BeaconItem("thing one", "Hodor", "2026-12-16T10:00:00Z", false, "first"),
-            new BeaconItem("thing two", "Picard", "2026-12-16T11:00:00Z", true, "second")));
+            new BeaconItem("1", "thing one", "Hodor", "2026-12-16T10:00:00Z", false, "first"),
+            new BeaconItem("2", "thing two", "Picard", "2026-12-16T11:00:00Z", true, "second", "a note")));
 
         JsonAssert.Equal("""
-            {"desk":{"nothing_waiting":false,"beacons":[
-              {"kind":"fake","label":"Fake things","count":2,"items":[
-                {"subject":"thing one","raised_by":"Hodor","raised_at":"2026-12-16T10:00:00Z","deferred":false,"text":"first"},
-                {"subject":"thing two","raised_by":"Picard","raised_at":"2026-12-16T11:00:00Z","deferred":true,"text":"second"}]}]}}
-            """, Desk(registry));
+            [{"kind":"fake","label":"Fake things","count":2,"items":[
+              {"ref":"1","subject":"thing one","raised_by":"Hodor","raised_at":"2026-12-16T10:00:00Z","deferred":false,"text":"first","note":null},
+              {"ref":"2","subject":"thing two","raised_by":"Picard","raised_at":"2026-12-16T11:00:00Z","deferred":true,"text":"second","note":"a note"}]}]
+            """, Desk(registry)["beacons"]);
+        Assert.False((bool)Desk(registry)["nothing_waiting"]!);
     }
 
     [Fact]
     public void Kinds_with_no_items_are_omitted_and_order_is_registration_order()
     {
         var registry = new BeaconRegistry();
-        registry.Register(new FakeKind("zeta", "Zeta", new BeaconItem("z", "Hodor", null, false, "z")));
+        registry.Register(new FakeKind("zeta", "Zeta", new BeaconItem("z", "z", "Hodor", null, false, "z")));
         registry.Register(new FakeKind("empty", "Empty"));
-        registry.Register(new FakeKind("alpha", "Alpha", new BeaconItem("a", "Hodor", null, false, "a")));
+        registry.Register(new FakeKind("alpha", "Alpha", new BeaconItem("a", "a", "Hodor", null, false, "a")));
 
-        var kinds = Desk(registry)!["desk"]!["beacons"]!.AsArray().Select(b => (string)b!["kind"]!).ToArray();
+        var kinds = Desk(registry)["beacons"]!.AsArray().Select(b => (string)b!["kind"]!).ToArray();
 
         Assert.Equal(["zeta", "alpha"], kinds);
     }
@@ -54,11 +58,11 @@ public sealed class BeaconRegistryTests
     {
         var registry = new BeaconRegistry();
         registry.Register(new FakeKind("fake", "Fake",
-            new BeaconItem("late", "Hodor", "2026-12-16T12:00:00Z", false, "late"),
-            new BeaconItem("unknown", "spec file", null, false, "unknown"),
-            new BeaconItem("early", "Hodor", "2026-12-16T09:00:00Z", false, "early")));
+            new BeaconItem("1", "late", "Hodor", "2026-12-16T12:00:00Z", false, "late"),
+            new BeaconItem("2", "unknown", "spec file", null, false, "unknown"),
+            new BeaconItem("3", "early", "Hodor", "2026-12-16T09:00:00Z", false, "early")));
 
-        var subjects = Desk(registry)!["desk"]!["beacons"]![0]!["items"]!.AsArray().Select(i => (string)i!["subject"]!).ToArray();
+        var subjects = Desk(registry)["beacons"]![0]!["items"]!.AsArray().Select(i => (string)i!["subject"]!).ToArray();
 
         Assert.Equal(["unknown", "early", "late"], subjects);
     }
@@ -69,7 +73,10 @@ public sealed class BeaconRegistryTests
         var registry = new BeaconRegistry();
         registry.Register(new FakeKind("empty", "Empty"));
 
-        JsonAssert.Equal("""{"desk":{"nothing_waiting":true,"beacons":[]}}""", Desk(registry));
+        var desk = Desk(registry);
+
+        Assert.True((bool)desk["nothing_waiting"]!);
+        Assert.Empty(desk["beacons"]!.AsArray());
     }
 
     [Fact]
