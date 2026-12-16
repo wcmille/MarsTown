@@ -1,9 +1,9 @@
 namespace MarsTown.Scene.Tests.Scenarios;
 
 /// <summary>
-/// Feature 014 T030, T054 (FR-013, workplaces.png panel 3): the scene reads <c>places[].findings</c> and draws the
-/// findings tag on the place that lists them: "N findings", then a "!" row with the word "decision" for each finding
-/// that needs one (at most 3, then "+N more decisions"), above the place's label.
+/// Feature 014 T030 (reader) and T062 (amendment A1): the scene reads <c>places[].findings</c> for the office's
+/// tooltip, and draws no findings tag (FR-017, D21; the tag of T030, T031 and T054 is superseded by the beacon over
+/// the audit office).
 /// </summary>
 public sealed class WorkplaceFindingsTests
 {
@@ -15,9 +15,6 @@ public sealed class WorkplaceFindingsTests
 
     private static Scene Build(params PlaceFindingsView[] findings) =>
         SceneBuilder.Build(ColonyView.Empty with { Features = [A], Agents = [Scrooge], Findings = [.. findings] });
-
-    private static List<string> Texts(Scene scene, string objectId) =>
-        [.. scene.Primitives.Where(p => p.ObjectId == objectId).OfType<TextPrimitive>().Select(t => t.Text)];
 
     [Fact]
     public void The_reader_reads_the_findings_of_every_place_and_skips_bad_entries()
@@ -34,68 +31,26 @@ public sealed class WorkplaceFindingsTests
             view.Findings);
     }
 
+    /// <summary>014 T062 (A1, FR-017, D21): no findings tag is drawn on a building or the audit office; the scene equals the one without findings.</summary>
     [Fact]
-    public void A_building_with_open_findings_shows_the_count_and_a_decision_row_per_decision_finding()
+    public void Open_findings_draw_no_tag_and_the_scene_equals_the_one_without_them()
     {
-        var scene = Build(new PlaceFindingsView(Site, [F("F-12", true), F("F-13"), F("F-14", true)]));
+        var none = Build();
+        var findings = Build(new PlaceFindingsView(Site, [F("F-12", true), F("F-13")]), new PlaceFindingsView("audit-office", [F("F-2", true)]));
 
-        Assert.Equal(["3 findings", "!", "decision · F-12", "!", "decision · F-14"], Texts(scene, "findings:" + Site));
+        Assert.Equal(none.Primitives, findings.Primitives);
+        Assert.Equal(none.Labels, findings.Labels);
+        Assert.DoesNotContain(findings.Primitives.OfType<TextPrimitive>(), t => t.Text == "!" || t.Text.StartsWith("decision", StringComparison.Ordinal) || t.Text.EndsWith("findings", StringComparison.Ordinal));
     }
 
     [Fact]
-    public void One_finding_reads_1_finding()
+    public void The_audit_office_tooltip_still_counts_its_findings()
     {
-        Assert.Equal(["1 finding"], Texts(Build(new PlaceFindingsView(Site, [F("F-1")])), "findings:" + Site));
-    }
+        var view = ColonyView.Empty with { Features = [A], Agents = [Scrooge], Findings = [new PlaceFindingsView("audit-office", [F("F-1", true), F("F-2")])] };
+        var scene = SceneBuilder.Build(view);
+        var wall = scene.Primitives.OfType<PolygonPrimitive>().First(p => p.ObjectId == "workplace:audit-office" && p.Part == "office_wall");
+        var at = new Point2((int)wall.Points.Average(p => p.X), (int)wall.Points.Average(p => p.Y));
 
-    [Fact]
-    public void Past_three_decision_rows_the_rest_are_counted_in_one_row()
-    {
-        var scene = Build(new PlaceFindingsView(Site, [.. Enumerable.Range(1, 5).Select(i => F($"F-{i}", true))]));
-
-        var texts = Texts(scene, "findings:" + Site);
-        Assert.Equal("5 findings", texts[0]);
-        Assert.Equal(3, texts.Count(t => t.StartsWith("decision", StringComparison.Ordinal)));
-        Assert.Equal("+2 more decisions", texts[^1]);
-    }
-
-    [Fact]
-    public void The_tag_sits_above_the_buildings_label_and_the_buildings_own_drawing_is_unchanged()
-    {
-        var plain = Build();
-        var tagged = Build(new PlaceFindingsView(Site, [F("F-1", true)]));
-
-        var building = "building:004-map-ui-shell";
-        Assert.Equal(plain.Primitives.Where(p => p.ObjectId == building), tagged.Primitives.Where(p => p.ObjectId == building));
-        var labelTop = tagged.Labels.Where(p => p.ObjectId == building).OfType<PolygonPrimitive>().Single(p => p.Part == "label_box").Points.Min(p => p.Y);
-        var tag = tagged.Primitives.Where(p => p.ObjectId == "findings:" + Site).OfType<PolygonPrimitive>().ToList();
-        Assert.True(tag.Max(p => p.Points.Max(q => q.Y)) < labelTop, "the tag is above the label");
-    }
-
-    [Fact]
-    public void The_audit_office_shows_only_the_findings_it_lists()
-    {
-        var scene = Build(new PlaceFindingsView(Site, [F("F-1")]), new PlaceFindingsView("audit-office", [F("F-2", true)]));
-
-        Assert.Equal(["1 finding", "!", "decision · F-2"], Texts(scene, "findings:audit-office"));
-        Assert.Equal(["1 finding"], Texts(scene, "findings:" + Site));
-    }
-
-    [Fact]
-    public void A_scene_with_no_findings_is_todays_scene_and_a_place_not_on_the_map_gets_no_tag()
-    {
-        var none = SceneBuilder.Build(ColonyView.Empty with { Features = [A], Agents = [Scrooge] });
-
-        Assert.Equal(none.Primitives, Build().Primitives);
-        Assert.DoesNotContain(Build(new PlaceFindingsView("construction-site:099-nothing", [F("F-1")])).Primitives, p => p.Kind == "findings");
-    }
-
-    [Fact]
-    public void Decision_marks_are_a_shape_and_a_word_not_a_color_alone()
-    {
-        var tag = Build(new PlaceFindingsView(Site, [F("F-1", true)])).Primitives.Where(p => p.ObjectId == "findings:" + Site).ToList();
-
-        Assert.Contains(tag, p => p.Part == "decision_mark");
-        Assert.Contains(tag.OfType<TextPrimitive>(), t => t.Text.StartsWith("decision", StringComparison.Ordinal));
+        Assert.EndsWith(" · 2 findings", Hover.At(scene, view, at), StringComparison.Ordinal);
     }
 }

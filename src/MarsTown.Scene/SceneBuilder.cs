@@ -60,7 +60,6 @@ public static class SceneBuilder
         objects.AddRange(BuildingDrawing.Buildings(view, [.. places.Select(p => p.Building).OfType<int>(), .. PresenceDrawing.Occupied(view, features)], sprites));
         objects.AddRange(AlienDrawing.Sites(view));
         objects.AddRange(WorkplaceDrawing.Drawn(view));
-        objects.AddRange(FindingsDrawing.Tags(view, features));
         objects.AddRange(places.Select(p => AgentDrawing.AgentFigure(view.Agents[p.AgentIndex], p.AgentIndex, p.Building, p.HouseIndex)));
         objects.AddRange(PresenceDrawing.Figures(view, housed, features, unreadable));
 
