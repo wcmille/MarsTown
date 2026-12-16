@@ -1,0 +1,58 @@
+# Project facts for the agents
+
+What the agents need to know about this project. To use the agents in another project, rewrite this file.
+
+## Project
+
+- MarsTown: a gamified visualizer of building software; a C# desktop app for Windows only. The main branch is `main`.
+- Read before working: `.specify/memory/constitution.md`. Everything is built Red-Green TDD: a test is written and seen to fail before the code.
+- Specs are in `specs/`; the table is `specs/README.md` and the order is `specs/roadmap.md` (create them with the first spec). Agents never edit `docs/Quality_CSharp.md`.
+- There is no code yet. Until there is a solution (`*.sln`) the tools below report that and pass.
+
+## Every run
+
+These hold for every agent and every run unless the brief says otherwise; the brief does not repeat them.
+
+- No slow tests: run tests through `tools/check.ps1 -Only <name>`, or with the filter `Category!=Slow`. List the slow tests your change makes owed.
+- No downloads. Never push, and never merge into `main`. In an isolated worktree, commit on your own branch and report its name.
+- Stay in the files the brief gives you. If you must touch another, keep it to the smallest edit and say so in the report.
+- Other agents may be building at the same time: one build or test chain at a time, one project at a time. Leave the whole suite to the orchestrator.
+- A refactor keeps the output identical. Pin the behavior first and show that the pin can fail, by breaking the old code on purpose and reverting it.
+- When several copies of you run at once, do not edit your notes file: put lessons in the report, and the orchestrator has one agent write them up.
+- Park questions in the report and keep working.
+- Report in about 30 lines: branch and commits, red and green evidence, checks run, what is owed, what you left and why, decisions needed, lessons. Give complexity figures from `tools/complexity.py`, not by hand.
+
+## Tools
+
+Scripts in `tools/`. Run `.ps1` as `powershell -NoProfile -File tools/<name>.ps1`; they use only Windows PowerShell 5.1 features.
+
+- `tools/check.ps1`: restore from the local cache, build `-warnaserror`, format check, fast suite at 4. Prints exit codes, one line per project and each failing test with its first message line; full logs go to `%TEMP%\marstown-check`. `-Only Core` builds and tests one test project. Without a solution it reports that and passes.
+- `tools/tdd_check.ps1`: checks the commits on your branch show test-first work. A commit that changes `src/` needs a test changed in it or an earlier commit of the branch (`tests/` or `*.Tests.ps1`). A `fix:` or `feat:` commit needs a message line `Red: <test that failed first and why it failed>` (a missing member is not a reason). A `refactor:` commit needs `Pinned: <tests and the deliberate break that made one fail>`. Only commits after `tools/tdd_check.since` are judged, on the first-parent line. `-Since <ref> -Head <ref>` checks another branch.
+- `tools/new-worktree.ps1 <orchestrator branch>`: merge it, restore from the cache, build.
+- `tools/clean-merged.ps1 [-Apply]`: lists merged `worktree-agent-*` worktrees to remove (dry run by default; skips unmerged, dirty and current ones; never `-D`).
+- `tools/log-quota.ps1`: appends a row to `dev_tools/quota.csv` (quota used, context, a comment).
+- `py tools/complexity.py [--ref REF] [--over N] <file or folder>...`: cyclomatic complexity of the methods over 15, as the CodeMetrics report counts it. It reads the CodeMetrics project at `C:\GitProjects\CodeMetrics`.
+- `node tools/check-md-links.mjs <dir>...`: dead relative links in Markdown.
+- `node tools/spec-status.mjs`: each spec's status line and open and done task counts.
+
+## Commands
+
+- Fast suite: `dotnet test --filter "Category!=Slow"`
+- Slow tests: `dotnet test --filter "Category=Slow"`
+- Tests run at parallel 4: `-m:4 -- xUnit.MaxParallelThreads=4`.
+- Build and format check: `dotnet build` and `dotnet format --verify-no-changes`.
+- Quiet output: `dotnet test ... --nologo -v q --logger "console;verbosity=minimal"`, `dotnet build --nologo -v q` and `git merge --no-stat`.
+
+## Working
+
+- A fresh worktree has no `obj`. Restore from the local cache only (`tools/check.ps1` and `tools/new-worktree.ps1` do), then build. Anything needing a download needs the developer's approval.
+- An isolated worktree may start from an old commit: first run `tools/new-worktree.ps1 <orchestrator branch>` (the brief names it).
+- One build or test chain per worktree at a time. Start a long command with `run_in_background` and wait for its completion notice; do not write `until grep ... sleep` loops.
+- American spelling in every file, docs and comments included.
+- Run Python as `py`, never `python`: `python` is a Windows Store stub and can hang at a prompt.
+- Edit files with the Edit tool, not `sed -i` or shell appends. After a script edits a file, run `dotnet format --verify-no-changes`.
+
+## Metrics report
+
+- Where CodeMetrics output exists it is the Markdown in `dev_tools/` (`summary.md`, `hotspots.md`, `tests.md`, `functions.md`, `classes.md`, `coupling.md`, `cycles.md`). Start with `summary.md`; it is git-ignored, so in a worktree look in the main checkout. Never open `index.html`. Picard starts metrics runs; there is no report until there is code.
+- Lessons: write what you learned to `docs/lessons/<your name>/<yyyy-mm-dd>-<topic>.md` (format in `docs/lessons/README.md`), one file per run, and never edit your notes file while another agent of your name may be running. Picard or Xavier folds the files into the notes.
