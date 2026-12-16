@@ -17,22 +17,22 @@ public class GoldenTests
     /// <summary>Why a golden test is skipped while its image is redrawn with labels on hover only and the colony center drawn (004 amendment 2026-12-16, D6).</summary>
     internal const string HoverLabels = "labels show on hover only and the colony center is drawn (004 FR-020, FR-024, FR-028); the old approved image is kept and the new render awaits approval in Golden/candidates/";
 
-    [Fact(Skip = AwaitingApproval + "three-specs.png")]
+    [Fact(Skip = AwaitingApproval + "three-specs.hover.png")]
     public void Three_specs_match_the_approved_golden() => AssertGolden("three-specs");
 
-    [Fact(Skip = AwaitingApproval + "tentative.png")]
+    [Fact(Skip = AwaitingApproval + "tentative.hover.png")]
     public void Tentative_floors_match_the_approved_golden() => AssertGolden("tentative");
 
-    [Fact(Skip = AwaitingApproval + "progress.png")]
+    [Fact(Skip = AwaitingApproval + "progress.hover.png")]
     public void Progress_at_none_some_all_and_forty_tasks_matches_the_approved_golden() => AssertGolden("progress");
 
-    [Fact(Skip = AwaitingApproval + "cutaway.png")]
+    [Fact(Skip = AwaitingApproval + "cutaway.hover.png")]
     public void An_agent_inside_a_building_with_its_cutaway_matches_the_approved_golden() => AssertGolden("cutaway");
 
     [Fact(Skip = HoverLabels + "empty.hover.png")]
     public void An_empty_colony_matches_the_approved_golden() => AssertGolden("empty");
 
-    [Fact(Skip = AwaitingApproval + "stale.png")]
+    [Fact(Skip = AwaitingApproval + "stale.hover.png")]
     public void Stale_and_unreadable_marks_match_the_approved_golden() => AssertGolden("stale");
 
     [Fact]
@@ -68,14 +68,14 @@ public class GoldenTests
         Assert.False(File.Exists(output));
     }
 
-    [Fact(Skip = AwaitingApproval + "ticker.png")]
+    [Fact(Skip = AwaitingApproval + "ticker.hover.png")]
     public void The_ticker_with_history_events_matches_the_approved_golden()
     {
         var actual = RenderThroughCommand("three-specs.json", "events.json");
         CompareWithGolden("ticker", actual);
     }
 
-    [Fact(Skip = AwaitingApproval + "sample-sheet.png")]
+    [Fact(Skip = AwaitingApproval + "sample-sheet.hover.png")]
     public void Us6_sc3_the_sample_sheet_matches_the_approved_golden()
     {
         var output = Path.Combine(Path.GetTempPath(), $"marstown-{Guid.NewGuid():N}.png");
@@ -123,6 +123,50 @@ public class GoldenTests
         Assert.Equal(2, exit);
         Assert.StartsWith("marstown-game: cannot read no-such-events.json", error.ToString(), StringComparison.Ordinal);
         Assert.False(File.Exists(output));
+    }
+
+    [Fact(Skip = AwaitingApproval + "hover-building.png")]
+    public void Us9_sc2_a_hovered_building_matches_the_approved_golden() => CompareWithGolden("hover-building", RenderWith("three-specs.json", "--hover", "building:001-alpha"));
+
+    [Fact(Skip = AwaitingApproval + "hover-house.png")]
+    public void A_hovered_house_matches_the_approved_golden() => CompareWithGolden("hover-house", RenderWith("agents.json", "--hover", "house:hodor"));
+
+    [Fact(Skip = AwaitingApproval + "hover-agent.png")]
+    public void A_hovered_figure_matches_the_approved_golden() => CompareWithGolden("hover-agent", RenderWith("presence.json", "--hover", "agent:hodor"));
+
+    [Fact(Skip = AwaitingApproval + "hover-data-core.png")]
+    public void The_hovered_data_core_matches_the_approved_golden() => CompareWithGolden("hover-data-core", RenderWith("three-specs.json", "--hover", "data-core"));
+
+    [Fact(Skip = AwaitingApproval + "hover-farm.png")]
+    public void Us9_sc3_the_hovered_farm_matches_the_approved_golden() => CompareWithGolden("hover-farm", SceneImage.Png(FarmGoldenTests.Build().WithHover("farm")));
+
+    [Fact(Skip = AwaitingApproval + "hover-colony-center.png")]
+    public void Us10_sc3_the_hovered_colony_center_matches_the_approved_golden() => CompareWithGolden("hover-colony-center", RenderWith("presence.json", "--hover", "colony-center"));
+
+    [Fact(Skip = AwaitingApproval + "hover-overlap.png")]
+    public void Us9_sc4_a_hovered_figure_in_front_of_a_building_matches_the_approved_golden() => CompareWithGolden("hover-overlap", RenderWith("cutaway.json", "--hover", "agent:hodor"));
+
+    [Theory(Skip = AwaitingApproval + "size-<W>x<H>.png")]
+    [InlineData("800x600")]
+    [InlineData("1920x1080")]
+    [InlineData("3440x1440")]
+    [InlineData("1080x1920")]
+    public void Us11_sc4_a_window_size_matches_the_approved_golden(string size) =>
+        CompareWithGolden("size-" + size, RenderWith("three-specs.json", "--events", Path.Combine(AppContext.BaseDirectory, "Fixtures", "events.json"), "--size", size));
+
+    /// <summary>The render command on a fixture with extra options.</summary>
+    internal static byte[] RenderWith(string fixture, params string[] options)
+    {
+        var output = Path.Combine(Path.GetTempPath(), $"marstown-{Guid.NewGuid():N}.png");
+        try
+        {
+            Assert.Equal(0, Program.Run(["--render", Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture), .. options, output], TextWriter.Null));
+            return File.ReadAllBytes(output);
+        }
+        finally
+        {
+            File.Delete(output);
+        }
     }
 
     internal static byte[] RenderThroughCommand(string fixture, string? events = null)
