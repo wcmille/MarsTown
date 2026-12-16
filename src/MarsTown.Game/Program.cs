@@ -102,9 +102,21 @@ public static class Program
     /// <summary>Opens the window on a project folder; a folder without specs/ shows the plain message (FR-009).</summary>
     private static int Open(string folder)
     {
-        using var window = new MapWindow(MapSession.ForFolder(folder), Desk.DeskController.ForFolder(folder, new Store.SystemClock()));
+        var (session, desk) = Launch(folder, new Store.SystemClock());
+        using var window = new MapWindow(session, desk);
         window.Run();
         return 0;
+    }
+
+    /// <summary>
+    /// The window's parts for a folder. First runs 003's status sync once, before the first draw: the game's one write,
+    /// through the store port (004 FR-015, 003 FR-014). It does nothing, and shows no error, without a repository, a
+    /// store or a readable store; the render commands never call this.
+    /// </summary>
+    public static (MapSession Session, Desk.DeskController? Desk) Launch(string folder, Store.IClock clock)
+    {
+        Colony.GameStatusSync.Run(folder, clock);
+        return (MapSession.ForFolder(folder, clock), Desk.DeskController.ForFolder(folder, clock));
     }
 
     private static bool TryWrite(string output, byte[] bytes, TextWriter error)
