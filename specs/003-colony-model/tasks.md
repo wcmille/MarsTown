@@ -93,13 +93,13 @@ Field constraints are cited as `data-model.md` `Entity.field`.
 
 ## Phase 9: Cross-cutting (each test red first)
 
-- [ ] T033 [P] Write failing tests in `Scenarios/DeterminismTests.cs`: deriving the same fixture twice gives byte-identical JSON, including after unrelated files change (SC-004); then fix any ordering gap.
-- [ ] T034 [P] Write failing test in `Scenarios/RepositoryColonyTests.cs`: find the repository root by walking up from the test assembly to a folder with `specs/`, derive it read-only, and expect a building per `specs/*/` folder and a house per `.claude/agents/*.md` (SC-005). It must be seen red (run it against the skeleton deriver of T008 first); if it passes at once, strengthen it until it can fail.
-- [ ] T035 [P] Write the timing test `Scenarios/PerformanceTests.cs` marked `[Trait("Category","Slow")]`: a 14-spec, 7-agent fixture derives in under 1 second after one warm-up derive (SC-001). List it as owed to the orchestrator's slow run.
-- [ ] T036 [P] Write failing test `Scenarios/NoNetworkTests.cs` that the Colony assembly references no network namespace and no API-key setting and never starts a process other than `git` (FR-009, FR-016, FR-020); then fix any violation.
-- [ ] T037 [P] Write the failing test that `marstown --help` and `marstown tools` mention every subcommand and action in the permission table (SC-006), then update the help text.
-- [ ] T038 Run `pwsh tools/check.ps1`, the quickstart steps in `quickstart.md`, and `node tools/check-md-links.mjs specs`.
-- [ ] T039 Confirm every FR (FR-001 to FR-021) and SC (SC-001 to SC-006) has a passing test named in the task list above; list gaps. Report the `Workplace:` format decision still owed to feature 5 and the proposals in research.md.
+- [x] T033 [P] Write failing tests in `Scenarios/DeterminismTests.cs`: deriving the same fixture twice gives byte-identical JSON, including after unrelated files change (SC-004); then fix any ordering gap.
+- [x] T034 [P] Write failing test in `Scenarios/RepositoryColonyTests.cs`: find the repository root by walking up from the test assembly to a folder with `specs/`, derive it read-only, and expect a building per `specs/*/` folder and a house per `.claude/agents/*.md` (SC-005). It must be seen red (run it against the skeleton deriver of T008 first); if it passes at once, strengthen it until it can fail.
+- [x] T035 [P] Write the timing test `Scenarios/PerformanceTests.cs` marked `[Trait("Category","Slow")]`: a 14-spec, 7-agent fixture derives in under 1 second after one warm-up derive (SC-001). List it as owed to the orchestrator's slow run.
+- [x] T036 [P] Write failing test `Scenarios/NoNetworkTests.cs` that the Colony assembly references no network namespace and no API-key setting and never starts a process other than `git` (FR-009, FR-016, FR-020); then fix any violation.
+- [x] T037 [P] Write the failing test that `marstown --help` and `marstown tools` mention every subcommand and action in the permission table (SC-006), then update the help text.
+- [x] T038 Run `pwsh tools/check.ps1`, the quickstart steps in `quickstart.md`, and `node tools/check-md-links.mjs specs`. Done (2026-12-16): check ok; quickstart steps 1, 2, 4 and 6 run; steps 3 and 5 write this repository's real store and were run on fixtures only (`Us3ToolsTests`); 2 dead links in specs, both examples in 001's files.
+- [x] T039 Confirm every FR (FR-001 to FR-021) and SC (SC-001 to SC-006) has a passing test named in the task list above; list gaps. Report the `Workplace:` format decision still owed to feature 5 and the proposals in research.md. Done (2026-12-16): coverage is listed in the T039 report to the orchestrator; gaps: SC-002 is shown only for this spec's scenarios; SC-001's timing test is Slow and owed to the orchestrator's slow run.
 
 ## Dependencies and order
 
