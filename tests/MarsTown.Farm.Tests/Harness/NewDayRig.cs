@@ -43,6 +43,12 @@ public sealed class NewDayRig : IDisposable
 
     public TestClock Clock { get; } = new();
 
+    /// <summary>Feature 009's tracked tests; set before the first use of <see cref="Day"/>.</summary>
+    public ITrackedTests? Tracked { get; set; }
+
+    /// <summary>Feature 009's lost alien closer; set before the first use of <see cref="Day"/>.</summary>
+    public ILostAlienCloser? Closer { get; set; }
+
     /// <summary>Report files that are gone from the repo.</summary>
     public HashSet<string> Gone { get; } = new(StringComparer.Ordinal);
 
@@ -50,7 +56,7 @@ public sealed class NewDayRig : IDisposable
 
     public NewDay Day => day ??= new NewDay(
         Root,
-        new NewDayPorts(CodeMetrics, Reader, Tests, Gate, Colony, Events, Clock),
+        new NewDayPorts(CodeMetrics, Reader, Tests, Gate, Colony, Events, Clock) { Tracked = Tracked, Closer = Closer },
         new PlotRect(0, 0, 300, 200),
         p => !Gone.Contains(p));
 

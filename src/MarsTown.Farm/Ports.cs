@@ -42,7 +42,25 @@ public interface IGameEvents
 
     /// <summary>The latest <c>new_day_ok</c> or <c>new_day_failed</c> event, for the stale mark.</summary>
     GameEvent? LatestNewDay();
+
+    /// <summary>Records the game's test run as one <c>test_result</c> event (template v2 section 4.2).</summary>
+    void RecordTestResult(TestResultEvent testResult);
 }
+
+/// <summary>The tests that have an active alien (feature 009's <c>AlienColony.TrackedTests</c>).</summary>
+public interface ITrackedTests
+{
+    IReadOnlySet<string> TrackedTests();
+}
+
+/// <summary>Feature 009's <c>LostAlienCloser</c>: closes open aliens whose test is gone, after the game's test run.</summary>
+public interface ILostAlienCloser
+{
+    void Close();
+}
+
+/// <summary>A game test run as a <c>test_result</c> event: the sol, readable or not, and the tracked tests' results.</summary>
+public sealed record TestResultEvent(int Sol, bool Readable, IReadOnlyList<TestOutcome> Results);
 
 /// <summary>The last recorded game test run; features 7 and 9 read it.</summary>
 public interface ITestResults

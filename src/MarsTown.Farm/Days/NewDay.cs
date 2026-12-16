@@ -13,7 +13,14 @@ public sealed record NewDayPorts(
     IPermissionGate Gate,
     IColonySource Colony,
     IGameEvents Events,
-    IClock Clock);
+    IClock Clock)
+{
+    /// <summary>Feature 009's tracked tests; without it no <c>test_result</c> event is recorded.</summary>
+    public ITrackedTests? Tracked { get; init; }
+
+    /// <summary>Feature 009's lost alien closer; without it nothing is closed.</summary>
+    public ILostAlienCloser? Closer { get; init; }
+}
 
 /// <summary>
 /// Start new day (FR-007): check the gate, run CodeMetrics, re-read the report, run the fast tests, write the
@@ -81,6 +88,7 @@ public sealed class NewDay(string repoRoot, NewDayPorts ports, PlotRect farmArea
         }
 
         var sol = SolCounter.Next(repoRoot);
+        RecordTestResult(sol, tests);
         var today = DateOnly.FromDateTime(ports.Clock.UtcNow.UtcDateTime);
         var farm = FarmDeriver.Derive(report, FarmDeriver.FarmStateOf(report, today), farmArea, exists);
         try
@@ -96,6 +104,19 @@ public sealed class NewDay(string repoRoot, NewDayPorts ports, PlotRect farmArea
         ports.Events.Record(new GameEvent(GameEvent.NewDayOk, sol, null, line));
         messages.Insert(0, line);
         return new NewDayOutcome(NewDayResult.StartedOk, sol, messages);
+    }
+
+    /// <summary>The optional template v2 step (Phase 10): the tracked tests' results as one <c>test_result</c> event.</summary>
+    private void RecordTestResult(int sol, TestRunResult tests)
+    {
+        if (ports.Tracked is null)
+        {
+            return;
+        }
+
+        var tracked = ports.Tracked.TrackedTests();
+        var results = tests.Readable ? tests.Tests.Where(t => tracked.Contains(t.Name)).ToList() : [];
+        ports.Events.RecordTestResult(new TestResultEvent(sol, tests.Readable, results));
     }
 
     private NewDayOutcome Fail(NewDayResult result, string line, string reason, List<string>? earlier = null)

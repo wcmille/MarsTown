@@ -102,6 +102,18 @@ public sealed class FakeGameEvents(List<string>? log = null) : IGameEvents
         Log.Add("event:" + gameEvent.Event);
     }
 
+    public List<TestResultEvent> TestResults { get; } = [];
+
+    /// <summary>Runs as a test result event is recorded.</summary>
+    public Action? OnTestResult { get; set; }
+
+    public void RecordTestResult(TestResultEvent testResult)
+    {
+        OnTestResult?.Invoke();
+        TestResults.Add(testResult);
+        Log.Add("event:test_result");
+    }
+
     public GameEvent? LatestNewDay() =>
         Events.LastOrDefault(e => e.Event is GameEvent.NewDayOk or GameEvent.NewDayFailed);
 }
@@ -117,4 +129,10 @@ public sealed class RecordingReader(List<string> log) : IReportReader
         log.Add("read");
         return new Report.ReportReader().Read(reportFolder);
     }
+}
+
+/// <summary>Tracked tests from a fixed set.</summary>
+public sealed class FakeTrackedTests(params string[] tests) : ITrackedTests
+{
+    public IReadOnlySet<string> TrackedTests() => new HashSet<string>(tests, StringComparer.Ordinal);
 }

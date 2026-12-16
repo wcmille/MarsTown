@@ -45,5 +45,27 @@ public sealed class GameEventsTests : IDisposable
         Assert.Equal(new GameEvent(GameEvent.NewDayFailed, null, "exit code 1", "The CodeMetrics run failed."), events.LatestNewDay());
     }
 
+    [Fact]
+    public void A_test_run_is_stored_as_a_version_2_test_result_by_the_game()
+    {
+        new StoreGameEvents(Store()).RecordTestResult(new TestResultEvent(4, true, [new TestOutcome("T1", TestColor.Red), new TestOutcome("T3", TestColor.Green)]));
+
+        var row = Assert.Single(Store().History(new HistoryFilter { Kind = "test_result" }).Rows);
+        Assert.Equal("commander", row["actor"]!.GetValue<string>());
+        Assert.Equal("MarsTown", row["agent"]!.GetValue<string>());
+        Assert.Equal(
+            """{"source":"game","outcome":"ok","sol":4,"results":[{"test":"T1","result":"red"},{"test":"T3","result":"green"}]}""",
+            row["detail"]!.ToJsonString());
+    }
+
+    [Fact]
+    public void An_unreadable_run_is_stored_with_no_results_and_the_store_accepts_it()
+    {
+        new StoreGameEvents(Store()).RecordTestResult(new TestResultEvent(2, false, []));
+
+        var row = Assert.Single(Store().History(new HistoryFilter { Kind = "test_result" }).Rows);
+        Assert.Equal("""{"source":"game","outcome":"unreadable","sol":2,"results":[]}""", row["detail"]!.ToJsonString());
+    }
+
     public void Dispose() => repo.Dispose();
 }
