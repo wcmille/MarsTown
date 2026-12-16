@@ -56,9 +56,9 @@ description: "Task list for Colony Store (feature 002)"
 
 ## Phase 7: User Story 5 - Query the current picture (P2)
 
-- [ ] T022 [US5] Write failing scenario tests US5 sc.1 to sc.3 (one row per agent in `agents-now`; history filtered by worktree oldest first; filters by agent, branch, feature, place type, time; JSON output; a newer template version row listed under `skipped`) in `Scenarios/Us5ViewsTests.cs` (FR-008, FR-010, Edge Cases).
-- [ ] T023 [US5] Run T022; confirm red.
-- [ ] T024 [US5] Implement `Queries/HistoryQuery.cs`, the `agents-now` view output and `Results/` JSON types; add `--view`, `--history` and its filters (including `--place-type`) to `marstown query`; T022 green.
+- [x] T022 [US5] Write failing scenario tests US5 sc.1 to sc.3 (one row per agent in `agents-now`; history filtered by worktree oldest first; filters by agent, branch, feature, place type, time; JSON output; a newer template version row listed under `skipped`) in `Scenarios/Us5ViewsTests.cs` (FR-008, FR-010, Edge Cases).
+- [x] T023 [US5] Run T022; confirm red.
+- [x] T024 [US5] Implement `Queries/HistoryQuery.cs`, the `agents-now` view output and `Results/` JSON types; add `--view`, `--history` and its filters (including `--place-type`) to `marstown query`; T022 green.
 
 ## Phase 8: User Story 7 - Which specs are Planned? (P2)
 

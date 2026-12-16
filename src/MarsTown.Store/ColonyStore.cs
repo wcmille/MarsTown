@@ -1,5 +1,5 @@
 using System.Globalization;
-using System.Text.Json.Nodes;
+using Microsoft.Data.Sqlite;
 
 namespace MarsTown.Store;
 
@@ -55,45 +55,23 @@ public sealed class ColonyStore(RepositoryInfo repository, IClock clock)
         return new ReportStored(id, recordedAt);
     }
 
-    /// <summary>Is anyone on this feature? (FR-011)</summary>
-    public QueryResult OnFeature(string feature)
+    /// <summary>Where each agent is now: one row per agent with its latest event (FR-008).</summary>
+    public QueryResult AgentsNow() => Read(HistoryQuery.AgentsNow);
+
+    /// <summary>Is anyone on this feature? Null lists everyone on any feature (FR-011).</summary>
+    public QueryResult OnFeature(string? feature) => Read(c => OnThisQuery.OnFeature(c, Clock, feature));
+
+    /// <summary>Is anyone in this worktree? Null lists everyone in any worktree (FR-011).</summary>
+    public QueryResult InWorktree(string? worktreePath) => Read(c => OnThisQuery.InWorktree(c, Clock, worktreePath));
+
+    /// <summary>The event history, oldest first (FR-010).</summary>
+    public QueryResult History(HistoryFilter filter) => Read(c => HistoryQuery.History(c, filter));
+
+    /// <summary>Runs a query on a read-only connection, or on none when there is no database yet (plan A9).</summary>
+    private QueryResult Read(Func<SqliteConnection?, QueryResult> query)
     {
         using var connection = ColonyDatabase.OpenForRead(Repository.DatabasePath, BusyTimeout);
-        return OnThisQuery.OnFeature(connection, Clock, feature);
-    }
-
-    /// <summary>Is anyone in this worktree? (FR-011)</summary>
-    public QueryResult InWorktree(string worktreePath)
-    {
-        using var connection = ColonyDatabase.OpenForRead(Repository.DatabasePath, BusyTimeout);
-        return OnThisQuery.InWorktree(connection, Clock, worktreePath);
-    }
-
-    /// <summary>The event history, oldest first.</summary>
-    public QueryResult History(HistoryFilter filter)
-    {
-        var rows = new List<JsonObject>();
-        using var connection = ColonyDatabase.OpenForRead(Repository.DatabasePath, BusyTimeout);
-        if (connection is not null)
-        {
-            using var command = connection.CreateCommand();
-            var where = new List<string>();
-            if (filter.Worktree is { } worktree)
-            {
-                where.Add("worktree_path = $worktree COLLATE NOCASE");
-                command.Parameters.AddWithValue("$worktree", RepositoryLocator.NormalizePath(worktree));
-            }
-
-            var whereClause = where.Count > 0 ? "WHERE " + string.Join(" AND ", where) : string.Empty;
-            command.CommandText = $"SELECT {EventRows.Columns} FROM events {whereClause} ORDER BY id;";
-            using var reader = command.ExecuteReader();
-            while (reader.Read())
-            {
-                rows.Add(EventRows.Read(reader));
-            }
-        }
-
-        return new QueryResult("history", null, rows, []);
+        return query(connection);
     }
 
     private static object Nullable(string? value) => value is null ? DBNull.Value : value;

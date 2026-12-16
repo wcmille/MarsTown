@@ -10,7 +10,40 @@ internal static class EventRows
     public const string Columns =
         "id, recorded_at, worktree_path, branch, template_version, actor, agent, kind, feature, place_type, message, detail";
 
-    public static JsonObject Read(SqliteDataReader reader) => new()
+    /// <summary>Runs <paramref name="command"/> (selecting <see cref="Columns"/>) and returns the result.</summary>
+    public static QueryResult Query(string name, SqliteCommand command)
+    {
+        var rows = new List<JsonObject>();
+        var skipped = new List<JsonObject>();
+        using var reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            if (!Skip(reader, 0, 4, skipped))
+            {
+                rows.Add(Read(reader));
+            }
+        }
+
+        return new QueryResult(name, null, rows, skipped);
+    }
+
+    /// <summary>
+    /// True, and listed in <paramref name="skipped"/>, when the row was written under a newer template version
+    /// than this tool knows (Edge Cases: older tools say what they skipped).
+    /// </summary>
+    public static bool Skip(SqliteDataReader reader, int idOrdinal, int versionOrdinal, List<JsonObject> skipped)
+    {
+        var version = reader.GetInt64(versionOrdinal);
+        if (version <= ReportTemplate.LatestVersion)
+        {
+            return false;
+        }
+
+        skipped.Add(new JsonObject { ["event_id"] = reader.GetInt64(idOrdinal), ["template_version"] = version });
+        return true;
+    }
+
+    private static JsonObject Read(SqliteDataReader reader) => new()
     {
         ["event_id"] = reader.GetInt64(0),
         ["recorded_at"] = reader.GetString(1),

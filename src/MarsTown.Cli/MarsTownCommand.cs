@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
 using MarsTown.Store;
 
@@ -65,20 +66,65 @@ public static class MarsTownCommand
         }
 
         var selector = chosen[0];
-        if (selector != "--history" && HistoryFilters.FirstOrDefault(options.Has) is { } filter)
+        if (selector != "--history" && HistoryFilters.FirstOrDefault(options.Has) is { } misplaced)
         {
-            throw new StoreException($"'{filter}' applies only to --history");
+            throw new StoreException($"'{misplaced}' applies only to --history");
         }
 
+        var view = options.Value("--view");
+        if (options.Has("--status") && view != "spec-status")
+        {
+            throw new StoreException("'--status' applies only to --view spec-status");
+        }
+
+        if (view is not null && !Views.Contains(view))
+        {
+            throw new StoreException($"unknown view '{view}'; views: {string.Join(", ", Views)}");
+        }
+
+        var history = selector == "--history" ? HistoryFilterOf(options) : null;
         var store = new ColonyStore(RepositoryLocator.Locate(currentDirectory), clock);
         var result = selector switch
         {
             "--on-feature" => store.OnFeature(options.Value(selector)!),
             "--in-worktree" => store.InWorktree(options.Value(selector)!),
-            _ => throw new StoreException($"{selector} is not built yet"),
+            "--history" => store.History(history!),
+            _ => view switch
+            {
+                "agents-now" => store.AgentsNow(),
+                "on-feature" => store.OnFeature(null),
+                "in-worktree" => store.InWorktree(null),
+                _ => throw new StoreException($"view '{view}' is not built yet"),
+            },
         };
         Write(stdout, result.ToJson());
         return Ok;
+    }
+
+    private static readonly string[] Views = ["agents-now", "on-feature", "in-worktree", "spec-status"];
+
+    private static HistoryFilter HistoryFilterOf(Options options) => new()
+    {
+        Agent = options.Value("--agent"),
+        Worktree = options.Value("--worktree"),
+        Branch = options.Value("--branch"),
+        Feature = options.Value("--feature"),
+        PlaceType = options.Value("--place-type"),
+        Since = Time(options, "--since"),
+        Until = Time(options, "--until"),
+    };
+
+    private static DateTimeOffset? Time(Options options, string name)
+    {
+        var text = options.Value(name);
+        if (text is null)
+        {
+            return null;
+        }
+
+        return DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var time)
+            ? time
+            : throw new StoreException($"'{name}' is not a valid time: '{text}'");
     }
 
     private static void Write(TextWriter stdout, JsonNode json) => stdout.WriteLine(json.ToJsonString());

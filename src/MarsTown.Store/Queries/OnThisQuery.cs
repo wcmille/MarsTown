@@ -13,41 +13,51 @@ internal static class OnThisQuery
     public const string OnIt = "on it";
     public const string Nobody = "nobody";
 
-    public static QueryResult OnFeature(SqliteConnection? connection, IClock clock, string feature) =>
-        Run(connection, clock, "on-feature", "v_latest_per_agent_feature", "feature = $key", feature);
+    /// <summary>Who is on <paramref name="feature"/>; null lists everyone on any feature.</summary>
+    public static QueryResult OnFeature(SqliteConnection? connection, IClock clock, string? feature) =>
+        Run(connection, clock, "on-feature", "v_latest_per_agent_feature", feature is null ? null : "feature = $key", feature);
 
-    public static QueryResult InWorktree(SqliteConnection? connection, IClock clock, string worktreePath) =>
-        Run(connection, clock, "in-worktree", "v_latest_per_agent_worktree", "worktree_path = $key COLLATE NOCASE",
-            RepositoryLocator.NormalizePath(worktreePath));
+    /// <summary>Who is in the worktree at <paramref name="worktreePath"/>; null lists everyone in any worktree.</summary>
+    public static QueryResult InWorktree(SqliteConnection? connection, IClock clock, string? worktreePath) =>
+        Run(connection, clock, "in-worktree", "v_latest_per_agent_worktree", worktreePath is null ? null : "worktree_path = $key COLLATE NOCASE",
+            worktreePath is null ? null : RepositoryLocator.NormalizePath(worktreePath));
 
-    private static QueryResult Run(SqliteConnection? connection, IClock clock, string name, string view, string match, string key)
+    private static QueryResult Run(SqliteConnection? connection, IClock clock, string name, string view, string? match, string? key)
     {
         var rows = new List<JsonObject>();
+        var skipped = new List<JsonObject>();
         if (connection is not null)
         {
             using var command = connection.CreateCommand();
             command.CommandText = $"""
-                SELECT agent, worktree_path, branch, feature, recorded_at FROM {view}
-                 WHERE {match} AND kind <> 'done' AND recorded_at > $threshold
+                SELECT id, template_version, agent, worktree_path, branch, feature, recorded_at FROM {view}
+                 WHERE {match ?? "1 = 1"} AND kind <> 'done' AND recorded_at > $threshold
                  ORDER BY agent, worktree_path, feature;
                 """;
-            command.Parameters.AddWithValue("$key", key);
+            if (key is not null)
+            {
+                command.Parameters.AddWithValue("$key", key);
+            }
+
             command.Parameters.AddWithValue("$threshold", ColonyStore.FormatTime(clock.UtcNow - Expiry(connection)));
             using var reader = command.ExecuteReader();
             while (reader.Read())
             {
-                rows.Add(new JsonObject
+                if (!EventRows.Skip(reader, 0, 1, skipped))
                 {
-                    ["agent"] = reader.GetString(0),
-                    ["worktree_path"] = reader.GetString(1),
-                    ["branch"] = reader.GetString(2),
-                    ["feature"] = reader.IsDBNull(3) ? null : reader.GetString(3),
-                    ["last_report_at"] = reader.GetString(4),
-                });
+                    rows.Add(new JsonObject
+                    {
+                        ["agent"] = reader.GetString(2),
+                        ["worktree_path"] = reader.GetString(3),
+                        ["branch"] = reader.GetString(4),
+                        ["feature"] = reader.IsDBNull(5) ? null : reader.GetString(5),
+                        ["last_report_at"] = reader.GetString(6),
+                    });
+                }
             }
         }
 
-        return new QueryResult(name, rows.Count > 0 ? OnIt : Nobody, rows, []);
+        return new QueryResult(name, rows.Count > 0 ? OnIt : Nobody, rows, skipped);
     }
 
     /// <summary>The one expiry setting (settings.expiry_minutes).</summary>
