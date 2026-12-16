@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Built (2026-12-16); owed: the Slow test T035, developer acceptance
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16
 
 **Input**: User description: "Colony model (MarsTown feature 3): the headless model derived from specs, agent files, worktrees, branches and the database; place registry; map-object kinds; Watney's tools; actors and permissions; opening any project folder; the scenario harness."
 

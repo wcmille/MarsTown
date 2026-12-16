@@ -4,12 +4,12 @@ Only the developer moves a spec from Draft to Planned. Build order is in [roadma
 
 | # | Spec | Status | Depends on |
 |---|---|---|---|
-| 001 | [Documentation trees](001-documentation-trees/spec.md) | Built (2026-12-16); owed: developer acceptance | none |
-| 002 | [Colony store](002-colony-store/spec.md) | Done (2026-12-16), templates v1 and v2 | none |
-| 003 | [Colony model](003-colony-model/spec.md) | Built (2026-12-16); Slow test T035 passed 2026-12-16; owed: developer acceptance | 002 |
-| 004 | [Map, UI shell and Watney's data core](004-map-ui-shell/spec.md) | Built (2026-12-16), T001-T042; 7 golden images approved 2026-12-16; owed: developer acceptance | 002, 003 |
-| 005 | [Agent presence](005-agent-presence/spec.md) | Built (2026-12-16), T001-T031; presence.png approved 2026-12-16; owed: developer acceptance | 002, 003, 004 |
-| 006 | [Colony center desk](006-colony-center-desk/spec.md) | In progress (2026-12-16); built T001-T030; owed: developer approval of golden candidate desk-selected.png (T028) | 002 to 005 |
+| 001 | [Documentation trees](001-documentation-trees/spec.md) | Done (2026-12-16): built; accepted by the developer 2026-12-16 | none |
+| 002 | [Colony store](002-colony-store/spec.md) | Done (2026-12-16), templates v1 and v2; accepted by the developer 2026-12-16 | none |
+| 003 | [Colony model](003-colony-model/spec.md) | Done (2026-12-16): built; accepted by the developer 2026-12-16 | 002 |
+| 004 | [Map, UI shell and Watney's data core](004-map-ui-shell/spec.md) | Done (2026-12-16): built; accepted by the developer 2026-12-16 | 002, 003 |
+| 005 | [Agent presence](005-agent-presence/spec.md) | Done (2026-12-16): built; accepted by the developer 2026-12-16 | 002, 003, 004 |
+| 006 | [Colony center desk](006-colony-center-desk/spec.md) | Done (2026-12-16): built; accepted by the developer 2026-12-16 | 002 to 005 |
 | 007 | [Watney acts](007-watney-acts/spec.md) | Draft | 002 to 006, 008 |
 | 008 | [Farm and sols](008-farm-and-sols/spec.md) | Planned (2026-12-16) | 002, 003, 004, 006 (005 soft) |
 | 009 | [Floyd and aliens](009-floyd-and-aliens/spec.md) | Draft | 002 to 005, 008 |

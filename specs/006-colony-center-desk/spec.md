@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: In progress (2026-12-16); built T001-T030; owed: developer approval of golden candidate desk-selected.png (T028)
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16
 
 **Depends on**: 002 Colony store (decisions, questions); 003 Colony model (actors, permission table, specs and their statuses); 004 Map and UI shell (colony center, ticker, Watney declining); 005 Agent presence (Picard is always at the colony center)
 

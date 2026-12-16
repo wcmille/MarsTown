@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Built (2026-12-16), T001-T031; owed: golden approval T032, developer acceptance
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16
 
 **Depends on**: 002 Colony store (report template, events, shared views); 003 Colony model (place registry, agent definition files, actors); 004 Map and UI shell (drawing, roof cutaway placeholder)
 

@@ -35,7 +35,7 @@ public class DeskPanelGoldenTests
     [Fact]
     public void The_confirmation_dialog_matches_the_approved_golden() => GoldenTests.CompareWithGolden("desk-confirmation", Render("desk-confirmation"));
 
-    [Fact(Skip = "awaiting developer approval of the candidate image in Golden/candidates/desk-selected.png")]
+    [Fact]
     public void A_selected_item_with_its_action_buttons_matches_the_approved_golden() => GoldenTests.CompareWithGolden("desk-selected", Render("desk-selected"));
 
     [Fact]

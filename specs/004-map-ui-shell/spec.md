@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Built (2026-12-16)
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16
 
 **Depends on**: 003 Colony model (required); 002 Colony store (through the model); 001 Documentation trees (the style guide, once written, defines the final look)
 
