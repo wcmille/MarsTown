@@ -21,6 +21,9 @@ public sealed record RepoFacts(
     string? MainBranch = null)
 {
     public static RepoFacts NotARepository { get; } = new(false, null, null, [], [], new HashSet<string>(StringComparer.Ordinal));
+
+    /// <summary>003's reading the facts came from, for 003's trash rule.</summary>
+    public GitState State { get; init; } = GitState.NotARepository;
 }
 
 /// <summary>Reads git for Carol's trash, on top of 003's <see cref="GitReader"/>; never writes.</summary>
@@ -39,7 +42,7 @@ public static class GitFacts
         var linked = state.Worktrees.Skip(1)
             .Select(w => new LinkedWorktree(w.Path, w.Branch, w.Head, w.Locked, w.Prunable))
             .ToList();
-        return new RepoFacts(true, state.Worktrees[0].Path, state.DefaultBranch, linked, state.Branches, state.Merged, state.Worktrees[0].Branch);
+        return new RepoFacts(true, state.Worktrees[0].Path, state.DefaultBranch, linked, state.Branches, state.Merged, state.Worktrees[0].Branch) { State = state };
     }
 
     /// <summary>Commits reachable from <paramref name="head"/> and not from the default branch, as "short-sha subject".</summary>

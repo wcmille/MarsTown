@@ -1,5 +1,5 @@
 {
-  "description": "US1 sc.4, research R5: a worktree whose folder was deleted, an idle worktree on a merged branch and a merged branch with its own tip are trash; the opened worktree, the default branch, a fresh branch at the default tip and unmerged work are not.",
+  "description": "US1 sc.4, research R5 as refined by 010 R2: every linked worktree (its branch counted with it) and every branch no worktree has checked out are trash, merged or not; the main worktree and the default branch are not.",
   "fixture": {
     "files": {
       "specs/001-a/spec.md": ["# Feature Specification: A", "", "**Status**: Draft"]
@@ -36,13 +36,17 @@
       { "id": "colony-center", "kind": "colony-center", "place": "colony-center", "label": "Colony Center" },
       { "id": "data-core", "kind": "data-core", "place": "data-core", "label": "Data Core" },
       { "id": "trash-item:branch:done-b", "kind": "trash-item", "place": "trash-area", "label": "done-b" },
+      { "id": "trash-item:branch:fresh", "kind": "trash-item", "place": "trash-area", "label": "fresh" },
       { "id": "trash-item:worktree:gone", "kind": "trash-item", "place": "trash-area", "label": "gone" },
-      { "id": "trash-item:worktree:idle-work", "kind": "trash-item", "place": "trash-area", "label": "idle-work" }
+      { "id": "trash-item:worktree:idle-work", "kind": "trash-item", "place": "trash-area", "label": "idle-work" },
+      { "id": "trash-item:worktree:wip", "kind": "trash-item", "place": "trash-area", "label": "wip" }
     ],
     "trash": [
       { "kind": "branch", "name": "done-b", "reason": "merged" },
+      { "kind": "branch", "name": "fresh", "reason": "merged" },
       { "kind": "worktree", "name": "gone", "reason": "path-missing" },
-      { "kind": "worktree", "name": "idle-work", "reason": "merged" }
+      { "kind": "worktree", "name": "idle-work", "reason": "merged" },
+      { "kind": "worktree", "name": "wip", "reason": "unmerged" }
     ],
     "messages": [],
     "review_flags": [],

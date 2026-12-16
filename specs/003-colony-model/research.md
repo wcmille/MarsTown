@@ -22,6 +22,7 @@ Choices that are technology choices or tough decisions are marked **PROPOSAL** w
 
 ## R5 Trash rule (settled here; feature 10 may refine)
 - **Decision**: one trash item per (a) git worktree, other than the opened one, whose path no longer exists (git marks it prunable), or whose branch is merged into the default branch and has no live agent report in it; (b) local branch, other than the default branch and other than the opened one's, merged into the default branch with a tip different from the default's and not the branch of a live worktree. The default branch is `main`, else `master`; neither found gives no branch trash and a warning. A worktree item and its branch item are separate items.
+- **Refined by feature 010 (2026-12-16)**: `TrashRules` now applies 010 research R2: every linked worktree (its branch counted with it) and every branch no worktree has checked out is trash, with reason `path-missing`, `merged`, `unmerged` or `detached`; a live worktree and the opened one are trash too (010 shows them as keep or ask), so the trash is the same from every worktree. Without a default branch, branches are still left out.
 - **Known limit**: a branch cut from the default tip with no commits yet is "merged" but has the same tip, so it is excluded by the tip rule; a fast-forward merged branch is therefore not trash. Feature 10 decides if that matters.
 - **Alternatives**: age-based rules (needs clocks, breaks SC-004).
 

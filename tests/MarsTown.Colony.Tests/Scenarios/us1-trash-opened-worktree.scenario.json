@@ -1,5 +1,5 @@
 {
-  "description": "Research R5: opened on a linked worktree whose branch is merged with its own tip, neither that worktree nor its branch is trash, and the main worktree on the default branch is not trash either.",
+  "description": "Research R5 as refined by 010 R2: the trash is the same from every worktree, so the opened linked worktree is trash (its branch counted with it); the main worktree on the default branch is not.",
   "fixture": {
     "files": {
       "specs/001-a/spec.md": ["# Feature Specification: A", "", "**Status**: Draft"]
@@ -13,6 +13,8 @@
   ],
   "open": "mine",
   "expected": {
-    "trash": []
+    "trash": [
+      { "kind": "worktree", "name": "mine", "reason": "merged" }
+    ]
   }
 }

@@ -81,10 +81,6 @@ public sealed record CarolBeacon(string State, int RemoveCount, IReadOnlyList<st
 /// <summary>Builds the trash section from git and the store; reads only (FR-001, FR-008).</summary>
 public static class TrashSection
 {
-    public const string PathMissing = "path-missing";
-    public const string Merged = "merged";
-    public const string Unmerged = "unmerged";
-
     /// <summary>How long Carol rests between runs; a list made sooner overrides the rule (research R8, FR-015).</summary>
     public static readonly TimeSpan RestPeriod = TimeSpan.FromHours(48);
 
@@ -166,14 +162,10 @@ public static class TrashSection
     {
         if (list?.Find(entry.Kind, entry.Name) is not { } listed)
         {
-            return new ShownItem(entry, ReasonOf(entry), ShownItem.NotYetListed, safety.Reason, false, !safety.SafeToRemove);
+            return new ShownItem(entry, entry.Reason, ShownItem.NotYetListed, safety.Reason, false, !safety.SafeToRemove);
         }
 
         var (cls, reason, overridden) = ItemSafety.Shown(listed.Class, listed.Reason, safety);
-        return new ShownItem(entry, ReasonOf(entry), cls, reason, overridden, cls != ItemSafety.Remove);
+        return new ShownItem(entry, entry.Reason, cls, reason, overridden, cls != ItemSafety.Remove);
     }
-
-    /// <summary>003's short reason the item counts as trash: its folder is gone, or it is merged or not.</summary>
-    private static string ReasonOf(TrashEntry entry) =>
-        entry.Prunable ? PathMissing : entry.Merged ? Merged : Unmerged;
 }

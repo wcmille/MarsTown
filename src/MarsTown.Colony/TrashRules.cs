@@ -4,30 +4,34 @@ using MarsTown.Colony.Sources;
 namespace MarsTown.Colony;
 
 /// <summary>
-/// The trash rule (research R5). A worktree other than the opened one is trash when its folder is gone, or when its
-/// branch (not the default) is merged into the default branch and no live agent report is in it. A local branch other
-/// than the default and the opened one's is trash when it is merged into the default branch, its tip differs from the
-/// default's, and it is not the branch of a live worktree. Without a default branch only gone worktrees are trash.
+/// The trash rule (research R5, refined by feature 010 research R2): one item per worktree other than the main one
+/// (git lists it first), its branch counted with it, and one per local branch other than the default that no worktree
+/// has checked out. Worktrees under <c>.gemini/antigravity</c> are left out (Carol may not touch them). The trash is
+/// the same from every worktree. The reason says why: the folder is gone, or the item is merged into the default
+/// branch or not; a detached worktree is <c>detached</c> (merged-ness needs a git call, feature 010 makes it). Without
+/// a default branch, branches are not judged and are left out. Order: worktrees, then branches, each by name.
 /// </summary>
 internal static class TrashRules
 {
     public const string PathMissing = "path-missing";
     public const string Merged = "merged";
+    public const string Unmerged = "unmerged";
+    public const string Detached = "detached";
 
-    public static IEnumerable<TrashItem> Derive(GitState git, IReadOnlyCollection<string> liveWorktrees)
+    public static IEnumerable<TrashItem> Derive(GitState git)
     {
-        var live = liveWorktrees.Select(GitReader.NormalizePath).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var others = git.Worktrees.Where(w => !string.Equals(w.Path, git.TopLevel, StringComparison.OrdinalIgnoreCase)).ToList();
-        foreach (var worktree in others)
+        if (git.Worktrees.Count == 0)
         {
-            if (worktree.Prunable)
-            {
-                yield return new TrashItem("worktree", Path.GetFileName(worktree.Path), PathMissing);
-            }
-            else if (IsMergedAway(git, worktree.Branch) && !live.Contains(worktree.Path))
-            {
-                yield return new TrashItem("worktree", Path.GetFileName(worktree.Path), Merged);
-            }
+            yield break;
+        }
+
+        var linked = git.Worktrees.Skip(1).Where(w => !IsAntigravity(w.Path)).OrderBy(w => Path.GetFileName(w.Path), StringComparer.Ordinal);
+        foreach (var worktree in linked)
+        {
+            var reason = worktree.Prunable ? PathMissing
+                : worktree.Branch is null ? Detached
+                : MergedOrNot(git, worktree.Branch);
+            yield return new TrashItem("worktree", Path.GetFileName(worktree.Path), reason);
         }
 
         if (git.DefaultBranch is null)
@@ -35,18 +39,15 @@ internal static class TrashRules
             yield break;
         }
 
-        var defaultTip = git.Branches.First(b => b.Name == git.DefaultBranch).Tip;
-        var liveBranches = git.Worktrees.Where(w => live.Contains(w.Path)).Select(w => w.Branch).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        foreach (var branch in git.Branches)
+        var checkedOut = git.Worktrees.Select(w => w.Branch).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        foreach (var branch in git.Branches.Where(b => b.Name != git.DefaultBranch && !checkedOut.Contains(b.Name)).OrderBy(b => b.Name, StringComparer.Ordinal))
         {
-            if (IsMergedAway(git, branch.Name) && branch.Name != git.CurrentBranch && branch.Tip != defaultTip && !liveBranches.Contains(branch.Name))
-            {
-                yield return new TrashItem("branch", branch.Name, Merged);
-            }
+            yield return new TrashItem("branch", branch.Name, MergedOrNot(git, branch.Name));
         }
     }
 
-    /// <summary>A branch other than the default that the default branch has merged.</summary>
-    private static bool IsMergedAway(GitState git, string? branch) =>
-        branch is not null && git.DefaultBranch is not null && branch != git.DefaultBranch && git.Merged.Contains(branch);
+    private static string MergedOrNot(GitState git, string branch) => git.Merged.Contains(branch) ? Merged : Unmerged;
+
+    private static bool IsAntigravity(string path) =>
+        path.Replace('\\', '/').Contains("/.gemini/antigravity/", StringComparison.OrdinalIgnoreCase);
 }

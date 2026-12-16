@@ -59,7 +59,7 @@ public static class ColonyDeriver
 
     private static void AddTrash(Builder colony, ColonySources sources)
     {
-        colony.Trash.AddRange(TrashRules.Derive(sources.Git, sources.Store.LiveWorktrees));
+        colony.Trash.AddRange(TrashRules.Derive(sources.Git));
         if (colony.Trash.Count == 0)
         {
             return;

@@ -1,5 +1,5 @@
 {
-  "description": "Research R5: a worktree with a live agent report, and its merged branch, are not trash. Only the trash part is compared.",
+  "description": "Research R5 as refined by 010 R2: a worktree with a live agent report is still trash (010 shows it as keep, in use); its branch counts with it. Only the trash part is compared.",
   "fixture": {
     "files": {
       "specs/001-a/spec.md": ["# Feature Specification: A", "", "**Status**: Draft"]
@@ -13,6 +13,8 @@
     { "step": "report", "report": { "agent": "Hodor", "kind": "progress", "worktree": "live" } }
   ],
   "expected": {
-    "trash": []
+    "trash": [
+      { "kind": "worktree", "name": "live", "reason": "merged" }
+    ]
   }
 }
