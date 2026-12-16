@@ -61,7 +61,7 @@ description: "Task list for Remaining Workplaces (feature 014), re-scoped 2026-1
 
 - [x] T018 [US3] Write scenario tests with a fixture agent whose workplace is `moon-base`: it reports starting work, stays at its house, the colony JSON has `workplace-unknown-type` as data and no error (US3.1); an agent whose place type is in the registry but not drawn (the architecture place) also stays valid; report text is data.
 - [x] T019 [US3] Run T018; if green at once, break 003's fallback on purpose, see red, revert. Fix any real gap with the smallest edit in the owning project and report it.
-- [ ] T020 [P] Docs for the data side: add the Xavier and Scrooge report lines (`suggestion`, `finding` with `needs_decision`, `resolved`) to `docs/Agent_Project.md` "Report to the colony" in the same plain style as the Floyd lines; check `docs/colony-report-template.md` needs no change (002 built it). Whether the agents' own definitions are told to report them is the developer's decision (research D9); do not edit `.claude/agents/*.md`. Regenerate the HTML mirrors with `dotnet run --project src/MarsTown.Docs.Cli -- generate`.
+- [x] T020 [P] Docs for the data side: add the Xavier and Scrooge report lines (`suggestion`, `finding` with `needs_decision`, `resolved`) to `docs/Agent_Project.md` "Report to the colony" in the same plain style as the Floyd lines; check `docs/colony-report-template.md` needs no change (002 built it). Whether the agents' own definitions are told to report them is the developer's decision (research D9); do not edit `.claude/agents/*.md`. Regenerate the HTML mirrors with `dotnet run --project src/MarsTown.Docs.Cli -- generate`.
 
 ## Phase 5: Developer gate and the drawing (blocked on the developer)
 
