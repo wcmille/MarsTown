@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>MarsTown.Workplaces</RootNamespace>
+  </PropertyGroup>
+
+  <!-- Headless: the store, the colony model and the desk's beacon registry only; never Farm, Scene or Game (014 research R11). -->
+  <ItemGroup>
+    <ProjectReference Include="..\MarsTown.Store\MarsTown.Store.csproj" />
+    <ProjectReference Include="..\MarsTown.Colony\MarsTown.Colony.csproj" />
+    <ProjectReference Include="..\MarsTown.Desk\MarsTown.Desk.csproj" />
+  </ItemGroup>
+
+</Project>

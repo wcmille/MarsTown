@@ -1,0 +1,145 @@
+{
+  "description": "014 US1.1, US1.3, US1.4: Scrooge at the audit office, Xavier at the review office, Wright (listed with the farm only) at the farm, from reports that name no place type; workplaces come from docs/Agent_Workplaces.md as in the project.",
+  "fixture": {
+    "files": {
+      "specs/README.md": [
+        "# Specs"
+      ],
+      "docs/Agent_Workplaces.md": [
+        "# Agent workplaces",
+        "",
+        "- scrooge: audit-office",
+        "- xavier: review-office",
+        "- wright: farm"
+      ],
+      ".claude/agents/scrooge.md": [
+        "---",
+        "name: scrooge",
+        "---"
+      ],
+      ".claude/agents/xavier.md": [
+        "---",
+        "name: xavier",
+        "---"
+      ],
+      ".claude/agents/wright.md": [
+        "---",
+        "name: wright",
+        "---"
+      ]
+    }
+  },
+  "script": [
+    {
+      "step": "report",
+      "report": {
+        "actor": "agent",
+        "agent": "Scrooge",
+        "kind": "started"
+      }
+    },
+    {
+      "step": "report",
+      "report": {
+        "actor": "agent",
+        "agent": "Xavier",
+        "kind": "started"
+      }
+    },
+    {
+      "step": "report",
+      "report": {
+        "actor": "agent",
+        "agent": "Wright",
+        "kind": "progress"
+      }
+    }
+  ],
+  "expected": {
+    "agents": [
+      {
+        "name": "Scrooge",
+        "known": true,
+        "house": "house:scrooge",
+        "workplace_types": [
+          "audit-office"
+        ],
+        "place": "audit-office",
+        "last_report": {
+          "kind": "started",
+          "feature": null,
+          "place_type": null,
+          "recorded_at": "2026-12-16T10:00:00.000Z",
+          "live": true
+        }
+      },
+      {
+        "name": "Wright",
+        "known": true,
+        "house": "house:wright",
+        "workplace_types": [
+          "farm"
+        ],
+        "place": "farm",
+        "last_report": {
+          "kind": "progress",
+          "feature": null,
+          "place_type": null,
+          "recorded_at": "2026-12-16T10:00:00.000Z",
+          "live": true
+        }
+      },
+      {
+        "name": "Xavier",
+        "known": true,
+        "house": "house:xavier",
+        "workplace_types": [
+          "review-office"
+        ],
+        "place": "review-office",
+        "last_report": {
+          "kind": "started",
+          "feature": null,
+          "place_type": null,
+          "recorded_at": "2026-12-16T10:00:00.000Z",
+          "live": true
+        }
+      }
+    ],
+    "places": [
+      {
+        "id": "audit-office",
+        "type": "audit-office"
+      },
+      {
+        "id": "colony-center",
+        "type": "colony-center"
+      },
+      {
+        "id": "data-core",
+        "type": "data-core"
+      },
+      {
+        "id": "farm",
+        "type": "farm"
+      },
+      {
+        "id": "house:scrooge",
+        "type": "house"
+      },
+      {
+        "id": "house:wright",
+        "type": "house"
+      },
+      {
+        "id": "house:xavier",
+        "type": "house"
+      },
+      {
+        "id": "review-office",
+        "type": "review-office"
+      }
+    ],
+    "warnings": []
+  }
+}

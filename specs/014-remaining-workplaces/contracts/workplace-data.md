@@ -17,16 +17,18 @@ A finding is listed at the place of the feature in its own report when that feat
 
 `agents[].place` and the presence row's `place` for Scrooge are `construction-site:<feature id>` when his report's `feature` names a spec, else `audit-office`. A feature naming no spec adds `{"code":"place-feature-missing","subject":"Scrooge",...}` (003's code, as for Hodor; the message says the agent is at the audit office) and the presence row `note` "no building for <feature>". Xavier is unchanged. The label and shape of a place are the scene's, not in the JSON.
 
+Built (T015): 003 lists the audit office among `places` only while an agent is there, so the key shows only while Scrooge's report is current. Showing the findings "at all times" (FR-006) needs 003 to list the office whenever a known agent lists its type, or another home for the list: open decision D18 (research). A test pins today's behavior.
+
 ## Beacons (feature 006's structure, `desk.beacons[]`)
 
 ```json
 { "kind": "xavier-suggestion", "label": "Xavier: 2", "count": 2,
-  "items": [ { "ref": "S-1", "subject": "...", "raised_by": "Xavier", "raised_at": "...", "text": "..." } ] }
+  "items": [ { "ref": "S-1", "subject": "...", "raised_by": "Xavier", "raised_at": "...", "deferred": false, "text": "...", "note": null } ] }
 { "kind": "scrooge-finding", "label": "Scrooge: <title>", "count": 1,
-  "items": [ { "ref": "F-12", "subject": "...", "raised_by": "Scrooge", "raised_at": "...", "text": "..." } ] }
+  "items": [ { "ref": "F-12", "subject": "...", "raised_by": "Scrooge", "raised_at": "...", "deferred": false, "text": "...", "note": null } ] }
 ```
 
-The item fields are 006's `BeaconItem` (`Ref`, `Subject`, `RaisedBy`, `RaisedAt`, `Deferred`, `Text`); T001 confirms the JSON spelling. No beacon of a kind appears when it has no open items. Only findings with `needs_decision: true` count for `scrooge-finding`. Titles are cut for the list only; `text` keeps the full title.
+The item fields are 006's `BeaconItem` as `DeskView` writes them (`ref`, `subject`, `raised_by`, `raised_at`, `deferred` always false here, `text`, `note` always null here). No beacon of a kind appears when it has no open items. Only Xavier's suggestions count for `xavier-suggestion`, and only Scrooge's findings with `needs_decision: true` for `scrooge-finding`. Titles are cut for the list (`subject`, 80 characters as `QuestionBeacon.Shorten`); `text` keeps the full title. The label is "Xavier: N"; for Scrooge it is "Scrooge: <subject>" with one item and "Scrooge: N" with more (the label of a kind with items comes from 006's `IBeaconKind.LabelFor`, added for this feature with a default of the fixed label, so no built kind changes).
 
 ## Presence of several Wrights (feature 005's rows, unchanged)
 

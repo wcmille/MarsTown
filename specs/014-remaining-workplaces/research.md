@@ -124,3 +124,9 @@ Dropped as work: the whole old Phase 2 (T003 to T006 gate and store tests), the 
 | D15 | Should Xavier also go to the building of the feature he reviews (his review office stays as specified until the developer says)? | Ask; no change meanwhile |
 | D16 | Scrooge at a building: roof cut away (`inside_building`, one rule with Hodor) or standing beside it (mockup G11)? | Same as Hodor; the developer may reverse |
 | D17 | The farm may grow down and left (larger ty) as well as up and left, up to the same down-and-left distance as the buildings (decided 2026-12-16; style guide "Growth directions"). Wrights stand on any farm tile (R13), so nothing here changes when it grows | Decided; see the note in R13 |
+
+## Decisions added by the build (2026-12-16)
+
+| ID | Decision | Recommendation |
+|---|---|---|
+| D18 | FR-006 says Scrooge's findings show at his place at all times, but 003 lists the audit office in `places` only while an agent is there, and a contributor cannot add a place; so `places[].findings` shows only while Scrooge's report is current (pinned by `WorkplaceColonyTests.D14_...`). Options: (a) 003 lists a workplace place whenever a known agent lists its type (matches D8's draw rule; changes 003 scenario expectations such as `RegistryTests` and `us2-places`, so it is a change to a built feature); (b) put the list under a top-level key instead (contract change); (c) accept: the findings show while Scrooge works, and decision findings stay on the desk beacon always | (a), with the drawing tasks, since the scene needs the same rule |

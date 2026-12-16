@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Planned (2026-12-16); re-scoped against 003-006, 008-010, 012; amended 2026-12-16 for Scrooge at the feature's building
+**Status**: In progress (2026-12-16); built T001-T020; re-scoped against 003-006, 008-010, 012; amended 2026-12-16 for Scrooge at the feature's building
 
 **Input**: User description: "Places for Scrooge, Xavier and Wright's other work."
 
@@ -165,3 +165,4 @@ The status sync is owned by features 2 and 3; Scrooge may run it as part of his 
 
 - 2026-12-16: developer decision, Scrooge goes to the building of the feature he audits; the audit office is the fallback (research R14). Amended the story, edge cases, FR-006, FR-008, FR-012 to FR-014, SC-001; new tasks T047-T058; the mockup board `Workplaces.dc.html` shows Scrooge at a building as the main case and the audit office as the fallback. Question left for the developer: whether Xavier should also go to the building of the feature he reviews (research D15).
 - 2026-12-16: written Draft. Re-scoped the same day against 002 to 006, 008 to 010 and 012 (research R0); status set to Planned on the instruction of the developer's session; Wright-at-the-farm decision folded in. The old "T003 gate" (014 waits for 002 T037-T054) is satisfied: all of 002 T037-T057 are built and 002 is Done.
+- 2026-12-16: In progress. Built T001-T020: characterization scenarios for Scrooge, Xavier, Wright and several Wrights (no gap found), the library `MarsTown.Workplaces` (open items, `places[].findings`, the `xavier-suggestion` and `scrooge-finding` beacon kinds, not yet registered in the game) and the report lines in `docs/Agent_Project.md`. 006's `IBeaconKind` gained `LabelFor` (default: the fixed label). New decision D14 (findings while Scrooge is home). Stopped at the T021 mockup gate.

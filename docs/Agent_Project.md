@@ -32,6 +32,9 @@ MarsTown shows the agents at work from reports in the colony store. Every named 
 - The store is local and shared by all worktrees. Never edit the database by hand and never put secrets in a report.
 - Floyd reports each hunt's bugs as one `bug_found` with `template_version` 2: `detail.count` and `detail.bugs` (an `id` and `description` for each, and `test` once the bug has one). Each bug shows as an alien.
 - Floyd then reports `test_result` (`detail.source` `agent`, `detail.outcome` `ok`): `red` when a bug's test is written and fails, naming the bug in `detail.results[].bug` if the report did not give the test, and `green` when it passes.
+- Xavier reports each improvement he suggests as one `suggestion` with `template_version` 2: `detail.id` (unique for Xavier) and `detail.title`. Each open suggestion shows on Xavier's beacon at the colony center.
+- Scrooge reports each inconsistency he finds as one `finding` with `template_version` 2: `detail.id`, `detail.title`, and `detail.needs_decision` true when the developer must decide. Open findings show at his audit office; those that need a decision also show on his beacon at the colony center.
+- When a suggestion or finding is dealt with, report `resolved` with `detail.ref` set to its `id` and `agent` set to the agent that raised it; any actor may write it. A `resolved` that names nothing open is ignored.
 - Name each test by its full name, `Namespace.Class.Method`, as the test results file gives it; the game matches tests by that exact name.
 
 ## Tools
