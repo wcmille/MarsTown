@@ -19,6 +19,15 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\MarsTown.Carol\MarsTown.Carol.csproj" />
     <ProjectReference Include="..\..\src\MarsTown.Store\MarsTown.Store.csproj" />
+    <ProjectReference Include="..\MarsTown.Carol.GitShim\MarsTown.Carol.GitShim.csproj" ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+
+  <!-- The shim git.exe of NoGitWriteTests (Doubles/GitShim.cs): built by its own project, found through this attribute. -->
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>GitShimDirectory</_Parameter1>
+      <_Parameter2>$(MSBuildThisFileDirectory)..\MarsTown.Carol.GitShim\bin\$(Configuration)\$(TargetFramework)</_Parameter2>
+    </AssemblyAttribute>
   </ItemGroup>
 
   <!-- Feature 002's harness, linked rather than referenced, as 003's test project does (003 research R13). -->
