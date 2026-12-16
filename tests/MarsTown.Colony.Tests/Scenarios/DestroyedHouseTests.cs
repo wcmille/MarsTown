@@ -6,7 +6,7 @@ namespace MarsTown.Colony.Tests.Scenarios;
 /// <summary>T048 (research R18; data-model.md <c>Place.locked</c>, <c>Agent.house</c>): destroyed houses and the locked facility.</summary>
 public sealed class DestroyedHouseTests
 {
-    private static string State(string state, string subject, string? agent = null)
+    private static string State(string state, string subject, string? agent = null, int version = 2)
     {
         var detail = new JsonObject { ["state"] = state, ["subject"] = subject };
         if (agent is not null)
@@ -19,7 +19,7 @@ public sealed class DestroyedHouseTests
         return new JsonObject
         {
             ["step"] = "report",
-            ["report"] = new JsonObject { ["actor"] = "commander", ["agent"] = "Commander", ["kind"] = "decision", ["detail"] = detail },
+            ["report"] = new JsonObject { ["template_version"] = version, ["actor"] = "commander", ["agent"] = "Commander", ["kind"] = "decision", ["detail"] = detail },
         }.ToJsonString();
     }
 
@@ -75,7 +75,7 @@ public sealed class DestroyedHouseTests
     [InlineData(true)]
     public void A_later_built_event_restores_the_house(bool real)
     {
-        var colony = Play(real, State("destroyed", "house", "Hodor"), State("built", "house", "hodor"));
+        var colony = Play(real, State("destroyed", "house", "Hodor"), State("built", "house", "Hodor"));
 
         Assert.Equal("house:hodor", Agent(colony, "Hodor")["house"]!.GetValue<string>());
         Assert.Contains("house:hodor", Ids(colony, "objects"));
@@ -92,6 +92,14 @@ public sealed class DestroyedHouseTests
         var facility = colony["places"]!.AsArray().Single(p => p!["id"]!.GetValue<string>() == "research-facility")!;
         Assert.Equal(locked, facility["locked"]!.GetValue<bool>());
         Assert.Equal(["id", "type", "locked"], facility.AsObject().Select(p => p.Key));
+    }
+
+    [Fact]
+    public void In_the_real_store_a_template_version_1_decision_is_not_a_state_event()
+    {
+        var colony = Play(true, State("destroyed", "house", "Hodor", version: 1));
+
+        Assert.Equal("house:hodor", Agent(colony, "Hodor")["house"]!.GetValue<string>());
     }
 
     [Fact]
