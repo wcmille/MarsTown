@@ -60,3 +60,11 @@ Read-only review of specs 001 to 014 by a fresh agent, after the 24 decisions we
 ## F. Vision coverage
 
 Nothing in the vision is uncovered, apart from the items above.
+
+## Developer decisions on the open items (2026-12-16, accepted as recommended)
+
+- Item 10: the store accepts a report from an agent with no definition file; the model shows that agent as unknown with no house.
+- Item 11: a report names which place type it is for; an agent's `Workplace:` line may list several types (Wright: farm and architecture place).
+- Item 13: spec 008 owns the game's own test run at Start new day; 007 and 009 depend on 008. Until 008 is built they work from agent reports only.
+- Item 14: snapshot files go at a fixed path in the repo; Picard commits them, the game never does; the sol counter follows the main checkout's copy.
+- Item 28: a Floyd report names the test; an alien with no matching test for a full sol is closed as "lost" by Start new day.
