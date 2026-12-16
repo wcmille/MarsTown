@@ -1,4 +1,3 @@
-using MarsTown.Colony;
 using MarsTown.Presence;
 using MarsTown.Scene;
 

@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using MarsTown.Colony;
 using MarsTown.Colony.Sources;
 using MarsTown.Presence;
@@ -40,11 +41,29 @@ public sealed class FolderSource
             var colony = store is null
                 ? ColonyOpener.Open(folder, store: null)
                 : ColonyOpener.Open(folder, new StoreReader(store), [presence!]);
-            return new ColonySnapshot(ColonyJson.Write(colony), "");
+            return new ColonySnapshot(ColonyJson.Write(colony), HistoryJson());
         }
         catch (NoSpecsException)
         {
             return new ColonySnapshot("", "");
+        }
+    }
+
+    /// <summary>The store's event history as rows for the ticker; none when there is no readable store.</summary>
+    private string HistoryJson()
+    {
+        if (store is null)
+        {
+            return "";
+        }
+
+        try
+        {
+            return new JsonArray([.. store.History(new HistoryFilter()).Rows.Select(r => r.DeepClone())]).ToJsonString();
+        }
+        catch (StoreException)
+        {
+            return "";
         }
     }
 
