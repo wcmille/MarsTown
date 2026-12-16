@@ -11,12 +11,47 @@ internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory p
     public const string NotInWorkplaceList = "type not in this agent's Workplace list";
     public const string NotOnMapYet = "workplace type not on the map yet: ";
     public const string NoSpecFor = "no spec for ";
+    public const string ColonyCenter = "colony-center";
 
     /// <summary>The row of <paramref name="agent"/> from its reports in one worktree, oldest first.</summary>
     public PresenceRow Row(AgentDefinition agent, IReadOnlyList<StoredReport> reports)
     {
+        if (IsCenterOnly(agent))
+        {
+            return AtCenter(agent, reports);
+        }
+
         var latest = reports[^1];
         return latest.Kind == StoredReport.Done ? Finished(agent, reports) : Present(agent, reports);
+    }
+
+    /// <summary>An agent whose only workplace is the colony center: Picard (research R5).</summary>
+    public static bool IsCenterOnly(AgentDefinition agent) => agent.WorkplaceTypes is [ColonyCenter];
+
+    /// <summary>
+    /// Always at the colony center: never walks, sleeps or expires, and reports naming other places do not move
+    /// it (FR-006). A live report sets the state; with none (<paramref name="reports"/> may be empty) it is working.
+    /// </summary>
+    public PresenceRow AtCenter(AgentDefinition agent, IReadOnlyList<StoredReport> reports)
+    {
+        var place = places.Resolve(ColonyCenter, null);
+        var note = place is null ? NotOnMapYet + ColonyCenter : null;
+        var row = new PresenceRow(
+            agent.Name, null, null, AgentState.Working, place?.Id, AtHouse: place is null, InsideBuilding: false, null, null, Live: false, note, agent.Name);
+        if (reports.Count == 0)
+        {
+            return row;
+        }
+
+        var latest = reports[^1];
+        row = row with { WorktreePath = latest.WorktreePath, Branch = latest.Branch };
+        if (latest.Kind == StoredReport.Done || now - latest.At >= settings.Expiry)
+        {
+            return row;
+        }
+
+        var state = latest.IsDeveloperQuestion ? AgentState.WaitingForDecision : AgentState.Working;
+        return row with { State = state, Since = RunStart(reports, StintStart(reports)).At, Live = true };
     }
 
     /// <summary>Where <paramref name="report"/> puts <paramref name="agent"/>; notes are fixed text, never report text.</summary>

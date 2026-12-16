@@ -26,7 +26,14 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
                 .Select(byWorktree => rules.Row(agent, [.. byWorktree]))
                 .ToList();
             var awake = agentRows.Where(r => r.State != AgentState.Sleeping).ToList();
-            rows.AddRange(awake.Count > 0 ? awake : [Asleep(agent, agentRows.Max(r => r.Since))]);
+            if (awake.Count > 0)
+            {
+                rows.AddRange(awake);
+            }
+            else
+            {
+                rows.Add(PresenceRules.IsCenterOnly(agent) ? rules.AtCenter(agent, []) : Asleep(agent, agentRows.Max(r => r.Since)));
+            }
         }
 
         return new PresenceSnapshot(now, Labeled(rows), []);
