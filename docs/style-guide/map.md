@@ -15,7 +15,7 @@ Buildings stand on the isometric ground. Houses stand in a row, the farm and the
 
 ### Growth directions (developer decision, 2026-12-16)
 
-On the screen, the town grows downward and left, the farm grows upward and left and stands upward and left of the buildings, and alien combat is downward and right. The farm and the alien site never overlap the buildings' rows as they grow.
+On the screen, the town grows downward and left, the farm grows upward and left and stands upward and left of the buildings, and alien combat is downward and right. The farm and the alien site never overlap the buildings' rows as they grow. Each further Floyd's alien site goes down and left of the first, at tile (15, 5k) ([aliens.md](aliens.md)).
 
 Buildings keep their current layout. Watney's data core stands in the row of agent houses, in the first spot; the houses follow it.
 
