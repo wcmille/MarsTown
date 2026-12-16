@@ -45,19 +45,19 @@ public class FarmGoldenTests
 
     private const string Awaiting = "awaiting developer approval of the candidate image in Golden/candidates/";
 
-    [Fact(Skip = Awaiting + "farm-five-buildings.firstrow.png")]
+    [Fact]
     public void The_farm_7_deep_beside_five_buildings_matches_the_approved_golden() => CompareDeep("farm-five-buildings");
 
-    [Fact(Skip = Awaiting + "farm-nine-buildings.firstrow.png")]
+    [Fact]
     public void The_farm_10_deep_beside_nine_buildings_matches_the_approved_golden() => CompareDeep("farm-nine-buildings");
 
-    [Fact(Skip = Awaiting + "farm-deep-wrights-five.firstrow.png")]
+    [Fact]
     public void Five_Wrights_on_the_7_deep_farm_match_the_approved_golden() => CompareDeep("farm-deep-wrights-five");
 
-    [Fact(Skip = Awaiting + "farm-deep-empty.firstrow.png")]
+    [Fact]
     public void The_empty_7_deep_farm_matches_the_approved_golden() => CompareDeep("farm-deep-empty");
 
-    [Fact(Skip = Awaiting + "farm-deep-stale.firstrow.png")]
+    [Fact]
     public void The_stale_7_deep_farm_matches_the_approved_golden() => CompareDeep("farm-deep-stale");
 
     private static void CompareDeep(string name) => GoldenTests.CompareWithGolden(name, DeepImages[name]());
@@ -84,7 +84,7 @@ public class FarmGoldenTests
             ],
             [new NotMeasuredFile("src/Game/PrimitiveRenderer.cs", 16, 90, "GPU code")]);
 
-    [Fact(Skip = "awaiting developer approval of the candidate image in Golden/candidates/farm.firstrow.png")]
+    [Fact]
     public void The_farm_with_one_plot_per_state_matches_the_approved_golden() => GoldenTests.CompareWithGolden("farm", Render());
 
     [Fact]
