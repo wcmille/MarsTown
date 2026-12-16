@@ -170,4 +170,10 @@ MVP is Phases 1 to 3 (render proof, foundation, US1): buildings, houses and data
 - [ ] T075 [US11] Re-run T046 limit tests at the four sizes; update `quickstart.md` step 9 with the real results; update `contracts/game-command.md` if the flag changed; run `pwsh tools/check.ps1`.
 - [ ] T076 [US11] Developer acceptance of US11 (his). The guard (T070) counts the amended stories: US11 joins it.
 
+### Full bars on hover only (FR-028, US9 sc.10; developer 2026-12-16)
+
+- [ ] T081 [US9] Write failing tests in `tests/MarsTown.Scene.Tests/Scenarios/Us9HoverLabelTests.cs` (`Sc10_...`): a building at progress 1 has no primitive of part `progress_bar`, `progress_fill` or `progress_text` at rest and has all three under `scene.WithHover(id)`; a building at 0.99 keeps them at rest (the pin that fails if the rule hides bars below 100 percent); the source scan of T053 also fails when a drawing writes `progress_fill` outside the one bar path. Run red.
+- [ ] T082 [US9] Implement: the bar path puts a full bar into the object's hover parts (`Scene.Labels`) instead of the body; green. **Built tests that change on purpose**: tests reading the bar of a done building at rest (`Us2ProgressTests` sc.3, `Us6SampleSheetTests`), named in the red run.
+- [ ] T083 [US9] The images with a 100 percent object (`progress`, `sample-sheet`, `cutaway`, `stale`, `tentative`, `three-specs` if they have one) are re-rendered in the same `<name>.hover.png` candidates as T062 (D6), so each is approved once.
+
 T077 to T080 are held for follow-ups of the amendment (the desk's resizing once the desk's future is decided; the narrow-window ticker if the developer wants wrapping).

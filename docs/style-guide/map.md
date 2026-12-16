@@ -36,7 +36,8 @@ Rule for every map object, today's and every future one: **a name label (the whi
 
 - One label at a time: the topmost object under the mouse (the one drawn last). The label is drawn above everything else. A label is never a hover target.
 - The label stands above the object where it stood before, and shows the full name (never shortened on hover) with the facts it showed, such as the task count.
-- Text that shows state, not a name, stays visible: progress bar and percent, STALE, the alien count, state tags, the ticker and the banner (they carry state, FR-016).
+- A full bar is shown on hover only (developer decision, 2026-12-16): a progress bar at 100 percent (the green bar) and its percent are drawn only while the mouse is over its object, like the label; a bar below 100 percent stays visible. This holds for every object with a progress bar, today's and every future one.
+- Text that shows state, not a name, stays visible: progress bar and percent below 100 percent, STALE, the alien count, state tags, the ticker and the banner (they carry state, FR-016).
 - The tooltip near the mouse stays only for detail beyond the name (an alien's worktree and branch, a Wright's worktree, an office's findings); it never repeats the label. An object with no name (an alien, a plot) shows only that tooltip.
 - No label while the view is being panned, over the ticker, outside the window or while the colony center desk is open.
 - Every drawing of a new map-object kind MUST register its label as a hover label. The scene tests fail when a kind draws a label at rest, and the sample sheet shows each kind at rest and hovered ([sample sheet](../mockups/2026-12-16/hover.png), panel 10).
