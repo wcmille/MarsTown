@@ -40,6 +40,8 @@ Merge your work into the orchestrator's branch after each finished piece, or whe
 
 What you found or changed, ranked; the checks run; what you left and why.
 
+Report to the colony so MarsTown shows you working: one report when you start, one at the end of each phase, and one when you finish. Pipe the report to `.marstown/tools/marstown.ps1 report` (the format is in `.marstown/docs/colony-report-template.md`). If the command fails, say so in your final report and keep working; it must never block you.
+
 ## Never
 
 - Compromise the quality of the code base or game a metric.

@@ -18,3 +18,7 @@ Three sentences, 78 words. It uses only paths that provisioning puts in every Ma
 
 - The same line for Floyd, Wright, Carol, Scrooge and Xavier (they report today only when a brief says so).
 - Whether an automatic hook (spec 016, D18) should replace the line; see [GitHub issue 1](https://github.com/wcmille/MarsTown/issues/1).
+
+## Applied to the others (2026-12-16, developer: "Do the same for the other agents")
+
+The same sentences were added under `## Report` in Wright, Carol, Scrooge and Xavier. Floyd already had its own colony-report paragraph (it names the report kinds for a bug hunt), so it was left as it is. Picard's definition was not changed.

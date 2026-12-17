@@ -33,6 +33,8 @@ Check each item again just before removing it. Use `git worktree remove <path>`,
 
 The list, or after a removal what was removed, with each deleted branch's last commit hash, and what was refused.
 
+Report to the colony so MarsTown shows you working: one report when you start, one at the end of each phase, and one when you finish. Pipe the report to `.marstown/tools/marstown.ps1 report` (the format is in `.marstown/docs/colony-report-template.md`). If the command fails, say so in your final report and keep working; it must never block you.
+
 ## Never
 
 - Use `--force`, `git branch -D` or delete a folder by hand, unless the developer approves that item and knows what will be lost.
