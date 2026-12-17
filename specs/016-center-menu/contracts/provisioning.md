@@ -121,15 +121,17 @@ Each item ends in one result, printed one per line as `<result> <id> <path> <det
 
 ## Hook settings text (P13, D18)
 
-The template of `.claude/settings.local.json` (the exact event names, the `matcher` field and the input field that carries the agent name are TO VERIFY AT BUILD, spike T-S1; the build changes only this text and P12 if they differ):
+Built 2026-12-16 from the documented hook facts (research R15; the spike T-S1 was replaced by the documentation lookup, a live check is owed). The template `src/MarsTown.Projects/Templates/settings.local.json` holds two entries with no `matcher`:
 
 ```json
 {
   "hooks": {
-    "SubagentStart": [ { "hooks": [ { "type": "command", "command": "powershell -NoProfile -File \"$CLAUDE_PROJECT_DIR/.marstown/tools/marstown-hook.ps1\" started" } ] } ],
-    "SubagentStop":  [ { "hooks": [ { "type": "command", "command": "powershell -NoProfile -File \"$CLAUDE_PROJECT_DIR/.marstown/tools/marstown-hook.ps1\" done" } ] } ]
+    "SubagentStart": [ { "hooks": [ { "type": "command", "command": "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -OutputFormat Text -EncodedCommand <base64 of the script below, with started>" } ] } ],
+    "SubagentStop":  [ { "hooks": [ { "type": "command", "command": "powershell ... -EncodedCommand <the same, with done>" } ] } ]
   }
 }
 ```
 
-When the file exists the same JSON is the `needs-manual` detail: the developer merges the two `hooks` entries by hand. The hook script never blocks an agent: exit 0 on every path, no output on standard output, a one-line note to standard error at most.
+The encoded script is `$ProgressPreference = 'SilentlyContinue'; try { $p = Join-Path $env:CLAUDE_PROJECT_DIR '.marstown\tools\marstown-hook.ps1'; if (Test-Path -LiteralPath $p) { & $p started *> $null } } catch { }; exit 0` (and `done` for the stop). It is encoded because Claude Code runs the command through Git Bash, or PowerShell when Git Bash is missing: base64 means the same in both, and `HookScriptTests` runs the command through both. The hook script reads `agent_type` and `cwd` from standard input, reports only for an agent with `.claude/agents/<agent_type>.md` in the project, runs `.marstown/tools/marstown.ps1 report` from the `cwd` folder, and always exits 0 with nothing on standard output.
+
+When the file exists and MarsTown's manifest does not list it, the result is `needs-manual` with `merge into .claude/settings.local.json: <the template on one line>`; the file is never read, merged or replaced. An existing `.marstown/tools/marstown-hook.ps1` is `skipped` even when it differs from the template ("We cannot replace a hook file"); a newer hook would need a new file name and a new acceptance.

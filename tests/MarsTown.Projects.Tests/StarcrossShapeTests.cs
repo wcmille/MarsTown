@@ -10,7 +10,7 @@ namespace MarsTown.Projects.Tests;
 
 /// <summary>
 /// T052 (SC-011, SC-012, US8 sc.1 to sc.3, sc.9): the slice-1 end to end on a real, committed git repository shaped like
-/// the first real target. The hook part (a stop input reaching the store) waits for the spike T046 (D18).
+/// the first real target, and the provisioned hook (D18) reporting a project agent's stop to the project's own store.
 /// </summary>
 [Trait("Category", "Slow")]
 public sealed class StarcrossShapeTests : IDisposable
@@ -91,5 +91,29 @@ public sealed class StarcrossShapeTests : IDisposable
         Assert.Equal(["001-first", "002-second", "003-third"], colony.Features.Select(f => f.Id));
         Assert.DoesNotContain(colony.Warnings, w => w.Code is "status-unrecognized" or "status-missing");
         Assert.True(File.Exists(Path.Combine(settingsFolder, "settings.json")));
+    }
+
+    [Fact]
+    public void The_provisioned_hook_fed_a_stop_of_a_project_agent_puts_done_in_the_projects_own_store()
+    {
+        Assert.Equal(0, Provision().Exit);
+        var localAppData = Path.Combine(settingsFolder, "local");
+        Directory.CreateDirectory(Path.Combine(localAppData, "MarsTown"));
+        File.WriteAllText(
+            Path.Combine(localAppData, "MarsTown", "settings.json"),
+            new System.Text.Json.Nodes.JsonObject { ["version"] = 1, ["cli"] = typeof(MarsTownCommand).Assembly.Location }.ToJsonString());
+        var stdin = new System.Text.Json.Nodes.JsonObject { ["hook_event_name"] = "SubagentStop", ["agent_type"] = "hodor", ["cwd"] = repo.MainPath }.ToJsonString();
+        using var other = new FixtureRepo();
+
+        var result = Harness.PowerShell.Run(
+            other.MainPath,
+            stdin,
+            new() { ["LOCALAPPDATA"] = localAppData, ["CLAUDE_PROJECT_DIR"] = repo.MainPath },
+            ["-ExecutionPolicy", "Bypass", "-File", Path.Combine(repo.MainPath, ".marstown", "tools", "marstown-hook.ps1"), "done"]);
+
+        Assert.Equal((0, string.Empty), (result.ExitCode, result.Output));
+        var rows = new ColonyStore(RepositoryLocator.Locate(repo.MainPath), new TestClock()).History(new HistoryFilter()).Rows;
+        Assert.Contains(rows, r => (string?)r["agent"] == "hodor" && (string?)r["kind"] == "done");
+        Assert.False(File.Exists(RepositoryLocator.Locate(other.MainPath).DatabasePath));
     }
 }

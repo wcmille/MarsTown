@@ -18,9 +18,9 @@ public sealed class ProvisioningApplyTests
         Assert.All(report.Items.Where(i => i.Id != "P7"), i => Assert.Equal(ItemState.Created, i.State));
         Assert.Equal(
             [".claude/agents/picard.md", "docs/Characters.md", ".marstown/docs/Agent_Project.md", ".marstown/docs/colony-report-template.md",
-             ".marstown/tools/marstown.ps1", ".marstown/tools/log-quota.ps1", ".marstown/manifest.json"],
+             ".marstown/tools/marstown.ps1", ".marstown/tools/log-quota.ps1", ".marstown/tools/marstown-hook.ps1", ".claude/settings.local.json", ".marstown/manifest.json"],
             f.Fs.Log.Where(e => e.Op == "move").Select(e => e.Path[(ProjectFixture.Project.Length + 1)..].Replace('\\', '/')));
-        Assert.Equal(7, report.FilesCreated);
+        Assert.Equal(9, report.FilesCreated);
         Assert.Equal(["ensure"], f.Store.Calls);
         Assert.Equal(DatabaseSchema.Current, f.Store.State);
     }

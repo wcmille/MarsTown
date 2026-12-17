@@ -16,7 +16,13 @@ public sealed class ProjectProvisioner(IClock clock)
     /// <summary>The folders (P8), in the order they are created.</summary>
     private static readonly string[] Folders = [".claude", ".claude/agents", "docs", ".marstown", ".marstown/docs", ".marstown/tools"];
 
-    /// <summary>The new files (P1 to P6) and their templates, in the contract order.</summary>
+    /// <summary>The report hook script (P12, D18).</summary>
+    public const string HookScriptPath = ".marstown/tools/marstown-hook.ps1";
+
+    /// <summary>The hook settings (P13, D18): created when absent; an existing one is never read or merged into.</summary>
+    public const string HookSettingsPath = ".claude/settings.local.json";
+
+    /// <summary>The new files (P1 to P6, P12, P13) and their templates, in the contract order.</summary>
     private static readonly (string Id, string Target, string Template)[] Files =
     [
         ("P1", ".claude/agents/picard.md", Templates.Picard),
@@ -25,6 +31,8 @@ public sealed class ProjectProvisioner(IClock clock)
         ("P4", ".marstown/docs/colony-report-template.md", Templates.ReportTemplate),
         ("P5", ".marstown/tools/marstown.ps1", Templates.Shim),
         ("P6", ".marstown/tools/log-quota.ps1", Templates.LogQuota),
+        ("P12", HookScriptPath, Templates.Hook),
+        ("P13", HookSettingsPath, Templates.HookSettings),
     ];
 
     /// <summary>
@@ -43,8 +51,8 @@ public sealed class ProjectProvisioner(IClock clock)
         var items = new List<ProvisioningItem>();
         items.AddRange(Folders.Select(folder =>
             new ProvisioningItem("P8", folder, ItemMode.Folder, fs.DirectoryExists(Full(project, folder)) ? ItemState.Present : ItemState.Missing, null)));
-        items.AddRange(Files.Select(file =>
-            new ProvisioningItem(file.Id, file.Target, ItemMode.Create, fs.FileExists(Full(project, file.Target)) ? ItemState.Present : ItemState.Missing, null)));
+        var ours = ListedByManifest(project, fs);
+        items.AddRange(Files.Select(file => FileItem(project, file.Id, file.Target, fs, ours)));
         items.AddRange(IgnoreChecks(project, fs));
         items.Add(new ProvisioningItem("P11", ManifestPath, ItemMode.Manifest,
             fs.FileExists(Full(project, ManifestPath)) && items.All(i => i.State != ItemState.Missing) ? ItemState.Present : ItemState.Missing, null));
@@ -107,6 +115,27 @@ public sealed class ProjectProvisioner(IClock clock)
             ? repository
             : throw new ProjectNotUsableException($"'{project}' has no specs folder");
     }
+
+    /// <summary>
+    /// A new file's item: <c>Missing</c> or <c>Present</c>; an existing hook settings file is <c>NeedsManual</c> with the
+    /// exact JSON to merge by hand (FR-031, FR-032), unless MarsTown's own manifest lists it as created by MarsTown.
+    /// Only its existence is tested: it is never read.
+    /// </summary>
+    private static ProvisioningItem FileItem(string project, string id, string target, IProjectFileSystem fs, IReadOnlySet<string> ours) =>
+        !fs.FileExists(Full(project, target)) ? new ProvisioningItem(id, target, ItemMode.Create, ItemState.Missing, null)
+        : target == HookSettingsPath && !ours.Contains(target) ? new ProvisioningItem(id, target, ItemMode.Create, ItemState.NeedsManual, $"merge into {HookSettingsPath}: {HooksJson()}")
+        : new ProvisioningItem(id, target, ItemMode.Create, ItemState.Present, null);
+
+    /// <summary>The paths MarsTown's manifest says MarsTown created; none when there is no readable manifest.</summary>
+    private static IReadOnlySet<string> ListedByManifest(string project, IProjectFileSystem fs)
+    {
+        var path = Full(project, ManifestPath);
+        var manifest = fs.FileExists(path) ? InstallManifest.Read(fs.ReadAllBytes(path)) : null;
+        return manifest is null ? new HashSet<string>() : manifest.Items.Select(i => i.Path).ToHashSet(StringComparer.Ordinal);
+    }
+
+    /// <summary>The hook settings template on one line.</summary>
+    private static string HooksJson() => System.Text.Json.Nodes.JsonNode.Parse(Templates.Bytes(Templates.HookSettings))!.ToJsonString();
 
     /// <summary>P7: reads <c>.gitignore</c> (read only) for the two lines; the file is never written.</summary>
     private static IEnumerable<ProvisioningItem> IgnoreChecks(string project, IProjectFileSystem fs)

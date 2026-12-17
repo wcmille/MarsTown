@@ -16,6 +16,8 @@
     <EmbeddedResource Include="Templates\Characters.md" LogicalName="templates/Characters.md" />
     <EmbeddedResource Include="Templates\Agent_Project.md" LogicalName="templates/Agent_Project.md" />
     <EmbeddedResource Include="Templates\marstown.ps1" LogicalName="templates/marstown.ps1" />
+    <EmbeddedResource Include="Templates\marstown-hook.ps1" LogicalName="templates/marstown-hook.ps1" />
+    <EmbeddedResource Include="Templates\settings.local.json" LogicalName="templates/settings.local.json" />
   </ItemGroup>
 
 </Project>

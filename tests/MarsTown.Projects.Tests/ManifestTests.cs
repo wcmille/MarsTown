@@ -26,7 +26,7 @@ public sealed class ManifestTests
              ("P8", ".marstown/docs", "Folder"), ("P8", ".marstown/tools", "Folder"),
              ("P1", ".claude/agents/picard.md", "Create"), ("P2", "docs/Characters.md", "Create"), ("P3", ".marstown/docs/Agent_Project.md", "Create"),
              ("P4", ".marstown/docs/colony-report-template.md", "Create"), ("P5", ".marstown/tools/marstown.ps1", "Create"),
-             ("P6", ".marstown/tools/log-quota.ps1", "Create")],
+             ("P6", ".marstown/tools/log-quota.ps1", "Create"), ("P12", ".marstown/tools/marstown-hook.ps1", "Create"), ("P13", ".claude/settings.local.json", "Create")],
             Entries(manifest));
         Assert.All(manifest["items"]!.AsArray().Where(i => i!["mode"]!.GetValue<string>() == "Create"), item =>
         {

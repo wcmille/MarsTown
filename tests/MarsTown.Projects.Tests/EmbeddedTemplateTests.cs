@@ -77,6 +77,8 @@ public sealed partial class EmbeddedTemplateTests
     [InlineData(Templates.ReportTemplate)]
     [InlineData(Templates.Shim)]
     [InlineData(Templates.LogQuota)]
+    [InlineData(Templates.Hook)]
+    [InlineData(Templates.HookSettings)]
     public void No_template_holds_a_machine_path_or_a_project_name(string template)
     {
         var text = Encoding.UTF8.GetString(Templates.Bytes(template));

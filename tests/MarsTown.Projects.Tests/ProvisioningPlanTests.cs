@@ -9,12 +9,13 @@ public sealed class ProvisioningPlanTests
 {
     private readonly ProjectFixture f = new();
 
-    /// <summary>The inventory in the contract's order (P12 and P13 are held for D18).</summary>
+    /// <summary>The inventory in the contract's order.</summary>
     public static readonly (string Id, string Target)[] Inventory =
     [
         ("P8", ".claude"), ("P8", ".claude/agents"), ("P8", "docs"), ("P8", ".marstown"), ("P8", ".marstown/docs"), ("P8", ".marstown/tools"),
         ("P1", ".claude/agents/picard.md"), ("P2", "docs/Characters.md"), ("P3", ".marstown/docs/Agent_Project.md"),
         ("P4", ".marstown/docs/colony-report-template.md"), ("P5", ".marstown/tools/marstown.ps1"), ("P6", ".marstown/tools/log-quota.ps1"),
+        ("P12", ".marstown/tools/marstown-hook.ps1"), ("P13", ".claude/settings.local.json"),
         ("P7", ".gitignore"), ("P11", ".marstown/manifest.json"),
     ];
 

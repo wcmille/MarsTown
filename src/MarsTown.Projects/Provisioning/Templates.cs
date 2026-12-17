@@ -11,6 +11,8 @@ public static class Templates
     public const string ReportTemplate = "colony-report-template.md";
     public const string Shim = "marstown.ps1";
     public const string LogQuota = "log-quota.ps1";
+    public const string Hook = "marstown-hook.ps1";
+    public const string HookSettings = "settings.local.json";
 
     /// <summary>The bytes of an embedded template, as embedded.</summary>
     public static byte[] Bytes(string name)

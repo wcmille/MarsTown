@@ -43,6 +43,7 @@ internal sealed class ApplyRun(ProvisioningPlan plan, IProjectFileSystem fs, ISt
     private ProvisioningItem Do(ProvisioningItem item) => item.Mode switch
     {
         ItemMode.Folder => Folder(item),
+        ItemMode.Create when item.State == ItemState.NeedsManual => item,
         ItemMode.Create => File(item),
         ItemMode.Check => Checked(item),
         ItemMode.Manifest => Manifest(item),
