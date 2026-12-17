@@ -197,6 +197,14 @@ public sealed class MapSession
         return Resize(FullScreen ? display.Width : back.Width, FullScreen ? display.Height : back.Height);
     }
 
+    /// <summary>Takes the window's size and full-screen state from the session this one replaces (016 switch); the camera stays at its default.</summary>
+    public void TakeWindowFrom(MapSession old)
+    {
+        ArgumentNullException.ThrowIfNull(old);
+        Resize(old.Size.Width, old.Size.Height);
+        (FullScreen, windowed) = (old.FullScreen, old.windowed);
+    }
+
     private static Bounds MapArea(SceneSize size) => new(0, 0, size.Width, size.Height - SceneBuilder.TickerStripHeight);
 
     /// <summary>True while the colony center desk is open: the map ignores drags, the wheel and hover (D3).</summary>
