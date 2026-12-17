@@ -13,3 +13,6 @@
 11. JSON output escapes an apostrophe as `'`; assert on the words around a quoted name, not on the quoted name.
 12. Pointing LOCALAPPDATA at a scratch folder before `dotnet run` also moves NuGet's HTTP cache there; run the built dll (`dotnet <dll>`) for a dry run that must touch nothing else.
 13. A Python rewrite that reads with the default newline and writes with newline='' turns CRLF into LF; with core.autocrlf true git stores LF anyway, so the "LF will be replaced" warnings are harmless; check `git show --stat` for whole-file churn.
+14. In the PowerShell tool, `String.Replace` of a multi-line here-string silently misses CRLF files (and the tool can drop blank lines from literals); use the Edit tool for multi-line edits and check `git diff --stat` after any scripted edit.
+15. A command line that must run under both Git Bash and PowerShell (for example a Claude Code hook) can be `powershell -NoProfile -NonInteractive -OutputFormat Text -EncodedCommand <base64>`: base64 has no character either shell expands; test it through `bash -c` and `powershell -Command`.
+16. Inside a class with a property named `Scene`, a namespace path `Scene.Menu.X` binds to the property; add a `using` for the namespace instead.
