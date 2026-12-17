@@ -40,6 +40,8 @@ Work in your own worktree and branch. After each round, merge your work into the
 
 What was built or found, with evidence; checks run and their results; decisions needed. If you ran as a subagent, put your questions in the report.
 
+Report to the colony so MarsTown shows you working: one report when you start, one at the end of each phase, and one when you finish. Pipe the report to `.marstown/tools/marstown.ps1 report` (the format is in `.marstown/docs/colony-report-template.md`). If the command fails, say so in your final report and keep working; it must never block you.
+
 ## Never
 
 - Compromise the quality of the code base or game a metric.

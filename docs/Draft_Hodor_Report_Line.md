@@ -1,6 +1,6 @@
 # Draft: the reporting line for Hodor
 
-Status: a draft for the developer. Nothing in `.claude/agents/hodor.md` has been changed. Agent definition files change only when the developer approves the wording.
+Status: APPROVED by the developer 2026-12-16 ("Approve the wording") and applied to `.claude/agents/hodor.md`. Agent definition files change only when the developer approves the wording.
 
 ## Why
 
