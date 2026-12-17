@@ -42,7 +42,7 @@ public class Us4CutawayRuleTests
 
         Assert.Single(Polygons(scene, "cutaway"));
         Assert.DoesNotContain("roof", Parts(scene));
-        Assert.Equal(8, FloorsOf(scene, "floor_outline"));
+        Assert.Equal(8, FloorsOf(scene, "back_wall")); // 012 FR-021: the outline floors stand as back walls
     }
 
     [Theory]

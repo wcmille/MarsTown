@@ -3,7 +3,7 @@ using System.Globalization;
 namespace MarsTown.Scene;
 
 /// <summary>Feature buildings: floors, roof or cutaway, label, progress bar and stale mark.</summary>
-internal static class BuildingDrawing
+internal static partial class BuildingDrawing
 {
     internal const int PlaceholderFloors = 1;
     internal const int FloorCap = 30;
@@ -122,6 +122,7 @@ internal static class BuildingDrawing
     {
         var id = "building:" + (feature.Id ?? index.ToString(CultureInfo.InvariantCulture));
         var o = new MapObject(id, "building", Layout.BuildingTile(index), Layout.BuildingSize);
+        o.Body.Polygon("lot", Shapes.Diamond(o.Tile, Layout.BuildingSize, 0), Fill.Solid, Palette.Lot, Palette.LotEdge);
         var (solid, tentative, outline) = BuildingFloors(feature);
         var height = Height(feature);
         var stakes = StageDrawing.HasStakes(feature);
@@ -142,11 +143,14 @@ internal static class BuildingDrawing
         ProgressBar(o.Overlay, feature.Progress, roofTop.X, roofTop.Y - Shapes.LabelGap + 4);
         if (stale)
         {
-            o.StaleMark(height, new Point2(roofTop.X, roofTop.Y + 12));
+            o.StaleMark(height, new Point2(roofTop.X, roofTop.Y + 12), Body(o, height));
         }
 
         return o;
     }
+
+    /// <summary>The body's diamond raised by <paramref name="lift"/>: the lot moved in by <see cref="Layout.BuildingInset"/> (012 FR-017).</summary>
+    internal static Point2[] Body(MapObject o, int lift = 0) => Layout.BuildingBody(o.Tile, lift);
 
     /// <summary>The building's height in pixels: its floors, at least the placeholder floor; 0 for a flat blueprint.</summary>
     internal static int Height(FeatureView feature)
@@ -162,7 +166,10 @@ internal static class BuildingDrawing
         return roofTop with { Y = roofTop.Y - Shapes.LabelGap };
     }
 
-    /// <summary>The building at its stage (012): flat blueprint, hologram box, or floors with tags or the finished look.</summary>
+    /// <summary>
+    /// The building at its stage (012): flat blueprint, hologram box, or floors or the finished look; with an agent inside
+    /// a roofed building is drawn open, its back walls and floor under the dashed cut edge (FR-021).
+    /// </summary>
     private static void BuildingBody(MapObject o, FeatureView feature, (int Solid, int Tentative, int Outline) floors, int height, bool agentInside)
     {
         if (StageDrawing.IsFlat(feature))
@@ -182,44 +189,57 @@ internal static class BuildingDrawing
             return;
         }
 
-        DrawFloors(o, floors, agentInside);
-        StageDrawing.TaskTags(o, feature);
+        if (agentInside)
+        {
+            DrawOpen(o, floors);
+        }
+        else
+        {
+            DrawFloors(o, floors);
+        }
+
         if (FinishDrawing.IsFinished(feature))
         {
-            FinishDrawing.Draw(o, height);
+            FinishDrawing.Draw(o, height, agentInside);
+        }
+
+        if (agentInside)
+        {
+            o.Body.Polygon("cutaway", Body(o, height), Fill.Outline, Palette.Cutaway, Palette.Cutaway, dashed: true);
         }
     }
 
-    private static void DrawFloors(MapObject o, (int Solid, int Tentative, int Outline) floors, bool agentInside)
+    private static void DrawFloors(MapObject o, (int Solid, int Tentative, int Outline) floors)
     {
         var (solid, tentative, outline) = floors;
         var solidColors = new BoxColors(Palette.BuildingTop, Palette.BuildingLeft, Palette.BuildingRight, Palette.Edge);
         var holoColors = new BoxColors(Palette.Hologram, Palette.Hologram, Palette.Hologram, Palette.Hologram);
         var solidHeight = solid * Layout.FloorHeight;
         var total = (solid + tentative + outline) * Layout.FloorHeight;
+        var ground = Body(o);
         if (solid > 0)
         {
-            o.Body.Walls("floor_solid", o.Tile, Layout.BuildingSize, 0, solidHeight, solidColors, Fill.Solid);
+            o.Body.Walls("floor_solid", ground, 0, solidHeight, solidColors, Fill.Solid);
             if (tentative + outline > 0)
             {
-                o.Body.Top("floor_solid", o.Tile, Layout.BuildingSize, solidHeight, solidColors, Fill.Solid);
+                o.Body.Top("floor_solid", ground, solidHeight, solidColors, Fill.Solid);
             }
         }
 
         if (tentative > 0)
         {
             // Reported by an agent, not yet merged: a dashed outline with no fill, never color alone (SC-006).
-            o.Body.Walls("floor_tentative", o.Tile, Layout.BuildingSize, solidHeight, tentative * Layout.FloorHeight, holoColors, Fill.Outline, dashed: true);
+            o.Body.Walls("floor_tentative", ground, solidHeight, tentative * Layout.FloorHeight, holoColors, Fill.Outline, dashed: true);
         }
 
         if (outline > 0)
         {
-            o.Body.Walls("floor_outline", o.Tile, Layout.BuildingSize, solidHeight + (tentative * Layout.FloorHeight), outline * Layout.FloorHeight, holoColors, Fill.Outline);
+            o.Body.Walls("floor_outline", ground, solidHeight + (tentative * Layout.FloorHeight), outline * Layout.FloorHeight, holoColors, Fill.Outline);
         }
 
         for (var floor = 1; floor < solid + tentative + outline; floor++)
         {
-            var at = Shapes.Diamond(o.Tile, Layout.BuildingSize, floor * Layout.FloorHeight);
+            var at = Body(o, floor * Layout.FloorHeight);
             var color = floor < solid ? Palette.FloorLineSolid : Palette.FloorLineOutline;
             var tentativeFloor = floor > solid && floor <= solid + tentative;
             o.Body.Line("floor_line", at[3], at[2], color, dashed: tentativeFloor, faint: true);
@@ -227,21 +247,8 @@ internal static class BuildingDrawing
         }
 
         var open = tentative + outline > 0;
-        Roof(o, total, open ? holoColors : solidColors, open ? Fill.Outline : Fill.Solid, dashed: outline == 0 && tentative > 0, agentInside);
+        o.Body.Top("roof", ground, total, open ? holoColors : solidColors, open ? Fill.Outline : Fill.Solid, dashed: outline == 0 && tentative > 0);
     }
-
-    /// <summary>The roof, or with an agent inside the cutaway placeholder: an open, dashed roof line (FR-007).</summary>
-    private static void Roof(MapObject o, int height, BoxColors colors, Fill fill, bool dashed, bool agentInside)
-    {
-        if (agentInside)
-        {
-            o.Body.Polygon("cutaway", Shapes.Diamond(o.Tile, Layout.BuildingSize, height), Fill.Outline, Palette.Cutaway, Palette.Cutaway, dashed: true);
-            return;
-        }
-
-        o.Body.Top("roof", o.Tile, Layout.BuildingSize, height, colors, fill, dashed);
-    }
-
     /// <summary>The progress bar draws the model's progress as given (FR-004), with the percent as text; a full bar is drawn only on hover (FR-028).</summary>
     private static void ProgressBar(Shapes s, double progress, int centerX, int top)
     {

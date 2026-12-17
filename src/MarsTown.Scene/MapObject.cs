@@ -26,10 +26,13 @@ internal sealed class MapObject(string id, string kind, Tile tile, int size, int
 
     public Shapes Overlay { get; } = new(id, kind);
 
-    /// <summary>The stale mark: a hatched footprint raised by <paramref name="lift"/> and the word STALE, so it never relies on color (FR-008, FR-016).</summary>
-    public void StaleMark(int lift, Point2 textCenter)
+    /// <summary>
+    /// The stale mark: a hatched footprint raised by <paramref name="lift"/> (or the given <paramref name="area"/>, a building's
+    /// inset body, 012 US6) and the word STALE, so it never relies on color (FR-008, FR-016).
+    /// </summary>
+    public void StaleMark(int lift, Point2 textCenter, Point2[]? area = null)
     {
-        Body.Polygon("stale_mark", Shapes.Diamond(Tile, Size, SizeY, lift), Fill.Hatch, Palette.Stale, Palette.Stale);
+        Body.Polygon("stale_mark", area ?? Shapes.Diamond(Tile, Size, SizeY, lift), Fill.Hatch, Palette.Stale, Palette.Stale);
         var (width, _) = BitmapFont.Measure("STALE", 1);
         Overlay.Polygon("stale_box", Shapes.Rect(textCenter.X - (width / 2) - 2, textCenter.Y - 2, width + 4, 11), Fill.Solid, Palette.LabelBox, Palette.Stale);
         Overlay.Text("stale_text", "STALE", new Point2(textCenter.X - (width / 2), textCenter.Y), 1, Palette.Stale);

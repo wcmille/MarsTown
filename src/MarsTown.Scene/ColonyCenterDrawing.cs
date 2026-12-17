@@ -30,15 +30,23 @@ internal static class ColonyCenterDrawing
         o.Body.Polygon("plaza_edge", [floor[2], floor[1], floor[1] with { Y = floor[1].Y + PlazaLift }, floor[2] with { Y = floor[2].Y + PlazaLift }], Fill.Solid, Palette.Shade(Palette.Plaza, 55), Palette.Edge);
 
         var high = Shapes.Diamond(tile, size, WallHeight);
-        o.Body.Polygon("back_wall", [floor[3], floor[0], high[0], high[3]], Fill.Solid, Palette.Shade(Palette.Plaza, 60), Palette.Edge);
-        o.Body.Polygon("back_wall", [floor[0], floor[1], high[1], high[0]], Fill.Solid, Palette.Shade(Palette.Plaza, 45), Palette.Edge);
+        var occupants = Inside(view).ToList();
+        if (occupants.Count > 0)
+        {
+            // Seen from inside (012 FR-023): the interior panels, baseboard and trim of every cutaway.
+            o.Body.BackWalls(floor, WallHeight);
+        }
+        else
+        {
+            o.Body.Polygon("back_wall", [floor[3], floor[0], high[0], high[3]], Fill.Solid, Palette.Shade(Palette.Plaza, 60), Palette.Edge);
+            o.Body.Polygon("back_wall", [floor[0], floor[1], high[1], high[0]], Fill.Solid, Palette.Shade(Palette.Plaza, 45), Palette.Edge);
+        }
 
         var desk = Spot with { Y = Spot.Y - 10 };
         o.Body.Polygon("desk", [new(desk.X - 12, desk.Y), new(desk.X, desk.Y - 6), new(desk.X + 12, desk.Y), new(desk.X, desk.Y + 6)], Fill.Solid, Palette.CoreLid, Palette.Edge);
         o.Body.Polygon("desk", [new(desk.X - 12, desk.Y), new(desk.X, desk.Y + 6), new(desk.X, desk.Y + 11), new(desk.X - 12, desk.Y + 5)], Fill.Solid, Palette.Shade(Palette.CoreLid, 60), Palette.Edge);
         o.Body.Polygon("desk", [new(desk.X, desk.Y + 6), new(desk.X + 12, desk.Y), new(desk.X + 12, desk.Y + 5), new(desk.X, desk.Y + 11)], Fill.Solid, Palette.Shade(Palette.CoreLid, 45), Palette.Edge);
 
-        var occupants = Inside(view).ToList();
         if (occupants.Count > 0)
         {
             o.Body.Polygon("cutaway", high, Fill.Outline, Palette.Cutaway, Palette.Cutaway, dashed: true);

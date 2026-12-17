@@ -66,25 +66,25 @@ public class AlienGoldenTests
 
     private static byte[] Render(ColonyView view) => SceneImage.Png(SceneBuilder.Build(view, []));
 
-    [Fact]
+    [Fact(Skip = GoldenTests.AwaitingApproval + "alien-one-site.png")]
     public void One_site_three_open_aliens_and_Floyd_attacking_matches_the_approved_golden() => GoldenTests.CompareWithGolden("alien-one-site", Render(OneSite()));
 
-    [Fact]
+    [Fact(Skip = GoldenTests.AwaitingApproval + "alien-3-open.png")]
     public void Us1_sc4_three_open_aliens_match_the_approved_golden() => GoldenTests.CompareWithGolden("alien-3-open", Render(ThreeOpen()));
 
-    [Fact]
+    [Fact(Skip = GoldenTests.AwaitingApproval + "alien-12-of-20.png")]
     public void Us1_sc5_twelve_shapes_and_the_label_20_match_the_approved_golden() => GoldenTests.CompareWithGolden("alien-12-of-20", Render(TwelveOfTwenty()));
 
-    [Fact]
+    [Fact(Skip = GoldenTests.AwaitingApproval + "alien-five-states.png")]
     public void The_five_states_match_the_approved_golden() => GoldenTests.CompareWithGolden("alien-five-states", Render(FiveStates()));
 
-    [Fact]
+    [Fact(Skip = GoldenTests.AwaitingApproval + "alien-floyd-at-site.png")]
     public void Floyd_at_rest_at_his_site_matches_the_approved_golden() => GoldenTests.CompareWithGolden("alien-floyd-at-site", Render(FloydAtRest()));
 
-    [Fact]
+    [Fact(Skip = GoldenTests.AwaitingApproval + "alien-two-sites.png")]
     public void Us5_sc2_two_sites_match_the_approved_golden() => GoldenTests.CompareWithGolden("alien-two-sites", Render(TwoSites()));
 
-    [Fact]
+    [Fact(Skip = GoldenTests.AwaitingApproval + "alien-three-sites.png")]
     public void Three_sites_as_panel_8_match_the_approved_golden() => GoldenTests.CompareWithGolden("alien-three-sites", Render(ThreeSites()));
 
     private static readonly string[] States = ["open", "wounded", "dead", "closed"];

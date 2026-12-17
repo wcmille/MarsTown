@@ -127,6 +127,19 @@ public static class Layout
     public static Point2 Project(int tx, int ty) =>
         new(OriginX + ((tx - ty) * TileWidth / 2), OriginY + ((tx + ty) * TileHeight / 2));
 
+    /// <summary>A feature building's margin on its lot, in quarter tiles (012 US6, D1).</summary>
+    public const int BuildingInset = 1;
+
+    /// <summary>The screen point of a corner given in quarter tiles: whole pixels, 16 px by 8 px per quarter.</summary>
+    public static Point2 ProjectQuarter(int qx, int qy) =>
+        new(OriginX + ((qx - qy) * TileWidth / 8), OriginY + ((qx + qy) * TileHeight / 8));
+
+    /// <summary>
+    /// The diamond of building <paramref name="tile"/>'s body raised by <paramref name="lift"/>: its lot moved in by
+    /// <see cref="BuildingInset"/> on every side (012 FR-017); top, right, bottom, left.
+    /// </summary>
+    public static Point2[] BuildingBody(Tile tile, int lift = 0) => Shapes.Inset(tile, BuildingSize, BuildingInset, lift);
+
     public static Tile BuildingTile(int index) =>
         new(BuildingFirstX + (BuildingPitch * (index % BuildingsPerRow)), BuildingFirstY + (BuildingPitch * (index / BuildingsPerRow)));
 

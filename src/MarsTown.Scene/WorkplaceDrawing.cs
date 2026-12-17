@@ -77,23 +77,23 @@ internal static class WorkplaceDrawing
         var tile = Layout.WorkplaceTile(type)!.Value;
         var o = new MapObject("workplace:" + type, "workplace", tile, Layout.WorkplaceSize);
         var colors = new BoxColors(Palette.Shade(color, 85), Palette.Shade(color, 65), Palette.Shade(color, 48), Palette.Edge);
-        var window = occupied ? Palette.Window : Palette.Door;
         var roof = hexagon ? Hexagon(tile, OfficeHeight) : Shapes.Diamond(tile, Layout.WorkplaceSize, OfficeHeight);
-        if (hexagon)
-        {
-            HexagonWalls(o, tile, colors, window);
-        }
-        else
-        {
-            BoxWalls(o, tile, colors, window);
-        }
-
         if (occupied)
         {
+            OpenOffice(o, hexagon ? Hexagon(tile, 0) : Shapes.Diamond(tile, Layout.WorkplaceSize, 0), color, hexagon);
             o.Body.Polygon("cutaway", roof, Fill.Outline, Palette.Cutaway, Palette.Cutaway, dashed: true);
         }
         else
         {
+            if (hexagon)
+            {
+                HexagonWalls(o, tile, colors, Palette.Door);
+            }
+            else
+            {
+                BoxWalls(o, tile, colors, Palette.Door);
+            }
+
             o.Body.Polygon("office_roof", roof, Fill.Solid, colors.Top, colors.Edge);
         }
 
@@ -108,6 +108,28 @@ internal static class WorkplaceDrawing
         var tile = Layout.WorkplaceTile(type)!.Value;
         var roof = type == ReviewOffice ? Hexagon(tile, OfficeHeight) : Shapes.Diamond(tile, Layout.WorkplaceSize, OfficeHeight);
         return new Point2(Layout.Project(tile.X + 1, tile.Y + 1).X, roof.Min(p => p.Y) - Shapes.LabelGap + 8);
+    }
+
+    /// <summary>
+    /// An office with an agent at work (012 FR-022): its floor, its back walls seen from inside (two for the box, the three far
+    /// faces for the hexagon) with lit windows on them; no front wall and no roof.
+    /// </summary>
+    private static void OpenOffice(MapObject o, Point2[] ground, Rgba color, bool hexagon)
+    {
+        o.Body.Polygon("office_floor", ground, Fill.Solid, Palette.Shade(color, 40), Palette.Edge);
+        o.Body.BackWalls(ground, OfficeHeight);
+        foreach (var (a, b) in Shapes.BackFaces(ground))
+        {
+            if (hexagon)
+            {
+                Window(o, a, b, 1, Palette.Window, den: 3, edge: Palette.InteriorEdge);
+            }
+            else
+            {
+                Window(o, a, b, 1, Palette.Window, edge: Palette.InteriorEdge);
+                Window(o, a, b, 3, Palette.Window, edge: Palette.InteriorEdge);
+            }
+        }
     }
 
     private static void BoxWalls(MapObject o, Tile tile, BoxColors colors, Rgba window)
@@ -134,14 +156,14 @@ internal static class WorkplaceDrawing
     }
 
     /// <summary>A window on the wall from <paramref name="a"/> to <paramref name="b"/>, the <paramref name="slot"/>-th of <paramref name="den"/> parts wide.</summary>
-    private static void Window(MapObject o, Point2 a, Point2 b, int slot, Rgba color, int den = 5)
+    private static void Window(MapObject o, Point2 a, Point2 b, int slot, Rgba color, int den = 5, Rgba? edge = null)
     {
         Point2[] points =
         [
             Shapes.OnWall(a, b, slot, den, 10), Shapes.OnWall(a, b, slot + 1, den, 10),
             Shapes.OnWall(a, b, slot + 1, den, 24), Shapes.OnWall(a, b, slot, den, 24),
         ];
-        o.Body.Polygon("office_window", points, Fill.Solid, color, Palette.Edge);
+        o.Body.Polygon("office_window", points, Fill.Solid, color, edge ?? Palette.Edge);
     }
 
     /// <summary>The hexagon on the office footprint raised by <paramref name="lift"/>, from its right corner clockwise on screen (lower half first).</summary>

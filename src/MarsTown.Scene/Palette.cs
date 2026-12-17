@@ -53,6 +53,23 @@ public static class Palette
     public static readonly Rgba StakeFlag = new(0xff, 0x9a, 0x3d);
     public static readonly Rgba BlueprintGrid = new(0x9f, 0xb0, 0xd0, 0x80);
 
+    /// <summary>A feature's lot (012 US6, D2): a slightly darker ground tone with a plain thin edge, never the only difference.</summary>
+    public static readonly Rgba Lot = new(0x8c, 0x4c, 0x36);
+    public static readonly Rgba LotEdge = new(0x5a, 0x2a, 0x20);
+
+    // The inside of a cutaway (012 FR-023): pale warm panels no exterior or stage wall uses, a baseboard and a trim.
+    public static readonly Rgba InteriorPanelLeft = new(0xd8, 0xc4, 0xa0);
+    public static readonly Rgba InteriorPanelRight = new(0xc4, 0xb0, 0x8c);
+    public static readonly Rgba InteriorEdge = new(0x6b, 0x5a, 0x40);
+    public static readonly Rgba InteriorBaseboard = new(0x5a, 0x46, 0x32);
+    public static readonly Rgba InteriorTrim = new(0xf3, 0xea, 0xd6);
+
+    /// <summary>The faint floor lines on a cutaway's back walls.</summary>
+    public static readonly Rgba InteriorFloorLine = InteriorEdge with { A = 0x66 };
+
+    /// <summary>The floor inside a cutaway building: the lot's ground tone, slightly lighter (012 FR-021).</summary>
+    public static readonly Rgba CutawayFloor = new(0x9e, 0x5c, 0x42);
+
     private static readonly Dictionary<string, Rgba> AgentColors = new(StringComparer.OrdinalIgnoreCase)
     {
         ["Hodor"] = new(0x8a, 0xa1, 0xff),

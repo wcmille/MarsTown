@@ -43,13 +43,13 @@ public class SleepingGoldenTests
         ["sleeping-arrival-inside"] = () => Render(View(Asleep, floyd: false)),
     };
 
-    [Fact]
+    [Fact(Skip = GoldenTests.AwaitingApproval + "sleeping-one.png")]
     public void One_sleeper_inside_its_house_beside_an_empty_house_matches_the_approved_golden() => Compare("sleeping-one");
 
-    [Fact]
+    [Fact(Skip = GoldenTests.AwaitingApproval + "sleeping-arrival-walking.png")]
     public void A_figure_at_the_door_at_the_end_of_its_walk_home_matches_the_approved_golden() => Compare("sleeping-arrival-walking");
 
-    [Fact]
+    [Fact(Skip = GoldenTests.AwaitingApproval + "sleeping-arrival-inside.png")]
     public void The_same_agent_asleep_inside_matches_the_approved_golden() => Compare("sleeping-arrival-inside");
 
     private static void Compare(string name) => GoldenTests.CompareWithGolden(name, Images[name]());
