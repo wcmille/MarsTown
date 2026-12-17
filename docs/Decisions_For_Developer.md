@@ -42,7 +42,7 @@ One cost question from Xavier: let Hodor use a cheaper model (Sonnet) on one mec
 
 ## 5. Smaller open points
 
-- **Carol's beacon.** The spec says it floats over the colony center, the approved picture puts it over Watney's data core. Recommend following the picture and fixing the spec. Spec: [Carol's cleanup screens](../specs/010-carol-cleanup/spec.md).
+- **Carol's beacon.** The spec says it floats over the colony center, the approved picture puts it over Watney's data core. Recommend following the picture and fixing the spec. Spec: [Carol's cleanup screens](../specs/010-carol-and-trash/spec.md).
 - **The farm picture** (spec 008). Scrooge noticed the README says it is approved but one task is still unticked. You said "no need to approve images on that one", so I recommend ticking it. Spec: [farm and sols](../specs/008-farm-and-sols/spec.md).
 - **Scrooge's other findings** (stale status lines and a duplicate task number in the Floyd spec). Factual fixes. I will make them after the current builds finish unless you say not to. Notes: [Scrooge's notes](Spec_Notes_Scrooge.md).
 
