@@ -26,3 +26,11 @@ Developer decisions of 2026-12-16: agents sleep inside their houses instead of o
 
 The guesses on the board (G1 to G9, except G4 and G5 for several sleepers) are approved; D2 yes, SUPERSEDED 2026-12-16 ("if at least one Hodor is awake, no Hodors should be sleeping.": while a sibling works no worktree has a sleeping row; all home gives the one sleeper), D3 leave (agents with no presence rows stay as drawn today); spec 005 US7 carries them.
 
+## Scrooge, Xavier and the Wrights at work (spec 014, approved 2026-12-16)
+
+Board: [workplaces.png](../mockups/2026-12-16/workplaces.png). The same states as the other agents (working, walking home, asleep in the house).
+
+- Scrooge works at the building of the feature his report names and stands at that building's spot, like Hodor; several Scrooge rows (one per worktree) each stand at their own feature, labeled by branch. When no feature is named, or it has no building, he stands in the audit office at (4, 2). Two agents at one place both draw.
+- Xavier stands in the middle of the review office at (8, 2).
+- The Wrights stand on farm tiles, one per figure, in the fixed order of [map.md](map.md) (from the near corner, tx -3, ty 4), wrapping after the last tile. Hover reads "Wright · branch · worktree".
+- A place with an agent inside has its roof cut away; the roof returns when the agent walks home. No findings tag is drawn: what waits on the developer is a beacon on the map ([beacons.md](beacons.md)).

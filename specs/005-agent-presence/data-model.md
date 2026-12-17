@@ -81,7 +81,7 @@ The developer: "if at least one Hodor is awake, no Hodors should be sleeping." T
 | Center-only agent (Picard) | one working row at the colony center, never a sleeping row (unchanged) |
 
 - SUPERSEDED 2026-12-16: the row "a sleeping row for each worktree whose walk home ended less than the sleeper window ago" and the row "A worktree whose walk ended at or after the window".
-- **Sleeper window withdrawn**: no `sleep_minutes` setting (SUPERSEDED: "`sleep_minutes` in the existing `settings` table, default 60"); `PresenceSettings` is back to expiry and walk. The read window of reports is expiry + walk again (R3; SUPERSEDED: expiry + walk + sleeper window).
+- **Sleeper window withdrawn**: no `sleep_minutes` setting (SUPERSEDED: "`sleep_minutes` in the existing `settings` table, default 60"); `PresenceSettings` is back to expiry and walk. The read window of reports is twice the expiry plus the walk (R3, `PresenceRules.ReadStart`; SUPERSEDED: expiry + walk + sleeper window).
 - **A figure walking home** keeps its Walking row, which is not a sleeping row, so it is drawn walking to the door; in the refresh where the walk ends the row turns to Sleeping, is dropped because a sibling is awake, and the agent has no row for that worktree. It does not appear inside the house.
 - **When the last awake sibling goes home** (its walk ends): every worktree row is then Sleeping, so the agent has the one unlabelled sleeping row and the house opens; `since` is the latest walk end.
 - Order, state transitions and drawing facts stay as above.

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="marstown-source-sha256" content="0499aa756b45fa49a83dbb70204ee202b22f67a3b3288b159f468208658a4967">
+<meta name="marstown-source-sha256" content="089a9ba5a32eb2dab9a83ac4b37641881ea1bd116c20acb27cf006c95b5f5e50">
 <title>Agents</title>
 <style>
 body { font-family: "Segoe UI", sans-serif; max-width: 48em; margin: 2em auto; padding: 0 1em; line-height: 1.5; color: #222; }
@@ -29,5 +29,13 @@ pre { padding: 0.5em; overflow-x: auto; }
 <li>An unreadable house keeps its dashed look and never opens; a stale colony's hatch and STALE tag lie over the open roof, the sleeper over them.</li>
 </ul>
 <p>The guesses on the board (G1 to G9, except G4 and G5 for several sleepers) are approved; D2 yes, SUPERSEDED 2026-12-16 (&quot;if at least one Hodor is awake, no Hodors should be sleeping.&quot;: while a sibling works no worktree has a sleeping row; all home gives the one sleeper), D3 leave (agents with no presence rows stay as drawn today); spec 005 US7 carries them.</p>
+<h2>Scrooge, Xavier and the Wrights at work (spec 014, approved 2026-12-16)</h2>
+<p>Board: <a href="../mockups/2026-12-16/workplaces.png">workplaces.png</a>. The same states as the other agents (working, walking home, asleep in the house).</p>
+<ul>
+<li>Scrooge works at the building of the feature his report names and stands at that building's spot, like Hodor; several Scrooge rows (one per worktree) each stand at their own feature, labeled by branch. When no feature is named, or it has no building, he stands in the audit office at (4, 2). Two agents at one place both draw.</li>
+<li>Xavier stands in the middle of the review office at (8, 2).</li>
+<li>The Wrights stand on farm tiles, one per figure, in the fixed order of <a href="map.html">map.md</a> (from the near corner, tx -3, ty 4), wrapping after the last tile. Hover reads &quot;Wright · branch · worktree&quot;.</li>
+<li>A place with an agent inside has its roof cut away; the roof returns when the agent walks home. No findings tag is drawn: what waits on the developer is a beacon on the map (<a href="beacons.html">beacons.md</a>).</li>
+</ul>
 </body>
 </html>

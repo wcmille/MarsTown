@@ -24,11 +24,19 @@ Buildings keep their current layout. Watney's data core stands in the row of age
 ### Watney coordinates (developer decision, 2026-12-16)
  are numbered from Watney's data core: it is tile (0, 0). Positive tx is down and right on the screen, positive ty is down and left. The house row is ty 0 (houses at (2, 0), (4, 0) and on), the buildings start at (3, 8) (since 2026-12-16, see below; it was (3, 6)), the farm's top tile is (-6, 4), alien site k is at (15, 8 + 5k), the colony center is at (0, 2), and the offices are at (4, 2) and (8, 2). When the coordinates were introduced only the numbers changed from the earlier ones (ty was 6 less); nothing moved on the screen. Mockup boards dated before a decision use the numbers of their day: `hover.png` (colony center (-2, 0)), `workplaces.png` (offices (0, 2) and (4, 2)), `aliens.png` and the other boards keep their old tiles until a new board is drawn; the tiles in this guide and in `Layout` rule.
 
-### Colony center desk
+### Colony center and the beacon panel (spec 006 Phase 12, built)
 
-![The colony center cut away, with Picard at the desk, three wall screens and three beacons](../mockups/2026-12-16/desk.png)
+The desk screen (the room with the desk and its wall screens) and the D key are retired. Waiting items are beacons on the map ([beacons.md](beacons.md)): a diamond for Draft specs, a circle for a question and a hexagon for a merge decision float over Watney's data core in a row to its right; Scrooge's triangle floats over the audit office at (4, 2) and Xavier's pentagon over the review office at (8, 2). Clicking a beacon, or pressing B (next) or Shift+B (previous) to focus one and Enter to open it, opens the beacon panel: an overlay of at most 760 by 560 px, centered in the window over the dimmed map, with the list of that kind. Escape closes it. The panel is sized from the window; there is no fixed 1280 by 720 layout any more. While it is open the map ignores drags, the wheel and hover. The [desk mockup](../mockups/2026-12-16/desk.png) stays only as the record of the approved list and confirmation look.
 
-The roof is cut away so Picard shows at the desk. Each kind of decision has its own beacon shape: a diamond for Draft specs, a circle for a question and a hexagon for a merge decision.
+### Offices and the Wrights at the farm (spec 014, approved 2026-12-16)
+
+Board: [workplaces.png](../mockups/2026-12-16/workplaces.png) (its tiles are older than the built ones; the tiles here rule).
+
+- The audit office (Scrooge) is a box at tile (4, 2) and the review office (Xavier) a hexagonal prism at (8, 2), each 2 by 2 tiles and 36 px high, in the agent's color, with windows and a label (AUDIT OFFICE, REVIEW OFFICE; shown on hover only). An office is drawn only when a known agent lists its type. With an agent working inside, the roof is cut away (dashed amber) and the windows are lit; empty, the roof is closed and the windows are dark.
+- The hover text of an office names its agent ("Audit office · Scrooge, when no feature building"). A building's hover text adds " · Scrooge auditing" while he works there. No findings tag is drawn on a building or an office: the open findings are beacons ([beacons.md](beacons.md)).
+- Scrooge stands at the building of the feature he audits, like Hodor. The audit office is only his fallback, when his report names no feature or the feature has no building. Xavier stands in the middle of the review office.
+- The Wrights stand on farm tiles, one tile per figure, in a fixed order that does not change when the farm grows: from the near corner (tx -3, ty 4), ty ascending, then tx descending, wrapping after the last tile ([agents.md](agents.md)).
+- Shapes are never the only cue: each office has its text label, and the scene is checked in grayscale.
 
 ## Labels appear on hover only (developer decision, 2026-12-16)
 
@@ -39,7 +47,7 @@ Rule for every map object, today's and every future one: **a name label (the whi
 - A full bar is shown on hover only (developer decision, 2026-12-16): a progress bar at 100 percent (the green bar) and its percent are drawn only while the mouse is over its object, like the label; a bar below 100 percent stays visible. This holds for every object with a progress bar, today's and every future one.
 - Text that shows state, not a name, stays visible: progress bar and percent below 100 percent, STALE, the alien count, state tags, the ticker and the banner (they carry state, FR-016).
 - The tooltip near the mouse stays only for detail beyond the name (an alien's worktree and branch, a Wright's worktree, an office's findings); it never repeats the label. An object with no name (an alien, a plot) shows only that tooltip.
-- No label while the view is being panned, over the ticker, outside the window or while the colony center desk is open.
+- No label while the view is being panned, over the ticker, outside the window or while the beacon panel is open.
 - An agent figure's label is its name and state ("Hodor · working"); a figure with several rows uses its row's label (G3).
 - Every drawing of a new map-object kind MUST register its label as a hover label. The scene tests fail when a kind draws a label at rest, and the sample sheet shows each kind at rest and hovered ([sample sheet](../mockups/2026-12-16/hover.png), panel 10).
 
@@ -53,11 +61,11 @@ Rule for every map object, today's and every future one: **a name label (the whi
 
 - The window can be resized and maximized at any size and aspect ratio down to 640 by 480; F11 toggles full screen and back to the windowed size. It opens at 1280 by 720.
 - A bigger window shows more of the map at the same scale, never stretched or letterboxed; on a resize the point of the map at the center of the map area stays at the center. The ticker strip stays at the bottom across the whole width; a ticker line too long for the window ends in "..." and never wraps. The banner stays centered.
-- The colony center desk keeps its own 1280 by 720 layout, centered in a bigger window, until the desk's future is decided.
+- The beacon panel is centered in the window, at most 760 by 560 px; the desk screen and its fixed 1280 by 720 layout are retired.
 
 ## Colony center on the map (developer, 2026-12-16)
 
-The colony center is on the map from the start, next to Watney's data core: tile (0, 2), 2 by 2, in Watney coordinates (developer decision 2026-12-16, "Colony center should be at 0,2"; [hover.png](../mockups/2026-12-16/hover.png), panel 9, was drawn at (-2, 0) and shows the kind, not the tile), with Picard inside and the roof cut away. The large central pad of the concept image is not the layout. Beacons on the map and the desk screen are undecided.
+The colony center is on the map from the start, next to Watney's data core: tile (0, 2), 2 by 2, in Watney coordinates (developer decision 2026-12-16, "Colony center should be at 0,2"; [hover.png](../mockups/2026-12-16/hover.png), panel 9, was drawn at (-2, 0) and shows the kind, not the tile), with Picard inside and the roof cut away. The large central pad of the concept image is not the layout. Beacons float on the map and the desk screen is retired (see above).
 
 ## First building row, colony center and offices moved (developer decisions, 2026-12-16)
 

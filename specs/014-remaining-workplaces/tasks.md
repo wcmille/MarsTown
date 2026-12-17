@@ -128,7 +128,7 @@ Developer decision (see spec): Xavier's suggestions are a beacon over the review
 
 ## Phase 6: Style guide and polish
 
-- [ ] T044 [P] After T043, add the offices, the findings tag and the Wrights at the farm to `docs/style-guide/map.md` and `docs/style-guide/agents.md` from the approved board (states, shapes, Scrooge at a building and the audit office as the fallback, the findings tag at a building, Wrights on farm tiles in the fixed order, the grayscale rule). Regenerate the HTML mirrors: `dotnet run --project src/MarsTown.Docs.Cli -- generate`.
+- [x] T044 [P] (done 2026-12-16 from the approved boards and the built code; no findings tag, superseded by T062-T063, the beacons are on the map, see `docs/style-guide/beacons.md`) After T043, add the offices, the findings tag and the Wrights at the farm to `docs/style-guide/map.md` and `docs/style-guide/agents.md` from the approved board (states, shapes, Scrooge at a building and the audit office as the fallback, the findings tag at a building, Wrights on farm tiles in the fixed order, the grayscale rule). Regenerate the HTML mirrors: `dotnet run --project src/MarsTown.Docs.Cli -- generate`.
 - [x] T045 Run `powershell -NoProfile -ExecutionPolicy Bypass -File tools/check.ps1` (restore, build -warnaserror, format check, fast suite) and `powershell -NoProfile -ExecutionPolicy Bypass -File tools/tdd_check.ps1`; fix findings.
 - [x] T046 [P] Run `node tools/check-md-links.mjs specs/014-remaining-workplaces docs` and `node tools/spec-status.mjs`; fix dead links and any status mismatch.
 

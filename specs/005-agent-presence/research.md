@@ -19,7 +19,7 @@ All items resolved; none left as NEEDS CLARIFICATION. Items marked PROPOSAL are 
 - **Rationale**: Matches US1.2, US2, US3, FR-005, FR-016.
 
 ## R3 Which events are read
-- **Decision**: Only events recorded within expiry + walk before now, through the 002 history query (`--since`). Older reports mean asleep, so nothing earlier can change the picture.
+- **Decision**: Only events recorded within twice the expiry plus the walk before now (`PresenceRules.ReadStart`), through the 002 history query (`--since`). Older reports mean asleep, so nothing earlier can change the picture.
 - **Rationale**: Bounds the read on a store of tens of thousands of events. The answer's start time uses one extra filtered history read (P3).
 
 ## R4 Walking time setting
@@ -86,7 +86,7 @@ Read before the amendment: `PresenceDrawing.Sleeping` draws a lying figure on th
 - No animation: the figure is inside whenever the row is sleeping, and the walk row's end spot is where it is today (the house spot). A walk row that has ended is a sleeping row (R2), so the cutaway appears in the refresh where the walk ends and the roof returns in the refresh where the new report starts the walk out (the walk row starts at the house spot). Nothing in the data changes for this.
 
 ### R12 amended 2026-12-16: no sleeper beside an awake sibling (D2 withdrawn)
-- **Decision (developer, 2026-12-16: "if at least one Hodor is awake, no Hodors should be sleeping.")**: while any row of an agent is awake, walking or waiting, the snapshot has no sleeping row for the agent's other worktrees. When all worktrees are home there is the one unlabelled sleeping row. `sleep_minutes` and the 60-minute window are withdrawn, and the read window is expiry + walk again (R3).
+- **Decision (developer, 2026-12-16: "if at least one Hodor is awake, no Hodors should be sleeping.")**: while any row of an agent is awake, walking or waiting, the snapshot has no sleeping row for the agent's other worktrees. When all worktrees are home there is the one unlabelled sleeping row. `sleep_minutes` and the 60-minute window are withdrawn, and the read window is twice the expiry plus the walk (R3, `PresenceRules.ReadStart`).
 - **SUPERSEDED 2026-12-16**: the recommended decision above (a sleeping row for each worktree whose walk home ended less than `sleep_minutes` ago while a sibling is awake or walking), its read-window growth, and the first alternative's drawback ("the figure that walks home vanishes if a sibling is awake") now is the wanted behavior.
 - **Facts checked in code**: `PresenceCalculator.Snapshot` keeps `agentRows.Where(r => r.State != Sleeping || WentHomeWithin(...))` when any row is not Sleeping; dropping the `WentHomeWithin` term keeps only non-sleeping rows. A worktree walking home has state Walking (`PresenceRules`, walk reason Done or Expiry), so it is still drawn walking; the row turns Sleeping at walk end and is then dropped. So a walking-home figure still walks home and then vanishes into no row while a sibling is awake.
 - **Effects**: `PresenceSettings.SleepMinutes`, `Sleep`, `DefaultSleepMinutes` and the `sleep_minutes` read go; `PresenceRules.ReadStart` loses `- settings.Sleep`; `WentHomeWithin` goes; a house is open only when every worktree of its agent is home (the one sleeping row), so the labelled-row case (several sleeping rows) no longer occurs in the data; the map's "first sleeping row in path order" rule stays as a harmless guard.
