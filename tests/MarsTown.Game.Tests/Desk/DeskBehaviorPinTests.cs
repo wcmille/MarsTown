@@ -9,7 +9,8 @@ namespace MarsTown.Game.Tests.Desk;
 /// <summary>
 /// What the developer does with the list panel, through a driver (T032, US6): the panel shows these texts, buttons
 /// and confirmations and records these results. The assertions are on results and view state, never on pixels, so
-/// the same pins run against every controller that opens the list (the desk's, then the beacons', T042).
+/// the same pins run against every controller that opens the list: the desk's (T028, until it was retired by T048)
+/// and the beacons' (<see cref="BeaconControllerPins"/>, T042).
 /// </summary>
 public interface IPanelDriver
 {
@@ -209,49 +210,5 @@ public abstract class PanelBehaviorPins : IDisposable
         driver.Confirm();
 
         Assert.Equal("reject", (string)Assert.Single(Store.Decisions().Rows)["detail"]!["choice"]!);
-    }
-}
-
-/// <summary>T032: the pins through the built desk controller (T028).</summary>
-public sealed class DeskControllerPins : PanelBehaviorPins
-{
-    protected override IPanelDriver Driver() => new DeskDriver(Game.Desk.DeskController.ForFolder(Folder, Clock)!);
-
-    private sealed class DeskDriver(Game.Desk.DeskController desk) : IPanelDriver
-    {
-        public string? Confirmation => desk.State.Confirmation;
-
-        public IReadOnlyList<string> Texts => [.. desk.Scene.Primitives.OfType<Scene.TextPrimitive>().Select(t => t.Text)];
-
-        public IReadOnlyList<string> Buttons =>
-            [.. desk.Scene.Primitives.OfType<Scene.PolygonPrimitive>().Where(p => p.Part == "item_button_box").Select(p => p.ObjectId["action:".Length..])];
-
-        public void OpenFirst()
-        {
-            if (!desk.IsOpen)
-            {
-                desk.Toggle();
-            }
-        }
-
-        public void Open(string kind)
-        {
-            OpenFirst();
-            Click($"beacon:{kind}", "beacon");
-        }
-
-        public void Select(string itemRef) => Click($"item:{itemRef}", "item_box");
-
-        public void Press(string verb, string itemRef) => Click($"action:{verb}:{itemRef}", "item_button_box");
-
-        public void Confirm() => Click("dialog:confirm", "dialog_button_box");
-
-        public void Cancel() => Click("dialog:cancel", "dialog_button_box");
-
-        private void Click(string objectId, string part)
-        {
-            var polygon = desk.Scene.Primitives.OfType<Scene.PolygonPrimitive>().Last(p => p.ObjectId == objectId && p.Part == part);
-            desk.Click(new Scene.Point2((int)polygon.Points.Average(p => p.X), (int)polygon.Points.Average(p => p.Y)));
-        }
     }
 }
