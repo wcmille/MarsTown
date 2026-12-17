@@ -48,6 +48,9 @@ public sealed class MemoryFileSystem : IProjectFileSystem
 
     public string Text(string path) => Encoding.UTF8.GetString(files[Normal(path)]);
 
+    /// <summary>A file's bytes without logging a read (for the tests' own checks).</summary>
+    public byte[] ReadAllBytesQuietly(string path) => [.. files[Normal(path)]];
+
     /// <summary>A stand-in for a file's timestamp: it changes on every write.</summary>
     public int VersionOf(string path) => versions[Normal(path)];
 

@@ -1,0 +1,27 @@
+using System.Security.Cryptography;
+
+namespace MarsTown.Projects.Provisioning;
+
+/// <summary>The embedded content of the provisioned files (research R6): read from the assembly, never downloaded.</summary>
+public static class Templates
+{
+    public const string Picard = "picard.md";
+    public const string Characters = "Characters.md";
+    public const string AgentProject = "Agent_Project.md";
+    public const string ReportTemplate = "colony-report-template.md";
+    public const string Shim = "marstown.ps1";
+    public const string LogQuota = "log-quota.ps1";
+
+    /// <summary>The bytes of an embedded template, as embedded.</summary>
+    public static byte[] Bytes(string name)
+    {
+        using var stream = typeof(Templates).Assembly.GetManifestResourceStream($"templates/{name}")
+            ?? throw new InvalidOperationException($"template '{name}' is not embedded");
+        using var copy = new MemoryStream();
+        stream.CopyTo(copy);
+        return copy.ToArray();
+    }
+
+    /// <summary>The lowercase hex SHA-256 of some bytes.</summary>
+    public static string Sha256(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
+}

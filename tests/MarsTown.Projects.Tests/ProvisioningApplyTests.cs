@@ -1,0 +1,123 @@
+using MarsTown.Projects.Provisioning;
+using MarsTown.Projects.Tests.Harness;
+using MarsTown.Store;
+
+namespace MarsTown.Projects.Tests;
+
+/// <summary>T022 (US5 sc.1 to sc.3, SC-004, FR-019, FR-020, D3): Apply creates what is missing and never touches what exists.</summary>
+public sealed class ProvisioningApplyTests
+{
+    private readonly ProjectFixture f = new();
+
+    [Fact]
+    public void An_empty_repository_gets_every_item_in_the_contract_order()
+    {
+        var report = f.Apply();
+
+        Assert.True(report.Ok);
+        Assert.All(report.Items.Where(i => i.Id != "P7"), i => Assert.Equal(ItemState.Created, i.State));
+        Assert.Equal(
+            [".claude/agents/picard.md", "docs/Characters.md", ".marstown/docs/Agent_Project.md", ".marstown/docs/colony-report-template.md",
+             ".marstown/tools/marstown.ps1", ".marstown/tools/log-quota.ps1", ".marstown/manifest.json"],
+            f.Fs.Log.Where(e => e.Op == "move").Select(e => e.Path[(ProjectFixture.Project.Length + 1)..].Replace('\\', '/')));
+        Assert.Equal(7, report.FilesCreated);
+        Assert.Equal(["ensure"], f.Store.Calls);
+        Assert.Equal(DatabaseSchema.Current, f.Store.State);
+    }
+
+    [Fact]
+    public void Picard_and_the_report_template_are_the_repository_files_byte_for_byte()
+    {
+        f.Apply();
+
+        Assert.Equal(RepositoryFiles.Bytes(".claude/agents/picard.md"), f.Fs.ReadAllBytesQuietly(ProjectFixture.P(".claude/agents/picard.md")));
+        Assert.Equal(RepositoryFiles.Bytes("docs/colony-report-template.md"), f.Fs.ReadAllBytesQuietly(ProjectFixture.P(".marstown/docs/colony-report-template.md")));
+    }
+
+    [Fact]
+    public void A_created_line_gives_the_size_and_the_hash_prefix()
+    {
+        var report = f.Apply();
+
+        var picard = report.Items.Single(i => i.Id == "P1");
+        var bytes = RepositoryFiles.Bytes(".claude/agents/picard.md");
+        Assert.Equal($"created P1 .claude/agents/picard.md {bytes.Length} bytes, sha256 {Templates.Sha256(bytes)[..12]}", picard.Line(plan: false));
+    }
+
+    [Fact]
+    public void The_projects_own_Picard_and_Characters_are_skipped_and_never_opened_for_writing()
+    {
+        f.Fs.AddFile(ProjectFixture.P(".claude/agents/picard.md"), "our own Picard\r\n");
+        f.Fs.AddFile(ProjectFixture.P("docs/Characters.md"), "our own characters\r\n");
+        var picard = f.Fs.VersionOf(ProjectFixture.P(".claude/agents/picard.md"));
+
+        var report = f.Apply();
+
+        Assert.True(report.Ok);
+        Assert.Equal("our own Picard\r\n", f.Fs.Text(ProjectFixture.P(".claude/agents/picard.md")));
+        Assert.Equal("our own characters\r\n", f.Fs.Text(ProjectFixture.P("docs/Characters.md")));
+        Assert.Equal(picard, f.Fs.VersionOf(ProjectFixture.P(".claude/agents/picard.md")));
+        Assert.DoesNotContain(f.Fs.Changed, p => p.EndsWith("picard.md", StringComparison.OrdinalIgnoreCase) || p.EndsWith("Characters.md", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(["skipped", "skipped"], report.Items.Where(i => i.Id is "P1" or "P2").Select(i => i.Result));
+    }
+
+    [Fact]
+    public void A_second_run_writes_nothing()
+    {
+        f.Apply();
+        f.Fs.Log.Clear();
+        f.Store.Calls.Clear();
+
+        var report = f.Apply();
+
+        Assert.True(report.Ok);
+        Assert.DoesNotContain(f.Fs.Log, e => e.Op is not ("read" or "length"));
+        Assert.Empty(f.Store.Calls);
+        Assert.All(report.Items.Where(i => i.Id != "P7"), i => Assert.Equal("skipped", i.Result));
+        Assert.Equal(0, report.FilesCreated);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("bin/\n")]
+    [InlineData("dev_tools/\n.marstown/\n")]
+    public void The_gitignore_is_never_opened_for_writing(string? gitignore)
+    {
+        if (gitignore is not null)
+        {
+            f.Fs.AddFile(ProjectFixture.P(".gitignore"), gitignore);
+        }
+
+        var report = f.Apply();
+
+        Assert.DoesNotContain(f.Fs.Changed, p => p.EndsWith(".gitignore", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(gitignore is null, !f.Fs.FileExists(ProjectFixture.P(".gitignore")));
+        Assert.Equal(gitignore == "dev_tools/\n.marstown/\n" ? ["skipped", "skipped"] : ["needs-manual", "needs-manual"],
+            report.Items.Where(i => i.Id == "P7").Select(i => i.Result));
+    }
+
+    [Fact]
+    public void An_older_database_is_migrated_by_the_store_and_reported_skipped()
+    {
+        f.Store.State = DatabaseSchema.Older;
+
+        var report = f.Apply();
+
+        Assert.Equal(["ensure"], f.Store.Calls);
+        var store = report.Items.Single(i => i.Id == "P9");
+        Assert.Equal("skipped", store.Result);
+        Assert.Contains("migrated", store.Detail, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Only_the_gitignore_is_read_and_the_probe_is_the_only_process()
+    {
+        f.Fs.AddFile(ProjectFixture.P(".gitignore"), "bin/\n");
+        f.Fs.AddFile(ProjectFixture.P("docs/Characters.md"), "ours");
+
+        f.Apply();
+
+        Assert.Equal([ProjectFixture.P(".gitignore")], f.Fs.Log.Where(e => e.Op is "read" or "length" && !e.Path.Contains(".marstown-tmp", StringComparison.Ordinal)).Select(e => e.Path).Distinct());
+        Assert.Equal(1, f.Probe.Calls);
+    }
+}

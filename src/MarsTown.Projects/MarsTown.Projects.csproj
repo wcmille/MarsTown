@@ -8,4 +8,14 @@
     <ProjectReference Include="..\MarsTown.Store\MarsTown.Store.csproj" />
   </ItemGroup>
 
+  <!-- The provisioned files (research R6): repository files linked so they cannot drift, and the created templates. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\.claude\agents\picard.md" LogicalName="templates/picard.md" />
+    <EmbeddedResource Include="..\..\docs\colony-report-template.md" LogicalName="templates/colony-report-template.md" />
+    <EmbeddedResource Include="..\..\tools\log-quota.ps1" LogicalName="templates/log-quota.ps1" />
+    <EmbeddedResource Include="Templates\Characters.md" LogicalName="templates/Characters.md" />
+    <EmbeddedResource Include="Templates\Agent_Project.md" LogicalName="templates/Agent_Project.md" />
+    <EmbeddedResource Include="Templates\marstown.ps1" LogicalName="templates/marstown.ps1" />
+  </ItemGroup>
+
 </Project>
