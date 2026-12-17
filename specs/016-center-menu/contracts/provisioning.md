@@ -1,9 +1,10 @@
 # Contract: provisioning a selected project
 
-An in-process contract of `MarsTown.Projects`. The developer approves this list (Draft decisions D2, D3, D4, D5, D13 in [spec.md](../spec.md)). The game is read-only today except the launch status sync (003 FR-014, 004 FR-015); provisioning is a new write.
+An in-process contract of `MarsTown.Projects`, run first by the command `marstown project provision` (slice 1) and later by the menu's OK (slice 2). **Amended 2026-12-16 (developer, D3 DECIDED): provisioning adds NEW FILES ONLY. It never edits, appends to, replaces or deletes an existing file of the project.** An item whose target exists is `skipped`; an item MarsTown cannot add without changing an existing file is `needs-manual`. D2, D5 and D13 in [spec.md](../spec.md) stay Draft. The game is read-only today except the launch status sync (003 FR-014, 004 FR-015); provisioning is a new write of new files.
 
 ```csharp
-public sealed record ProvisioningItem(string Id, string Target, ItemMode Mode, ItemState State, string? Detail);
+public enum ItemResult { Created, Skipped, NeedsManual, Failed }   // and the would- forms in Plan
+public sealed record ProvisioningItem(string Id, string Target, ItemMode Mode, ItemState State, string? Detail);   // Detail: reason, cause, or the exact text to add
 public sealed record ProvisioningPlan(string Project, IReadOnlyList<ProvisioningItem> Items) { bool NothingToDo; }
 public sealed record ProvisioningReport(bool Ok, IReadOnlyList<ProvisioningItem> Items, IReadOnlyList<string> LeftBehind);
 
@@ -16,36 +17,38 @@ public sealed class ProjectProvisioner
 
 ## Inventory
 
-"Created only if missing" is the rule for every row: an existing target is never overwritten, never changed, never deleted. Targets are relative to the selected project folder unless marked store. Sources are paths in this (MarsTown) repository.
+"Created only if absent" is the rule for every row: an existing target is never overwritten, never changed, never appended to, never deleted (it is `skipped`, or `needs-manual` where a row says so). Targets are relative to the selected project folder unless marked store. Sources are paths in this (MarsTown) repository.
 
 | Id | Item | Target | Source in this repository | Mode |
 |---|---|---|---|---|
-| P1 | Picard agent definition | `.claude/agents/picard.md` | `.claude/agents/picard.md` | Copy if missing |
-| P2 | Characters table (Picard's row and rules only) | `docs/Characters.md` | trimmed from `docs/Characters.md` (new template, the Picard row, "Picard" bullet, "Starting an agent", "While it works", "Saving quota", "Merging", "Stopping"; the other six rows and their rules left out) | Create if missing |
-| P3 | Project facts for the agents (minimal) | `.marstown/docs/Agent_Project.md` | new template adapted from `docs/Agent_Project.md`: the "Every run" bullets that are not C#-specific and the whole "Report to the colony" section, with the `marstown` command written as `.marstown/tools/marstown.ps1` | Create if missing |
-| P4 | Colony report template | `.marstown/docs/colony-report-template.md` | `docs/colony-report-template.md` | Copy if missing |
-| P5 | `marstown` command shim | `.marstown/tools/marstown.ps1` | NEW, no source file here: reads `cli` from `%LOCALAPPDATA%\MarsTown\settings.json` (D5) and runs it with the arguments and standard input given | Create if missing |
-| P6 | Quota log tool | `.marstown/tools/log-quota.ps1` | `tools/log-quota.ps1` | Copy if missing |
-| P7 | Ignore rule | `.gitignore`, line `dev_tools/` | `.gitignore` line `dev_tools/` (D4) | Append the line if missing; create the file if absent |
-| P8 | Folders | `.marstown/` (and its `docs/` and `tools/`), `docs/`, `.claude/agents/` | n/a | Create if missing, as parents of the items above |
+| P1 | Picard agent definition | `.claude/agents/picard.md` | `.claude/agents/picard.md` | Create if absent; skipped when it exists (a project with its own Picard keeps it) |
+| P2 | Characters table (Picard's row and rules only) | `docs/Characters.md` | trimmed from `docs/Characters.md` (new template, the Picard row, "Picard" bullet, "Starting an agent", "While it works", "Saving quota", "Merging", "Stopping"; the other six rows and their rules left out) | Create if absent; skipped when it exists |
+| P3 | Project facts for the agents (minimal) | `.marstown/docs/Agent_Project.md` | new template adapted from `docs/Agent_Project.md`: the "Every run" bullets that are not C#-specific and the whole "Report to the colony" section, with the `marstown` command written as `.marstown/tools/marstown.ps1` | Create if absent; skipped when it exists |
+| P4 | Colony report template | `.marstown/docs/colony-report-template.md` | `docs/colony-report-template.md` | Create if absent; skipped when it exists |
+| P5 | `marstown` command shim | `.marstown/tools/marstown.ps1` | NEW, no source file here: reads `cli` from `%LOCALAPPDATA%\MarsTown\settings.json` (D5) and runs it with the arguments and standard input given | Create if absent; skipped when it exists |
+| P6 | Quota log tool | `.marstown/tools/log-quota.ps1` | `tools/log-quota.ps1` | Create if absent; skipped when it exists |
+| P7 | Ignore check (D4 superseded by D3) | `.gitignore`: is `dev_tools/` ignored? is `.marstown/` ignored? | n/a | Read only. Each line not found is `needs-manual` with the exact line to add to `.gitignore`; the file is never written |
+| P8 | Folders | `.marstown/` (and its `docs/` and `tools/`), `docs/`, `.claude/agents/` | n/a | Create if absent (a folder is not a file; an existing folder is reused, and only a file inside it is ever added), as parents of the items above |
 | P9 | Colony database | store: `<git-common-dir>/marstown/colony.db` | schema in `src/MarsTown.Store/Schema/schema.sql`, created by `ColonyDatabase.OpenForWrite` through the new `ColonyStore.EnsureDatabase` | Create if missing; migrate if older (the store's own code, not an overwrite) |
 | P10 | First status copy | store rows for `specs/` | `GameStatusSync.Run` (003 FR-014) | Runs after P9 on every switch (an existing, bounded write; it is not provisioning of a file) |
 | P11 | Install manifest | `.marstown/manifest.json` | NEW, written by the provisioner (schema in [data-model.md](../data-model.md)) | Created with P1 to P7, updated at the end of a successful run; never overwritten by a run that did nothing |
+| P12 | Report hook script (D18) | `.marstown/tools/marstown-hook.ps1` | NEW: reads the hook's JSON from standard input, takes the agent name, reports only when `.claude/agents/<name>.md` exists, calls `marstown.ps1 report`, always exits 0 | Create if absent; skipped when it exists |
+| P13 | Hook settings (D18) | `.claude/settings.local.json` | NEW template: `SubagentStart` and `SubagentStop` hooks calling P12 (text under "Hook settings text") | Create if absent. If the file exists: `needs-manual` with the exact JSON to add; never merged |
 
-Not provisioned (decided in R4, D3): the other six agents (Floyd, Carol, Scrooge, Hodor, Xavier, Wright); `docs/Orchestration_Notes_Picard.md`, `docs/Orchestration_Open_Items_Picard.md` (Picard creates them); `tools/check.ps1`, `tdd_check.ps1`, `new-worktree.ps1`, `clean-merged.ps1`, `complexity.py`, `spec-status.mjs`, `check-md-links.mjs`; `.specify/` and the speckit skills; `docs/style-guide`, `docs/wiki`; `CLAUDE.md`; `MarsTown.bat`; any commit.
+Not provisioned (decided in R4, D3): the other six agents (Floyd, Carol, Scrooge, Hodor, Xavier, Wright); `docs/Orchestration_Notes_Picard.md`, `docs/Orchestration_Open_Items_Picard.md` (Picard creates them); `tools/check.ps1`, `tdd_check.ps1`, `new-worktree.ps1`, `clean-merged.ps1`, `complexity.py`, `spec-status.mjs`, `check-md-links.mjs`; `.specify/` and the speckit skills; `docs/style-guide`, `docs/wiki`; `CLAUDE.md`; `MarsTown.bat`; any commit; any edit to an existing file (`.gitignore`, `.claude/settings*.json`, agent files, `CLAUDE.md`, `docs/*`).
 
 ## Order
 
-P8 folders, then P1, P2, P3, P4, P5, P6, P7, then the manifest P11 (written last of the files, so it lists only what exists), then P9, then (outside provisioning proper) P10. The store is last so a file failure never leaves a database behind that this run created.
+P8 folders, then P1, P2, P3, P4, P5, P6, P12, P13, then the P7 check (read only), then the manifest P11 (written last of the files, so it lists only what exists), then P9, then (outside provisioning proper) P10. The store is last so a file failure never leaves a database behind that this run created.
 
 ## Rules
 
-1. `Plan` writes nothing. It marks each item `Present` or `Missing`. P9 is `Present` when the database file exists (its schema version is checked by `EnsureDatabase` at Apply, which is a no-op when current). The plan's `NothingToDo` is true when every item is `Present` and P9 is current.
-2. `Apply` does only `Missing` items, in order, and records each outcome. It never opens an existing target for writing, except to append P7's one line (read the whole file; if a line equals `dev_tools/` or `/dev_tools/` or `dev_tools`, nothing; else append `dev_tools/` with the file's own line ending, adding one before it when the file does not end with a newline).
+1. `Plan` writes nothing (the command's `--check` is `Plan` printed). It marks each item `Present` (result `skipped`) or `Missing` (result `created` when applied), and P7 and an existing P13 as `NeedsManual`. P9 is `Present` when the database file exists (its schema version is checked by `EnsureDatabase` at Apply, which is a no-op when current). The plan's `NothingToDo` is true when every item is `Present` and P9 is current.
+2. `Apply` does only `Missing` items, in order, and records each outcome. It never opens an existing target for writing. P7 reads `.gitignore` (read only) and treats a line equal to `dev_tools`, `dev_tools/`, `/dev_tools/` (and for `.marstown`: `.marstown`, `.marstown/`, `/.marstown/`) as ignored; any other state is `NeedsManual` with the line to add. A missing `.gitignore` gives `NeedsManual` for both lines; it is not created.
 3. New files are written to `<name>.marstown-tmp` then moved into place (no half file), and a created item is recorded for rollback.
-4. A failure stops the run. Rollback deletes, in reverse order, the files and the folders (only when empty) this run created, and for P9 deletes `colony.db`, `colony.db-wal` and `colony.db-shm` only if this run created the database and it holds no events; P7's appended line is removed again (the file is deleted when this run created it). `LeftBehind` lists what could not be removed. Existing files are never in the rollback list.
+4. A failure stops the run. Rollback deletes, in reverse order, the files and the folders (only when empty) this run created, and for P9 deletes `colony.db`, `colony.db-wal` and `colony.db-shm` only if this run created the database and it holds no events. `LeftBehind` lists what could not be removed. Existing files are never in the rollback list.
 5. The text of every created file is an embedded template or a link to a repository file (research R6); nothing is downloaded, and the content never contains the machine's paths, the user's name or a secret.
-6. No process is started except through `IRepositoryProbe` (the store's `RepositoryLocator`, `git rev-parse`). No project file is read except `.git` (first line), the existence of items and `.gitignore` (read for P7).
+6. No process is started except through `IRepositoryProbe` (the store's `RepositoryLocator`, `git rev-parse`). No project file is read except `.git` (first line), the existence of items, `.gitignore` (read for P7) and nothing else; an existing `.claude/settings.local.json` is only tested for existence, never read.
 7. Nothing is staged or committed.
 8. The report's counts feed the log line `added` (the number of files created, not the database).
 
@@ -82,10 +85,10 @@ Test names: `MarsTownShimTests` in `tests/MarsTown.Projects.Tests` (run the temp
 
 Everything MarsTown provisions into a project is recognizable and removable.
 
-1. **One dedicated folder, `.marstown/`**, holds everything MarsTown owns that can live anywhere: `.marstown/manifest.json`, `.marstown/tools/` (P5, P6), `.marstown/docs/` (P3, P4). The name and the folder are fixed; nothing else in the project uses it.
-2. **Items that must sit where another program looks stay there**, and are listed in the manifest: `.claude/agents/picard.md` (P1; Claude Code loads project agents only from `.claude/agents`), `docs/Characters.md` (P2; `picard.md` is copied verbatim and tells Picard to read exactly that path) and the `.gitignore` line (P7). They are the only things outside `.marstown/`. Their file names carry no prefix (a renamed `picard.md` would stop being Picard's definition); the manifest is what recognizes them.
+1. **One dedicated folder, `.marstown/`**, holds everything MarsTown owns that can live anywhere: `.marstown/manifest.json`, `.marstown/tools/` (P5, P6, P12), `.marstown/docs/` (P3, P4). The name and the folder are fixed; nothing else in the project uses it.
+2. **Items that must sit where another program looks stay there**, and are listed in the manifest: `.claude/agents/picard.md` (P1; Claude Code loads project agents only from `.claude/agents`), `docs/Characters.md` (P2; `picard.md` is copied verbatim and tells Picard to read exactly that path) and `.claude/settings.local.json` (P13, where Claude Code reads hooks). Each is created only when absent (a project's own copy is skipped and never listed). They are the only things outside `.marstown/`. Their file names carry no prefix (a renamed `picard.md` would stop being Picard's definition); the manifest is what recognizes them.
 3. **The manifest** is the install record. Only items this run created are listed (an item that already existed is never listed, so uninstall can never touch it). Uninstall removes an item only when the file's current SHA-256 equals the hash in the manifest (an edited file is kept and reported), then removes the empty folders it created, then `manifest.json`, then `.marstown/` when empty. The colony database is not an item of the manifest: it is data, held outside the working tree, and is removed only by an explicit second choice (D17).
-4. `.gitignore`: the manifest records the appended line; uninstall removes that line only when it is still there; a `.gitignore` this run created is removed only when it still holds exactly that line.
+4. `.gitignore` is never changed (D3), so uninstall has nothing to restore there.
 5. A `.marstown/` folder that exists without a manifest is treated as damaged: provisioning adds missing items, writes a manifest listing only what this run creates, and never lists the files it did not create.
 6. Because `.marstown/tools/` is not `tools/`, a project's own `tools/` folder is never touched. Paths inside the copied files that mention `tools/` or `docs/` are rewritten by the templates to the `.marstown/` locations (check in `EmbeddedTemplateTests`); `log-quota.ps1` is checked to work from `.marstown/tools/` (it must write to the project's `dev_tools/`, not next to itself).
 
@@ -98,3 +101,35 @@ ProjectProvisioner.PlanUninstall(project, fs); ProjectProvisioner.Uninstall(plan
 ```
 
 Rules: the plan reads only `.marstown/manifest.json` and the listed files (hash check); `Uninstall` deletes only items marked `Remove`; an edited item (hash differs) is `KeepEdited` and named in the report; a missing item is `KeepMissing`; nothing outside the manifest is ever deleted; no process but the probe; no git state changes. With `removeStore` true (explicit, default false) it also deletes `colony.db`, `-wal` and `-shm` in `<git-common-dir>/marstown/` after the developer's confirmation that the events will be lost. A project that is open in the game is not uninstalled by the game (the command refuses when the project is the one the game's settings remember, unless `--force`; D17). The entry point is the CLI command `marstown project uninstall [--remove-store]` run in the project (its own contract, a task below); a dialog button for it is out of scope (a later spec).
+
+## Results (FR-031)
+
+Each item ends in one result, printed one per line as `<result> <id> <path> <detail>`:
+
+| Result | Meaning | Detail |
+|---|---|---|
+| `created` | a new file written by this run; it is in the manifest | the size and SHA-256 prefix |
+| `skipped` | the target exists; left byte for byte as it was (nothing is listed in the manifest) | `exists` |
+| `needs-manual` | MarsTown will not change an existing file; the developer may add the text by hand | the exact text and the file, for example `add to .gitignore: dev_tools/` or `merge into .claude/settings.local.json: {"hooks": ...}` |
+| `failed` | the step errored; the run stopped and rolled back (FR-018) | the cause; after a failed rollback the paths left behind |
+
+`--check` prints `would-create`, `would-skip`, `would-need-manual` for the same items. Exit codes: 0 no item failed (`needs-manual` is fine), 1 an item failed, 2 unusable folder or tool error. `--json` prints `{ "project", "ok", "items": [{ "result", "id", "path", "detail" }], "leftBehind": [] }`.
+
+## The command (slice 1, FR-030)
+
+`marstown project provision <folder> [--check] [--json]` runs `Plan` then (without `--check`) `Apply` with the physical file system and the real store, and prints the results. It checks first that `<folder>` is a git repository with `specs/` (exit 2 otherwise), writes the `cli` field to the settings file when it differs (not with `--check`), and never stages or commits. It has no project-specific code or template.
+
+## Hook settings text (P13, D18)
+
+The template of `.claude/settings.local.json` (the exact event names, the `matcher` field and the input field that carries the agent name are TO VERIFY AT BUILD, spike T-S1; the build changes only this text and P12 if they differ):
+
+```json
+{
+  "hooks": {
+    "SubagentStart": [ { "hooks": [ { "type": "command", "command": "powershell -NoProfile -File \"$CLAUDE_PROJECT_DIR/.marstown/tools/marstown-hook.ps1\" started" } ] } ],
+    "SubagentStop":  [ { "hooks": [ { "type": "command", "command": "powershell -NoProfile -File \"$CLAUDE_PROJECT_DIR/.marstown/tools/marstown-hook.ps1\" done" } ] } ]
+  }
+}
+```
+
+When the file exists the same JSON is the `needs-manual` detail: the developer merges the two `hooks` entries by hand. The hook script never blocks an agent: exit 0 on every path, no output on standard output, a one-line note to standard error at most.

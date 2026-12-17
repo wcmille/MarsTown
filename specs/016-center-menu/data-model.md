@@ -58,13 +58,13 @@ Rules in order: an argument gives `Argument`, no settings read (D1); else a vali
 
 | Field | Meaning |
 |---|---|
-| `Item` | an id `P1` to `P10` of the contract |
+| `Item` | an id `P1` to `P13` of the contract |
 | `Target` | the path or the store path |
-| `Mode` | `Copy`, `Create`, `AppendLine`, `EnsureStore`, `Sync` |
-| `State` | `Present`, `Missing` (plan) then `Created`, `Appended`, `Failed`, `RolledBack` (report) |
-| `Detail` | the failure cause, one line |
+| `Mode` | `Create` (a new file; `Copy` is a `Create` whose content is a repository file), `Check` (P7, read only), `EnsureStore`, `Sync` |
+| `State` | `Present`, `Missing`, `NeedsManual` (plan) then `Created`, `Skipped`, `NeedsManual`, `Failed`, `RolledBack` (report); printed as `created`, `skipped`, `needs-manual`, `failed` (FR-031) |
+| `Detail` | the reason, the failure cause, or the exact text to add for `needs-manual`, one line |
 
-The plan is computed without writing (a dry run is the question for D2). `Missing` items are the list shown in the confirm dialog.
+The plan is computed without writing; it is what `marstown project provision --check` prints (a dry run, FR-030) and what the confirm dialog shows (D2). `Missing` items are the list shown in the confirm dialog.
 
 ## Menu state (Scene model, a record)
 
@@ -92,8 +92,8 @@ The plan is computed without writing (a dry run is the question for D2). `Missin
   "installedBy": "MarsTown 0.1",
   "installedAt": "2026-12-16T18:00:00Z",
   "items": [
-    { "id": "P1", "path": ".claude/agents/picard.md", "mode": "Copy", "sha256": "<hex>", "size": 1234, "template": "picard.md@<sha256 of the embedded template>" },
-    { "id": "P7", "path": ".gitignore", "mode": "AppendLine", "line": "dev_tools/", "createdFile": false }
+    { "id": "P5", "path": ".marstown/tools/marstown.ps1", "mode": "Create", "sha256": "<hex>", "size": 1234, "template": "marstown.ps1@<sha256 of the embedded template>" },
+    { "id": "P13", "path": ".claude/settings.local.json", "mode": "Create", "sha256": "<hex>", "size": 412, "template": "settings.local.json@<sha256>" }
   ]
 }
 ```
@@ -104,7 +104,6 @@ The plan is computed without writing (a dry run is the question for D2). `Missin
 | `items[].id`, `path`, `mode` | as the contract; `path` relative to the project, forward slashes, no `..` |
 | `items[].sha256`, `size` | of the file as written; uninstall compares with the file's current hash |
 | `items[].template` | the embedded template and its hash, so a later MarsTown can tell an old copy from a new one (an upgrade feature is out of scope, D15 of nothing: not built) |
-| `AppendLine` items | `line` and whether this run created the file |
 | listed items | only those this run created; items that existed before are never listed |
 
 The manifest holds no machine path, no user name and no secret; it is plain text meant to be committed or ignored at the project's choice (MarsTown never commits it).

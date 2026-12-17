@@ -16,7 +16,7 @@
 - [x] Success criteria are measurable
 - [x] Acceptance scenarios, edge cases, dependencies and assumptions defined
 - [x] Relation to 002, 003, 004 and 006 stated; nothing edited in place
-- [ ] Draft decisions D1 to D17 answered by the developer (D3 and D4 are the approval of the provisioning list, a new write)
+- [ ] Draft decisions answered by the developer: D3 (new files only), D15 and D16 are DECIDED 2026-12-16 and D4 is superseded; D1, D2, D5 to D14, D17 and D18 remain Draft (slice 2 and the hook channel)
 
 ## Notes
 

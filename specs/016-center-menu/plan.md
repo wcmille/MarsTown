@@ -8,6 +8,8 @@
 
 Add a menu button to the left end of the text log strip and a modal project dialog. The dialog lists MarsTown-enabled projects (git repositories with `specs/`) that are direct subfolders of `C:\GitProjects`. OK makes the project MarsTown-ready (a Picard agent, the tools, the colony database; items created only if missing), then switches the game to it live, and remembers it in `%LOCALAPPDATA%\MarsTown\settings.json` so it opens at the next launch. New headless code goes in a new library `MarsTown.Projects`; the two drawings go in `MarsTown.Scene`; the controller and the live switch go in `MarsTown.Game`; the store gets one method, `EnsureDatabase`. Built Red-Green throughout.
 
+**Two slices (amended 2026-12-16, developer decisions in spec.md).** Slice 1, built first and alone: automated, idempotent provisioning of any git repository with `specs/` by NEW FILES ONLY (D3), as the command `marstown project provision <folder> [--check]` and `uninstall`, with the results created, skipped, needs-manual and failed, the manifest, the agent report channel for existing agents by hooks in a new settings file (D18, research R15) and the `cli` field of the settings file. Slice 2: settings and startup, discovery, the button, the dialog and the live switch, which calls the slice-1 library. The first real target is Starcross (a repository with no store and no report tool, and the status word `Implemented`, fixed by spec 003 T058 and T059).
+
 ## Technical Context
 
 **Language/Version**: C# 14 on .NET 10 (`net10.0`, as `Directory.Build.props`).
@@ -47,15 +49,15 @@ src/MarsTown.Projects/                 NEW headless library
   Settings/ ProjectSettings.cs, SettingsStore.cs, StartupResolver.cs
   Discovery/ ProjectCandidate.cs, ProjectDiscovery.cs
   Provisioning/ ProjectProvisioner.cs, ProvisioningPlan.cs, ProvisioningReport.cs, IStoreProvisioner.cs
-  Provisioning/ ... also Manifest.cs, Uninstall.cs
-  Templates/ Characters.md, Agent_Project.md, marstown.ps1      (created items; installed under .marstown/ except Characters.md)
+  Provisioning/ ... also Manifest.cs, Uninstall.cs, ProvisioningResult.cs (created, skipped, needs-manual, failed)
+  Templates/ Characters.md, Agent_Project.md, marstown.ps1, marstown-hook.ps1, settings.local.json   (created items; installed under .marstown/ except Characters.md and settings.local.json)
   (embedded by link: picard.md, colony-report-template.md, log-quota.ps1)
 src/MarsTown.Store/ColonyStore.cs      + EnsureDatabase()
 src/MarsTown.Scene/Menu/ MenuLayout.cs, MenuState.cs, MenuButtonDrawing.cs, MenuDialogDrawing.cs
 src/MarsTown.Scene/SceneBuilder.cs     + SceneOptions (ProjectMenu, off by default)
 src/MarsTown.Game/Menu/ ProjectMenuController.cs, ProjectSwitcher.cs
 src/MarsTown.Game/Program.cs, MapWindow.cs   folder argument optional; startup decision; menu input
-src/MarsTown.Cli/                      + `project uninstall` (D17)
+src/MarsTown.Cli/                      + `project provision [--check]` (slice 1, FR-030) and `project uninstall` (D17)
 MarsTown.bat                           stops passing its own folder (D1)
 tests/MarsTown.Projects.Tests/         NEW
 docs/style-guide/menu.md               the look (Markdown first)
@@ -78,10 +80,14 @@ docs/style-guide/menu.md               the look (Markdown first)
 
 Every code task is preceded by its test task and a "run, see red for the right reason" step (an assertion failing, not a missing member; the stub with `NotImplementedException` is allowed only to make the test compile and the failure must be the assertion). A test that already passes because existing code does it is a characterization test: break the code on purpose once, see it fail, revert. Order:
 
-1. Baseline and the style guide page.
-2. Settings store and startup decision (US3).
+SLICE 1 (first, alone): baseline and scaffolding (T001, T003); settings store (T004 to T009); `EnsureDatabase` (T018, T019); the spike on Claude Code's hooks (T046); provisioning plan, apply, rollback, manifest, uninstall (T020 to T026c); the Starcross-shaped new-files-only tests (T049); the hook script (T047, T048); the CLI command (T050, T051, T026d); the end-to-end and the checks (T052, T053).
+
+SLICE 2:
+
+1. The style guide page (T002).
+2. Startup decision (US3, T010 to T012).
 3. Discovery and path safety (US1, US6).
-4. Provisioning plan, apply, rollback and `EnsureDatabase` (US5).
+4. (provisioning is slice 1.)
 5. Scene: button, log shift, dialog, option (US1, US4).
 6. Controller and switch (US2, US4).
 7. Game wiring: `Program`, `MapWindow`, `MarsTown.bat` (US3).
