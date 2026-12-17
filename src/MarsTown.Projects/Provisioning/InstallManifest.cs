@@ -32,29 +32,26 @@ public sealed record InstallManifest(int Version, IReadOnlyList<ManifestEntry> I
                 return new InstallManifest(number, []);
             }
 
-            var items = new List<ManifestEntry>();
-            foreach (var node in json["items"] as JsonArray ?? new JsonArray())
-            {
-                if (Text(node, "id") is not { } id || Text(node, "path") is not { } path || Text(node, "mode") is not { } mode)
-                {
-                    return null;
-                }
-
-                var entry = new ManifestEntry(id, path, mode, Text(node, "sha256"), node!["size"] is JsonValue size && size.TryGetValue<int>(out var n) ? n : null, Text(node, "template"));
-                if (!SafePath(entry.Path) || entry.Mode is not ("Create" or "Folder") || (entry.Mode == "Create" && entry.Sha256 is null))
-                {
-                    return null;
-                }
-
-                items.Add(entry);
-            }
-
-            return new InstallManifest(number, items);
+            var items = (json["items"] as JsonArray ?? new JsonArray()).Select(EntryOf).ToList();
+            return items.Contains(null) ? null : new InstallManifest(number, [.. items.OfType<ManifestEntry>()]);
         }
         catch (JsonException)
         {
             return null;
         }
+    }
+
+    /// <summary>One item, or null when a field is missing, the path is unsafe or a file has no hash.</summary>
+    private static ManifestEntry? EntryOf(JsonNode? node)
+    {
+        if (Text(node, "id") is not { } id || Text(node, "path") is not { } path || Text(node, "mode") is not { } mode)
+        {
+            return null;
+        }
+
+        var size = node!["size"] is JsonValue value && value.TryGetValue<int>(out var n) ? n : (int?)null;
+        var entry = new ManifestEntry(id, path, mode, Text(node, "sha256"), size, Text(node, "template"));
+        return SafePath(path) && (mode == "Folder" || (mode == "Create" && entry.Sha256 is not null)) ? entry : null;
     }
 
     private static string? Text(JsonNode? node, string name) =>
