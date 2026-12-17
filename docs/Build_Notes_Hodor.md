@@ -7,4 +7,9 @@
 5. When a UI moves from one controller to another, pin the old behavior through a small driver interface (open, select, press, confirm, texts, buttons) and run the same abstract pin class against both controllers; the new one is done when the pins pass through it.
 6. Before choosing a screen position from a spec ("60 px over the roof"), render the scene once: a place at the top of the map has no room above it, and a hover label can sit where the spec puts the shape.
 7. A headless PNG keeps the alpha the blend leaves, so a translucent full-screen layer (a dimmed map) looks lighter in an image viewer than in the window; say so when handing such a candidate over.
-8. A Python rewrite that reads with the default newline and writes with newline='' turns CRLF into LF; with core.autocrlf true git stores LF anyway, so the "LF will be replaced" warnings are harmless; check `git show --stat` for whole-file churn.
+8. In Windows PowerShell 5.1, `Set-Content -Encoding utf8` writes a byte-order mark; write commit messages with `[IO.File]::WriteAllText(path, text, (New-Object Text.UTF8Encoding $false))` or the subject starts with an invisible BOM.
+9. An in-memory file system fake that logs every operation (read, write, move, mkdir, delete) and can fail or interleave any one of them makes "never opens an existing file for writing", rollback at each step and atomic replace directly testable.
+10. A test that passes on a do-nothing stub is a characterization: break the real code on purpose once (for example make it read a file it must not), see the test fail, revert, and say so in the commit's Red: line.
+11. JSON output escapes an apostrophe as `'`; assert on the words around a quoted name, not on the quoted name.
+12. Pointing LOCALAPPDATA at a scratch folder before `dotnet run` also moves NuGet's HTTP cache there; run the built dll (`dotnet <dll>`) for a dry run that must touch nothing else.
+13. A Python rewrite that reads with the default newline and writes with newline='' turns CRLF into LF; with core.autocrlf true git stores LF anyway, so the "LF will be replaced" warnings are harmless; check `git show --stat` for whole-file churn.
