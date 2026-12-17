@@ -1,0 +1,51 @@
+namespace MarsTown.Scene.Menu;
+
+/// <summary>What the project menu shows: nothing but the button, the list of projects, or the setup confirmation (016 contracts/menu-ui.md).</summary>
+public enum MenuMode
+{
+    Closed,
+    List,
+    Confirm,
+}
+
+/// <summary>A row's setup state, as the scene draws it (016 FR-005): no mark, a setup icon and "needs setup", or greyed with "no specs yet".</summary>
+public enum MenuRowState
+{
+    Ready,
+    NeedsSetup,
+    NoSpecs,
+}
+
+/// <summary>One project row: the folder name, its state, whether it is a linked worktree and whether it is the open project.</summary>
+public sealed record MenuRow(string Name, MenuRowState State, bool IsWorktree, bool IsCurrent);
+
+/// <summary>
+/// The model the scene draws the menu from (FR-024): a pure value. <see cref="Selected"/> is a row index or -1;
+/// <see cref="Scroll"/> is the first visible row; <see cref="Current"/> is the open folder, shown as "Current: path" when
+/// no row is the current one; <see cref="Message"/> replaces the list when it is empty or the root cannot be read;
+/// <see cref="SetupItems"/> are the lines of the Confirm mode.
+/// </summary>
+public sealed record MenuState(
+    MenuMode Mode,
+    IReadOnlyList<MenuRow> Rows,
+    int Selected,
+    int Scroll,
+    string? Current,
+    string Root,
+    string? Message,
+    IReadOnlyList<string> SetupItems,
+    bool OkEnabled,
+    bool ButtonHover)
+{
+    /// <summary>The closed menu: only the button is drawn.</summary>
+    public static MenuState Closed(string root) => new(MenuMode.Closed, [], -1, 0, null, root, null, [], false, false);
+}
+
+/// <summary>What <see cref="SceneBuilder"/> adds on request (FR-025, D12): with no menu the scene is exactly as before.</summary>
+public sealed record SceneOptions
+{
+    public static SceneOptions None { get; } = new();
+
+    /// <summary>The project menu to draw: the button, the log shifted by the button's width, and the dialog when open.</summary>
+    public MenuState? ProjectMenu { get; init; }
+}

@@ -45,8 +45,17 @@ public static class SceneBuilder
         Build(view, ticker, farm, sprites, SceneSize.Default);
 
     /// <summary>The scene at <paramref name="size"/>, with the farm and sprites as given (US11).</summary>
-    public static Scene Build(ColonyView view, IReadOnlyList<TickerLine> ticker, FarmLayer? farm, Sprites.ISpriteSet sprites, SceneSize size)
+    public static Scene Build(ColonyView view, IReadOnlyList<TickerLine> ticker, FarmLayer? farm, Sprites.ISpriteSet sprites, SceneSize size) =>
+        Build(view, ticker, farm, sprites, size, Menu.SceneOptions.None);
+
+    /// <summary>
+    /// As the other overloads, with what the caller asks for in <paramref name="options"/> (016 FR-025, D12): with no
+    /// project menu the scene is exactly as before; with one, the menu button, the ticker shifted by its width and, when
+    /// the menu is open, the backdrop and the dialog as the topmost primitives.
+    /// </summary>
+    public static Scene Build(ColonyView view, IReadOnlyList<TickerLine> ticker, FarmLayer? farm, Sprites.ISpriteSet sprites, SceneSize size, Menu.SceneOptions options)
     {
+        ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(sprites);
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(ticker);
@@ -78,7 +87,8 @@ public static class SceneBuilder
             .. field?.Overlay.Items ?? [],
             .. beacons.Items,
             .. Banner(banner, size.Width),
-            .. TickerStrip(ticker, size),
+            .. TickerStrip(ticker, size, options.ProjectMenu is null ? 0 : Menu.MenuLayout.ButtonSide),
+            .. MenuParts(options.ProjectMenu, size),
         ];
         List<MapObject> all = field is null ? ordered : [.. ordered, field];
         return new Scene(size.Width, size.Height, [.. primitives], banner) { Labels = [.. all.SelectMany(o => o.Body.Labels.Concat(o.Overlay.Labels)), .. beacons.Labels] };
@@ -137,7 +147,7 @@ public static class SceneBuilder
     }
 
     /// <summary>The newest ticker lines along the bottom, oldest first; the source is drawn as a word (FR-011, FR-016).</summary>
-    private static IEnumerable<Primitive> TickerStrip(IReadOnlyList<TickerLine> lines, SceneSize size)
+    private static IEnumerable<Primitive> TickerStrip(IReadOnlyList<TickerLine> lines, SceneSize size, int left)
     {
         if (lines.Count == 0)
         {
@@ -147,18 +157,22 @@ public static class SceneBuilder
         var s = new Shapes("ticker", "ticker");
         var shown = lines.TakeLast(TickerVisibleLines).ToList();
         var top = size.Height - TickerStripHeight;
-        s.Polygon("ticker_strip", Shapes.Rect(0, top, size.Width, size.Height - top), Fill.Solid, Palette.TickerStrip, Palette.LabelBorder);
+        s.Polygon("ticker_strip", Shapes.Rect(left, top, size.Width - left, size.Height - top), Fill.Solid, Palette.TickerStrip, Palette.LabelBorder);
         for (var i = 0; i < shown.Count; i++)
         {
             var y = top + 8 + (i * TickerLineHeight);
             var source = shown[i].Source.ToUpperInvariant();
-            s.Text("ticker_source", source, new Point2(16, y), 1, shown[i].FromWatney || shown[i].Source == Ticker.Watney ? Palette.CoreLid : Palette.PercentText);
-            var x = 16 + BitmapFont.Measure(source, 1).Width + 12;
+            s.Text("ticker_source", source, new Point2(left + 16, y), 1, shown[i].FromWatney || shown[i].Source == Ticker.Watney ? Palette.CoreLid : Palette.PercentText);
+            var x = left + 16 + BitmapFont.Measure(source, 1).Width + 12;
             s.Text("ticker_text", Fit(shown[i].Text, size.Width - x - 4), new Point2(x, y), 1, Palette.LabelText);
         }
 
         return s.Items;
     }
+
+    /// <summary>The menu button and, when the menu is open, the backdrop and the dialog: drawn last, on top (016 FR-024, FR-025).</summary>
+    private static IEnumerable<Primitive> MenuParts(Menu.MenuState? menu, SceneSize size) =>
+        menu is null ? [] : [.. Menu.MenuButtonDrawing.Draw(menu, size), .. Menu.MenuDialogDrawing.Draw(menu, size)];
 
     private static IEnumerable<Primitive> Ground(IReadOnlyList<MapObject> objects)
     {
