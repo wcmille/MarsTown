@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Draft
+**Status**: Draft (slice 1 only, automated provisioning, is Planned 2026-12-16 by Picard after a scope check on the developer's words; the hook items T046-T048 and P12-P13 are HELD until the developer decides D18; slice 2, the menu, stays Draft)
 
 **Input**: The developer's request (2026-12-16): "I want a new spec called, 'Center Menu' We will add a large square 'hamburger button' to the left of the text log at the bottom of the screen. Pressing this button will bring up a centered dialog box of Projects in this directory: 'C:\GitProjects' that are 'MarsTown enabled'. Selecting one of those projects and choosing OK will start using that project as the MarsTown game data. MarsTown will remember which project is selected (this will be stored in Local AppData for MarsTown) and this will be the project that opens when MarsTown is launched." The developer's answers to the questions that followed are binding and are recorded in [research.md](research.md) R1; the open choices are the decisions D1 to D18 at the end of this file. Developer: "Accept, no mockup" for the dialog (answer 6); no mockup is made and none is awaited.
 

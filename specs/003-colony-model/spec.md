@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amendment (FR-014: the game runs the status sync at launch and at Start new day; T056, T057) built 2026-12-16; owed: the developer's acceptance of the amendment, the Start new day call (008 T031)
+**Status**: Planned (2026-12-16, amendment tasks T058-T059 only, scope checked by Picard; was Done (2026-12-16): built; accepted by the developer 2026-12-16; amendment (FR-014: the game runs the status sync at launch and at Start new day; T056, T057) built 2026-12-16; owed: the developer's acceptance of the amendment, the Start new day call (008 T031)
 
 **Input**: User description: "Colony model (MarsTown feature 3): the headless model derived from specs, agent files, worktrees, branches and the database; place registry; map-object kinds; Watney's tools; actors and permissions; opening any project folder; the scenario harness."
 
