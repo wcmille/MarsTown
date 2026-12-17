@@ -85,37 +85,37 @@ public class BeaconGoldenTests
 
     private static void Compare(string name) => GoldenTests.CompareWithGolden(name, Images[name]());
 
-    [Fact(Skip = Awaiting + "beacons-map.png")]
+    [Fact]
     public void The_beacons_over_the_offices_and_Watneys_data_core_match_the_approved_golden() => Compare("beacons-map");
 
-    [Fact(Skip = Awaiting + "beacons-hover.png")]
+    [Fact]
     public void A_hovered_beacon_with_its_label_and_tooltip_matches_the_approved_golden() => Compare("beacons-hover");
 
-    [Fact(Skip = Awaiting + "beacons-several.png")]
+    [Fact]
     public void Four_kinds_at_the_data_core_and_a_count_of_128_match_the_approved_golden() => Compare("beacons-several");
 
-    [Fact(Skip = Awaiting + "beacons-fallback.png")]
+    [Fact]
     public void Beacons_whose_offices_are_not_drawn_at_the_data_core_match_the_approved_golden() => Compare("beacons-fallback");
 
-    [Fact(Skip = Awaiting + "beacons-focus.png")]
+    [Fact]
     public void A_focused_beacon_with_its_dashed_ring_matches_the_approved_golden() => Compare("beacons-focus");
 
-    [Fact(Skip = Awaiting + "panel-scrooge-list.png")]
+    [Fact]
     public void The_panel_with_Scrooges_findings_matches_the_approved_golden() => Compare("panel-scrooge-list");
 
-    [Fact(Skip = Awaiting + "panel-question-list.png")]
+    [Fact]
     public void The_panel_with_a_selected_question_matches_the_approved_golden() => Compare("panel-question-list");
 
-    [Fact(Skip = Awaiting + "panel-xavier-list.png")]
+    [Fact]
     public void The_panel_with_Xaviers_suggestions_matches_the_approved_golden() => Compare("panel-xavier-list");
 
-    [Fact(Skip = Awaiting + "panel-selected.png")]
+    [Fact]
     public void The_panel_with_a_selected_merge_and_its_buttons_matches_the_approved_golden() => Compare("panel-selected");
 
-    [Fact(Skip = Awaiting + "panel-confirmation.png")]
+    [Fact]
     public void The_panel_with_a_confirmation_matches_the_approved_golden() => Compare("panel-confirmation");
 
-    [Fact(Skip = Awaiting + "panel-empty.png")]
+    [Fact]
     public void The_empty_panel_matches_the_approved_golden() => Compare("panel-empty");
 
     [Fact]
