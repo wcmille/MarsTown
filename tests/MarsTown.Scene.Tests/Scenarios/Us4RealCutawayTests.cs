@@ -105,9 +105,12 @@ public class Us4RealCutawayTests
             Assert.True((l.From, l.To) == (at[3], at[0]) || (l.From, l.To) == (at[0], at[1]), $"{l.From}-{l.To} is not a back edge");
         });
 
-        // No primitive but the floor, the lot and the cut edge touches the bottom corner of the body at any height.
-        var bottoms = Enumerable.Range(1, 130).Select(h => Body(h)[2]).ToHashSet();
-        Assert.DoesNotContain(Of(scene).OfType<PolygonPrimitive>().Where(p => p.Part is not ("cutaway" or "stale_mark")), p => p.Points.Any(bottoms.Contains));
+        // No polygon but the floor, the lot and the cut edge has a point on the front corner's vertical below the back
+        // corner: that is where the two front walls met.
+        var front = Body(0)[2].X;
+        Assert.DoesNotContain(
+            Of(scene).OfType<PolygonPrimitive>().Where(p => p.Part is not ("cutaway" or "cutaway_floor" or "lot" or "stale_mark")),
+            p => p.Points.Any(q => q.X == front && q.Y > Body(0)[0].Y));
     }
 
     [Fact]

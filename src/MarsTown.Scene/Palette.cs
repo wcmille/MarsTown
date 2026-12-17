@@ -57,13 +57,18 @@ public static class Palette
     public static readonly Rgba Lot = new(0x8c, 0x4c, 0x36);
     public static readonly Rgba LotEdge = new(0x5a, 0x2a, 0x20);
 
-    // Compile-only stubs for T067/T083 (012 FR-023), red first.
-    public static readonly Rgba InteriorPanelLeft = Shade(BuildingLeft, 70);
-    public static readonly Rgba InteriorPanelRight = Shade(BuildingRight, 70);
-    public static readonly Rgba InteriorEdge = Edge;
-    public static readonly Rgba InteriorBaseboard = Edge;
-    public static readonly Rgba InteriorTrim = Hologram;
-    public static readonly Rgba CutawayFloor = Lot;
+    // The inside of a cutaway (012 FR-023): pale warm panels no exterior or stage wall uses, a baseboard and a trim.
+    public static readonly Rgba InteriorPanelLeft = new(0xd8, 0xc4, 0xa0);
+    public static readonly Rgba InteriorPanelRight = new(0xc4, 0xb0, 0x8c);
+    public static readonly Rgba InteriorEdge = new(0x6b, 0x5a, 0x40);
+    public static readonly Rgba InteriorBaseboard = new(0x5a, 0x46, 0x32);
+    public static readonly Rgba InteriorTrim = new(0xf3, 0xea, 0xd6);
+
+    /// <summary>The faint floor lines on a cutaway's back walls.</summary>
+    public static readonly Rgba InteriorFloorLine = InteriorEdge with { A = 0x66 };
+
+    /// <summary>The floor inside a cutaway building: the lot's ground tone, slightly lighter (012 FR-021).</summary>
+    public static readonly Rgba CutawayFloor = new(0x9e, 0x5c, 0x42);
 
     private static readonly Dictionary<string, Rgba> AgentColors = new(StringComparer.OrdinalIgnoreCase)
     {

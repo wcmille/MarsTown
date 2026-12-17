@@ -36,7 +36,10 @@ public class SpriteSceneTests
 
         Assert.Empty(Polygons(scene, "floor_solid", "building:003-c"));
         Assert.Empty(Polygons(scene, "floor_solid", "building:004-d"));
-        Assert.Equal(4, Sprites(scene, "building:003-c").Count);
+
+        // 012 FR-021: Hodor is inside 003-c, which draws its back walls as shapes and no solid floor to replace.
+        Assert.Empty(Sprites(scene, "building:003-c"));
+        Assert.Equal(Polygons(plain, "back_wall", "building:003-c"), Polygons(scene, "back_wall", "building:003-c"));
         Assert.Equal(10, Sprites(scene, "building:004-d").Count);
         Assert.All(Sprites(scene), s => Assert.Equal((SpriteKey.SolidFloor, "floor_solid", "solidfloor.png"), (s.Key, s.Part, s.Path)));
         Assert.Equal(Without(plain, "floor_solid"), Without(scene, "floor_solid", "sprite"));
@@ -45,9 +48,10 @@ public class SpriteSceneTests
     [Fact]
     public void Each_floor_sprite_covers_its_own_floor_from_the_ground_up()
     {
-        var sprites = Sprites(SceneBuilder.Build(View, [], null, new Set(SpriteKey.SolidFloor)), "building:003-c");
+        // 012 FR-021: 003-c is open (Hodor inside), so the closed finished 004-d is read.
+        var sprites = Sprites(SceneBuilder.Build(View, [], null, new Set(SpriteKey.SolidFloor)), "building:004-d");
 
-        Assert.Equal(4, sprites.Count);
+        Assert.Equal(10, sprites.Count);
         var tops = sprites.Select(s => s.TopLeft.Y).ToList();
         Assert.Equal(tops.OrderByDescending(y => y), tops);
         Assert.All(tops.Zip(tops.Skip(1)), pair => Assert.Equal(SceneBuilder.FloorHeight, pair.First - pair.Second));
@@ -68,7 +72,7 @@ public class SpriteSceneTests
     [Theory]
     [InlineData(SpriteKey.Blueprint, "blueprint", "building:001-a", 1)]
     [InlineData(SpriteKey.Hologram, "floor_hologram", "building:002-b", 1)]
-    [InlineData(SpriteKey.OutlineFloor, "floor_outline", "building:003-c", 6)]
+    [InlineData(SpriteKey.OutlineFloor, "floor_outline", "building:003-c", 0)] // 012 FR-021: open, no outline floor; see the closed case below
     [InlineData(SpriteKey.Cutaway, "cutaway", "building:003-c", 1)]
     [InlineData(SpriteKey.Window, "window", "building:004-d", 4)]
     [InlineData(SpriteKey.RoofFlag, "roof_flag", "building:004-d", 1)]
@@ -79,6 +83,15 @@ public class SpriteSceneTests
 
         Assert.DoesNotContain(scene.Primitives, p => p.ObjectId == objectId && p.Part == part && p is not SpritePrimitive);
         Assert.Equal(count, Sprites(scene, objectId).Count);
+    }
+
+    [Fact]
+    public void An_outline_floor_sprite_replaces_the_outline_floors_of_a_closed_building()
+    {
+        var scene = SceneBuilder.Build(View with { Agents = [] }, [], null, new Set(SpriteKey.OutlineFloor));
+
+        Assert.Empty(Polygons(scene, "floor_outline", "building:003-c"));
+        Assert.Equal(6, Sprites(scene, "building:003-c").Count);
     }
 
     [Fact]

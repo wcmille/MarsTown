@@ -80,24 +80,24 @@ internal static class AgentDrawing
     {
         var o = new MapObject(agent.House!, "house", Layout.HouseTile(index), 1);
         var color = Palette.Agent(agent.Name, index);
-        var walls = new BoxColors(Palette.Shade(color, 75), Palette.Shade(color, 60), Palette.Shade(color, 45), Palette.Edge);
-        o.Body.Walls("wall", o.Tile, 1, 0, HouseWallHeight, walls, Fill.Solid);
-
         var low = Shapes.Diamond(o.Tile, 1, 0);
-        var doorBottom = new Point2((low[3].X + (2 * low[2].X)) / 3, (low[3].Y + (2 * low[2].Y)) / 3);
-        var doorStart = new Point2((low[3].X + low[2].X) / 2, (low[3].Y + low[2].Y) / 2);
-        o.Body.Polygon("door", [doorStart, doorBottom, doorBottom with { Y = doorBottom.Y - 12 }, doorStart with { Y = doorStart.Y - 12 }], Fill.Solid, Palette.Door, Palette.Door);
-
         var eaves = Shapes.Diamond(o.Tile, 1, HouseWallHeight);
         var apex = new Point2(eaves[0].X, ((eaves[0].Y + eaves[2].Y) / 2) - HouseRoofHeight);
         if (open)
         {
-            // Someone sleeps inside (005 FR-018, research R11): the floor and the building cutaway's open roof line.
-            o.Body.Polygon("house_floor", eaves, Fill.Solid, Palette.Shade(color, 38), Palette.Edge);
+            // Someone sleeps inside (005 FR-018, 012 FR-022): the floor on the ground, the back walls seen from inside and
+            // the cut edge at the eaves; no front wall, door or roof.
+            o.Body.Polygon("house_floor", low, Fill.Solid, Palette.Shade(color, 38), Palette.Edge);
+            o.Body.BackWalls(low, HouseWallHeight);
             o.Body.Polygon("cutaway", eaves, Fill.Outline, Palette.Cutaway, Palette.Cutaway, dashed: true);
         }
         else
         {
+            var walls = new BoxColors(Palette.Shade(color, 75), Palette.Shade(color, 60), Palette.Shade(color, 45), Palette.Edge);
+            o.Body.Walls("wall", o.Tile, 1, 0, HouseWallHeight, walls, Fill.Solid);
+            var doorBottom = new Point2((low[3].X + (2 * low[2].X)) / 3, (low[3].Y + (2 * low[2].Y)) / 3);
+            var doorStart = new Point2((low[3].X + low[2].X) / 2, (low[3].Y + low[2].Y) / 2);
+            o.Body.Polygon("door", [doorStart, doorBottom, doorBottom with { Y = doorBottom.Y - 12 }, doorStart with { Y = doorStart.Y - 12 }], Fill.Solid, Palette.Door, Palette.Door);
             o.Body.Polygon("roof", [eaves[0], eaves[1], apex], Fill.Solid, color, Palette.Edge);
             o.Body.Polygon("roof", [eaves[3], eaves[0], apex], Fill.Solid, color, Palette.Edge);
             o.Body.Polygon("roof", [eaves[3], eaves[2], apex], Fill.Solid, Palette.Shade(color, 80), Palette.Edge);

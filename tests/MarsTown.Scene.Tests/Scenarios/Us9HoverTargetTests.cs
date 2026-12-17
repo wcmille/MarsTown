@@ -31,7 +31,8 @@ public sealed class Us9HoverTargetTests
     public void Sc4_on_the_building_wall_away_from_the_figure_the_building_wins()
     {
         var scene = SceneBuilder.Build(HodorInside());
-        var wall = scene.Primitives.OfType<PolygonPrimitive>().First(p => p.ObjectId == Building && p.Part == "floor_solid");
+        // 012 FR-021: with an agent inside, the building draws its back walls, not its front walls.
+        var wall = scene.Primitives.OfType<PolygonPrimitive>().First(p => p.ObjectId == Building && p.Part == "back_wall");
         var corner = wall.Points.OrderBy(p => p.X).First();
 
         Assert.Equal(Building, Hover.ObjectAt(scene, new Point2(corner.X + 3, corner.Y)));
@@ -91,7 +92,7 @@ public sealed class Us9HoverTargetTests
         var house = Layout.HouseTile(0);
 
         Assert.Null(Hover.Chip(scene, view, Layout.Project(house.X, house.Y) with { Y = Layout.Project(house.X, house.Y).Y + 16 }));
-        Assert.Null(Hover.Chip(scene, view, Body(scene, Building, "floor_solid")));
+        Assert.Null(Hover.Chip(scene, view, Body(scene, Building, "back_wall"))); // 012 FR-021: the open building draws back walls
     }
 
     [Fact]
@@ -104,7 +105,8 @@ public sealed class Us9HoverTargetTests
         };
         var view = ColonyView.Empty with { Features = [Feature], Agents = [scrooge] };
         var scene = SceneBuilder.Build(view);
-        var wall = scene.Primitives.OfType<PolygonPrimitive>().First(p => p.ObjectId == Building && p.Part == "floor_solid");
+        // 012 FR-021: with an agent inside, the building draws its back walls, not its front walls.
+        var wall = scene.Primitives.OfType<PolygonPrimitive>().First(p => p.ObjectId == Building && p.Part == "back_wall");
 
         Assert.Equal("Scrooge auditing", Hover.Chip(scene, view, new Point2(wall.Points.Min(p => p.X) + 3, wall.Points.OrderBy(p => p.X).First().Y)));
     }

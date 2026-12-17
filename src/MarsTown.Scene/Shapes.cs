@@ -111,6 +111,71 @@ internal sealed class Shapes(string objectId, string kind)
     public void Top(string part, IReadOnlyList<Point2> ground, int lift, BoxColors colors, Fill fill, bool dashed = false) =>
         Polygon(part, Lift(ground, lift), fill, colors.Top, colors.Edge, dashed);
 
+    /// <summary>The height of the baseboard strip along the floor of a cutaway's back face (012 FR-023).</summary>
+    public const int BaseboardHeight = 4;
+
+    /// <summary>The height of the trim strip along the top of a cutaway's back face (012 FR-023).</summary>
+    public const int TrimHeight = 2;
+
+    /// <summary>
+    /// The far faces of a footprint (top, right, bottom, left for a diamond; any convex point list): the edges whose midpoint
+    /// lies above the footprint's middle, ordered left to right on screen (012 FR-021).
+    /// </summary>
+    public static List<(Point2 From, Point2 To)> BackFaces(IReadOnlyList<Point2> ground)
+    {
+        var middle = ground.Min(p => p.Y) + ground.Max(p => p.Y);
+        return [.. Enumerable.Range(0, ground.Count)
+            .Select(i => (From: ground[i], To: ground[(i + 1) % ground.Count]))
+            .Where(e => e.From.Y + e.To.Y < middle)
+            .OrderBy(e => e.From.X + e.To.X)];
+    }
+
+    /// <summary>The wall on the face from <paramref name="a"/> to <paramref name="b"/>, <paramref name="bottom"/> to <paramref name="bottom"/> + <paramref name="height"/> up, wound as <see cref="Walls(string, IReadOnlyList{Point2}, int, int, BoxColors, Fill, bool)"/>.</summary>
+    public static Point2[] Face(Point2 a, Point2 b, int bottom, int height) =>
+        [a with { Y = a.Y - bottom }, b with { Y = b.Y - bottom }, b with { Y = b.Y - bottom - height }, a with { Y = a.Y - bottom - height }];
+
+    /// <summary>
+    /// A cutaway's back walls, its inner faces, from <paramref name="bottom"/> up <paramref name="height"/> pixels, in the interior
+    /// palette (012 FR-023): pale panels by face (left-back and a middle face <see cref="Palette.InteriorPanelLeft"/>, right-back
+    /// <see cref="Palette.InteriorPanelRight"/>) edged <see cref="Palette.InteriorEdge"/>; an outline floor has no fill and a
+    /// <see cref="Palette.InteriorTrim"/> edge; <paramref name="dashed"/> as the floor kind.
+    /// </summary>
+    public void BackWalls(IReadOnlyList<Point2> ground, int bottom, int height, Fill fill, bool dashed = false)
+    {
+        var middle = ground.Min(p => p.X) + ground.Max(p => p.X);
+        foreach (var (from, to) in BackFaces(ground))
+        {
+            var (color, edge) = fill == Fill.Outline ? (Palette.InteriorTrim, Palette.InteriorTrim)
+                : from.X + to.X <= middle ? (Palette.InteriorPanelLeft, Palette.InteriorEdge)
+                : (Palette.InteriorPanelRight, Palette.InteriorEdge);
+            Polygon("back_wall", Face(from, to, bottom, height), fill, color, edge, dashed);
+        }
+    }
+
+    /// <summary>The baseboard along the floor and the trim along the top of each back face of a cutaway <paramref name="height"/> pixels tall (012 FR-023).</summary>
+    public void BackStrips(IReadOnlyList<Point2> ground, int height)
+    {
+        var faces = BackFaces(ground);
+        var baseboard = Math.Min(BaseboardHeight, height);
+        var trim = Math.Min(TrimHeight, height);
+        foreach (var (from, to) in faces)
+        {
+            Polygon("back_baseboard", Face(from, to, 0, baseboard), Fill.Solid, Palette.InteriorBaseboard, Palette.InteriorEdge);
+        }
+
+        foreach (var (from, to) in faces)
+        {
+            Polygon("back_trim", Face(from, to, height - trim, trim), Fill.Solid, Palette.InteriorTrim, Palette.InteriorTrim);
+        }
+    }
+
+    /// <summary>Solid back walls <paramref name="height"/> pixels tall with their baseboard and trim: an open house, office or colony center.</summary>
+    public void BackWalls(IReadOnlyList<Point2> ground, int height)
+    {
+        BackWalls(ground, 0, height, Fill.Solid);
+        BackStrips(ground, height);
+    }
+
     /// <summary>True for the parts <see cref="Label"/> draws.</summary>
     public static bool IsLabelPart(string part) => part is "label" or "label_box";
 
