@@ -1,5 +1,6 @@
 using MarsTown.Presence;
 using MarsTown.Scene;
+using MarsTown.Scene.Menu;
 
 namespace MarsTown.Game;
 
@@ -21,8 +22,15 @@ public sealed class MapSession
     private readonly string? notAProject;
     private readonly Func<PresenceSnapshot>? presence;
     private readonly List<Scene.TickerLine> presenceLines = [];
+    private readonly List<Scene.TickerLine> notes = [];
     private PresenceSnapshot? previousPresence;
     private TimeSpan? lastBuilt;
+    private IReadOnlyList<Scene.TickerLine> lastTicker = [];
+    private FarmLayer? lastFarm;
+    private MenuState? menu;
+    private string? folder;
+    private Store.IClock clock = new Store.SystemClock();
+    private bool goneNoted;
 
     public MapSession(Func<ColonySnapshot> source)
     {
@@ -56,11 +64,14 @@ public sealed class MapSession
         var message = FolderCheck.Check(folder);
         if (message is not null)
         {
-            return new MapSession(message);
+            return new MapSession(message) { clock = clock };
         }
 
         var source = new FolderSource(folder, clock);
-        return source.HasPresence ? new MapSession(source.Colony, source.Presence) : new MapSession(source.Colony);
+        var session = source.HasPresence ? new MapSession(source.Colony, source.Presence) : new MapSession(source.Colony);
+        session.folder = folder;
+        session.clock = clock;
+        return session;
     }
 
     /// <summary>Rebuilds the scene when it is due or the window just gained focus; true when it did.</summary>
@@ -75,16 +86,38 @@ public sealed class MapSession
         if (source is null)
         {
             View = ColonyView.Empty with { Refusal = notAProject };
-            Scene = SceneBuilder.Build(View, [], Size);
+            (lastTicker, lastFarm) = ([], null);
+            Rebuild();
             return true;
+        }
+
+        if (folder is not null && !Directory.Exists(folder))
+        {
+            NoteGone();
+            return false;
         }
 
         var snapshot = source();
         View = ColonyReader.Read(snapshot.Colony);
         ReadPresence();
-        Scene = SceneBuilder.Build(View, WithPresence(Ticker.Compose(View, Ticker.Read(snapshot.Events))), snapshot.Farm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size);
+        (lastTicker, lastFarm) = (Ticker.Compose(View, Ticker.Read(snapshot.Events)), snapshot.Farm);
+        Rebuild();
         return true;
     }
+
+    /// <summary>The open folder is gone (016 US6 sc.5): the last picture stays and the ticker says so once.</summary>
+    private void NoteGone()
+    {
+        if (!goneNoted)
+        {
+            goneNoted = true;
+            AddNote(Projects.Settings.MenuLogLines.Gone(Projects.Settings.MenuLogLines.NameOf(folder!)));
+        }
+    }
+
+    /// <summary>The scene from the last read colony, ticker and farm, with the notes and the menu as they are now.</summary>
+    private void Rebuild() =>
+        Scene = SceneBuilder.Build(View, WithPresence(lastTicker), lastFarm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size, new SceneOptions { ProjectMenu = menu });
 
     /// <summary>
     /// Diffs the new presence snapshot with the previous one and keeps the lines (FR-014). The previous snapshot is
@@ -113,7 +146,7 @@ public sealed class MapSession
 
     /// <summary>The ticker lines with the presence lines among them by time; lines without a time (warnings) stay first.</summary>
     private IReadOnlyList<Scene.TickerLine> WithPresence(IReadOnlyList<Scene.TickerLine> lines) =>
-        presenceLines.Count == 0 ? lines : [.. lines.Concat(presenceLines).OrderBy(l => l.Time, StringComparer.Ordinal).TakeLast(Ticker.MaxLines)];
+        presenceLines.Count + notes.Count == 0 ? lines : [.. lines.Concat(presenceLines).Concat(notes).OrderBy(l => l.Time, StringComparer.Ordinal).TakeLast(Ticker.MaxLines)];
 
     /// <summary>An arrow key pans one step, within the pan limit (FR-018).</summary>
     public void Key(Direction direction) => Camera = Limited(Camera.Pan(direction));
@@ -176,12 +209,12 @@ public sealed class MapSession
 
     /// <summary>A button pressed on the map; only the middle button starts a drag (FR-017).</summary>
     public void BeginDrag(MouseButton button, Point2 at) =>
-        dragFrom = button == MouseButton.Middle && !DeskOpen ? at : null;
+        dragFrom = button == MouseButton.Middle && !DeskOpen && !MenuOpen ? at : null;
 
     /// <summary>The mouse moved during a drag: the map follows it, within the pan limit.</summary>
     public void DragTo(Point2 at)
     {
-        if (dragFrom is Point2 from && !DeskOpen)
+        if (dragFrom is Point2 from && !DeskOpen && !MenuOpen)
         {
             Camera = Limited(Camera.Drag(from, at));
             dragFrom = at;
@@ -196,7 +229,7 @@ public sealed class MapSession
     /// <summary>Wheel steps about the mouse (FR-019).</summary>
     public void Wheel(int steps, Point2 mouse)
     {
-        if (!DeskOpen)
+        if (!DeskOpen && !MenuOpen)
         {
             Camera = Camera.ZoomAt(steps, mouse, Scene);
         }
@@ -210,7 +243,7 @@ public sealed class MapSession
     /// </summary>
     public Scene.Scene SceneAt(Point2 mouse)
     {
-        if (IsDragging || DeskOpen || !Scene.MapArea.Contains(mouse))
+        if (IsDragging || DeskOpen || MenuOpen || !Scene.MapArea.Contains(mouse))
         {
             return Scene;
         }
@@ -220,6 +253,35 @@ public sealed class MapSession
         return Hover.Chip(Scene, View, world) is string chip
             ? hovered with { Primitives = [.. hovered.Primitives, .. Tooltip.Primitives(chip, mouse, Size.Width)] }
             : hovered;
+    }
+
+    /// <summary>The project menu drawn with the scene (016 FR-024); null draws none. A new value redraws the scene at once.</summary>
+    public MenuState? Menu
+    {
+        get => menu;
+        set
+        {
+            if (!Equals(menu, value))
+            {
+                menu = value;
+                Rebuild();
+            }
+        }
+    }
+
+    /// <summary>True while the project dialog is open: the map ignores hover, drags and the wheel (016 FR-004).</summary>
+    public bool MenuOpen => menu is { Mode: not MenuMode.Closed };
+
+    /// <summary>Adds a line from Watney to the ticker, at the clock's time (016 FR-023), and redraws.</summary>
+    public void AddNote(string text)
+    {
+        notes.Add(new Scene.TickerLine(Ticker.Watney, Store.ColonyStore.FormatTime(clock.UtcNow), text, true));
+        if (notes.Count > Ticker.MaxLines)
+        {
+            notes.RemoveAt(0);
+        }
+
+        Rebuild();
     }
 
     /// <summary>The full name under a screen point, for the tooltip.</summary>
