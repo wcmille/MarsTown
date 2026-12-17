@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: In progress (2026-12-16); built T001-T040, T042, T043, T045-T067 (amendment A1: findings and suggestions are beacons over the offices, built with 006); owed: T041 manual run, T044 style guide (map.md, agents.md); open decisions D9, D15, D16 in research.md
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amendment A1 (findings and suggestions are beacons over the offices) built with 006; the manual run T041 and the style guide T044 done; still open as decisions, not tasks: D9, D15, D16 (research.md)
 
 **Amendment 2026-12-16 (developer)**: "Xavier suggestions should appear on Xavier's office. Scrooge also has an office, that's where his findings should go. Questions can appear at Watney's location. I think that means we get rid of the desk." and "Clicking on them is where we initiate action." Xavier's suggestions float as a beacon over the review office and ALL of Scrooge's open findings as a beacon over the audit office, drawn by spec 006's amendment (beacons on the map; the desk screen goes away); a click opens the list and the confirmation. The findings tag on a feature's building and the routing of findings to the building of their feature (T030, T031, T052, T054) are superseded; Scrooge himself still stands at the building of the feature he audits (US1 scenarios 7 to 11, FR-012, T047 to T050, T053). See "Amendment A1" at the end. Lines below marked SUPERSEDED read as the amendment says.
 
