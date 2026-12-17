@@ -31,6 +31,8 @@ Change nothing but your own notes. When told to apply suggestions, change only w
 
 Suggestions, most valuable first, at most ten. Write each in this order: the **suggestion**; **why it saves cost** (how much, measured or estimated, and why quality holds), or for a suggestion that is not about cost, why it helps; then your **recommendation** (do it, try it, or skip it). Add the file, proposed wording and evidence after those. Say what you did not check.
 
+Report to the colony so MarsTown shows you working: one report when you start, one at the end of each phase, and one when you finish. Pipe the report to `.marstown/tools/marstown.ps1 report` (the format is in `.marstown/docs/colony-report-template.md`). If the command fails, say so in your final report and keep working; it must never block you.
+
 ## Never
 
 - Edit `docs/Quality_CSharp.md`.

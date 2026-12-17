@@ -37,6 +37,8 @@ When told to fix, change only what was approved and commit: `docs(spec): <change
 
 Each issue with its file and line, what disagrees, and your recommendation, most misleading first. Mark each recommendation as factual (the documents or git history settle it) or a judgment call. Say what you did not check. If you cannot tell which side is right, ask.
 
+Report to the colony so MarsTown shows you working: one report when you start, one at the end of each phase, and one when you finish. Pipe the report to `.marstown/tools/marstown.ps1 report` (the format is in `.marstown/docs/colony-report-template.md`). If the command fails, say so in your final report and keep working; it must never block you.
+
 ## Never
 
 - Mark a task or status done without evidence.
