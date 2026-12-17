@@ -14,9 +14,13 @@ public static class MarsTownCommand
     public const int Rejected = 1;
     public const int Error = 2;
 
-    private const string KnownSubcommands = "known subcommands: report, query, act, sync-status, tools";
+    private const string KnownSubcommands = "known subcommands: report, query, act, sync-status, tools, project";
 
-    public static int Run(IReadOnlyList<string> args, TextReader stdin, TextWriter stdout, string currentDirectory, IClock clock)
+    public static int Run(IReadOnlyList<string> args, TextReader stdin, TextWriter stdout, string currentDirectory, IClock clock) =>
+        Run(args, stdin, stdout, currentDirectory, clock, null);
+
+    /// <summary>As <see cref="Run(IReadOnlyList{string}, TextReader, TextWriter, string, IClock)"/>, with the environment of <c>project</c> (null: this machine's).</summary>
+    public static int Run(IReadOnlyList<string> args, TextReader stdin, TextWriter stdout, string currentDirectory, IClock clock, ProjectEnvironment? project)
     {
         if (args.Contains("--help") || args.Contains("-h"))
         {
@@ -40,6 +44,7 @@ public static class MarsTownCommand
                 "act" => ColonyCommands.Act(rest, stdin, stdout, currentDirectory, clock),
                 "sync-status" => ColonyCommands.SyncStatus(rest, stdout, currentDirectory, clock),
                 "tools" => ColonyCommands.Tools(rest, stdout),
+                "project" => ProjectCommand.Run([.. rest], stdin, stdout, currentDirectory, clock, project ?? ProjectEnvironment.ForMachine(clock)),
                 _ => throw new StoreException($"unknown subcommand '{args[0]}'; {KnownSubcommands}"),
             };
         }

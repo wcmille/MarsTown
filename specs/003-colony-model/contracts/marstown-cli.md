@@ -22,4 +22,8 @@ Input from `--json` or stdin. `actor` is `commander`, `watney` or `agent`.
 
 Prints `{"tools":[{"name":"query_colony","description":"...","inputSchema":{...}}, ...]}`, generated from the same list the command dispatches on: `query_colony`, `query_features`, `query_agents`, `query_places`, `query_trash`, `act`, `sync_status`. Each tool name maps to one subcommand.
 
+## `marstown project provision <folder> [--check] [--json]` and `marstown project uninstall [<folder>] [--remove-store] [--force]` (added by 016)
+
+Defined in [016's provisioning contract](../../016-center-menu/contracts/provisioning.md) ("The command", "Results", "Uninstall"). `provision` prints one line per item, `<result> <id> <path> <detail>` (a JSON object with `--json`), not one JSON document; exit 0 when no item failed, 1 when one failed, 2 for an unusable folder. `uninstall` prints one JSON document; exit 0 all removed, 1 items kept, 2 refused.
+
 `marstown --help` lists these subcommands and the actions.

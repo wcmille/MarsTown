@@ -19,6 +19,15 @@ internal static class HelpText
               marstown report [--json <report>]   store a report, given with --json or on standard input
               marstown query <query>              answer one of the queries below
               marstown [report|query] --help      this text
+              marstown project provision <folder> [--check] [--json]
+                  make a git repository with specs/ MarsTown-ready by adding new files only; one line per item:
+                  created, skipped, needs-manual (the exact text to add by hand) or failed; --check only says
+                  what it would do (would-create, would-skip, would-need-manual) and writes nothing.
+                  Exit 0 no item failed, 1 an item failed (this run's files removed again), 2 unusable folder.
+              marstown project uninstall [<folder>] [--remove-store] [--force]
+                  remove what provision added and nobody edited (from .marstown/manifest.json); the colony
+                  database only with --remove-store and "yes" on standard input. Output is JSON.
+                  Exit 0 all removed, 1 items kept, 2 refused (no manifest, or the project MarsTown remembers).
             From Windows PowerShell 5.1, pipe the report: it removes the double quotes inside a --json argument.
 
             Exit codes: 0 stored or answered, 1 report rejected (with reasons), 2 tool error (no git repository found,
