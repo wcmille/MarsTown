@@ -131,10 +131,14 @@ public static class Layout
     public const int BuildingInset = 1;
 
     /// <summary>The screen point of a corner given in quarter tiles: whole pixels, 16 px by 8 px per quarter.</summary>
-    public static Point2 ProjectQuarter(int qx, int qy) => Project(qx / 4, qy / 4);
+    public static Point2 ProjectQuarter(int qx, int qy) =>
+        new(OriginX + ((qx - qy) * TileWidth / 8), OriginY + ((qx + qy) * TileHeight / 8));
 
-    /// <summary>The ground diamond of building <paramref name="tile"/>'s body raised by <paramref name="lift"/>: top, right, bottom, left.</summary>
-    public static Point2[] BuildingBody(Tile tile, int lift = 0) => Shapes.Diamond(tile, BuildingSize, lift);
+    /// <summary>
+    /// The diamond of building <paramref name="tile"/>'s body raised by <paramref name="lift"/>: its lot moved in by
+    /// <see cref="BuildingInset"/> on every side (012 FR-017); top, right, bottom, left.
+    /// </summary>
+    public static Point2[] BuildingBody(Tile tile, int lift = 0) => Shapes.Inset(tile, BuildingSize, BuildingInset, lift);
 
     public static Tile BuildingTile(int index) =>
         new(BuildingFirstX + (BuildingPitch * (index % BuildingsPerRow)), BuildingFirstY + (BuildingPitch * (index / BuildingsPerRow)));

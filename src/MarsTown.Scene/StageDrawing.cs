@@ -27,12 +27,12 @@ internal static class StageDrawing
     /// <summary>The blueprint: a dashed outline of the footprint on the ground, with no walls, roof or floors.</summary>
     /// <remarks>It has no roof, so an agent inside is drawn on it with no cutaway (012 FR-008).</remarks>
     internal static void BlueprintOverlay(MapObject o) =>
-        o.Body.Polygon("blueprint", Shapes.Diamond(o.Tile, Layout.BuildingSize, 0), Fill.Outline, Palette.Blueprint, Palette.Blueprint, dashed: true);
+        o.Body.Polygon("blueprint", BuildingDrawing.Body(o), Fill.Outline, Palette.Blueprint, Palette.Blueprint, dashed: true);
 
     /// <summary>The grid on a cleared flat blueprint: faint lines splitting the footprint into 3 by 3 cells.</summary>
     internal static void BlueprintGrid(MapObject o)
     {
-        var d = Shapes.Diamond(o.Tile, Layout.BuildingSize, 0);
+        var d = BuildingDrawing.Body(o);
         for (var k = 1; k < GridCells; k++)
         {
             o.Body.Line("blueprint_grid", Shapes.OnWall(d[0], d[1], k, GridCells, 0), Shapes.OnWall(d[3], d[2], k, GridCells, 0), Palette.BlueprintGrid, faint: true);
@@ -44,8 +44,8 @@ internal static class StageDrawing
     internal static void HologramBox(MapObject o, int height)
     {
         var holo = new BoxColors(Palette.Hologram, Palette.Hologram, Palette.Hologram, Palette.Hologram);
-        o.Body.Walls("floor_hologram", o.Tile, Layout.BuildingSize, 0, height, holo, Fill.Outline);
-        o.Body.Top("floor_hologram", o.Tile, Layout.BuildingSize, height, holo, Fill.Outline);
+        o.Body.Walls("floor_hologram", BuildingDrawing.Body(o), 0, height, holo, Fill.Outline);
+        o.Body.Top("floor_hologram", BuildingDrawing.Body(o), height, holo, Fill.Outline);
     }
 
     /// <summary>Tags T1 and T2 in boxes on the left wall at the lowest floors of a building with tasks and none done (012 FR-015).</summary>

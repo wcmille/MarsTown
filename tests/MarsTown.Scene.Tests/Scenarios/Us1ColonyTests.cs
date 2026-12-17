@@ -15,7 +15,8 @@ public class Us1ColonyTests
             // Spec 012 (T009): a Draft blueprint is flat, so its blueprint overlay lies on the ground in place of a roof at placeholder height.
             var tile = Layout.BuildingTile(i);
             var blueprint = Part(scene, ObjectIds(scene, "building")[i], "blueprint");
-            Assert.Equal(Layout.Project(tile.X, tile.Y).Y, blueprint.Points.Min(p => p.Y));
+            // 012 US6: the blueprint is the inset body on its lot.
+            Assert.Equal(Layout.BuildingBody(tile)[0].Y, blueprint.Points.Min(p => p.Y));
         }
 
         Assert.Equal(["data-core"], ObjectIds(scene, "data-core"));

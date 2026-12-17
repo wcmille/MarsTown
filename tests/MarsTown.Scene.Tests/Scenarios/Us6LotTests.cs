@@ -169,6 +169,47 @@ public class Us6LotTests
         }
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(4)]
+    [InlineData(5)]
+    [InlineData(40)]
+    public void T046_every_body_sits_inside_its_lot_and_no_lot_touches_the_farm_offices_center_houses_or_alien_sites(int count)
+    {
+        var others = new List<(string Name, Tile Tile, int SizeX, int SizeY)>
+        {
+            ("farm", Layout.FarmTile, Layout.FarmWidth, Layout.FarmDepth(count)),
+            ("audit office", Layout.WorkplaceTile("audit-office")!.Value, Layout.WorkplaceSize, Layout.WorkplaceSize),
+            ("review office", Layout.WorkplaceTile("review-office")!.Value, Layout.WorkplaceSize, Layout.WorkplaceSize),
+            ("colony center", Layout.ColonyCenterTile, Layout.ColonyCenterSize, Layout.ColonyCenterSize),
+        };
+        others.AddRange(Enumerable.Range(0, 8).Select(i => ($"house {i}", Layout.HouseTile(i), 1, 2)));
+        others.AddRange(Enumerable.Range(0, Layout.MaxAlienSites).Select(i => ($"alien site {i}", Layout.AlienSiteTile(i), Layout.AlienSiteSize, Layout.AlienSiteSize)));
+
+        for (var i = 0; i < count; i++)
+        {
+            var tile = Layout.BuildingTile(i);
+            var lot = new[] { Layout.Project(tile.X, tile.Y), Layout.Project(tile.X + 2, tile.Y), Layout.Project(tile.X + 2, tile.Y + 2), Layout.Project(tile.X, tile.Y + 2) };
+            Assert.All(Layout.BuildingBody(tile), corner => Assert.True(Inside(lot, corner)));
+            foreach (var (name, at, sizeX, sizeY) in others)
+            {
+                var apart = tile.X + 2 <= at.X || at.X + sizeX <= tile.X || tile.Y + 2 <= at.Y || at.Y + sizeY <= tile.Y;
+                Assert.True(apart, $"the lot of building {i} overlaps the {name}");
+            }
+        }
+    }
+
+    [Fact]
+    public void T047_the_sample_sheet_buildings_stand_on_lots()
+    {
+        var sheet = SampleSheet.Build(["building"]);
+
+        var buildings = sheet.Primitives.Where(p => p.Kind == "building").GroupBy(p => p.ObjectId).ToList();
+        Assert.NotEmpty(buildings);
+        Assert.All(buildings, b => Assert.Equal("lot", b.First().Part));
+    }
+
     [Fact]
     public void The_quarter_tile_projection_is_whole_pixels_16_by_8_per_quarter()
     {

@@ -15,7 +15,8 @@ public class Us1StagesTests
         var blueprint = Assert.Single(Polygons(scene, "blueprint"));
         Assert.Equal(Fill.Outline, blueprint.Fill);
         Assert.True(blueprint.Dashed);
-        Assert.Equal(Diamond(0), blueprint.Points.ToArray());
+        // 012 US6: the blueprint lies on the inset body, not the whole lot.
+        Assert.Equal(Body(0), blueprint.Points.ToArray());
         Assert.DoesNotContain(Parts(scene), p => Volumes.Contains(p));
     }
 

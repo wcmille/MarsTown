@@ -90,8 +90,8 @@ internal static class SpriteDrawing
     [
         .. Enumerable.Range(from, count).Select(floor =>
         {
-            var low = Shapes.Diamond(tile, Layout.BuildingSize, floor * Layout.FloorHeight);
-            var high = Shapes.Diamond(tile, Layout.BuildingSize, (floor + 1) * Layout.FloorHeight);
+            var low = Layout.BuildingBody(tile, floor * Layout.FloorHeight);
+            var high = Layout.BuildingBody(tile, (floor + 1) * Layout.FloorHeight);
             return new SpriteBox(new Point2(low[3].X, high[3].Y), low[1].X - low[3].X, low[2].Y - high[3].Y);
         }),
     ];

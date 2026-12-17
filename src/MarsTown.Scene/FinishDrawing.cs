@@ -11,7 +11,7 @@ internal static class FinishDrawing
     /// <summary>Two lit windows on each visible wall and a flag on the roof of a finished building of <paramref name="height"/> pixels.</summary>
     internal static void Draw(MapObject o, int height)
     {
-        var ground = Shapes.Diamond(o.Tile, Layout.BuildingSize, 0);
+        var ground = BuildingDrawing.Body(o);
         var windowHeight = Math.Clamp(height / 2, 1, 6);
         var bottom = (height - windowHeight) / 2;
         foreach (var (from, to) in new[] { (ground[3], ground[2]), (ground[2], ground[1]) })
@@ -29,7 +29,7 @@ internal static class FinishDrawing
             }
         }
 
-        var roof = Shapes.Diamond(o.Tile, Layout.BuildingSize, height);
+        var roof = BuildingDrawing.Body(o, height);
         var foot = new Point2((roof[0].X + roof[2].X) / 2, (roof[0].Y + roof[2].Y) / 2);
         var tip = foot with { Y = foot.Y - FlagPole };
         o.Body.Line("roof_flag_pole", foot, tip, Palette.FlagPole);

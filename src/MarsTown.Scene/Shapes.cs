@@ -47,6 +47,27 @@ internal sealed class Shapes(string objectId, string kind)
         ];
     }
 
+    /// <summary>
+    /// The diamond of a footprint of <paramref name="size"/> tiles moved in by <paramref name="inset"/> quarter tiles on every
+    /// side and raised by <paramref name="lift"/> pixels: top, right, bottom, left, in whole pixels.
+    /// </summary>
+    public static Point2[] Inset(Tile tile, int size, int inset, int lift)
+    {
+        var (near, far) = (inset, (4 * size) - inset);
+        var (qx, qy) = (4 * tile.X, 4 * tile.Y);
+        return Lift(
+            [
+                Layout.ProjectQuarter(qx + near, qy + near),
+                Layout.ProjectQuarter(qx + far, qy + near),
+                Layout.ProjectQuarter(qx + far, qy + far),
+                Layout.ProjectQuarter(qx + near, qy + far),
+            ],
+            lift);
+    }
+
+    /// <summary>The points raised by <paramref name="lift"/> pixels.</summary>
+    public static Point2[] Lift(IReadOnlyList<Point2> points, int lift) => [.. points.Select(p => p with { Y = p.Y - lift })];
+
     /// <summary>A whole-pixel ellipse as a convex polygon of 16 points.</summary>
     public static Point2[] Ellipse(Point2 center, int rx, int ry)
     {
@@ -70,17 +91,25 @@ internal sealed class Shapes(string objectId, string kind)
         Items.Add(new TextPrimitive(objectId, kind, part, text, position, scale, color));
 
     /// <summary>The two visible walls of a box on a footprint, from <paramref name="bottom"/> to <paramref name="bottom"/> + <paramref name="height"/> pixels up.</summary>
-    public void Walls(string part, Tile tile, int size, int bottom, int height, BoxColors colors, Fill fill, bool dashed = false)
+    public void Walls(string part, Tile tile, int size, int bottom, int height, BoxColors colors, Fill fill, bool dashed = false) =>
+        Walls(part, Diamond(tile, size, 0), bottom, height, colors, fill, dashed);
+
+    /// <summary>The two visible walls of a box on the <paramref name="ground"/> diamond (top, right, bottom, left).</summary>
+    public void Walls(string part, IReadOnlyList<Point2> ground, int bottom, int height, BoxColors colors, Fill fill, bool dashed = false)
     {
-        var low = Diamond(tile, size, bottom);
-        var high = Diamond(tile, size, bottom + height);
+        var low = Lift(ground, bottom);
+        var high = Lift(ground, bottom + height);
         Polygon(part, [low[3], low[2], high[2], high[3]], fill, colors.Left, colors.Edge, dashed);
         Polygon(part, [low[2], low[1], high[1], high[2]], fill, colors.Right, colors.Edge, dashed);
     }
 
     /// <summary>The top face of a footprint raised by <paramref name="lift"/> pixels.</summary>
     public void Top(string part, Tile tile, int size, int lift, BoxColors colors, Fill fill, bool dashed = false) =>
-        Polygon(part, Diamond(tile, size, lift), fill, colors.Top, colors.Edge, dashed);
+        Top(part, Diamond(tile, size, 0), lift, colors, fill, dashed);
+
+    /// <summary>The <paramref name="ground"/> diamond raised by <paramref name="lift"/> pixels, as a top face.</summary>
+    public void Top(string part, IReadOnlyList<Point2> ground, int lift, BoxColors colors, Fill fill, bool dashed = false) =>
+        Polygon(part, Lift(ground, lift), fill, colors.Top, colors.Edge, dashed);
 
     /// <summary>True for the parts <see cref="Label"/> draws.</summary>
     public static bool IsLabelPart(string part) => part is "label" or "label_box";

@@ -53,6 +53,10 @@ public static class Palette
     public static readonly Rgba StakeFlag = new(0xff, 0x9a, 0x3d);
     public static readonly Rgba BlueprintGrid = new(0x9f, 0xb0, 0xd0, 0x80);
 
+    /// <summary>A feature's lot (012 US6, D2): a slightly darker ground tone with a plain thin edge, never the only difference.</summary>
+    public static readonly Rgba Lot = new(0x8c, 0x4c, 0x36);
+    public static readonly Rgba LotEdge = new(0x5a, 0x2a, 0x20);
+
     private static readonly Dictionary<string, Rgba> AgentColors = new(StringComparer.OrdinalIgnoreCase)
     {
         ["Hodor"] = new(0x8a, 0xa1, 0xff),

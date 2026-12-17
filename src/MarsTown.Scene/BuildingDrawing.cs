@@ -122,6 +122,7 @@ internal static class BuildingDrawing
     {
         var id = "building:" + (feature.Id ?? index.ToString(CultureInfo.InvariantCulture));
         var o = new MapObject(id, "building", Layout.BuildingTile(index), Layout.BuildingSize);
+        o.Body.Polygon("lot", Shapes.Diamond(o.Tile, Layout.BuildingSize, 0), Fill.Solid, Palette.Lot, Palette.LotEdge);
         var (solid, tentative, outline) = BuildingFloors(feature);
         var height = Height(feature);
         var stakes = StageDrawing.HasStakes(feature);
@@ -142,11 +143,14 @@ internal static class BuildingDrawing
         ProgressBar(o.Overlay, feature.Progress, roofTop.X, roofTop.Y - Shapes.LabelGap + 4);
         if (stale)
         {
-            o.StaleMark(height, new Point2(roofTop.X, roofTop.Y + 12));
+            o.StaleMark(height, new Point2(roofTop.X, roofTop.Y + 12), Body(o, height));
         }
 
         return o;
     }
+
+    /// <summary>The body's diamond raised by <paramref name="lift"/>: the lot moved in by <see cref="Layout.BuildingInset"/> (012 FR-017).</summary>
+    internal static Point2[] Body(MapObject o, int lift = 0) => Layout.BuildingBody(o.Tile, lift);
 
     /// <summary>The building's height in pixels: its floors, at least the placeholder floor; 0 for a flat blueprint.</summary>
     internal static int Height(FeatureView feature)
@@ -197,29 +201,30 @@ internal static class BuildingDrawing
         var holoColors = new BoxColors(Palette.Hologram, Palette.Hologram, Palette.Hologram, Palette.Hologram);
         var solidHeight = solid * Layout.FloorHeight;
         var total = (solid + tentative + outline) * Layout.FloorHeight;
+        var ground = Body(o);
         if (solid > 0)
         {
-            o.Body.Walls("floor_solid", o.Tile, Layout.BuildingSize, 0, solidHeight, solidColors, Fill.Solid);
+            o.Body.Walls("floor_solid", ground, 0, solidHeight, solidColors, Fill.Solid);
             if (tentative + outline > 0)
             {
-                o.Body.Top("floor_solid", o.Tile, Layout.BuildingSize, solidHeight, solidColors, Fill.Solid);
+                o.Body.Top("floor_solid", ground, solidHeight, solidColors, Fill.Solid);
             }
         }
 
         if (tentative > 0)
         {
             // Reported by an agent, not yet merged: a dashed outline with no fill, never color alone (SC-006).
-            o.Body.Walls("floor_tentative", o.Tile, Layout.BuildingSize, solidHeight, tentative * Layout.FloorHeight, holoColors, Fill.Outline, dashed: true);
+            o.Body.Walls("floor_tentative", ground, solidHeight, tentative * Layout.FloorHeight, holoColors, Fill.Outline, dashed: true);
         }
 
         if (outline > 0)
         {
-            o.Body.Walls("floor_outline", o.Tile, Layout.BuildingSize, solidHeight + (tentative * Layout.FloorHeight), outline * Layout.FloorHeight, holoColors, Fill.Outline);
+            o.Body.Walls("floor_outline", ground, solidHeight + (tentative * Layout.FloorHeight), outline * Layout.FloorHeight, holoColors, Fill.Outline);
         }
 
         for (var floor = 1; floor < solid + tentative + outline; floor++)
         {
-            var at = Shapes.Diamond(o.Tile, Layout.BuildingSize, floor * Layout.FloorHeight);
+            var at = Body(o, floor * Layout.FloorHeight);
             var color = floor < solid ? Palette.FloorLineSolid : Palette.FloorLineOutline;
             var tentativeFloor = floor > solid && floor <= solid + tentative;
             o.Body.Line("floor_line", at[3], at[2], color, dashed: tentativeFloor, faint: true);
@@ -235,11 +240,11 @@ internal static class BuildingDrawing
     {
         if (agentInside)
         {
-            o.Body.Polygon("cutaway", Shapes.Diamond(o.Tile, Layout.BuildingSize, height), Fill.Outline, Palette.Cutaway, Palette.Cutaway, dashed: true);
+            o.Body.Polygon("cutaway", Body(o, height), Fill.Outline, Palette.Cutaway, Palette.Cutaway, dashed: true);
             return;
         }
 
-        o.Body.Top("roof", o.Tile, Layout.BuildingSize, height, colors, fill, dashed);
+        o.Body.Top("roof", Body(o), height, colors, fill, dashed);
     }
 
     /// <summary>The progress bar draws the model's progress as given (FR-004), with the percent as text; a full bar is drawn only on hover (FR-028).</summary>

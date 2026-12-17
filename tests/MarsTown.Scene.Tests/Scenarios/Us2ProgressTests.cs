@@ -63,7 +63,8 @@ public class Us2ProgressTests
         var scene = Build(done: 10, remaining: 30, progress: 0.25);
 
         var tile = Layout.BuildingTile(0);
-        Assert.Equal(Layout.Project(tile.X, tile.Y).Y - (30 * SceneBuilder.FloorHeight), Assert.Single(Parts(scene, "roof")).Points.Min(p => p.Y));
+        // 012 US6: the roof stands on the body, inset 1/4 tile (8 px lower at the top corner); the height is unchanged.
+        Assert.Equal(Layout.BuildingBody(tile)[0].Y - (30 * SceneBuilder.FloorHeight), Assert.Single(Parts(scene, "roof")).Points.Min(p => p.Y));
         Assert.Equal("004 Map, UI Shell and Watney's Data Core · 40 tasks", Text(scene, "label"));
         Assert.Equal("25%", Text(scene, "progress_text"));
     }
