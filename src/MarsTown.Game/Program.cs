@@ -6,7 +6,7 @@ namespace MarsTown.Game;
 /// <summary>The marstown-game command (contracts/game-command.md).</summary>
 public static class Program
 {
-    private const string Usage = "marstown-game: usage: marstown-game --render <colony.json> [--events <events.json>] [--sprites <folder>] [--hover <object-id>] [--size WxH] <out.png> | --render-sheet <out.png> | <folder>";
+    private const string Usage = "marstown-game: usage: marstown-game --render <colony.json> [--events <events.json>] [--sprites <folder>] [--hover <object-id>] [--size WxH] <out.png> | --render-sheet <out.png> | [<folder>]";
 
     /// <summary>The smallest and largest side of a headless render, in pixels (contracts/game-command.md).</summary>
     public const int MinRenderSide = 320;
@@ -17,15 +17,24 @@ public static class Program
 
     public static int Main(string[] args) => Run(args, Console.Error);
 
-    public static int Run(string[] args, TextWriter error)
+    public static int Run(string[] args, TextWriter error) => Run(args, error, Menu.GameEnvironment.ForMachine());
+
+    /// <summary>
+    /// The command with the given environment. The folder is optional (016 FR-011, D1): with one it opens as in 004
+    /// and the settings are not read; without one the startup resolver picks the remembered project or the current
+    /// directory. The render commands never touch the settings (FR-012).
+    /// </summary>
+    public static int Run(string[] args, TextWriter error, Menu.GameEnvironment environment)
     {
         ArgumentNullException.ThrowIfNull(args);
         ArgumentNullException.ThrowIfNull(error);
+        ArgumentNullException.ThrowIfNull(environment);
         return args switch
         {
             ["--render", var colony, .. var rest] when rest.Length % 2 == 1 => Render(colony, rest, error),
             ["--render-sheet", var output] => RenderSheet(output, error),
-            [var folder] when !folder.StartsWith("--", StringComparison.Ordinal) => Open(folder),
+            [] => Open(null, environment),
+            [var folder] when !folder.StartsWith("--", StringComparison.Ordinal) => Open(folder, environment),
             _ => Fail(error, Usage),
         };
     }
@@ -99,12 +108,32 @@ public static class Program
         return TryWrite(output, SceneImage.Png(SampleSheet.Build(ObjectKinds.All)), error) ? 0 : 2;
     }
 
-    /// <summary>Opens the window on a project folder; a folder without specs/ shows the plain message (FR-009).</summary>
-    private static int Open(string folder)
+    /// <summary>
+    /// Opens the window on the folder the startup decision gives, with the project menu (016); a folder without specs/
+    /// shows the plain message (FR-009). The decision's note goes into the ticker from Watney.
+    /// </summary>
+    private static int Open(string? folder, Menu.GameEnvironment environment)
     {
-        var (session, beacons) = Launch(folder, new Store.SystemClock());
-        using var window = new MapWindow(session, beacons);
-        window.Run();
+        var store = new Menu.ReadOnceSettings(environment.Settings());
+        var decision = Projects.Settings.StartupResolver.Resolve(folder, environment.CurrentDirectory, store, environment.FileSystem);
+        if (folder is null)
+        {
+            store.RecordCli(environment.CliPath);
+        }
+
+        var settings = new Menu.MenuSettings(store, null, environment.CliPath);
+        var (session, beacons) = Launch(decision.Folder, environment.Clock);
+        if (decision.Note is { } note)
+        {
+            session.AddNote(note);
+        }
+
+        var host = new Menu.ProjectHost(decision.Folder, new Menu.ProjectSession(session, beacons));
+        var steps = Menu.ProjectMenu.Steps(settings, environment.FileSystem, environment.Clock);
+        var controller = new Menu.ProjectMenuController(new Menu.GameMenuSource(settings, environment.FileSystem, host, steps.Plan));
+        var menu = new Menu.ProjectMenu(host, controller, new Menu.ProjectSwitcher(host, settings, steps));
+        menu.Show();
+        environment.RunWindow(menu);
         return 0;
     }
 

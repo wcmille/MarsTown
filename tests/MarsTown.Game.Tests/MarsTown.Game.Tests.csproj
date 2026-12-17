@@ -27,6 +27,8 @@
     <ProjectReference Include="..\..\src\MarsTown.Store\MarsTown.Store.csproj" />
     <Compile Include="..\MarsTown.Store.Tests\Harness\FixtureRepo.cs" Link="Harness\Linked\FixtureRepo.cs" />
     <Compile Include="..\MarsTown.Store.Tests\Harness\TestClock.cs" Link="Harness\Linked\TestClock.cs" />
+    <Compile Include="..\MarsTown.Projects.Tests\Harness\MemoryFileSystem.cs" Link="Harness\Linked\MemoryFileSystem.cs" />
+    <Compile Include="..\MarsTown.Projects.Tests\Harness\CountingSettings.cs" Link="Harness\Linked\CountingSettings.cs" />
   </ItemGroup>
 
   <ItemGroup>

@@ -31,9 +31,10 @@ public sealed class ProjectHost(string folder, ProjectSession session)
 
 /// <summary>
 /// The machine settings as the menu uses them: read at most once (at launch by the startup resolver, or at the first
-/// switch of a game opened by argument, D1), and written only when the remembered project changes (FR-014).
+/// switch of a game opened by argument, D1), and written only when the remembered project changes (FR-014). The write
+/// also records the running CLI's path when there is one (D5), so a project set up from the menu can report.
 /// </summary>
-public sealed class MenuSettings(ISettingsStore store, SettingsRead? initial)
+public sealed class MenuSettings(ISettingsStore store, SettingsRead? initial, string? cli = null)
 {
     private readonly ISettingsStore store = store ?? throw new ArgumentNullException(nameof(store));
     private ProjectSettings? current = initial?.Settings;
@@ -48,7 +49,7 @@ public sealed class MenuSettings(ISettingsStore store, SettingsRead? initial)
             return new SettingsWrite(true, null);
         }
 
-        var next = Current with { Project = project };
+        var next = Current with { Project = project, Cli = cli ?? Current.Cli };
         var written = store.Write(next);
         if (written.Ok)
         {
@@ -58,6 +59,44 @@ public sealed class MenuSettings(ISettingsStore store, SettingsRead? initial)
         return written;
     }
 
-    internal static bool SamePath(string a, string b) =>
+    internal static bool SamePath(string? a, string? b) => a is not null && b is not null && SamePathOf(a, b);
+
+    private static bool SamePathOf(string a, string b) =>
         string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(a)), Path.TrimEndingDirectorySeparator(Path.GetFullPath(b)), StringComparison.OrdinalIgnoreCase);
+}
+
+/// <summary>
+/// The settings store read at most once in a run (016 plan decision 5): later reads return the first answer, updated by
+/// each successful write, so the resolver, the CLI record and the menu share one read.
+/// </summary>
+public sealed class ReadOnceSettings(ISettingsStore store) : ISettingsStore
+{
+    private readonly ISettingsStore store = store ?? throw new ArgumentNullException(nameof(store));
+    private SettingsRead? read;
+
+    public SettingsRead Read() => read ??= store.Read();
+
+    public SettingsWrite Write(ProjectSettings settings)
+    {
+        var written = store.Write(settings);
+        if (written.Ok)
+        {
+            read = new SettingsRead(SettingsState.Valid, settings);
+        }
+
+        return written;
+    }
+
+    /// <summary>
+    /// Records the running CLI's path for the report shim (D5) when the file is valid and holds another one. A missing
+    /// file is not created at launch (US3 sc.2) and an unreadable one is left as it is (D10); the first switch writes both.
+    /// </summary>
+    public void RecordCli(string? cli)
+    {
+        var current = Read();
+        if (cli is not null && current.State == SettingsState.Valid && !MenuSettings.SamePath(current.Settings.Cli, cli))
+        {
+            Write(current.Settings with { Cli = cli });
+        }
+    }
 }
