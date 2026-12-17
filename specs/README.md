@@ -19,3 +19,4 @@ Only the developer moves a spec from Draft to Planned. Build order is in [roadma
 | 013 | [Time-lapse](013-time-lapse/spec.md) | Draft | 003, 004, 008, 012 |
 | 014 | [Remaining workplaces](014-remaining-workplaces/spec.md) | In progress (2026-12-16); built T001-T040, T045-T054 (data side; offices, Scrooge at a building, findings tags, Wrights on farm tiles, desk beacons drawn); amended 2026-12-16 (findings and suggestions are beacons over the offices), new tasks owed (T057 to T066); owed: T043 the developer's approval of 9 candidates in tests/MarsTown.Game.Tests/Golden/candidates/ (workplaces-*, wrights-*, desk-*-beacon), T041 manual run, T042 (D10, D11), T044 style guide after T043; open decisions D9-D11, D15, D16, D18 in research.md | 002 to 006, 008 |
 | 015 | [Sound effects](015-sound-effects/spec.md) | Draft | 003, 004, 008 (009, 010 soft) |
+| 016 | [Center menu](016-center-menu/spec.md) | Draft | 002, 003, 004, 006 |
