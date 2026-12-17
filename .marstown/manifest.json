@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "installedBy": "MarsTown",
+  "installedAt": "2026-12-17T01:07:51.834Z",
+  "items": [
+    {
+      "id": "P8",
+      "path": ".marstown",
+      "mode": "Folder"
+    },
+    {
+      "id": "P8",
+      "path": ".marstown/docs",
+      "mode": "Folder"
+    },
+    {
+      "id": "P8",
+      "path": ".marstown/tools",
+      "mode": "Folder"
+    },
+    {
+      "id": "P3",
+      "path": ".marstown/docs/Agent_Project.md",
+      "mode": "Create",
+      "sha256": "85c3a62a88860f2a78da300d7bfef28d904a473db55005b5185f0a73ac8ac28c",
+      "size": 3149,
+      "template": "Agent_Project.md@85c3a62a88860f2a78da300d7bfef28d904a473db55005b5185f0a73ac8ac28c"
+    },
+    {
+      "id": "P4",
+      "path": ".marstown/docs/colony-report-template.md",
+      "mode": "Create",
+      "sha256": "d9cd822599c731d5d74f5dba157604ddd702384ffdf937530f8f12cbbda324b9",
+      "size": 11445,
+      "template": "colony-report-template.md@d9cd822599c731d5d74f5dba157604ddd702384ffdf937530f8f12cbbda324b9"
+    },
+    {
+      "id": "P5",
+      "path": ".marstown/tools/marstown.ps1",
+      "mode": "Create",
+      "sha256": "38921d1cccf2d1ff741cc12b77da02f53163351baa4e14db23f4e8dc56e1bc3f",
+      "size": 1432,
+      "template": "marstown.ps1@38921d1cccf2d1ff741cc12b77da02f53163351baa4e14db23f4e8dc56e1bc3f"
+    },
+    {
+      "id": "P6",
+      "path": ".marstown/tools/log-quota.ps1",
+      "mode": "Create",
+      "sha256": "79dea4bfbb8f8673f6e5b972a708a3da8d2385e54249f88f7c01d2c5e91f483f",
+      "size": 2819,
+      "template": "log-quota.ps1@3430bb0e3f6d3bdcdde728aca2f24f601d90ba730734bb22435acac3509cadf4"
+    }
+  ]
+}

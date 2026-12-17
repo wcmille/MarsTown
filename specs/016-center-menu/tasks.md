@@ -85,3 +85,7 @@ description: "Task list for Center Menu (feature 016)"
 ## Dependencies and order
 
 Slice 1 first and alone. In slice 2: T010 to T017 (startup, discovery) can be done in any order, except that T012 needs T015 and T017; the drawings T027 to T030 need only Phase 1; the controller and switch T031 to T035 need slice 1 and T010 to T030; the game wiring T036 to T039 needs T031 to T035; the golden candidates T040 and T041 need the drawings and the wiring; polish T042 to T045 last. T002 (the style guide page) is first in slice 2. The original phase names: baseline (T001 to T003), settings (T004 to T012), discovery (T013 to T017), provisioning (T018 to T026d), drawings (T027 to T030), controller (T031 to T035), wiring (T036 to T039), golden (T040, T041), polish (T042 to T045).
+
+## Amendment 2026-12-16 (developer: "Those don't have to be gitignored")
+
+- [ ] T054 [US8] Write failing tests (change `ProvisioningPlanTests`, `ProvisioningApplyTests`, `NewFilesOnlyTests`, `StarcrossShapeTests` and the CLI tests): the ignore check P7 covers only `dev_tools/`; a project that does not ignore `.marstown/` gets no `needs-manual` for it, and a Starcross-shaped fixture with `dev_tools` ignored reports no `needs-manual` at all. Run, see red for the right reason; change `ProjectProvisioner` (one check removed), the wiki page `docs/wiki/make-a-project-ready.md` and its HTML, spec FR-019, US8 sc.5 and contract row P7 and its rule 2 to say so; green.
