@@ -12,17 +12,18 @@ namespace MarsTown.Game;
 public sealed class MapWindow : Microsoft.Xna.Framework.Game
 {
     private readonly MapSession session;
-    private readonly Desk.DeskController? desk;
+    private readonly Desk.BeaconController? beacons;
     private KeyboardState lastKeys;
     private ButtonState lastButton;
+    private Point2 pressedAt;
     private ButtonState lastMiddle;
     private readonly WheelSteps wheelSteps = new();
     private bool wasActive;
 
-    public MapWindow(MapSession session, Desk.DeskController? desk = null)
+    public MapWindow(MapSession session, Desk.BeaconController? beacons = null)
     {
         this.session = session;
-        this.desk = desk;
+        this.beacons = beacons;
         graphics = new GraphicsDeviceManager(this)
         {
             PreferredBackBufferWidth = SceneBuilder.Width,
@@ -73,7 +74,7 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
             Apply(size, force: true);
         }
 
-        UpdateDesk(keys, gameTime.TotalGameTime);
+        UpdateBeacons(keys, gameTime.TotalGameTime);
         lastKeys = keys;
         UpdateMouse();
 
@@ -85,7 +86,7 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
     {
         var mouse = Mouse.GetState();
         var at = new Point2(mouse.X, mouse.Y);
-        session.DeskOpen = desk is { IsOpen: true };
+        session.DeskOpen = beacons is { IsOpen: true };
         if (!IsActive)
         {
             session.FocusLost();
@@ -110,58 +111,53 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
         }
     }
 
-    /// <summary>D opens or closes the colony center desk, Escape closes it, a left click goes to it (T028).</summary>
-    private void UpdateDesk(KeyboardState keys, TimeSpan now)
+    /// <summary>
+    /// B, Shift+B, Enter and Escape go to the beacons; a left press and release at most 4 pixels apart is a click on the
+    /// map or the open list panel (006 US6, FR-017, FR-020).
+    /// </summary>
+    private void UpdateBeacons(KeyboardState keys, TimeSpan now)
     {
-        if (desk is null)
+        if (beacons is null)
         {
             return;
         }
 
-        if (keys.IsKeyDown(Keys.D) && !lastKeys.IsKeyDown(Keys.D))
+        var shift = keys.IsKeyDown(Keys.LeftShift) || keys.IsKeyDown(Keys.RightShift);
+        foreach (var key in new[] { Keys.B, Keys.Enter, Keys.Escape })
         {
-            desk.Toggle();
-        }
-
-        if (keys.IsKeyDown(Keys.Escape) && !lastKeys.IsKeyDown(Keys.Escape))
-        {
-            desk.Close();
+            if (keys.IsKeyDown(key) && !lastKeys.IsKeyDown(key) && Desk.BeaconController.KeyFor(key, shift) is { } beaconKey)
+            {
+                beacons.Key(beaconKey, session.Scene);
+            }
         }
 
         var mouse = Mouse.GetState();
+        var at = new Point2(mouse.X, mouse.Y);
         if (mouse.LeftButton == ButtonState.Pressed && lastButton == ButtonState.Released)
         {
-            var origin = DeskOrigin();
-            desk.Click(new Point2(mouse.X - origin.X, mouse.Y - origin.Y));
+            pressedAt = at;
+        }
+        else if (mouse.LeftButton == ButtonState.Released && lastButton == ButtonState.Pressed && IsActive && Beacons.IsClick(pressedAt, at))
+        {
+            beacons.Click(session.Scene, session.Camera, at, session.Size);
         }
 
         lastButton = mouse.LeftButton;
-        desk.Update(now);
+        beacons.Update(now);
     }
-
-    /// <summary>The desk keeps its own 1280 by 720 layout, centered in a bigger window (D11).</summary>
-    private Point2 DeskOrigin() =>
-        new(Math.Max(0, (session.Size.Width - SceneBuilder.Width) / 2), Math.Max(0, (session.Size.Height - SceneBuilder.Height) / 2));
 
     protected override void Draw(GameTime gameTime)
     {
-        if (desk is { IsOpen: true })
-        {
-            GraphicsDevice.Clear(Color.Black);
-            var full = GraphicsDevice.Viewport;
-            var origin = DeskOrigin();
-            GraphicsDevice.Viewport = new Viewport(origin.X, origin.Y, Math.Min(desk.Scene.Width, full.Width), Math.Min(desk.Scene.Height, full.Height));
-            PrimitiveRenderer.Draw(GraphicsDevice, desk.Scene, Camera.Default);
-            GraphicsDevice.Viewport = full;
-            base.Draw(gameTime);
-            return;
-        }
-
         var mouse = Mouse.GetState();
         var point = new Point2(mouse.X, mouse.Y);
         var scene = IsActive ? session.SceneAt(point) : session.Scene;
         GraphicsDevice.Clear(Color.Black);
-        PrimitiveRenderer.Draw(GraphicsDevice, scene, session.Camera);
+        PrimitiveRenderer.Draw(GraphicsDevice, beacons?.Map(scene) ?? scene, session.Camera);
+        if (beacons is { IsOpen: true })
+        {
+            PrimitiveRenderer.Draw(GraphicsDevice, beacons.Panel(session.Size), Camera.Default);
+        }
+
         base.Draw(gameTime);
     }
 }

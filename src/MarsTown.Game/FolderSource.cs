@@ -12,7 +12,8 @@ namespace MarsTown.Game;
 
 /// <summary>
 /// Reads a project folder for the window: 003's colony with the folder's store, and presence (feature 005) and the
-/// aliens (feature 009) and the findings (feature 014) added through their contributors. Without a git repository there is no store, so neither.
+/// aliens (feature 009) and the findings (feature 014) added through their contributors, and 006's desk section, whose
+/// beacons the map draws (006 US6). Without a git repository there is no store, so only the desk (its Draft specs).
 /// It only reads.
 /// </summary>
 public sealed class FolderSource
@@ -56,9 +57,10 @@ public sealed class FolderSource
     {
         try
         {
+            var desk = new MarsTown.Desk.DeskContributor(Desk.BeaconController.Registry(), folder, store);
             var colony = store is null
-                ? ColonyOpener.Open(folder, store: null)
-                : ColonyOpener.Open(folder, new StoreReader(store), [presence!, aliens!, workplaces!]);
+                ? ColonyOpener.Open(folder, store: null, [desk])
+                : ColonyOpener.Open(folder, new StoreReader(store), [presence!, aliens!, workplaces!, desk]);
             return new ColonySnapshot(ColonyJson.Write(colony), HistoryJson()) { Farm = Farm(colony.Features.Count) };
         }
         catch (NoSpecsException)

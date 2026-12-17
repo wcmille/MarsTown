@@ -1,17 +1,15 @@
-using MarsTown.Game.Tests.Desk;
 using MarsTown.Scene;
 
 namespace MarsTown.Game.Tests;
 
 /// <summary>
-/// Feature 014 T036, T038: the offices, Scrooge at a building and at the audit office, the findings tag, Wrights on farm
-/// tiles and the two desk beacons, rendered through <see cref="SceneImage"/> (mockup docs/mockups/2026-12-16/workplaces.png,
+/// Feature 014 T036, T038: the offices, Scrooge at a building and at the audit office, Wrights on farm tiles (the
+/// findings tag and the two desk beacon images are retired, 014 T062, T065; the beacons are 006's images), rendered through <see cref="SceneImage"/> (mockup docs/mockups/2026-12-16/workplaces.png,
 /// approved 2026-12-16). Each image is a candidate in Golden/candidates/ until the developer approves it; its test is
 /// skipped by name until then. The grayscale checks run now.
 /// </summary>
 public class WorkplaceGoldenTests
 {
-    private const string Awaiting = "awaiting developer approval of the candidate image in Golden/candidates/";
     private const string Site = "construction-site:001-alpha";
     private const string At = "2026-12-16T10:00:05.000Z";
 
@@ -50,17 +48,6 @@ public class WorkplaceGoldenTests
         Agent("Scrooge", ["audit-office"], Row("welding", "audit-office")),
         Agent("Xavier", ["review-office"], Row("sleeping", null)));
 
-    internal static ColonyView Findings() => View(
-            Agent("Scrooge", ["audit-office"], Row("welding", Site, inside: true)),
-            Agent("Xavier", ["review-office"], Row("sleeping", null))) with
-    {
-        Findings =
-        [
-            new PlaceFindingsView(Site, [new FindingView("F-12", "Tasks ticked in a Draft spec", true), new FindingView("F-13", "Roadmap order", false), new FindingView("F-14", "Status line", true)]),
-            new PlaceFindingsView("audit-office", [new FindingView("F-15", "A finding that names no feature", true)]),
-        ],
-    };
-
     internal static ColonyView Wrights(int count) => View(
         Agent("Wright", ["farm"], [.. Enumerable.Range(0, count).Select(i => Row("welding", "farm", path: $"C:/work/{(char)('a' + i)}", label: count > 1 ? $"Wright (fix-{(char)('a' + i)})" : null))]));
 
@@ -71,24 +58,10 @@ public class WorkplaceGoldenTests
         ["workplaces-at-work"] = () => Render(AtWork()),
         ["workplaces-idle"] = () => Render(Idle()),
         ["workplaces-fallback"] = () => Render(Fallback()),
-        ["workplaces-findings"] = () => Render(Findings()),
         ["wrights-one"] = () => Render(Wrights(1)),
         ["wrights-three"] = () => Render(Wrights(3)),
         ["wrights-five"] = () => Render(Wrights(5)),
-        ["desk-xavier-beacon"] = () => SceneImage.Png(DeskPanelTests.Build(DeskBeacons, new Game.Desk.DeskPanelState(OpenKind: "xavier-suggestion"))),
-        ["desk-scrooge-beacon"] = () => SceneImage.Png(DeskPanelTests.Build(DeskBeacons, new Game.Desk.DeskPanelState(OpenKind: "scrooge-finding", SelectedRef: "F-12"))),
     };
-
-    internal const string DeskBeacons = """
-        {"nothing_waiting":false,"notes":[],"beacons":[
-          {"kind":"question","label":"Questions from agents","count":1,"items":[
-            {"ref":"7","subject":"Which of A or B for the sync tool?","raised_by":"Hodor","raised_at":"2026-12-16T10:42:00.000Z","deferred":false,"text":"Which of A or B for the sync tool?","note":null}]},
-          {"kind":"scrooge-finding","label":"Scrooge: 004 tasks say Planned","count":1,"items":[
-            {"ref":"F-12","subject":"004 tasks say Planned","raised_by":"Scrooge","raised_at":"2026-12-16T09:00:00.000Z","deferred":false,"text":"004 tasks say Planned, the status line says Draft","note":null}]},
-          {"kind":"xavier-suggestion","label":"Xavier: 2","count":2,"items":[
-            {"ref":"S-1","subject":"Give Floyd a shorter report line","raised_by":"Xavier","raised_at":"2026-12-16T09:10:00.000Z","deferred":false,"text":"Give Floyd a shorter report line","note":null},
-            {"ref":"S-2","subject":"Merge two near-equal notes files","raised_by":"Xavier","raised_at":"2026-12-16T09:20:00.000Z","deferred":false,"text":"Merge two near-equal notes files","note":null}]}]}
-        """;
 
     [Fact]
     public void Scrooge_at_a_building_Xavier_at_his_office_and_Wright_at_the_farm_match_the_approved_golden() => Compare("workplaces-at-work");
@@ -99,9 +72,6 @@ public class WorkplaceGoldenTests
     [Fact]
     public void Scrooge_at_the_audit_office_matches_the_approved_golden() => Compare("workplaces-fallback");
 
-    [Fact(Skip = Awaiting + "workplaces-findings.firstrow.png")]
-    public void The_findings_tags_on_a_building_and_the_audit_office_match_the_approved_golden() => Compare("workplaces-findings");
-
     [Fact]
     public void One_Wright_on_a_farm_tile_matches_the_approved_golden() => Compare("wrights-one");
 
@@ -111,19 +81,13 @@ public class WorkplaceGoldenTests
     [Fact]
     public void Five_Wrights_on_five_farm_tiles_match_the_approved_golden() => Compare("wrights-five");
 
-    [Fact(Skip = Awaiting + "desk-xavier-beacon.png")]
-    public void The_Xavier_beacon_and_its_list_match_the_approved_golden() => Compare("desk-xavier-beacon");
-
-    [Fact(Skip = Awaiting + "desk-scrooge-beacon.png")]
-    public void The_Scrooge_beacon_and_a_selected_finding_match_the_approved_golden() => Compare("desk-scrooge-beacon");
-
     private static void Compare(string name) => GoldenTests.CompareWithGolden(name, Images[name]());
 
     [Fact]
     public void The_renders_repeat_and_each_differs_from_the_map_without_the_new_places()
     {
         var plain = Render(View());
-        foreach (var (name, render) in Images.Where(i => !i.Key.StartsWith("desk-", StringComparison.Ordinal)))
+        foreach (var (name, render) in Images)
         {
             var first = render();
             Assert.Equal(first, render());
@@ -137,29 +101,6 @@ public class WorkplaceGoldenTests
         var image = PngTestReader.Decode(Render(Idle()));
 
         AssertDiffer(GrayCrop(image, Middle("audit-office"), 100, 40), GrayCrop(image, Middle("review-office"), 100, 40), "the audit and review offices");
-    }
-
-    [Fact]
-    public void Sc004_a_findings_tag_with_a_decision_differs_from_one_without_in_grayscale_at_a_building_and_at_the_audit_office()
-    {
-        ColonyView With(bool decision) => Findings() with
-        {
-            Findings =
-            [
-                new PlaceFindingsView(Site, [new FindingView("F-12", "t", decision)]),
-                new PlaceFindingsView("audit-office", [new FindingView("F-12", "t", decision)]),
-            ],
-        };
-        var scene = SceneBuilder.Build(With(true), [], Farm);
-        var yes = PngTestReader.Decode(Render(With(true)));
-        var no = PngTestReader.Decode(Render(With(false)));
-        foreach (var place in new[] { Site, "audit-office" })
-        {
-            var points = scene.Primitives.OfType<PolygonPrimitive>().Where(p => p.ObjectId == "findings:" + place).SelectMany(p => p.Points).ToList();
-            var (left, top, right, bottom) = (points.Min(q => q.X), points.Min(q => q.Y), points.Max(q => q.X), points.Max(q => q.Y));
-            var center = new Point2((left + right) / 2, (top + bottom) / 2);
-            AssertDiffer(GrayCrop(yes, center, right - left, bottom - top), GrayCrop(no, center, right - left, bottom - top), "the tags of " + place);
-        }
     }
 
     [Fact]

@@ -63,9 +63,10 @@ internal static class WorkplaceDrawing
         return (auditing ? " · Scrooge auditing" : "") + FindingsText(view, place);
     }
 
+    /// <summary>" · N findings" for a place that lists open findings (014 <c>places[].findings</c>), else nothing; no tag is drawn (A1, FR-017).</summary>
     private static string FindingsText(ColonyView view, string place) =>
         view.Findings.FirstOrDefault(f => f.PlaceId == place) is { } listed
-            ? " · " + FindingsDrawing.Lines(listed)[0].Text
+            ? " · " + (listed.Findings.Count == 1 ? "1 finding" : listed.Findings.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + " findings")
             : "";
 
     private static bool IsOccupied(ColonyView view, string type) =>

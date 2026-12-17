@@ -1,8 +1,8 @@
 namespace MarsTown.Scene.Tests;
 
 /// <summary>
-/// Feature 014 T032 (FR-008, FR-009, SC-004): with colors and positions removed, the two offices, the findings tags (with
-/// and without a decision, at a building and at the audit office) and the Wright figure states still differ.
+/// Feature 014 T032 (FR-008, FR-009, SC-004): with colors and positions removed, the two offices and the Wright figure states
+/// still differ (the findings tags are gone, 014 T062; the beacons have their own check, 006 T047).
 /// </summary>
 public sealed class WorkplaceNotByColorTests
 {
@@ -28,24 +28,6 @@ public sealed class WorkplaceNotByColorTests
         var scene = SceneBuilder.Build(ColonyView.Empty with { Agents = [Agent("Scrooge", ["audit-office"]), Agent("Xavier", ["review-office"])] });
 
         Assert.NotEqual(Signature(scene, "workplace:audit-office"), Signature(scene, "workplace:review-office"));
-    }
-
-    [Fact]
-    public void A_findings_tag_with_a_decision_differs_from_one_without_at_a_building_and_at_the_audit_office()
-    {
-        Scene With(bool decision) => SceneBuilder.Build(ColonyView.Empty with
-        {
-            Features = [A],
-            Agents = [Agent("Scrooge", ["audit-office"])],
-            Findings =
-            [
-                new PlaceFindingsView(Site, [new FindingView("F-1", "t", decision)]),
-                new PlaceFindingsView("audit-office", [new FindingView("F-1", "t", decision)]),
-            ],
-        });
-
-        Assert.NotEqual(Signature(With(false), "findings:" + Site), Signature(With(true), "findings:" + Site));
-        Assert.NotEqual(Signature(With(false), "findings:audit-office"), Signature(With(true), "findings:audit-office"));
     }
 
     [Fact]

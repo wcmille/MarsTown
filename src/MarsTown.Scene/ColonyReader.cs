@@ -47,7 +47,23 @@ public static class ColonyReader
             PresenceAt = Str(root, "presence_at"),
             Alien = Child(root, "aliens") is JsonElement aliens ? ReadAlienSites(aliens) : null,
             Findings = [.. Objects(root, "places").Select(ReadPlaceFindings).OfType<PlaceFindingsView>()],
+            Beacons = Child(root, "desk") is JsonElement desk ? [.. Objects(desk, "beacons").Select(ReadBeacon).OfType<BeaconView>()] : [],
         };
+    }
+
+    /// <summary>
+    /// A beacon of 006's desk section: its kind and count are required; the place defaults to Watney's data core (an
+    /// older desk JSON), the label to the kind. Items whose note is "needs a decision" are counted (014).
+    /// </summary>
+    private static BeaconView? ReadBeacon(JsonElement b)
+    {
+        if (Str(b, "kind") is not string kind || Int(b, "count") is not int count)
+        {
+            return null;
+        }
+
+        var needs = Array(b, "items") is JsonElement items ? Objects(items).Count(i => Str(i, "note") == "needs a decision") : 0;
+        return new BeaconView(kind, Str(b, "place") ?? BeaconDrawing.DataCore, Str(b, "label") ?? kind, count, needs);
     }
 
     /// <summary>

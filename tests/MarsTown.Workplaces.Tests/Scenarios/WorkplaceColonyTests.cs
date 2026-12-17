@@ -13,7 +13,7 @@ namespace MarsTown.Workplaces.Tests.Scenarios;
 /// T013, T017: spec US2.1-US2.4 through 003's colony JSON with 006's desk section (contracts/workplace-data.md):
 /// <c>places[].findings</c> of the audit office and the <c>xavier-suggestion</c> and <c>scrooge-finding</c> beacons.
 /// </summary>
-public sealed class WorkplaceColonyTests : IDisposable
+public sealed partial class WorkplaceColonyTests : IDisposable
 {
     private readonly FixtureRepo repo = new();
     private readonly TestClock clock = new();
@@ -77,7 +77,7 @@ public sealed class WorkplaceColonyTests : IDisposable
 
         JsonAssert.Equal(
             $$"""
-            {"kind":"xavier-suggestion","label":"Xavier: 2","count":2,"items":[
+            {"kind":"xavier-suggestion","place":"review-office","label":"Xavier: 2","count":2,"items":[
               {"ref":"S-1","subject":"Cache the notes","raised_by":"Xavier","raised_at":"{{one.At}}","deferred":false,"text":"Cache the notes","note":null},
               {"ref":"S-2","subject":"Share one brief","raised_by":"Xavier","raised_at":"{{two.At}}","deferred":false,"text":"Share one brief","note":null}]}
             """,
@@ -97,39 +97,40 @@ public sealed class WorkplaceColonyTests : IDisposable
     }
 
     [Fact]
-    public void US2_3_a_finding_without_decision_is_listed_at_the_audit_office_and_gives_no_beacon()
+    public void US2_3_a_finding_without_decision_is_listed_at_the_audit_office_and_counts_in_the_Scrooge_beacon()
     {
         Report(Reports.Finding("F-1", "Spec 007 is Draft with ticked tasks"));
 
         var colony = Colony();
 
         JsonAssert.Equal(
-            """{"id":"audit-office","type":"audit-office","findings":[{"id":"F-1","title":"Spec 007 is Draft with ticked tasks","needs_decision":false}]}""",
+            """{"id":"audit-office","type":"audit-office","findings":[{"id":"F-1","title":"Spec 007 is Draft with ticked tasks","needs_decision":false,"feature":null}]}""",
             Place(colony, "audit-office"));
-        Assert.Null(Beacon(colony, "scrooge-finding"));
+        Assert.Equal(("audit-office", 1), ((string?)Beacon(colony, "scrooge-finding")?["place"], (int?)Beacon(colony, "scrooge-finding")?["count"]));
     }
 
     [Fact]
-    public void US2_4_a_finding_needing_a_decision_is_listed_and_gives_one_labeled_Scrooge_beacon()
+    public void US2_4_a_finding_needing_a_decision_is_listed_and_marked_in_the_one_Scrooge_beacon()
     {
-        Report(Reports.Finding("F-1", "plain"));
+        var plain = Report(Reports.Finding("F-1", "plain"));
         var decide = Report(Reports.Finding("F-2", "Roadmap order differs from the table", needsDecision: true));
 
         var colony = Colony();
 
         JsonAssert.Equal(
-            """[{"id":"F-1","title":"plain","needs_decision":false},{"id":"F-2","title":"Roadmap order differs from the table","needs_decision":true}]""",
+            """[{"id":"F-1","title":"plain","needs_decision":false,"feature":null},{"id":"F-2","title":"Roadmap order differs from the table","needs_decision":true,"feature":null}]""",
             Place(colony, "audit-office")["findings"]);
         JsonAssert.Equal(
             $$"""
-            {"kind":"scrooge-finding","label":"Scrooge: Roadmap order differs from the table","count":1,"items":[
-              {"ref":"F-2","subject":"Roadmap order differs from the table","raised_by":"Scrooge","raised_at":"{{decide.At}}","deferred":false,"text":"Roadmap order differs from the table","note":null}]}
+            {"kind":"scrooge-finding","place":"audit-office","label":"Scrooge: 2","count":2,"items":[
+              {"ref":"F-1","subject":"plain","raised_by":"Scrooge","raised_at":"{{plain.At}}","deferred":false,"text":"plain","note":null},
+              {"ref":"F-2","subject":"Roadmap order differs from the table","raised_by":"Scrooge","raised_at":"{{decide.At}}","deferred":false,"text":"Roadmap order differs from the table","note":"needs a decision"}]}
             """,
             Beacon(colony, "scrooge-finding"));
     }
 
     [Fact]
-    public void Resolving_a_decision_finding_clears_the_list_entry_and_the_beacon()
+    public void Resolving_a_decision_finding_clears_its_list_entry_and_its_beacon_item()
     {
         Report(Reports.Finding("F-1", "plain"));
         Report(Reports.Finding("F-2", "decide", needsDecision: true));
@@ -138,7 +139,7 @@ public sealed class WorkplaceColonyTests : IDisposable
         var colony = Colony();
 
         Assert.Equal(["F-1"], (Place(colony, "audit-office")["findings"] as JsonArray ?? []).Select(f => (string)f!["id"]!));
-        Assert.Null(Beacon(colony, "scrooge-finding"));
+        Assert.Equal(["F-1"], (Beacon(colony, "scrooge-finding")?["items"] as JsonArray ?? []).Select(f => (string)f!["ref"]!));
     }
 
     [Fact]
@@ -233,84 +234,6 @@ public sealed class WorkplaceColonyTests : IDisposable
         var colony = Colony();
 
         Assert.DoesNotContain(colony["places"]!.AsArray(), p => (string)p!["id"]! == "audit-office");
-        Assert.Equal(1, (int?)Beacon(colony, "scrooge-finding")?["count"]);
-    }
-
-    private const string Site004 = "construction-site:004-map-ui-shell";
-    private const string Site005 = "construction-site:005-agent-presence";
-
-    private void TwoSpecs()
-    {
-        Write("specs/004-map-ui-shell/spec.md", "# Feature Specification: Map\n\n**Status**: Draft\n");
-        Write("specs/005-agent-presence/spec.md", "# Feature Specification: Agents\n\n**Status**: Draft\n");
-    }
-
-    private static List<string> FindingIds(JsonObject colony, string place) =>
-        [.. (colony["places"]!.AsArray().SingleOrDefault(p => (string)p!["id"]! == place)?["findings"] as JsonArray ?? []).Select(f => (string)f!["id"]!)];
-
-    [Fact]
-    public void US2_5_a_finding_naming_a_feature_with_a_building_is_listed_at_that_building()
-    {
-        TwoSpecs();
-        Report(Reports.Finding("F-1", "Tasks ticked in a Draft spec", feature: "004"));
-
-        var colony = Colony();
-
-        JsonAssert.Equal(
-            """{"id":"construction-site:004-map-ui-shell","type":"construction-site","findings":[{"id":"F-1","title":"Tasks ticked in a Draft spec","needs_decision":false}]}""",
-            Place(colony, Site004));
-        Assert.Empty(FindingIds(colony, "audit-office"));
-    }
-
-    [Fact]
-    public void US2_5_a_finding_with_no_feature_or_a_feature_with_no_building_is_listed_at_the_audit_office()
-    {
-        TwoSpecs();
-        Report(Reports.Finding("F-1", "none"));
-        Report(Reports.Finding("F-2", "no spec", feature: "099-nothing"));
-
-        var colony = Colony();
-
-        Assert.Equal(["F-1", "F-2"], FindingIds(colony, "audit-office"));
-        Assert.Empty(FindingIds(colony, Site004));
-    }
-
-    [Fact]
-    public void US2_6_findings_for_two_features_and_one_for_none_are_on_three_places_in_event_order()
-    {
-        TwoSpecs();
-        Report(Reports.Finding("F-1", "a", feature: "005-agent-presence"));
-        Report(Reports.Finding("F-2", "b", feature: "4"));
-        Report(Reports.Finding("F-3", "c", feature: "005"));
-        Report(Reports.Finding("F-4", "d"));
-
-        var colony = Colony();
-
-        Assert.Equal(["F-2"], FindingIds(colony, Site004));
-        Assert.Equal(["F-1", "F-3"], FindingIds(colony, Site005));
-        Assert.Equal(["F-4"], FindingIds(colony, "audit-office"));
-    }
-
-    [Fact]
-    public void US2_6_a_resolved_removes_the_finding_from_the_building_that_lists_it()
-    {
-        TwoSpecs();
-        Report(Reports.Finding("F-1", "a", feature: "004"));
-        Report(Reports.Finding("F-2", "b", feature: "004"));
-        Report(Reports.Resolved("F-1", agent: "Scrooge"));
-
-        Assert.Equal(["F-2"], FindingIds(Colony(), Site004));
-    }
-
-    [Fact]
-    public void A_decision_finding_at_a_building_still_gives_the_one_Scrooge_beacon()
-    {
-        TwoSpecs();
-        Report(Reports.Finding("F-1", "decide", needsDecision: true, feature: "004"));
-
-        var colony = Colony();
-
-        Assert.Equal(["F-1"], FindingIds(colony, Site004));
         Assert.Equal(1, (int?)Beacon(colony, "scrooge-finding")?["count"]);
     }
 

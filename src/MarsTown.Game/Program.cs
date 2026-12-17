@@ -102,8 +102,8 @@ public static class Program
     /// <summary>Opens the window on a project folder; a folder without specs/ shows the plain message (FR-009).</summary>
     private static int Open(string folder)
     {
-        var (session, desk) = Launch(folder, new Store.SystemClock());
-        using var window = new MapWindow(session, desk);
+        var (session, beacons) = Launch(folder, new Store.SystemClock());
+        using var window = new MapWindow(session, beacons);
         window.Run();
         return 0;
     }
@@ -113,10 +113,10 @@ public static class Program
     /// through the store port (004 FR-015, 003 FR-014). It does nothing, and shows no error, without a repository, a
     /// store or a readable store; the render commands never call this.
     /// </summary>
-    public static (MapSession Session, Desk.DeskController? Desk) Launch(string folder, Store.IClock clock)
+    public static (MapSession Session, Desk.BeaconController? Beacons) Launch(string folder, Store.IClock clock)
     {
         Colony.GameStatusSync.Run(folder, clock);
-        return (MapSession.ForFolder(folder, clock), Desk.DeskController.ForFolder(folder, clock));
+        return (MapSession.ForFolder(folder, clock), Desk.BeaconController.ForFolder(folder, clock));
     }
 
     private static bool TryWrite(string output, byte[] bytes, TextWriter error)
