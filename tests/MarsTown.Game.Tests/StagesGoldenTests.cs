@@ -15,13 +15,13 @@ public sealed class StagesGoldenTests : IDisposable
 
     public void Dispose() => Directory.Delete(folder, recursive: true);
 
-    [Fact(Skip = GoldenTests.AwaitingApproval + "stages.png")]
+    [Fact]
     public void Stages_match_the_approved_golden() => GoldenTests.AssertGolden("stages");
 
-    [Fact(Skip = GoldenTests.AwaitingApproval + "height.png")]
+    [Fact]
     public void Height_cases_match_the_approved_golden() => GoldenTests.AssertGolden("height");
 
-    [Fact(Skip = GoldenTests.AwaitingApproval + "sprites.png")]
+    [Fact]
     public void A_partial_sprite_set_with_shapes_for_the_rest_matches_the_approved_golden() => GoldenTests.CompareWithGolden("sprites", RenderWithSprites());
 
     [Fact]

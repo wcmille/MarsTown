@@ -17,22 +17,22 @@ public class GoldenTests
     /// <summary>Why a golden test is skipped while its image is redrawn with labels on hover only and the colony center drawn (004 amendment 2026-12-16, D6).</summary>
     internal const string HoverLabels = "labels show on hover only, the colony center is drawn and the first building row moved to ty 8 (004 FR-020, FR-024, FR-028, T081); the old approved image is kept and the new render awaits approval in Golden/candidates/";
 
-    [Fact(Skip = GoldenTests.AwaitingApproval + "three-specs.png")]
+    [Fact]
     public void Three_specs_match_the_approved_golden() => AssertGolden("three-specs");
 
-    [Fact(Skip = GoldenTests.AwaitingApproval + "tentative.png")]
+    [Fact]
     public void Tentative_floors_match_the_approved_golden() => AssertGolden("tentative");
 
-    [Fact(Skip = GoldenTests.AwaitingApproval + "progress.png")]
+    [Fact]
     public void Progress_at_none_some_all_and_forty_tasks_matches_the_approved_golden() => AssertGolden("progress");
 
-    [Fact(Skip = GoldenTests.AwaitingApproval + "cutaway.png")]
+    [Fact]
     public void An_agent_inside_a_building_with_its_cutaway_matches_the_approved_golden() => AssertGolden("cutaway");
 
     [Fact]
     public void An_empty_colony_matches_the_approved_golden() => AssertGolden("empty");
 
-    [Fact(Skip = GoldenTests.AwaitingApproval + "stale.png")]
+    [Fact]
     public void Stale_and_unreadable_marks_match_the_approved_golden() => AssertGolden("stale");
 
     [Fact]
@@ -68,14 +68,14 @@ public class GoldenTests
         Assert.False(File.Exists(output));
     }
 
-    [Fact(Skip = GoldenTests.AwaitingApproval + "ticker.png")]
+    [Fact]
     public void The_ticker_with_history_events_matches_the_approved_golden()
     {
         var actual = RenderThroughCommand("three-specs.json", "events.json");
         CompareWithGolden("ticker", actual);
     }
 
-    [Fact(Skip = GoldenTests.AwaitingApproval + "sample-sheet.png")]
+    [Fact]
     public void Us6_sc3_the_sample_sheet_matches_the_approved_golden()
     {
         var output = Path.Combine(Path.GetTempPath(), $"marstown-{Guid.NewGuid():N}.png");
@@ -125,32 +125,32 @@ public class GoldenTests
         Assert.False(File.Exists(output));
     }
 
-    [Fact(Skip = GoldenTests.AwaitingApproval + "hover-building.png")]
+    [Fact]
     public void Us9_sc2_a_hovered_building_matches_the_approved_golden() => CompareWithGolden("hover-building", RenderWith("three-specs.json", "--hover", "building:001-alpha"));
 
     [Fact]
     public void A_hovered_house_matches_the_approved_golden() => CompareWithGolden("hover-house", RenderWith("agents.json", "--hover", "house:hodor"));
 
-    [Fact(Skip = GoldenTests.AwaitingApproval + "hover-agent.png")]
+    [Fact]
     public void A_hovered_figure_matches_the_approved_golden() => CompareWithGolden("hover-agent", RenderWith("presence.json", "--hover", "agent:hodor"));
 
-    [Fact(Skip = GoldenTests.AwaitingApproval + "hover-data-core.png")]
+    [Fact]
     public void The_hovered_data_core_matches_the_approved_golden() => CompareWithGolden("hover-data-core", RenderWith("three-specs.json", "--hover", "data-core"));
 
-    [Fact(Skip = GoldenTests.AwaitingApproval + "hover-farm.png")]
+    [Fact]
     public void Us9_sc3_the_hovered_farm_matches_the_approved_golden() => CompareWithGolden("hover-farm", SceneImage.Png(FarmGoldenTests.Build().WithHover("farm")));
 
-    [Fact(Skip = GoldenTests.AwaitingApproval + "hover-colony-center.png")]
+    [Fact]
     public void Us10_sc3_the_hovered_colony_center_matches_the_approved_golden() => CompareWithGolden("hover-colony-center", RenderWith("presence.json", "--hover", "colony-center"));
 
-    [Fact(Skip = GoldenTests.AwaitingApproval + "hover-overlap.png")]
+    [Fact]
     public void Us9_sc4_a_hovered_figure_in_front_of_a_building_matches_the_approved_golden() => CompareWithGolden("hover-overlap", RenderWith("cutaway.json", "--hover", "agent:hodor"));
 
     [Theory]
-    [InlineData("800x600", Skip = GoldenTests.AwaitingApproval + "size-800x600.png")]
-    [InlineData("1920x1080", Skip = GoldenTests.AwaitingApproval + "size-1920x1080.png")]
-    [InlineData("3440x1440", Skip = GoldenTests.AwaitingApproval + "size-3440x1440.png")]
-    [InlineData("1080x1920", Skip = GoldenTests.AwaitingApproval + "size-1080x1920.png")]
+    [InlineData("800x600")]
+    [InlineData("1920x1080")]
+    [InlineData("3440x1440")]
+    [InlineData("1080x1920")]
     public void Us11_sc4_a_window_size_matches_the_approved_golden(string size) =>
         CompareWithGolden("size-" + size, RenderWith("three-specs.json", "--events", Path.Combine(AppContext.BaseDirectory, "Fixtures", "events.json"), "--size", size));
 
