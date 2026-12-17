@@ -19,4 +19,4 @@ Only the developer moves a spec from Draft to Planned. Build order is in [roadma
 | 013 | [Time-lapse](013-time-lapse/spec.md) | Draft | 003, 004, 008, 012 |
 | 014 | [Remaining workplaces](014-remaining-workplaces/spec.md) | Done (2026-12-16): built; accepted by the developer 2026-12-16; amendment A1 (findings and suggestions are beacons over the offices) built with 006; the manual run T041 and the style guide T044 done; still open as decisions, not tasks: D9, D15, D16 (research.md) | 002 to 006, 008 |
 | 015 | [Sound effects](015-sound-effects/spec.md) | Draft | 003, 004, 008 (009, 010 soft) |
-| 016 | [Center menu](016-center-menu/spec.md) | Draft; slice 1 (automated provisioning) Planned 2026-12-16, hook items held for D18; slice 2 (menu) Draft | 002, 003, 004, 006 |
+| 016 | [Center menu](016-center-menu/spec.md) | Planned 2026-12-16: slice 1 (automated provisioning, hook items approved via the confirmation, D18 decided), then slice 2 (menu lists every git repo, setup icon, sets up on first open after one confirmation) | 002, 003, 004, 006 |

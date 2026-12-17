@@ -5,7 +5,7 @@ Written by Picard, 2026-12-16. Plain language, no abbreviations. Each item says 
 ## 1. Needed now, for the goal "get Starcross viewable through MarsTown"
 
 **1a. How Starcross's existing agents learn to report to MarsTown, using only new files.**
-Starcross already has its own agent files (Picard, Hodor, Floyd and others). MarsTown may add new files but must not edit those. The agents will only appear in the game (walking, working, finding bugs) if something tells them to report their work. An agent is now writing up the options in [the Center menu research notes](../specs/016-center-menu/research.md). The two candidates are a new rules file that every agent loads, or a new settings file with automatic hooks. When it reports I will give you one recommendation. If Starcross already has a settings file, MarsTown will not merge into it. It will print the exact line to add and stop.
+Starcross already has its own agent files (Picard, Hodor, Floyd and others). MarsTown may add new files but must not edit those. The agents will only appear in the game (walking, working, finding bugs) if something tells them to report their work. An agent is now writing up the options in [the Center menu research notes](../specs/016-center-menu/research.md). The two candidates are a new rules file that every agent loads, or a new settings file with automatic hooks. DECIDED 2026-12-16 (you): the hook files may be created if the user is told and accepts. The setup confirmation names them and says what they do; Cancel creates nothing. If Starcross already has a settings file, MarsTown will not merge into it. It will print the exact line to add and stop.
 
 **1b. The word "Implemented".** Starcross marks 47 of its 56 features "Implemented". MarsTown does not know that word, so it shows them as drafts and shows a "47" warning beacon. I recommend that MarsTown treats "Implemented" as meaning "Built". It is a normal word for finished work, not a special case for Starcross. The agent writing it up is amending [the colony model spec](../specs/003-colony-model/spec.md). You already approved this direction by asking for an automated process, but say so if you disagree.
 
@@ -21,7 +21,7 @@ All of these are small. The new look is already merged on my branch; I am promot
 
 ## 3. The project menu (spec 016), which you said you would decide later
 
-Spec: [Center menu](../specs/016-center-menu/spec.md). The list of seventeen small decisions is in that spec, each with my recommendation. I will build the first slice, the automated "make this repo MarsTown ready" command, to the recommendations, because the Starcross goal needs it. The menu button, dialog and live switching come after. I only need your word on these if you disagree:
+Spec: [Center menu](../specs/016-center-menu/spec.md). The list of seventeen small decisions is in that spec, each with my recommendation. I will build the first slice, the automated "make this repo MarsTown ready" command, to the recommendations, because the Starcross goal needs it. The menu button, dialog and live switching come right after (Planned). You decided on 2026-12-16: the dialog lists every git repository, a setup icon marks those not yet set up, and MarsTown sets one up the first time you open it, after asking once. A repository with no `specs/` folder is greyed out. You never type a command. I only need your word on these if you disagree:
 
 - Ask once before adding files to a project, listing what will be added (recommended).
 - Uninstall: remove only files MarsTown created and you did not edit (recommended).
@@ -42,7 +42,7 @@ One cost question from Xavier: let Hodor use a cheaper model (Sonnet) on one mec
 
 ## 5. Smaller open points
 
-- **Carol's beacon.** The spec says it floats over the colony center, the approved picture puts it over Watney's data core. Recommend following the picture and fixing the spec. Spec: [Carol's cleanup screens](../specs/010-carol-cleanup/spec.md).
+- **Carol's beacon.** The spec says it floats over the colony center, the approved picture puts it over Watney's data core. Recommend following the picture and fixing the spec. Spec: [Carol's cleanup screens](../specs/010-carol-and-trash/spec.md).
 - **The farm picture** (spec 008). Scrooge noticed the README says it is approved but one task is still unticked. You said "no need to approve images on that one", so I recommend ticking it. Spec: [farm and sols](../specs/008-farm-and-sols/spec.md).
 - **Scrooge's other findings** (stale status lines and a duplicate task number in the Floyd spec). Factual fixes. I will make them after the current builds finish unless you say not to. Notes: [Scrooge's notes](Spec_Notes_Scrooge.md).
 
