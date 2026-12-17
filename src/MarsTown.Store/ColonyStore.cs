@@ -55,6 +55,46 @@ public sealed partial class ColonyStore(RepositoryInfo repository, IClock clock)
         }
     }
 
+    /// <summary>
+    /// Creates the database at the current schema, or migrates an older one, and writes no event (016 FR-017).
+    /// A database already current is left as it is.
+    /// </summary>
+    /// <exception cref="StoreException">The database cannot be created, is locked or is not a database.</exception>
+    public void EnsureDatabase()
+    {
+        try
+        {
+            ColonyDatabase.OpenForWrite(Repository.DatabasePath, BusyTimeout).Dispose();
+        }
+        catch (SqliteException e)
+        {
+            throw Translate(e);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            throw new StoreException($"the colony database cannot be created: {e.Message}", e);
+        }
+    }
+
+    /// <summary>Whether the database file exists and how its schema compares with this tool's; nothing is written.</summary>
+    public DatabaseSchema SchemaOnDisk()
+    {
+        try
+        {
+            return ColonyDatabase.VersionOnDisk(Repository.DatabasePath, BusyTimeout) switch
+            {
+                null => DatabaseSchema.Missing,
+                < ColonyDatabase.SchemaVersion and > 0 => DatabaseSchema.Older,
+                ColonyDatabase.SchemaVersion => DatabaseSchema.Current,
+                _ => DatabaseSchema.Unknown,
+            };
+        }
+        catch (SqliteException)
+        {
+            return DatabaseSchema.Unknown;
+        }
+    }
+
     /// <summary>Where each agent is now: one row per agent with its latest event (FR-008).</summary>
     public QueryResult AgentsNow() => Read(HistoryQuery.AgentsNow);
 

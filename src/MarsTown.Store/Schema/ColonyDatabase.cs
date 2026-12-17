@@ -74,6 +74,18 @@ internal static class ColonyDatabase
         return Prepared(Open(path, SqliteOpenMode.ReadOnly, busyTimeout), c => UserVersion(c) >= SchemaVersion);
     }
 
+    /// <summary>The schema version of the file, read-only and without migrating; null when there is no file.</summary>
+    public static long? VersionOnDisk(string path, TimeSpan busyTimeout)
+    {
+        if (!File.Exists(path))
+        {
+            return null;
+        }
+
+        using var connection = Open(path, SqliteOpenMode.ReadOnly, busyTimeout);
+        return UserVersion(connection);
+    }
+
     /// <summary>
     /// Schema 1 to 2: the events table is rebuilt (SQLite cannot change its kind check in place) with every row
     /// copied unchanged, and the derived objects are created again. Runs inside the caller's IMMEDIATE transaction.
