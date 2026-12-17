@@ -11,5 +11,6 @@ This style guide is the definitive description of the look of MarsTown: when a s
 - [Aliens](aliens.md): how bugs appear as aliens.
 - [Trash](trash.md): how the trash area looks.
 - [Beacons](beacons.md): how things waiting on the developer appear on the map.
+- [Project menu](menu.md): the menu button by the text log and the project dialog.
 
 What MarsTown does is described in the [wiki](../wiki/index.md).
