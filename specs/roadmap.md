@@ -7,6 +7,6 @@ Build order. Only the developer moves a spec from Draft to Planned; Hodor builds
 3. **Then:** 005 Agent presence, 006 Colony center desk, then 008 Farm and sols (it owns the game's own test run and the daily snapshots).
 4. **Then:** 007 Watney acts and 009 Floyd and aliens (both need 008). In parallel with them, in any order: 010 Carol and trash, 011 Research facility, houses and Belle.
 5. **Later:** 012 Building visuals, 013 Time-lapse, 014 Remaining workplaces, 015 Sound effects (Draft; depends on 003, 004, 008).
-6. **Later still:** 016 Center menu (Draft; depends on 002, 003, 004, 006): the project menu button, switching the game to another MarsTown-enabled project, remembering it, and setting it up. Provisioning writes into a project, so the developer approves its list (D3, D4, D15) before it is Planned.
+6. **Later still:** 016 Center menu (In progress; depends on 002, 003, 004, 006): the project menu button, switching the game to another git project, remembering it, and setting it up after one confirmation. Built; a live hook check, the developer's walk and the image approvals are owed.
 
 Decisions needed before planning are collected in `docs/Orchestration_Open_Items_Picard.md`.
