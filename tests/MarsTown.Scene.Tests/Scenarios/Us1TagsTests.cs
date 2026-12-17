@@ -2,50 +2,60 @@ using static MarsTown.Scene.Tests.FeatureFixture;
 
 namespace MarsTown.Scene.Tests.Scenarios;
 
-/// <summary>Spec 012 User Story 1 (T007): an annotated hologram carries task tags T1 and T2 (FR-015, research R11).</summary>
+/// <summary>
+/// Spec 012 User Story 1, FR-015 as amended 2026-12-16 ("Make an amendment to remove that micro-feature", T054): no task
+/// tag is drawn on any building at any stage. This file replaces T007's assertions that tags T1 and T2 exist, on purpose.
+/// </summary>
 public class Us1TagsTests
 {
-    [Fact]
-    public void Sc3_tasks_with_none_done_draw_tags_T1_and_T2_in_boxes_on_the_left_wall_at_the_two_lowest_floors()
+    public static TheoryData<string, string, int, int, int?> Cases => new()
     {
-        var scene = Build("annotated-hologram", "Draft", 0, 8);
-        var ground = Diamond(0);
+        { "blueprint", "Draft", 0, 0, null },
+        { "hologram", "Planned", 0, 0, null },
+        { "annotated-hologram", "Draft", 0, 1, null },
+        { "annotated-hologram", "Draft", 0, 2, null },
+        { "annotated-hologram", "Planned", 0, 8, null },
+        { "annotated-hologram", "Draft", 0, 40, null },
+        { "solid", "Draft", 1, 7, null },
+        { "solid", "Planned", 0, 8, 2 },
+        { "solid", "Planned", 10, 0, null },
+    };
 
-        Assert.Equal(["T1", "T2"], Tags(scene).Select(t => t.Text));
-        var boxes = Polygons(scene, "task_tag_box");
-        Assert.Equal(2, boxes.Count);
-        Assert.All(boxes, b => Assert.Equal(Fill.Solid, b.Fill));
-        for (var i = 0; i < 2; i++)
-        {
-            var box = boxes[i];
-            var center = new Point2((box.Points.Min(p => p.X) + box.Points.Max(p => p.X)) / 2, (box.Points.Min(p => p.Y) + box.Points.Max(p => p.Y)) / 2);
-            Assert.InRange(center.X, ground[3].X, ground[2].X);
-            Assert.InRange(center.Y, ground[3].Y - (8 * SceneBuilder.FloorHeight), ground[2].Y);
-        }
-
-        Assert.True(Center(boxes[0]).Y > Center(boxes[1]).Y, "T1 is below T2");
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public void Sc3_no_stage_draws_a_task_tag(string stage, string status, int done, int remaining, int? tentative)
+    {
+        AssertNoTags(Build(stage, status, done, remaining, tentative));
     }
 
     [Fact]
-    public void A_single_task_draws_one_tag()
+    public void An_agent_inside_a_building_with_tasks_and_none_done_draws_no_tag()
     {
-        Assert.Equal(["T1"], Tags(Build("annotated-hologram", "Draft", 0, 1)).Select(t => t.Text));
+        AssertNoTags(Build("annotated-hologram", "Planned", 0, 8, null, new AgentView("Hodor", "house:hodor", "construction-site:001-a")));
+    }
+
+    [Fact]
+    public void A_feature_named_like_a_tag_keeps_its_name_in_the_label_and_draws_no_tag()
+    {
+        var feature = Feature("annotated-hologram", "Draft", 0, 8) with { Name = "Tag fix T1" };
+        var scene = SceneBuilder.Build(ColonyView.Empty with { Features = [feature] }, []);
+
+        AssertNoTags(scene);
+        Assert.Contains(scene.Labels.OfType<TextPrimitive>(), t => t.ObjectId == Id && t.Part == "label" && t.Text.Contains("T1", StringComparison.Ordinal));
     }
 
     [Theory]
-    [InlineData(1, 7)]
-    [InlineData(0, 0)]
-    [InlineData(8, 0)]
-    public void With_a_task_done_or_without_tasks_there_are_no_tags(int done, int remaining)
+    [InlineData("progress.json")]
+    [InlineData("cutaway.json")]
+    [InlineData("stages.json")]
+    public void The_fixtures_with_tasks_and_none_done_draw_no_tag(string fixture)
     {
-        var scene = Build("solid", "Draft", done, remaining);
-
-        Assert.DoesNotContain(Parts(scene), p => p is "task_tag" or "task_tag_box");
+        AssertNoTags(SceneBuilder.Build(ColonyReader.Read(Fixture.Text(fixture))));
     }
 
-    private static List<TextPrimitive> Tags(Scene scene) =>
-        scene.Primitives.OfType<TextPrimitive>().Where(t => t.ObjectId == Id && t.Part == "task_tag").ToList();
-
-    private static Point2 Center(PolygonPrimitive p) =>
-        new((p.Points.Min(q => q.X) + p.Points.Max(q => q.X)) / 2, (p.Points.Min(q => q.Y) + p.Points.Max(q => q.Y)) / 2);
+    private static void AssertNoTags(Scene scene)
+    {
+        Assert.DoesNotContain(scene.Primitives, p => p.Part is "task_tag" or "task_tag_box");
+        Assert.DoesNotContain(scene.Primitives.OfType<TextPrimitive>(), t => t.Kind == "building" && t.Text is "T1" or "T2");
+    }
 }
