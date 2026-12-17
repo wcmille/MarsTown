@@ -11,7 +11,7 @@ public static partial class SpecReader
     public const string StatusUnrecognized = "status-unrecognized";
     private const string TitlePrefix = "# Feature Specification:";
     private const string StatusPrefix = "**Status**:";
-    private static readonly string[] PlannedWords = ["Planned", "In progress", "Built", "Done"];
+    private static readonly string[] PlannedWords = ["Planned", "In progress", "Built", "Implemented", "Done"];
 
     public static IReadOnlyList<SpecFolder> ReadAll(string folder)
     {
@@ -30,8 +30,8 @@ public static partial class SpecReader
 
     /// <summary>
     /// Status from the first <c>**Status**:</c> line (research R2): the first word, any case, optionally followed by a
-    /// date and notes. Draft stays Draft; Planned, In progress, Built and Done count as Planned (past the developer's
-    /// gate; the stage still follows the artifacts). Anything else, or no line, is Draft with a warning code.
+    /// date and notes. Draft stays Draft; Planned, In progress, Built, Implemented (a synonym of Built) and Done count as
+    /// Planned (past the developer's gate; the stage still follows the artifacts). Anything else, or no line, is Draft with a warning code.
     /// </summary>
     public static StatusLine ParseStatus(string? specText)
     {

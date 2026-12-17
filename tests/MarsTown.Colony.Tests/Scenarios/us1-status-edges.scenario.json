@@ -53,7 +53,7 @@
       { "code": "spec-number-duplicate", "subject": "003", "message": "feature number 3 is used by 003-x, 003-y" },
       { "code": "spec-number-missing", "subject": "notes", "message": "the spec folder name has no number prefix; ordered by name after the numbered specs" },
       { "code": "status-missing", "subject": "001-nostatus", "message": "no **Status**: line in spec.md; shown as Draft" },
-      { "code": "status-unrecognized", "subject": "004-odd", "message": "status 'Shelved' is not Draft, Planned, In progress, Built or Done; shown as Draft" },
+      { "code": "status-unrecognized", "subject": "004-odd", "message": "status 'Shelved' is not Draft, Planned, In progress, Built, Implemented or Done; shown as Draft" },
       { "code": "store-missing", "subject": "store", "message": "no colony store found; store-backed parts are empty" }
     ]
   }

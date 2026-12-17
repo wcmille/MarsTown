@@ -19,6 +19,11 @@ public sealed class SpecReaderTests
     [InlineData("**Status**: Builder notes", "Draft", "Builder notes", "status-unrecognized")]
     [InlineData("**Status**: Shelved", "Draft", "Shelved", "status-unrecognized")]
     [InlineData("**Status**:", "Draft", "", "status-unrecognized")]
+    [InlineData("**Status**: Implemented", "Planned", "Implemented", null)]
+    [InlineData("**Status**: implemented (2026-11-02)", "Planned", "implemented (2026-11-02)", null)]
+    [InlineData("**Status**: Implemented; notes", "Planned", "Implemented; notes", null)]
+    [InlineData("**Status**: Implementedness", "Draft", "Implementedness", "status-unrecognized")]
+    [InlineData("**Status**: Not implemented", "Draft", "Not implemented", "status-unrecognized")]
     public void Status_comes_from_the_first_status_line(string line, string status, string? text, string? warning)
     {
         var spec = $"# Feature Specification: X\r\n\r\n{line}\r\n\r\n**Status**: Planned\r\n";
