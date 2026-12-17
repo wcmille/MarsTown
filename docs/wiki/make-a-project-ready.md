@@ -28,7 +28,7 @@ Running it twice is safe: the second run finds everything present and writes not
 | A list of everything it added, with a fingerprint of each file | `.marstown/manifest.json` |
 | The colony database | the repository's git folder, `marstown/colony.db` (not in the working tree) |
 
-It never stages or commits anything. The new files stay uncommitted until you decide.
+It never stages or commits anything. The new files stay uncommitted until you decide. `.marstown/` does not have to be git-ignored: you may commit it. Only `dev_tools/`, where the quota log goes, should be ignored; when it is not, the result says so as `needs-manual`.
 
 ## The results
 

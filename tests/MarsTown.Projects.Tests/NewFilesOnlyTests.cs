@@ -47,7 +47,7 @@ public sealed class NewFilesOnlyTests
     }
 
     [Fact]
-    public void The_results_are_skipped_for_the_projects_own_files_created_for_the_new_ones_and_needs_manual_for_the_ignore_line()
+    public void The_results_are_skipped_for_the_projects_own_files_created_for_the_new_ones_and_no_needs_manual_with_dev_tools_ignored()
     {
         var report = f.Apply();
 
@@ -55,9 +55,8 @@ public sealed class NewFilesOnlyTests
         Assert.Contains(("skipped", "P1", ".claude/agents/picard.md", "exists"), results);
         Assert.Contains(("skipped", "P2", "docs/Characters.md", "exists"), results);
         Assert.All(report.Items.Where(i => i.Id is "P3" or "P4" or "P5" or "P6" or "P11" or "P9"), i => Assert.Equal("created", i.Result));
-        Assert.Equal(
-            [("skipped", "P7", ".gitignore", "ignored"), ("needs-manual", "P7", ".gitignore", "add to .gitignore: .marstown/")],
-            results.Where(r => r.Id == "P7"));
+        Assert.Equal([("skipped", "P7", ".gitignore", "ignored")], results.Where(r => r.Id == "P7"));
+        Assert.DoesNotContain(results, r => r.Result == "needs-manual");
     }
 
     [Fact]

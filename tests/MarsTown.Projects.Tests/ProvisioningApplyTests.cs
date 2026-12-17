@@ -92,7 +92,7 @@ public sealed class ProvisioningApplyTests
 
         Assert.DoesNotContain(f.Fs.Changed, p => p.EndsWith(".gitignore", StringComparison.OrdinalIgnoreCase));
         Assert.Equal(gitignore is null, !f.Fs.FileExists(ProjectFixture.P(".gitignore")));
-        Assert.Equal(gitignore == "dev_tools/\n.marstown/\n" ? ["skipped", "skipped"] : ["needs-manual", "needs-manual"],
+        Assert.Equal(gitignore == "dev_tools/\n.marstown/\n" ? ["skipped"] : ["needs-manual"],
             report.Items.Where(i => i.Id == "P7").Select(i => i.Result));
     }
 

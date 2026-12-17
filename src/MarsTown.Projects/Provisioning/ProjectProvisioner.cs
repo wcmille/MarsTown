@@ -27,11 +27,13 @@ public sealed class ProjectProvisioner(IClock clock)
         ("P6", ".marstown/tools/log-quota.ps1", Templates.LogQuota),
     ];
 
-    /// <summary>The ignore lines checked by P7: the line to add and the lines that count as present.</summary>
+    /// <summary>
+    /// The ignore lines checked by P7: the line to add and the lines that count as present. Only <c>dev_tools/</c>:
+    /// <c>.marstown/</c> need not be ignored (developer, 2026-12-16, T054).
+    /// </summary>
     private static readonly (string Line, string[] Accepted)[] IgnoreLines =
     [
         ("dev_tools/", ["dev_tools", "dev_tools/", "/dev_tools", "/dev_tools/"]),
-        (".marstown/", [".marstown", ".marstown/", "/.marstown", "/.marstown/"]),
     ];
 
     /// <summary>The items to add; writes nothing. Throws <see cref="ProjectNotUsableException"/> for an unusable folder.</summary>

@@ -77,14 +77,15 @@ public sealed class StarcrossShapeTests : IDisposable
 
         Assert.Equal(0, first.Exit);
         Assert.Equal(0, second.Exit);
-        Assert.All(second.Lines, l => Assert.Matches("^(skipped|needs-manual) ", l));
-        Assert.All(check.Lines, l => Assert.Matches("^(would-skip|would-need-manual) ", l));
+        Assert.All(second.Lines, l => Assert.Matches("^skipped ", l));
+        Assert.All(check.Lines, l => Assert.Matches("^would-skip ", l));
         var status = FixtureRepo.Git(repo.MainPath, "status", "--porcelain", "--untracked-files=all").Split('\n', StringSplitOptions.RemoveEmptyEntries);
         Assert.NotEmpty(status);
         Assert.All(status, line => Assert.StartsWith("??", line, StringComparison.Ordinal));
         Assert.True(File.Exists(repo.DatabasePath));
         Assert.Contains(first.Lines, l => l == "skipped P1 .claude/agents/picard.md exists");
         Assert.Contains(first.Lines, l => l == "skipped P2 docs/Characters.md exists");
+        Assert.DoesNotContain(first.Lines, l => l.StartsWith("needs-manual", StringComparison.Ordinal));
 
         var colony = ColonyOpener.Open(repo.MainPath, new StoreReader(new ColonyStore(RepositoryLocator.Locate(repo.MainPath), new TestClock())));
         Assert.Equal(["001-first", "002-second", "003-third"], colony.Features.Select(f => f.Id));

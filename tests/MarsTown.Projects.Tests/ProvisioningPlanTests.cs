@@ -15,7 +15,7 @@ public sealed class ProvisioningPlanTests
         ("P8", ".claude"), ("P8", ".claude/agents"), ("P8", "docs"), ("P8", ".marstown"), ("P8", ".marstown/docs"), ("P8", ".marstown/tools"),
         ("P1", ".claude/agents/picard.md"), ("P2", "docs/Characters.md"), ("P3", ".marstown/docs/Agent_Project.md"),
         ("P4", ".marstown/docs/colony-report-template.md"), ("P5", ".marstown/tools/marstown.ps1"), ("P6", ".marstown/tools/log-quota.ps1"),
-        ("P7", ".gitignore"), ("P7", ".gitignore"), ("P11", ".marstown/manifest.json"),
+        ("P7", ".gitignore"), ("P11", ".marstown/manifest.json"),
     ];
 
     [Fact]
@@ -27,7 +27,7 @@ public sealed class ProvisioningPlanTests
         Assert.Equal([.. Inventory.Select(i => i.Target), ProjectFixture.Project + @"\.git\marstown\colony.db"], plan.Items.Select(i => i.Target));
         Assert.All(plan.Items.Where(i => i.Id != "P7"), i => Assert.Equal(ItemState.Missing, i.State));
         Assert.Equal(
-            ["add to .gitignore: dev_tools/", "add to .gitignore: .marstown/"],
+            ["add to .gitignore: dev_tools/"],
             plan.Items.Where(i => i.Id == "P7").Select(i => i.State == ItemState.NeedsManual ? i.Detail : "not needs-manual"));
         Assert.False(plan.NothingToDo);
         Assert.DoesNotContain(f.Fs.Log, e => e.Op is not ("length" or "read"));
@@ -62,21 +62,32 @@ public sealed class ProvisioningPlanTests
 
         Assert.True(plan.NothingToDo);
         Assert.All(plan.Items, i => Assert.Equal(ItemState.Present, i.State));
-        Assert.Equal(["ignored", "ignored"], plan.Items.Where(i => i.Id == "P7").Select(i => i.Detail));
+        Assert.Equal(["ignored"], plan.Items.Where(i => i.Id == "P7").Select(i => i.Detail));
     }
 
     [Theory]
-    [InlineData("", "add to .gitignore: dev_tools/", "add to .gitignore: .marstown/")]
-    [InlineData("# dev_tools/\ndev_tools/quota.csv\n", "add to .gitignore: dev_tools/", "add to .gitignore: .marstown/")]
-    [InlineData("dev_tools\n", null, "add to .gitignore: .marstown/")]
-    [InlineData(".marstown/\n", "add to .gitignore: dev_tools/", null)]
-    public void An_ignore_line_that_is_missing_needs_a_manual_step(string gitignore, string? devTools, string? marstown)
+    [InlineData("", "add to .gitignore: dev_tools/")]
+    [InlineData("# dev_tools/\ndev_tools/quota.csv\n", "add to .gitignore: dev_tools/")]
+    [InlineData("dev_tools\n", null)]
+    [InlineData(".marstown/\n", "add to .gitignore: dev_tools/")]
+    public void Only_a_missing_dev_tools_ignore_line_needs_a_manual_step(string gitignore, string? devTools)
     {
         f.Fs.AddFile(ProjectFixture.P(".gitignore"), gitignore);
 
         var checks = f.Plan().Items.Where(i => i.Id == "P7").ToList();
 
-        Assert.Equal([devTools, marstown], checks.Select(i => i.State == ItemState.NeedsManual ? i.Detail : null));
+        Assert.Equal([devTools], checks.Select(i => i.State == ItemState.NeedsManual ? i.Detail : null));
+    }
+
+    [Fact]
+    public void A_project_that_does_not_ignore_marstown_gets_no_manual_step_for_it()
+    {
+        f.Fs.AddFile(ProjectFixture.P(".gitignore"), "dev_tools/\n");
+
+        var plan = f.Plan();
+
+        Assert.DoesNotContain(plan.Items, i => i.Detail?.Contains(".marstown", StringComparison.Ordinal) == true);
+        Assert.DoesNotContain(plan.Items, i => i.State == ItemState.NeedsManual);
     }
 
     [Fact]
