@@ -6,5 +6,3 @@ TestResults/
 
 # Code metrics reports and the local quota log
 dev_tools/
-# MarsTown setup files (specs/016-center-menu): added by provisioning, never committed
-.marstown/
