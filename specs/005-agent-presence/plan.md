@@ -155,3 +155,19 @@ Red-Green holds (task pairs, stubs first, deliberate-break pins); Markdown stays
 - The D2 rule makes the read window longer (60 minutes more of events); it stays bounded.
 - Superseded 2026-12-16: the developer said "There's only ever one agent in a sleeping.": one figure per house, no cap and no count tag.
 - Hover and tag wording depend on the 004 amendment made at the same time; if it names the tags otherwise, 004's style guide wins.
+
+## Amendment 2026-12-16 (later): no sleepers beside an awake sibling
+
+The developer: "if at least one Hodor is awake, no Hodors should be sleeping." The D2 sleeper window is withdrawn (SUPERSEDED 2026-12-16: the rows of the table above for `PresenceSettings.cs` ("reads `sleep_minutes`") and `PresenceRules.cs`/`PresenceCalculator.cs` ("the read window grows by the sleeper window; sleeping rows ... are kept while a sibling is awake")). The old text and risk "the D2 rule makes the read window longer" stay as history.
+
+| Part | Change |
+|---|---|
+| `src/MarsTown.Presence/PresenceSettings.cs` | no `sleep_minutes`: remove `DefaultSleepMinutes`, `SleepMinutes`, `Sleep` and the key in the query; the record is expiry and walk again |
+| `src/MarsTown.Presence/PresenceRules.cs` | `ReadStart` is now - expiry - expiry - walk (no `Sleep`) |
+| `src/MarsTown.Presence/PresenceCalculator.cs` | with any non-sleeping row the agent's rows are only the non-sleeping ones; `WentHomeWithin` and the `sleepWindow` local are removed; with none, the one sleeping row as before |
+| Scene and hover | no change: a Walking row is drawn walking and a missing row draws nothing, so the house stays closed |
+| Docs | spec, data-model, research R12, quickstart step 6, contracts/presence-library.md, `docs/style-guide/agents.md` |
+
+Red-Green order (tasks T055 to T059): RED scenarios with a stub that still keeps the rows, GREEN the calculator, then remove the setting (RED: the settings test no longer names it; GREEN: delete), then deliberate-break pins and the check.
+
+Built tests that change on purpose: `tests/MarsTown.Store.Tests/Scenarios/Presence/SleeperScenarios.cs` (scenarios (a), (b), (d), (e), (f) expect kept sleeping rows or the longer read window), `PresenceSettingsTests.cs` (the `sleep_minutes` tests are removed), and any scene pin or fixture built from a snapshot with a sleeper beside an awake sibling (the run names them). No approved golden image shows that case.

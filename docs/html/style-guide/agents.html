@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="marstown-source-sha256" content="ac87ec22b992c7f7993134164b8c1a01dbe006f7a0dd1de2e56a22eb24ae43e4">
+<meta name="marstown-source-sha256" content="0499aa756b45fa49a83dbb70204ee202b22f67a3b3288b159f468208658a4967">
 <title>Agents</title>
 <style>
 body { font-family: "Segoe UI", sans-serif; max-width: 48em; margin: 2em auto; padding: 0 1em; line-height: 1.5; color: #222; }
@@ -28,6 +28,6 @@ pre { padding: 0.5em; overflow-x: auto; }
 <li>Names show only on hover: a house with a sleeper reads <code>Hodor · asleep</code>, the sleeper reads <code>Hodor · fix-parser · C:/work/a</code>, an empty house reads <code>Hodor</code> (the hover-only rule of the map style guide). The <code>zZZ</code> tag always shows.</li>
 <li>An unreadable house keeps its dashed look and never opens; a stale colony's hatch and STALE tag lie over the open roof, the sleeper over them.</li>
 </ul>
-<p>The guesses on the board (G1 to G9, except G4 and G5 for several sleepers) are approved; D2 yes (the data keeps a sleeping row per worktree for 60 minutes after it went home while a sibling works), D3 leave (agents with no presence rows stay as drawn today); spec 005 US7 carries them.</p>
+<p>The guesses on the board (G1 to G9, except G4 and G5 for several sleepers) are approved; D2 yes, SUPERSEDED 2026-12-16 (&quot;if at least one Hodor is awake, no Hodors should be sleeping.&quot;: while a sibling works no worktree has a sleeping row; all home gives the one sleeper), D3 leave (agents with no presence rows stay as drawn today); spec 005 US7 carries them.</p>
 </body>
 </html>

@@ -20,7 +20,7 @@ A new headless library, `MarsTown.Farm`, does everything this feature owns: it r
 
 **Target Platform**: Windows 10/11 desktop (constitution II).
 
-**Project Type**: Headless library `src/MarsTown.Farm` plus tests. No `marstown` subcommand is added; the Start new day button lives in feature 6's desk and calls the library.
+**Project Type**: Headless library `src/MarsTown.Farm` plus tests. No `marstown` subcommand is added; the Start new day button lives in feature 6's desk and calls the library. The button's run also calls 003's status sync (`GameStatusSync.Run`, 003 FR-014 amended 2026-12-16) once after the gate allows the day, whatever CodeMetrics does; its result never changes the day's outcome (T031).
 
 **Performance Goals**: the treemap for the 40 hotspot files plus the not-measured list lays out in well under a second (no timing test is written; SC has no number).
 

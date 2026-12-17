@@ -69,3 +69,19 @@ No new field. The map reads a row as a sleeper when `animation` is `sleeping` (s
 - **Order**: rows stay ordered by agent name, then worktree path; the map draws one sleeper per house, the first sleeping row of the agent in that path order (a row with no path first), with the tag `zZZ` (developer, 2026-12-16).
 - **State transitions**: unchanged ([above](#state-transitions)). The only visible effect on the map is that Walking to Sleeping is the moment the figure goes in and the roof opens, and Sleeping to Walking (a new report) is the moment it comes out and the roof closes.
 - **Drawing facts for the map (not stored)**: a house is open when at least one sleeping row belongs to its agent; the cutaway outline is part `cutaway`, the floor part `house_floor`, the figure parts `agent_lying`, `agent_head`, `agent_initial`, `agent_shadow` inside the house's footprint, the tag `state_tag` (`zZZ`).
+
+### Amendment 2026-12-16 (later): no sleepers beside an awake sibling
+
+The developer: "if at least one Hodor is awake, no Hodors should be sleeping." The table above is changed as follows; the rows it describes for several worktrees are SUPERSEDED.
+
+| Case (one agent) | Rows in the snapshot |
+|---|---|
+| No row awake, walking or waiting | one sleeping row, no worktree, label = agent name (unchanged) |
+| At least one row awake, walking or waiting | only the non-sleeping rows (working, waiting, and walking, including a figure walking home). No sleeping row for any worktree, however recently its walk ended |
+| Center-only agent (Picard) | one working row at the colony center, never a sleeping row (unchanged) |
+
+- SUPERSEDED 2026-12-16: the row "a sleeping row for each worktree whose walk home ended less than the sleeper window ago" and the row "A worktree whose walk ended at or after the window".
+- **Sleeper window withdrawn**: no `sleep_minutes` setting (SUPERSEDED: "`sleep_minutes` in the existing `settings` table, default 60"); `PresenceSettings` is back to expiry and walk. The read window of reports is expiry + walk again (R3; SUPERSEDED: expiry + walk + sleeper window).
+- **A figure walking home** keeps its Walking row, which is not a sleeping row, so it is drawn walking to the door; in the refresh where the walk ends the row turns to Sleeping, is dropped because a sibling is awake, and the agent has no row for that worktree. It does not appear inside the house.
+- **When the last awake sibling goes home** (its walk ends): every worktree row is then Sleeping, so the agent has the one unlabelled sleeping row and the house opens; `since` is the latest walk end.
+- Order, state transitions and drawing facts stay as above.

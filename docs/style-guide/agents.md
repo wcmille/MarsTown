@@ -24,5 +24,5 @@ Developer decisions of 2026-12-16: agents sleep inside their houses instead of o
 - Names show only on hover: a house with a sleeper reads `Hodor · asleep`, the sleeper reads `Hodor · fix-parser · C:/work/a`, an empty house reads `Hodor` (the hover-only rule of the map style guide). The `zZZ` tag always shows.
 - An unreadable house keeps its dashed look and never opens; a stale colony's hatch and STALE tag lie over the open roof, the sleeper over them.
 
-The guesses on the board (G1 to G9, except G4 and G5 for several sleepers) are approved; D2 yes (the data keeps a sleeping row per worktree for 60 minutes after it went home while a sibling works), D3 leave (agents with no presence rows stay as drawn today); spec 005 US7 carries them.
+The guesses on the board (G1 to G9, except G4 and G5 for several sleepers) are approved; D2 yes, SUPERSEDED 2026-12-16 ("if at least one Hodor is awake, no Hodors should be sleeping.": while a sibling works no worktree has a sleeping row; all home gives the one sleeper), D3 leave (agents with no presence rows stay as drawn today); spec 005 US7 carries them.
 

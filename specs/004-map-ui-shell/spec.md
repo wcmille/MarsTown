@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amendment (US7 to US11, FR-017 to FR-028, the layout move T081) built 2026-12-16; owed: the developer's walk in the window (T051, T067, T074) and acceptance (T069, T076), the candidates in tests/MarsTown.Game.Tests/Golden/candidates/ (*.firstrow.png, hover-*, size-*), T064 and T065 (notes to other style-guide pages and specs)
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amendment (US7 to US11, FR-017 to FR-028, the layout move T081) built 2026-12-16; amendment (FR-015: the status sync at launch, T087, T088) built 2026-12-16; owed: the developer's walk in the window (T051, T067, T074) and acceptance (T069, T076), the candidates in tests/MarsTown.Game.Tests/Golden/candidates/ (*.firstrow.png, hover-*, size-*), T064 and T065 (notes to other style-guide pages and specs)
 
 **Depends on**: 003 Colony model (required); 002 Colony store (through the model); 001 Documentation trees (the style guide, once written, defines the final look)
 
@@ -216,6 +216,8 @@ The developer can resize the window, maximize it, and toggle full screen (F11, s
 
 ## History
 
+- 2026-12-16: T087 and T088 built: `Program.Launch` runs `GameStatusSync` before the session first draws; `LaunchSyncTests` pin that `--render`, `FolderSource` and the refresh write nothing. No golden image changes.
+- 2026-12-16: Amended after the developer's decision "Do the second one, run it in the game. New day and at launch." (every building showed STALE because nothing ran 003's status sync): FR-015 names the one write, the status sync at launch (003 FR-014). New tasks T087 and T088.
 - 2026-12-16: Amendment built (T044 to T063, T068, T070 to T075, T081, T082, T084 to T086): middle-drag pan with the 96 px limit, zoom about the mouse, labels and full bars on hover only, the colony center at (0, 2) with Picard inside, offices at (4, 2) and (8, 2), the first building row at ty 8, resizable window with F11, `--hover` and `--size`. One candidate set in Golden/candidates/ (*.firstrow.png, hover-*, size-*); approved goldens unchanged, their tests skipped by name. Owed: the developer's walk and acceptance, T064, T065.
 
 - 2026-12-16: Amended after the developer's words "anything at 100% shouldn't show its health bar (green) unless there is a mouse over": FR-028 and US9 sc.10; a full (green) progress bar and its percent are drawn only on hover, a bar below 100 percent stays at rest. Tasks T084 to T086; the images it changes are in the same `.hover.png` candidates (D6). The rule is in docs/style-guide/map.md.
@@ -249,7 +251,7 @@ The developer can resize the window, maximize it, and toggle full screen (F11, s
 - **FR-012**: A sample sheet MUST draw every map-object kind the model defines, with sample data, once at rest (no label) and once hovered (label shown; amended 2026-12-16), so the developer can compare it with the approved mockup. A test MUST fail when a kind has no drawing.
 - **FR-013**: In this version all graphics MUST be shapes drawn by code. No asset files are used.
 - **FR-014**: Scenes MUST be renderable to an image in tests, and the same colony JSON MUST give the same image, so golden-image comparison works.
-- **FR-015**: The map MUST be read-only: nothing on it commits, merges, pushes, marks a spec Planned or changes the repo. Developer actions belong to feature 006.
+- **FR-015**: The map MUST be read-only: nothing on it commits, merges, pushes, marks a spec Planned or changes the repo. Developer actions belong to feature 006. One exception (003 FR-014, amended 2026-12-16): when `marstown-game <folder>` opens a folder it runs 003's status sync once, before the first draw, which writes the status copies through the store port as `marstown sync-status` does; with no repository, no store, an unreadable store or a failed sync it does nothing and shows no error. The render commands and the 2-second refresh never write.
 - **FR-016**: State MUST NOT be shown by color alone; shape, texture or text also differs.
 - **FR-017** (amended 2026-12-16): Pressing the middle mouse button and dragging MUST pan the view so the map point under the mouse stays under it; the arrow keys keep panning.
 - **FR-018** (amended 2026-12-16): The view MUST NOT be panned, zoomed or moved by keys so far that fewer than 96 px (guess, D4) of the board's bounding box remain inside the map area on either axis.
