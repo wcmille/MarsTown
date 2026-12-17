@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="marstown-source-sha256" content="94301486d8243b9440721246393b6e4e591ccce108c2d4c44ef6bab1ab5ed76e">
+<meta name="marstown-source-sha256" content="ec6efd0211fd5f87434b8ae90372508091b73c0eb8dfaed2a6d50cc48b57b883">
 <title>How to use</title>
 <style>
 body { font-family: "Segoe UI", sans-serif; max-width: 48em; margin: 2em auto; padding: 0 1em; line-height: 1.5; color: #222; }
@@ -13,5 +13,17 @@ pre { padding: 0.5em; overflow-x: auto; }
 <body>
 <h1>How to use</h1>
 <p>How to run MarsTown and read the colony it shows. To be filled in by later features.</p>
+<h2>Start MarsTown</h2>
+<p>Double-click <code>MarsTown.bat</code>. It builds MarsTown and opens the project MarsTown remembers. The first time, it opens the MarsTown folder itself. To open another folder once, pass it as the first argument: <code>MarsTown.bat C:\GitProjects\Other</code>. A folder given this way is not remembered.</p>
+<h2>Choose a project</h2>
+<p>The square button with three bars at the bottom left, beside the text log, opens the project list (F2 does the same). It lists every git repository directly inside <code>C:\GitProjects</code>:</p>
+<ul>
+<li>a plain row is ready to open;</li>
+<li>a row with the setup icon and the words &quot;needs setup&quot; is opened after MarsTown adds its files to it;</li>
+<li>a grey row with &quot;no specs yet&quot; has no <code>specs</code> folder and cannot be chosen.</li>
+</ul>
+<p>Pick a row with the mouse or the arrow keys and press OK (or Enter, or double-click the row). The map, the desk and the text log switch to that project at once, and MarsTown remembers it for the next start. Esc or Cancel closes the list and changes nothing.</p>
+<p>When the project needs setup, MarsTown first shows what it will add, with its paths: the files of <a href="make-a-project-ready.html">Make a project ready</a>, including the hook script and the hook settings that make the project's agents report to MarsTown automatically. OK adds them and opens the project; Cancel adds nothing. MarsTown never changes a file the project already has, and never commits: the new files stay uncommitted until you decide.</p>
+<p>The projects folder and the remembered project are kept in <code>%LOCALAPPDATA%\MarsTown\settings.json</code>.</p>
 </body>
 </html>

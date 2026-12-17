@@ -78,8 +78,8 @@ description: "Task list for Center Menu (feature 016)"
 - [x] T040 Add golden tests (skipped, in `tests/MarsTown.Game.Tests/`) and render to `Golden/candidates/`: `menu-button` (the strip with the button, an event line and a hover), `menu-dialog` (four projects, one current, one selected), `menu-dialog-empty`, `menu-dialog-confirm` (four setup items), `menu-dialog-640` (640 by 480); each rendered twice gives identical bytes; show each image to the developer with its path; do not wait. No file in `Golden/` is edited (`git diff --stat -- tests/MarsTown.Game.Tests/Golden` is empty).
 - [ ] T041 When the developer has said nothing about an image, Picard promotes it (moves the candidate into `Golden/`, removes its `Skip`, runs `tools/check.ps1 -Only Game`) per Orchestration_Notes_Picard item 9; an objection redoes the image.
 - [ ] T042 Run `tools/check.ps1` (restore, build with warnings as errors, format check, fast suite) and `py tools/complexity.py --over 15 src/MarsTown.Projects src/MarsTown.Scene/Menu src/MarsTown.Game/Menu`; fix anything over; run `tools/tdd_check.ps1`.
-- [ ] T043 Run `node tools/check-md-links.mjs specs/016-center-menu docs/style-guide` and `dotnet run --project src/MarsTown.Docs.Cli -- generate`; fix dead links and stale HTML.
-- [ ] T044 Add a line to `docs/wiki` (the page that describes opening a project, or a new `docs/wiki/projects.md`) saying what the menu does, what provisioning adds to a project and that nothing is committed; regenerate the HTML.
+- [x] T043 Run `node tools/check-md-links.mjs specs/016-center-menu docs/style-guide` and `dotnet run --project src/MarsTown.Docs.Cli -- generate`; fix dead links and stale HTML.
+- [x] T044 Add a line to `docs/wiki` (the page that describes opening a project, or a new `docs/wiki/projects.md`) saying what the menu does, what provisioning adds to a project and that nothing is committed; regenerate the HTML.
 - [ ] T045 Update the spec's History and the status rows in `specs/README.md` and `specs/roadmap.md` (only the developer moves Draft to Planned); list the owed items.
 
 ## Dependencies and order
