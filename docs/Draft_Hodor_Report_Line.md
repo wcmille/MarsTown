@@ -17,4 +17,4 @@ Three sentences, 78 words. It uses only paths that provisioning puts in every Ma
 ## Not decided
 
 - The same line for Floyd, Wright, Carol, Scrooge and Xavier (they report today only when a brief says so).
-- Whether an automatic hook (spec 016, D18) should replace the line; see the GitHub issue linked from `docs/Decisions_For_Developer.md`.
+- Whether an automatic hook (spec 016, D18) should replace the line; see [GitHub issue 1](https://github.com/wcmille/MarsTown/issues/1).
