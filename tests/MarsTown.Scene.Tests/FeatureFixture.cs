@@ -38,6 +38,16 @@ internal static class FeatureFixture
         return [Up(Layout.Project(t.X, t.Y)), Up(Layout.Project(t.X + 2, t.Y)), Up(Layout.Project(t.X + 2, t.Y + 2)), Up(Layout.Project(t.X, t.Y + 2))];
     }
 
+    /// <summary>
+    /// The first building's body (012 US6): its 2-tile lot diamond raised by <paramref name="lift"/> and moved in by 1/4 tile,
+    /// 16 px along x at the left and right corners and 8 px along y at the top and bottom corners.
+    /// </summary>
+    public static Point2[] Body(int lift)
+    {
+        var d = Diamond(lift);
+        return [d[0] with { Y = d[0].Y + 8 }, d[1] with { X = d[1].X - 16 }, d[2] with { Y = d[2].Y - 8 }, d[3] with { X = d[3].X + 16 }];
+    }
+
     /// <summary>The height in pixels of a part's first polygon, its left wall; 0 when the part is absent.</summary>
     public static int WallHeight(Scene scene, string part)
     {
