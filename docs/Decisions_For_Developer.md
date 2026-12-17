@@ -21,7 +21,7 @@ All of these are small. The new look is already merged on my branch; I am promot
 
 ## 3. The project menu (spec 016), which you said you would decide later
 
-Spec: [Center menu](../specs/016-center-menu/spec.md). The list of seventeen small decisions is in that spec, each with my recommendation. I will build the first slice, the automated "make this repo MarsTown ready" command, to the recommendations, because the Starcross goal needs it. The menu button, dialog and live switching come after. I only need your word on these if you disagree:
+Spec: [Center menu](../specs/016-center-menu/spec.md). The list of seventeen small decisions is in that spec, each with my recommendation. I will build the first slice, the automated "make this repo MarsTown ready" command, to the recommendations, because the Starcross goal needs it. The menu button, dialog and live switching come right after (Planned). You decided on 2026-12-16: the dialog lists every git repository, a setup icon marks those not yet set up, and MarsTown sets one up the first time you open it, after asking once. A repository with no `specs/` folder is greyed out. You never type a command. I only need your word on these if you disagree:
 
 - Ask once before adding files to a project, listing what will be added (recommended).
 - Uninstall: remove only files MarsTown created and you did not edit (recommended).

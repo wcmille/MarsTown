@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Draft (slice 1 only, automated provisioning, is Planned 2026-12-16 by Picard after a scope check on the developer's words; the hook items T046-T048 and P12-P13 are HELD until the developer decides D18; slice 2, the menu, stays Draft)
+**Status**: Draft (slice 1 only, automated provisioning, is Planned 2026-12-16 by Picard after a scope check on the developer's words; the hook items T046-T048 and P12-P13 are HELD until the developer decides D18; slice 2, the menu, is Planned 2026-12-16 by Picard after the developer's words "That's fine" on the list-all-projects design: the dialog lists every git repository, marks the ones not yet set up with an icon, and sets them up on first open after one confirmation; slice 2 starts after slice 1 is merged)
 
 **Input**: The developer's request (2026-12-16): "I want a new spec called, 'Center Menu' We will add a large square 'hamburger button' to the left of the text log at the bottom of the screen. Pressing this button will bring up a centered dialog box of Projects in this directory: 'C:\GitProjects' that are 'MarsTown enabled'. Selecting one of those projects and choosing OK will start using that project as the MarsTown game data. MarsTown will remember which project is selected (this will be stored in Local AppData for MarsTown) and this will be the project that opens when MarsTown is launched." The developer's answers to the questions that followed are binding and are recorded in [research.md](research.md) R1; the open choices are the decisions D1 to D18 at the end of this file. Developer: "Accept, no mockup" for the dialog (answer 6); no mockup is made and none is awaited.
 
@@ -125,7 +125,7 @@ Everything that can go wrong with the settings file, the root and the folders is
 1. **Given** the settings folder cannot be created or written, **When** a switch succeeds, **Then** the project is open for this session and the log says "Could not remember the project: <reason>."
 2. **Given** two game windows write the settings at once, **When** both finish, **Then** the file is one complete JSON document (write to a temporary file, then replace), never a mix.
 3. **Given** the root folder does not exist or cannot be read, **When** the dialog opens, **Then** it lists nothing and says "The projects folder <root> cannot be read." with OK disabled.
-4. **Given** no direct subfolder of the root is MarsTown-enabled, **When** the dialog opens, **Then** it says "No MarsTown projects were found in <root>." with OK disabled and Cancel working.
+4. **Given** no direct subfolder of the root is a git repository, **When** the dialog opens, **Then** it says "No git projects were found in <root>." with OK disabled and Cancel working.
 5. **Given** the open project's folder is deleted while it is open, **When** the next refresh finds it gone, **Then** the map keeps its last picture, the text log shows once "Project <name> is gone; open another from the menu." and the menu still works.
 
 ---
@@ -196,7 +196,7 @@ The developer (or a script) runs `marstown project provision <folder>` on any gi
 - **FR-002**: The button MUST keep its size and place at any window size and in full screen; the map area above the strip and the desk MUST keep their size and place (the desk's 1280 by 720 layout is unchanged).
 - **FR-003**: The button MUST show a hover state that differs in shape or weight, and MUST have the tooltip name "Projects". F2 MUST do what a click does (D11).
 - **FR-004**: Pressing the button MUST open a modal dialog centered in the window with the rest of the window dimmed. While it is open the map, desk and camera MUST NOT react to the mouse or keys, except that the 2-second refresh continues.
-- **FR-005**: The dialog MUST list the MarsTown-enabled projects: the direct subfolders of the projects root that are git repositories with a `specs/` folder (research R2), by folder name in name order ignoring case, up to ten rows visible with scrolling. Worktrees and nested folders MUST NOT be listed.
+- **FR-005** (amended 2026-12-16, developer: "we could show all the projects, with an icon to the left of any project that wasn't ready, and then those things are run the first time it is opened"): The dialog MUST list every git repository that is a direct subfolder of the projects root, by folder name in name order ignoring case, up to ten rows visible with scrolling. Each row has one of three states, shown by a mark and a word, not by color alone: **ready** (no mark), **needs setup** (a setup icon to the left of the name and the words "needs setup": a git repository with `specs/` that is missing the manifest or the database), and **no specs yet** (greyed, the words "no specs yet", cannot be selected). Worktrees and nested folders MUST NOT be listed. Choosing OK on a needs-setup row always shows the confirmation of FR-021, then runs the provisioning of User Story 5 and opens the project.
 - **FR-006**: The current project MUST be marked in the list by a filled marker and the word "current" (not by color alone). When the current folder is not a row, the dialog MUST show "Current: <path>".
 - **FR-007**: The dialog MUST have OK and Cancel. OK MUST be disabled when no row is selected. Enter MUST be OK, Esc MUST be Cancel. A double-click on a row MUST select it and confirm. Up, Down, Home, End, Page Up and Page Down MUST move the selection; the wheel MUST scroll.
 - **FR-008**: OK MUST start using the selected project as the game data, live: the map, camera, colony store, desk beacons, ticker and text log MUST be rebuilt for it without restarting the game, and nothing of the previous project MUST remain on screen.
@@ -230,7 +230,7 @@ The developer (or a script) runs `marstown project provision <folder>` on any gi
 ### Key Entities
 
 - **Settings**: the `settings.json` content: `version`, `root`, `project`, optional `cli` (D5).
-- **Project candidate**: a direct subfolder of the root that is MarsTown-enabled: `Name`, `Path`, `IsWorktree`.
+- **Project candidate**: a direct subfolder of the root that is a git repository: `Name`, `Path`, `IsWorktree`, `Setup` (`Ready`, `NeedsSetup`, `NoSpecs`).
 - **Provisioning plan and report**: the items to add (with a status each: present, to create, created, failed) and the result.
 - **Startup decision**: which folder to open and which note to show, from the argument, the settings and the file system.
 - **Menu state**: closed, list (rows, selection, scroll), confirm (the plan), and the current project.
@@ -269,7 +269,7 @@ The developer (or a script) runs `marstown project provision <folder>` on any gi
 
 - The projects root is one folder on a local disk; the developer's own repositories live under it and are trusted not to be hostile, but nothing here relies on that beyond the checks in FR-015.
 - The game window and the 004 scene library are the only front end; no menu in the headless `marstown` command is added.
-- "MarsTown enabled" is the folder test of research R2 only. A project that is a git repository with `specs/` but is not a speckit project is still listed.
+- "Ready" is the folder test of research R2 plus the manifest and the database; every git repository is listed (amended 2026-12-16). A git repository with `specs/` that is not a speckit project is still selectable.
 - Text in the log and dialog is American English.
 - Provisioning writes only to the selected project's working tree and the repository's `marstown` folder in the git common directory.
 - The projects root is a setting for later enhancement (answer 3); this feature only reads it.
@@ -303,3 +303,4 @@ Only the developer moves this spec to Planned. For slice 1 the developer said on
 
 - 2026-12-16: Created (Draft) from the developer's request and answers 1 to 9 (Hodor-style spec agent, docs only). No source or test changed. Nothing is built.
 - 2026-12-16: Amended after the developer's decisions ("get Starcross to be viewable through MarsTown without damaging Starcross or doing anything bespoke for Marstown"; "Starcross has no database, and it doesn't have the agent tools"; "We can add new files, but I don't want you to make the manual fixes. We need some kind of automated process so that we can make other repo's MarsTown ready."). D3 approved as NEW FILES ONLY (no edit, append or replace of an existing file; D4's `.gitignore` append superseded; existing files skipped and reported); D15 (mix) and D16 (`.marstown/` plus manifest) approved as recommended; the other decisions stay Draft. Added: User Story 8, FR-030 to FR-033, SC-011 and SC-012, D18 (the agent channel by hooks, research R15), the result vocabulary created, skipped, needs-manual, failed. tasks.md is reordered into two slices; slice 1 (the automated provisioning command, with uninstall) may be built now. Picard sets the status Planned for slice 1 only, on the developer's words above; this spec's status stays Draft until the developer accepts slice 2 (button, dialog, live switch). Spec 003 gets the matching vocabulary amendment (`Implemented`, T058 and T059). No source changed.
+- 2026-12-16: Amended after the developer's words ("I don't want to remember a command or type something on the command line. Instead of showing 'MarsTown ready' projects, we could show all the projects, with an icon to the left of any project that wasn't ready, and then those things are run the first time it is opened?" then "That's fine." to the recommendations: ask once before setup, list every git repository, grey out those without `specs/`). FR-005, FR-021 and the project candidate changed; the command stays as the engine behind the dialog. Slice 2 is Planned. D2 is decided (ask once).

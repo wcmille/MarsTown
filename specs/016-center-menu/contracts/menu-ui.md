@@ -18,6 +18,7 @@ With no `ProjectMenu` option the scene is exactly today's. With it: the button, 
 | `menu_button` | square, 68 px at the default, at the strip's left end; three bars (`menu_bar`, 3 rects); hover state heavier bars and a border | `menu:button` |
 | `menu_backdrop` | window-sized rect, 50% black | `menu:backdrop` |
 | `menu_dialog` | 480 by 376 centered rect with a plain edge; title "Projects" and the root path in small text | `menu:dialog` |
+| `menu_setup_icon` | the setup icon at the left of a row whose `Setup` is `NeedsSetup`, with the words "needs setup"; a `NoSpecs` row is greyed with "no specs yet" and has no selected state | `menu:row:<n>` |
 | `menu_row` | 28 px rows, name clipped with an ellipsis; `menu_current` filled square marker and the word "current"; `menu_selected` chevron, heavier border and a fill | `menu:row:<n>` |
 | `menu_more` | "n more above" and "n more below" | `menu:scroll-up`, `menu:scroll-down` |
 | `menu_message` | the empty or error text, centered in the list area | none |
@@ -42,7 +43,7 @@ Not by color alone (004 FR-016): every state differs in shape, border weight, a 
 | click `menu:backdrop` or `menu:dialog` outside controls | nothing (D14) | nothing |
 | wheel | scroll the list | none |
 
-OK on the current project: `Close`, log `already`. OK with a project that needs setup and D2 = yes: switch to Confirm, then on OK run the switch.
+A row with `Setup` = `NoSpecs` cannot be selected (click, arrows and Enter skip it). OK on the current project: `Close`, log `already`. OK with a project whose `Setup` is `NeedsSetup` (D2 is decided: always ask once): switch to Confirm, then on OK run the switch.
 
 ## Hit testing
 
