@@ -26,4 +26,17 @@ public sealed class PhysicalProjectFileSystem : IProjectFileSystem
     public void DeleteEmptyDirectory(string path) => Directory.Delete(path, recursive: false);
 
     public bool IsDirectoryEmpty(string path) => !Directory.EnumerateFileSystemEntries(path).Any();
+
+    public IReadOnlyList<string> ChildDirectories(string path) =>
+        [.. Directory.EnumerateDirectories(path, "*", new EnumerationOptions { RecurseSubdirectories = false, AttributesToSkip = 0, IgnoreInaccessible = false })];
+
+    public bool IsReparsePoint(string path) => new DirectoryInfo(path).Attributes.HasFlag(FileAttributes.ReparsePoint);
+
+    public byte[] ReadPrefix(string path, int count)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        var buffer = new byte[Math.Min(count, (int)Math.Min(int.MaxValue, stream.Length))];
+        var read = stream.ReadAtLeast(buffer, buffer.Length, throwOnEndOfStream: false);
+        return buffer[..read];
+    }
 }

@@ -32,4 +32,13 @@ public interface IProjectFileSystem
     void DeleteEmptyDirectory(string path);
 
     bool IsDirectoryEmpty(string path);
+
+    /// <summary>The full paths of the folders directly inside <paramref name="path"/>; never recurses (016 project discovery).</summary>
+    IReadOnlyList<string> ChildDirectories(string path);
+
+    /// <summary>True for a junction or a symbolic link (016 D7).</summary>
+    bool IsReparsePoint(string path);
+
+    /// <summary>At most the first <paramref name="count"/> bytes of a file.</summary>
+    byte[] ReadPrefix(string path, int count);
 }

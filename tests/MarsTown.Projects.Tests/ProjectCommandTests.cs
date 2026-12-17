@@ -289,5 +289,11 @@ public sealed partial class ProjectCommandTests : IDisposable
         public void DeleteEmptyDirectory(string path) => disk.DeleteEmptyDirectory(path);
 
         public bool IsDirectoryEmpty(string path) => disk.IsDirectoryEmpty(path);
+
+        public IReadOnlyList<string> ChildDirectories(string path) => disk.ChildDirectories(path);
+
+        public bool IsReparsePoint(string path) => disk.IsReparsePoint(path);
+
+        public byte[] ReadPrefix(string path, int count) => disk.ReadPrefix(path, count);
     }
 }

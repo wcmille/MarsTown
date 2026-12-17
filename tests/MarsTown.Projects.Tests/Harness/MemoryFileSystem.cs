@@ -133,6 +133,33 @@ public sealed class MemoryFileSystem : IProjectFileSystem
         return !files.Keys.Concat(directories).Any(p => p.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>Folders that answer true to <see cref="IsReparsePoint"/>.</summary>
+    public HashSet<string> ReparsePoints { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public IReadOnlyList<string> ChildDirectories(string path)
+    {
+        Do("list", path);
+        if (!DirectoryExists(path))
+        {
+            throw new DirectoryNotFoundException($"no folder '{path}'");
+        }
+
+        var parent = Normal(path);
+        return [.. directories.Where(d => string.Equals(Path.GetDirectoryName(d), parent, StringComparison.OrdinalIgnoreCase)).Order(StringComparer.Ordinal)];
+    }
+
+    public bool IsReparsePoint(string path)
+    {
+        Do("attributes", path);
+        return ReparsePoints.Contains(Normal(path));
+    }
+
+    public byte[] ReadPrefix(string path, int count)
+    {
+        Do("read", path);
+        return [.. Content(path).Take(count)];
+    }
+
     private static string Normal(string path) => path.Replace('/', '\\').TrimEnd('\\');
 
     private void Do(string op, string path)
