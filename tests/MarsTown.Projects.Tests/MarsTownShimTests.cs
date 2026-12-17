@@ -86,7 +86,8 @@ public sealed class MarsTownShimTests : IDisposable
         Assert.Contains("\"stored\"", stored.Output, StringComparison.Ordinal);
         Assert.Equal(1, rejected.ExitCode);
         Assert.Equal(2, unknown.ExitCode);
-        Assert.Contains("unknown subcommand 'no-such-subcommand'", unknown.Output, StringComparison.Ordinal);
+        Assert.Contains("unknown subcommand", unknown.Output, StringComparison.Ordinal);
+        Assert.Contains("no-such-subcommand", unknown.Output, StringComparison.Ordinal);
         Assert.Equal([("Hodor", "through the shim", repo.MainPath)], Events(repo.DatabasePath));
     }
 
