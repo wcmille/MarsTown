@@ -1,16 +1,13 @@
-using System.Globalization;
-
 namespace MarsTown.Scene;
 
 /// <summary>
-/// Feature 012 stages before and at the start of work: the flat blueprint, the hologram box, the task tags
-/// (docs/mockups/2026-12-16/stages.png) and the survey stakes that mark a spec cleared for construction (FR-006,
+/// Feature 012 stages before and at the start of work: the flat blueprint, the hologram box (docs/mockups/2026-12-16/stages.png;
+/// the task tags it shows were removed by the 2026-12-16 amendment, FR-015) and the survey stakes that mark a spec cleared for construction (FR-006,
 /// FR-007). The scene draws the status line as the model gives it and never decides it; Planned and In progress clear
 /// a spec until its last task is done.
 /// </summary>
 internal static class StageDrawing
 {
-    private const int TagCount = 2;
     private const int StakeHeight = 10;
     private const int GridCells = 3;
 
@@ -46,29 +43,6 @@ internal static class StageDrawing
         var holo = new BoxColors(Palette.Hologram, Palette.Hologram, Palette.Hologram, Palette.Hologram);
         o.Body.Walls("floor_hologram", BuildingDrawing.Body(o), 0, height, holo, Fill.Outline);
         o.Body.Top("floor_hologram", BuildingDrawing.Body(o), height, holo, Fill.Outline);
-    }
-
-    /// <summary>Tags T1 and T2 in boxes on the left wall at the lowest floors of a building with tasks and none done (012 FR-015).</summary>
-    internal static void TaskTags(MapObject o, FeatureView f)
-    {
-        if (f.PlaceholderHeight || f.TasksDone > 0 || f.TasksRemaining <= 0)
-        {
-            return;
-        }
-
-        var ground = Shapes.Diamond(o.Tile, Layout.BuildingSize, 0);
-        var count = Math.Min(TagCount, f.TasksRemaining);
-        for (var k = 0; k < count; k++)
-        {
-            // T1 nearer the front corner and lower, T2 further back and one floor up, as stages.png shows.
-            var at = Shapes.OnWall(ground[3], ground[2], 7 - (4 * k), 10, (k * Layout.FloorHeight) + (Layout.FloorHeight / 2));
-            var text = "T" + (k + 1).ToString(CultureInfo.InvariantCulture);
-            var (width, height) = BitmapFont.Measure(text, 1);
-            var left = at.X - (width / 2) - 2;
-            var top = at.Y - (height / 2) - 2;
-            o.Body.Polygon("task_tag_box", Shapes.Rect(left, top, width + 4, height + 4), Fill.Solid, Palette.LabelBox, Palette.Hologram);
-            o.Body.Text("task_tag", text, new Point2(left + 2, top + 2), 1, Palette.Hologram);
-        }
     }
 
     /// <summary>

@@ -166,7 +166,7 @@ internal static class BuildingDrawing
         return roofTop with { Y = roofTop.Y - Shapes.LabelGap };
     }
 
-    /// <summary>The building at its stage (012): flat blueprint, hologram box, or floors with tags or the finished look.</summary>
+    /// <summary>The building at its stage (012): flat blueprint, hologram box, or floors or the finished look.</summary>
     private static void BuildingBody(MapObject o, FeatureView feature, (int Solid, int Tentative, int Outline) floors, int height, bool agentInside)
     {
         if (StageDrawing.IsFlat(feature))
@@ -187,7 +187,6 @@ internal static class BuildingDrawing
         }
 
         DrawFloors(o, floors, agentInside);
-        StageDrawing.TaskTags(o, feature);
         if (FinishDrawing.IsFinished(feature))
         {
             FinishDrawing.Draw(o, height);

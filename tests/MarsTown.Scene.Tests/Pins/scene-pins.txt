@@ -112,7 +112,7 @@ cutaway+somesprites/agent d58fe0865fc44cb3
 cutaway+somesprites/agent+hover a4467e9740d2e915
 cutaway+somesprites/background 600e901ea54e8114
 cutaway+somesprites/banner e3b0c44298fc1c14
-cutaway+somesprites/building d7060f1e2bbd85ba
+cutaway+somesprites/building 122ebfe0e5faa6de
 cutaway+somesprites/building+hover a90ab83a257dc209
 cutaway+somesprites/colony-center d4a3491697770679
 cutaway+somesprites/colony-center+hover 7612100349e3f46e
@@ -125,7 +125,7 @@ cutaway+sprites/agent d58fe0865fc44cb3
 cutaway+sprites/agent+hover a4467e9740d2e915
 cutaway+sprites/background 600e901ea54e8114
 cutaway+sprites/banner e3b0c44298fc1c14
-cutaway+sprites/building f4c455e94a0cac9f
+cutaway+sprites/building aec2e9a2fc9c770b
 cutaway+sprites/building+hover a90ab83a257dc209
 cutaway+sprites/colony-center d4a3491697770679
 cutaway+sprites/colony-center+hover 7612100349e3f46e
@@ -138,7 +138,7 @@ cutaway+ticker/agent d58fe0865fc44cb3
 cutaway+ticker/agent+hover a4467e9740d2e915
 cutaway+ticker/background 600e901ea54e8114
 cutaway+ticker/banner e3b0c44298fc1c14
-cutaway+ticker/building 5086b86a7067c803
+cutaway+ticker/building 94396994f6a74efb
 cutaway+ticker/building+hover a90ab83a257dc209
 cutaway+ticker/colony-center d4a3491697770679
 cutaway+ticker/colony-center+hover 7612100349e3f46e
@@ -152,7 +152,7 @@ cutaway/agent d58fe0865fc44cb3
 cutaway/agent+hover a4467e9740d2e915
 cutaway/background 600e901ea54e8114
 cutaway/banner e3b0c44298fc1c14
-cutaway/building 5086b86a7067c803
+cutaway/building 94396994f6a74efb
 cutaway/building+hover a90ab83a257dc209
 cutaway/colony-center d4a3491697770679
 cutaway/colony-center+hover 7612100349e3f46e
@@ -413,7 +413,7 @@ presence/house f43f30f5a8407fed
 presence/house+hover b9f91adac6a2571a
 progress+somesprites/background 600e901ea54e8114
 progress+somesprites/banner e3b0c44298fc1c14
-progress+somesprites/building 3b1436bc103cbefb
+progress+somesprites/building be315ab163527cdb
 progress+somesprites/building+hover d3a54a230b467be1
 progress+somesprites/colony-center d4a3491697770679
 progress+somesprites/colony-center+hover 7612100349e3f46e
@@ -422,7 +422,7 @@ progress+somesprites/data-core+hover d12dac047124b0a2
 progress+somesprites/ground 62ff8f87ffe87b6a
 progress+sprites/background 600e901ea54e8114
 progress+sprites/banner e3b0c44298fc1c14
-progress+sprites/building f4602bd338dea515
+progress+sprites/building 9d28bffaeecbfd79
 progress+sprites/building+hover d3a54a230b467be1
 progress+sprites/colony-center d4a3491697770679
 progress+sprites/colony-center+hover 7612100349e3f46e
@@ -431,7 +431,7 @@ progress+sprites/data-core+hover d12dac047124b0a2
 progress+sprites/ground 62ff8f87ffe87b6a
 progress+ticker/background 600e901ea54e8114
 progress+ticker/banner e3b0c44298fc1c14
-progress+ticker/building 4d2e573959d4cbff
+progress+ticker/building e9ffe442eb1d2a91
 progress+ticker/building+hover d3a54a230b467be1
 progress+ticker/colony-center d4a3491697770679
 progress+ticker/colony-center+hover 7612100349e3f46e
@@ -441,7 +441,7 @@ progress+ticker/ground 62ff8f87ffe87b6a
 progress+ticker/ticker 914198428a83cb5b
 progress/background 600e901ea54e8114
 progress/banner e3b0c44298fc1c14
-progress/building 4d2e573959d4cbff
+progress/building e9ffe442eb1d2a91
 progress/building+hover d3a54a230b467be1
 progress/colony-center d4a3491697770679
 progress/colony-center+hover 7612100349e3f46e
@@ -502,7 +502,7 @@ sleepers-3/house+hover 9cdaa629cdd8c34f
 sleepers-3/ticker 1c24cf0b27f3245e
 stages+somesprites/background 600e901ea54e8114
 stages+somesprites/banner e3b0c44298fc1c14
-stages+somesprites/building f2ddf74f36a8799c
+stages+somesprites/building e81b041f752d8ab3
 stages+somesprites/building+hover 5a4218087ab51272
 stages+somesprites/colony-center d4a3491697770679
 stages+somesprites/colony-center+hover 7612100349e3f46e
@@ -511,7 +511,7 @@ stages+somesprites/data-core+hover d12dac047124b0a2
 stages+somesprites/ground f9b2de4b7ac49117
 stages+sprites/background 600e901ea54e8114
 stages+sprites/banner e3b0c44298fc1c14
-stages+sprites/building 5d57d0d6ec45bf65
+stages+sprites/building ff6965e06de527fd
 stages+sprites/building+hover 5a4218087ab51272
 stages+sprites/colony-center d4a3491697770679
 stages+sprites/colony-center+hover 7612100349e3f46e
@@ -520,7 +520,7 @@ stages+sprites/data-core+hover d12dac047124b0a2
 stages+sprites/ground f9b2de4b7ac49117
 stages+ticker/background 600e901ea54e8114
 stages+ticker/banner e3b0c44298fc1c14
-stages+ticker/building db8c4aad65cdc632
+stages+ticker/building 37b30990ae47a843
 stages+ticker/building+hover 5a4218087ab51272
 stages+ticker/colony-center d4a3491697770679
 stages+ticker/colony-center+hover 7612100349e3f46e
@@ -530,7 +530,7 @@ stages+ticker/ground f9b2de4b7ac49117
 stages+ticker/ticker 914198428a83cb5b
 stages/background 600e901ea54e8114
 stages/banner e3b0c44298fc1c14
-stages/building db8c4aad65cdc632
+stages/building 37b30990ae47a843
 stages/building+hover 5a4218087ab51272
 stages/colony-center d4a3491697770679
 stages/colony-center+hover 7612100349e3f46e
