@@ -57,6 +57,14 @@ public static class Palette
     public static readonly Rgba Lot = new(0x8c, 0x4c, 0x36);
     public static readonly Rgba LotEdge = new(0x5a, 0x2a, 0x20);
 
+    // Compile-only stubs for T067/T083 (012 FR-023), red first.
+    public static readonly Rgba InteriorPanelLeft = Shade(BuildingLeft, 70);
+    public static readonly Rgba InteriorPanelRight = Shade(BuildingRight, 70);
+    public static readonly Rgba InteriorEdge = Edge;
+    public static readonly Rgba InteriorBaseboard = Edge;
+    public static readonly Rgba InteriorTrim = Hologram;
+    public static readonly Rgba CutawayFloor = Lot;
+
     private static readonly Dictionary<string, Rgba> AgentColors = new(StringComparer.OrdinalIgnoreCase)
     {
         ["Hodor"] = new(0x8a, 0xa1, 0xff),
