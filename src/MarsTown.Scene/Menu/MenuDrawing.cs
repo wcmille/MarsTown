@@ -30,7 +30,7 @@ internal static class MenuColors
     public static readonly Rgba Row = Palette.LabelBox;
     public static readonly Rgba SelectedRow = new(0x23, 0x2c, 0x48);
     public static readonly Rgba Text = Palette.LabelText;
-    public static readonly Rgba Grey = Palette.Placeholder;
+    public static readonly Rgba Gray = Palette.Placeholder;
     public static readonly Rgba Accent = Palette.CoreLid;
     public static readonly Rgba Setup = Palette.InProgress;
 }
@@ -115,7 +115,7 @@ public static class MenuDialogDrawing
         var above = state.Mode == MenuMode.List ? Math.Clamp(state.Scroll, 0, Math.Max(0, state.Rows.Count - 1)) : 0;
         var moreText = above > 0 ? Count(above) + " more above" : null;
         var moreWidth = moreText is null ? 0 : BitmapFont.Measure(moreText, 1).Width + 12;
-        draw.Text("menu:dialog", "menu_root", MenuDraw.Fit(state.Root, dialog.Right - MenuLayout.Inset - moreWidth - rootLeft), new Point2(rootLeft, dialog.Top + 18), 1, MenuColors.Grey);
+        draw.Text("menu:dialog", "menu_root", MenuDraw.Fit(state.Root, dialog.Right - MenuLayout.Inset - moreWidth - rootLeft), new Point2(rootLeft, dialog.Top + 18), 1, MenuColors.Gray);
         if (moreText is not null)
         {
             draw.Text("menu:scroll-up", "menu_more", moreText, new Point2(dialog.Right - MenuLayout.Inset - BitmapFont.Measure(moreText, 1).Width, dialog.Top + 18), 1, MenuColors.Text);
@@ -150,7 +150,7 @@ public static class MenuDialogDrawing
         if (state.Current is { } current && !state.Rows.Any(r => r.IsCurrent))
         {
             var room = MenuLayout.Ok(size).Left - 12 - dialog.Left - MenuLayout.Inset;
-            draw.Text("menu:dialog", "menu_current_path", MenuDraw.Fit("Current: " + current, room), new Point2(dialog.Left + MenuLayout.Inset, footerTop + 32), 1, MenuColors.Grey);
+            draw.Text("menu:dialog", "menu_current_path", MenuDraw.Fit("Current: " + current, room), new Point2(dialog.Left + MenuLayout.Inset, footerTop + 32), 1, MenuColors.Gray);
         }
     }
 
@@ -177,19 +177,19 @@ public static class MenuDialogDrawing
 
         var dialog = MenuLayout.Dialog(size);
         var room = MenuLayout.Ok(size).Left - 12 - dialog.Left - MenuLayout.Inset;
-        draw.Text("menu:dialog", "menu_setup_note", MenuDraw.Fit("Nothing is committed.", room), new Point2(dialog.Left + MenuLayout.Inset, dialog.Bottom - MenuLayout.FooterHeight + 14), 1, MenuColors.Grey);
-        draw.Text("menu:dialog", "menu_setup_note", MenuDraw.Fit("Cancel adds nothing.", room), new Point2(dialog.Left + MenuLayout.Inset, dialog.Bottom - MenuLayout.FooterHeight + 30), 1, MenuColors.Grey);
+        draw.Text("menu:dialog", "menu_setup_note", MenuDraw.Fit("Nothing is committed.", room), new Point2(dialog.Left + MenuLayout.Inset, dialog.Bottom - MenuLayout.FooterHeight + 14), 1, MenuColors.Gray);
+        draw.Text("menu:dialog", "menu_setup_note", MenuDraw.Fit("Cancel adds nothing.", room), new Point2(dialog.Left + MenuLayout.Inset, dialog.Bottom - MenuLayout.FooterHeight + 30), 1, MenuColors.Gray);
     }
 
     private static void Buttons(MenuDraw draw, MenuState state, SceneSize size)
     {
-        Button(draw, "menu:ok", "menu_ok", "OK", MenuLayout.Ok(size), dashed: !state.OkEnabled, state.OkEnabled ? MenuColors.Text : MenuColors.Grey);
+        Button(draw, "menu:ok", "menu_ok", "OK", MenuLayout.Ok(size), dashed: !state.OkEnabled, state.OkEnabled ? MenuColors.Text : MenuColors.Gray);
         Button(draw, "menu:cancel", "menu_cancel", "Cancel", MenuLayout.Cancel(size), dashed: false, MenuColors.Text);
     }
 
     private static void Button(MenuDraw draw, string id, string part, string text, Bounds box, bool dashed, Rgba textColor)
     {
-        draw.Rect(id, part, box, Fill.Solid, MenuColors.Row, dashed ? MenuColors.Grey : MenuColors.Edge, dashed);
+        draw.Rect(id, part, box, Fill.Solid, MenuColors.Row, dashed ? MenuColors.Gray : MenuColors.Edge, dashed);
         var (width, height) = BitmapFont.Measure(text, 1);
         draw.Text(id, part + "_text", text, new Point2(box.Left + ((box.Width - width) / 2), box.Top + ((box.Height - height) / 2)), 1, textColor);
     }
@@ -209,11 +209,11 @@ internal static class MenuRowDrawing
     public static void Draw(MenuDraw draw, MenuRow row, int index, bool selected, Bounds box)
     {
         var id = "menu:row:" + index.ToString(CultureInfo.InvariantCulture);
-        var greyed = row.State == MenuRowState.NoSpecs;
-        selected &= !greyed;
-        var textColor = greyed ? MenuColors.Grey : MenuColors.Text;
+        var grayed = row.State == MenuRowState.NoSpecs;
+        selected &= !grayed;
+        var textColor = grayed ? MenuColors.Gray : MenuColors.Text;
         var textTop = box.Top + ((box.Height - BitmapFont.GlyphHeight) / 2);
-        draw.Rect(id, "menu_row", box, Fill.Solid, selected ? MenuColors.SelectedRow : MenuColors.Row, greyed ? MenuColors.Grey : MenuColors.Edge, dashed: greyed);
+        draw.Rect(id, "menu_row", box, Fill.Solid, selected ? MenuColors.SelectedRow : MenuColors.Row, grayed ? MenuColors.Gray : MenuColors.Edge, dashed: grayed);
         if (selected)
         {
             draw.Rect(id, "menu_selected_border", new Bounds(box.Left + 1, box.Top + 1, box.Right - 1, box.Bottom - 1), Fill.Outline, MenuColors.Accent, MenuColors.Accent);

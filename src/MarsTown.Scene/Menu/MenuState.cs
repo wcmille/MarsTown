@@ -8,7 +8,7 @@ public enum MenuMode
     Confirm,
 }
 
-/// <summary>A row's setup state, as the scene draws it (016 FR-005): no mark, a setup icon and "needs setup", or greyed with "no specs yet".</summary>
+/// <summary>A row's setup state, as the scene draws it (016 FR-005): no mark, a setup icon and "needs setup", or grayed with "no specs yet".</summary>
 public enum MenuRowState
 {
     Ready,

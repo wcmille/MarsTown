@@ -27,7 +27,7 @@ Each row is a box with a plain edge and the project's folder name. A linked work
 |---|---|---|
 | Ready | none | none |
 | Needs setup | a setup icon (an octagon with a dot) left of the name | "needs setup" |
-| No specs yet | the row edge is dashed and the text is grey; the row cannot be selected | "no specs yet" |
+| No specs yet | the row edge is dashed and the text is gray; the row cannot be selected | "no specs yet" |
 | Current project | a filled square | "current" |
 | Selected | a chevron left of the name, a second border inside the edge and a lighter fill | none |
 

@@ -12,7 +12,7 @@ The square button with three bars at the bottom left, beside the text log, opens
 
 - a plain row is ready to open;
 - a row with the setup icon and the words "needs setup" is opened after MarsTown adds its files to it;
-- a grey row with "no specs yet" has no `specs` folder and cannot be chosen.
+- a gray row with "no specs yet" has no `specs` folder and cannot be chosen.
 
 Pick a row with the mouse or the arrow keys and press OK (or Enter, or double-click the row). The map, the desk and the text log switch to that project at once, and MarsTown remembers it for the next start. Esc or Cancel closes the list and changes nothing.
 

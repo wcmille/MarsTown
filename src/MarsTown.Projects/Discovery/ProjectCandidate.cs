@@ -9,7 +9,7 @@ public enum ProjectSetup
     /// <summary>It has <c>specs/</c> but no manifest or no database: choosing it sets it up first, after a confirmation.</summary>
     NeedsSetup,
 
-    /// <summary>It has no <c>specs/</c> folder: listed greyed, it cannot be chosen.</summary>
+    /// <summary>It has no <c>specs/</c> folder: listed grayed, it cannot be chosen.</summary>
     NoSpecs,
 }
 
