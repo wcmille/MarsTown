@@ -62,19 +62,19 @@ public class MenuGoldenTests
 
     private static void Compare(string name) => GoldenTests.CompareWithGolden(name, Images[name]());
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void The_menu_button_with_its_hover_and_the_shifted_log_match_the_approved_golden() => Compare("menu-button");
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void The_dialog_with_four_projects_one_current_and_one_selected_matches_the_approved_golden() => Compare("menu-dialog");
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void The_empty_dialog_with_its_message_and_a_disabled_ok_matches_the_approved_golden() => Compare("menu-dialog-empty");
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void The_setup_confirmation_matches_the_approved_golden() => Compare("menu-dialog-confirm");
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void The_dialog_at_640_by_480_matches_the_approved_golden() => Compare("menu-dialog-640");
 
     [Fact]
