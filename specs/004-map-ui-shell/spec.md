@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amendment (US7 to US11, FR-017 to FR-028, the layout move T081) built 2026-12-16; amendment (FR-015: the status sync at launch, T087, T088) built 2026-12-16; owed: the developer's walk in the window (T051, T067, T074) and acceptance (T069, T076), the candidates in tests/MarsTown.Game.Tests/Golden/candidates/ (*.firstrow.png, hover-*, size-*), T064 and T065 (notes to other style-guide pages and specs); amended 2026-12-18 (US12 to US14, FR-029 to FR-034: more buildings per line, 8 view rotations, a middle drag and a click that register at once, the roof number exception to FR-020), not built: owed T089 to T107
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amendment (US7 to US11, FR-017 to FR-028, the layout move T081) built 2026-12-16; amendment (FR-015: the status sync at launch, T087, T088) built 2026-12-16; owed: the developer's walk in the window (T051, T067, T074) and acceptance (T069, T076), the candidates in tests/MarsTown.Game.Tests/Golden/candidates/ (*.firstrow.png, hover-*, size-*), T064 and T065 (notes to other style-guide pages and specs); amendment of 2026-12-18 (US12 to US14) built 2026-12-18: owed T107 (walk the rotation, buttons and drag), the T093 hand check, T091 reproduction in the running game, approval of the rotation-* and town-10-houses candidates
 
 **Depends on**: 003 Colony model (required); 002 Colony store (through the model); 001 Documentation trees (the style guide, once written, defines the final look)
 
@@ -201,7 +201,7 @@ The developer can resize the window, maximize it, and toggle full screen (F11, s
 
 ---
 
-### Amended Story 12 - The building block outgrows the house row (Priority: P2) (amended 2026-12-18)
+### User Story 12 - The building block outgrows the house row (Priority: P2) (amended 2026-12-18)
 
 With more agents the house row gets longer, so each line of feature buildings along tx gets longer too.
 
@@ -215,7 +215,7 @@ With more agents the house row gets longer, so each line of feature buildings al
 
 ---
 
-### Amended Story 13 - Turn the town (Priority: P2) (amended 2026-12-18)
+### User Story 13 - Turn the town (Priority: P2) (amended 2026-12-18)
 
 Two buttons at the lower right of the map turn the town in steps of 45 degrees, so the developer can look at it from 8 sides.
 
@@ -232,7 +232,7 @@ Two buttons at the lower right of the map turn the town in steps of 45 degrees, 
 
 ---
 
-### Amended Story 14 - A drag starts at once (Priority: P1) (amended 2026-12-18)
+### User Story 14 - A drag starts at once (Priority: P1) (amended 2026-12-18)
 
 The developer's bug: a middle-button drag pans only after a pause following the press.
 
@@ -257,7 +257,8 @@ The developer's bug: a middle-button drag pans only after a pause following the 
 
 ## History
 
-- 2026-12-18: Amended after the developer's decisions (documents only, not built): buildings per line grow with the number of agent houses (US12, FR-029, FR-030; the alien sites move with the last column); 8 view rotations with two on-map buttons (US13, FR-031 to FR-033); the middle drag that needs a pause is a bug (US14, FR-034); the roof number (012) is an exception to FR-020. The new stories are headed "Amended Story" until built, because `PolishTests` counts "User Story" headings. Tasks T089 to T107.
+- 2026-12-18: US12 to US14 built (T089, T090, T092, T094 to T106). Buildings per line grow with the houses; 8 views with two rotate buttons and `--render --rotate`; mouse events are queued, so a drag starts at the press and a fast click registers (this also covers the menu button's fast click, 016 FR-034). The drag's cause was diagnosed from the code, not reproduced (T091), and event delivery in the real window is unproven (T093). Views 1 to 7 draw shapes, not sprites; the view is not remembered. Candidates: rotation-view-0 to 7, rotation-buttons, town-10-houses.
+- 2026-12-18: Amended after the developer's decisions (documents only, not built): buildings per line grow with the number of agent houses (US12, FR-029, FR-030; the alien sites move with the last column); 8 view rotations with two on-map buttons (US13, FR-031 to FR-033); the middle drag that needs a pause is a bug (US14, FR-034); the roof number (012) is an exception to FR-020. Tasks T089 to T107.
 - 2026-12-16: T087 and T088 built: `Program.Launch` runs `GameStatusSync` before the session first draws; `LaunchSyncTests` pin that `--render`, `FolderSource` and the refresh write nothing. No golden image changes.
 - 2026-12-16: Amended after the developer's decision "Do the second one, run it in the game. New day and at launch." (every building showed STALE because nothing ran 003's status sync): FR-015 names the one write, the status sync at launch (003 FR-014). New tasks T087 and T088.
 - 2026-12-16: Amendment built (T044 to T063, T068, T070 to T075, T081, T082, T084 to T086): middle-drag pan with the 96 px limit, zoom about the mouse, labels and full bars on hover only, the colony center at (0, 2) with Picard inside, offices at (4, 2) and (8, 2), the first building row at ty 8, resizable window with F11, `--hover` and `--size`. One candidate set in Golden/candidates/ (*.firstrow.png, hover-*, size-*); approved goldens unchanged, their tests skipped by name. Owed: the developer's walk and acceptance, T064, T065.

@@ -31,7 +31,7 @@ public class RotationSessionTests
     }
 
     [Fact]
-    public void Turning_keeps_the_board_in_reach()
+    public void Us13_sc5_turning_keeps_the_board_in_reach()
     {
         for (var i = 0; i < 60; i++)
         {
@@ -46,6 +46,21 @@ public class RotationSessionTests
             var area = session.Scene.MapArea;
             Assert.True(right.X >= area.Left + Camera.MinVisible && left.X <= area.Right - Camera.MinVisible, $"off the map at view {session.Heading}");
         }
+    }
+
+    [Fact]
+    public void Us13_sc5_zoom_about_the_mouse_keeps_its_point_on_a_turned_board()
+    {
+        session.Rotate(1);
+        var board = session.Scene.BoardBounds!.Value;
+        var mouse = session.Camera.ToScreen(new Point2((board.Left + board.Right) / 2, (board.Top + board.Bottom) / 2));
+        var under = session.Camera.ToWorld(mouse);
+
+        session.Wheel(2, mouse);
+
+        var now = session.Camera.ToWorld(mouse);
+        Assert.InRange(now.X - under.X, -1, 1);
+        Assert.InRange(now.Y - under.Y, -1, 1);
     }
 
     [Fact]

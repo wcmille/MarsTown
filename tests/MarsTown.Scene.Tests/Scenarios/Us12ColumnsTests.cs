@@ -14,10 +14,17 @@ public class Us12ColumnsTests
         scene.Primitives.OfType<PolygonPrimitive>().First(p => p.ObjectId == objectId && p.Part == part).Points.Min(p => p.X);
 
     [Theory]
+    [InlineData(0, 4)]
     [InlineData(6, 4)]
+    public void Sc1_up_to_6_houses_a_line_holds_4_buildings(int houses, int perRow) => Wraps(houses, perRow);
+
+    [Theory]
     [InlineData(7, 5)]
+    [InlineData(8, 6)]
     [InlineData(10, 7)]
-    public void Scenario_1_the_line_wraps_after_N_buildings(int houses, int perRow)
+    public void Sc2_past_6_houses_the_line_grows(int houses, int perRow) => Wraps(houses, perRow);
+
+    private static void Wraps(int houses, int perRow)
     {
         var scene = SceneBuilder.Build(Colony(houses, perRow + 1));
 
@@ -29,7 +36,7 @@ public class Us12ColumnsTests
     [Theory]
     [InlineData(6, 4)]
     [InlineData(10, 7)]
-    public void Scenario_2_the_alien_sites_stand_just_past_the_last_column(int houses, int perRow)
+    public void Sc3_the_alien_sites_stand_just_past_the_last_column(int houses, int perRow)
     {
         var aliens = AlienSiteTests.With(0, 0, AlienSiteTests.Site(0, "away", 0)).Alien;
 

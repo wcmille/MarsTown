@@ -23,7 +23,7 @@ public class InputQueueTests
     private void Update(bool active = true) => input.Apply(session, clicks.Add, active);
 
     [Fact]
-    public void A_press_and_an_immediate_move_in_one_update_pan_from_the_press_point()
+    public void Us14_sc1_a_press_and_an_immediate_move_in_one_update_pan_from_the_press_point()
     {
         Feed(PointerKind.Down, MouseButton.Middle, Start);
         Feed(PointerKind.Move, MouseButton.Middle, new Point2(650, 320));

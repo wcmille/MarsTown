@@ -22,6 +22,19 @@ public class RotateClickTests
     }
 
     [Fact]
+    public void Us13_sc6_a_press_and_release_between_two_updates_turns_one_step()
+    {
+        var queue = new InputQueue();
+        var input = new PointerInput(queue);
+        queue.Add(new PointerEvent(PointerKind.Down, MouseButton.Left, RightButton));
+        queue.Add(new PointerEvent(PointerKind.Up, MouseButton.Left, RightButton));
+
+        input.Apply(session, at => session.ClickRotate(at), active: true);
+
+        Assert.Equal(1, session.Heading);
+    }
+
+    [Fact]
     public void Under_the_desk_the_buttons_do_nothing()
     {
         session.DeskOpen = true;

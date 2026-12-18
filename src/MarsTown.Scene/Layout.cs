@@ -144,9 +144,8 @@ public static class Layout
     public static Tile BuildingTile(int index, int perRow = MinBuildingsPerRow) =>
         new(BuildingFirstX + (BuildingPitch * (index % perRow)), BuildingFirstY + (BuildingPitch * (index / perRow)));
 
-    /// <summary>The buildings in a line along tx with <paramref name="houses"/> houses (FR-029).</summary>
+    /// <summary>The buildings in a line along tx with <paramref name="houses"/> houses (FR-029): the smallest N with 3N + 2 &gt; 2H + 1, so the last building's far edge passes the last house's.</summary>
     public static int BuildingsPerRow(int houses) =>
-        // The smallest N with 3N + 2 > 2H + 1: the last building's far edge past the last house's.
         Math.Max(MinBuildingsPerRow, (((2 * houses) - 1) / BuildingPitch) + 1);
 
     /// <summary>The houses follow the data core along its row.</summary>

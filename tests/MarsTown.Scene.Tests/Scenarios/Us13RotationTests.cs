@@ -40,7 +40,7 @@ public class Us13RotationTests
         Assert.True(Math.Abs(expected.X - actual.X) <= 1 && Math.Abs(expected.Y - actual.Y) <= 1, $"expected {expected}, got {actual}");
 
     [Fact]
-    public void View_0_is_todays_picture_and_8_steps_return_to_it()
+    public void Sc1_view_0_is_todays_picture_and_8_steps_return_to_it()
     {
         var today = SceneText.Serialize(SceneBuilder.Build(Town(), []));
 
@@ -51,7 +51,7 @@ public class Us13RotationTests
     }
 
     [Fact]
-    public void Rotate_right_turns_the_town_clockwise_about_the_middle_of_the_map()
+    public void Sc2_rotate_right_turns_the_town_clockwise_about_the_middle_of_the_map()
     {
         // Building 0 is left of the map's middle (640, 326); a quarter turn clockwise takes it above and right of it.
         Near(new Point2(432, 272), Center(Turned(Town(), 0), "building:f0", "lot"));
@@ -94,7 +94,7 @@ public class Us13RotationTests
 
     [Theory]
     [MemberData(nameof(EachView))]
-    public void Only_the_walls_toward_the_viewer_are_drawn_outside_and_only_the_far_ones_inside(int view)
+    public void Sc4_only_the_walls_toward_the_viewer_are_drawn_outside_and_only_the_far_ones_inside(int view)
     {
         var scene = Turned(Town(), view);
 
@@ -153,7 +153,7 @@ public class Us13RotationTests
 
     [Theory]
     [MemberData(nameof(EachView))]
-    public void Hover_names_the_object_drawn_under_the_mouse(int view)
+    public void Sc3_hover_names_the_object_drawn_under_the_mouse(int view)
     {
         var scene = Turned(Town(), view);
 
