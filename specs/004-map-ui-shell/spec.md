@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amendment (US7 to US11, FR-017 to FR-028, the layout move T081) built 2026-12-16; amendment (FR-015: the status sync at launch, T087, T088) built 2026-12-16; owed: the developer's walk in the window (T051, T067, T074) and acceptance (T069, T076), the candidates in tests/MarsTown.Game.Tests/Golden/candidates/ (*.firstrow.png, hover-*, size-*), T064 and T065 (notes to other style-guide pages and specs); amendment of 2026-12-18 (US12 to US14) built 2026-12-18: owed T107 (walk the rotation, buttons and drag), the T093 hand check, T091 reproduction in the running game, approval of the rotation-* and town-10-houses candidates
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amendment (US7 to US11, FR-017 to FR-028, the layout move T081) built 2026-12-16; amendment (FR-015: the status sync at launch, T087, T088) built 2026-12-16; owed: the developer's walk in the window (T051, T067, T074) and acceptance (T069, T076), the candidates in tests/MarsTown.Game.Tests/Golden/candidates/ (*.firstrow.png, hover-*, size-*), T064 and T065 (notes to other style-guide pages and specs); amendment of 2026-12-18 (US12 to US14) built 2026-12-18: owed T107 (walk the rotation, buttons and drag), the T093 hand check, T091 reproduction in the running game, approval of the rotation-* and town-10-houses candidates; amendment 2026-12-18 (FR-028: building progress bars on hover only) specified, not built
 
 **Depends on**: 003 Colony model (required); 002 Colony store (through the model); 001 Documentation trees (the style guide, once written, defines the final look)
 
@@ -31,7 +31,7 @@ The developer opens MarsTown on a project folder and sees the colony as an isome
 
 ### User Story 2 - Read progress at a glance (Priority: P1)
 
-Each building shows how far construction has come. A progress bar shows the construction progress number the model provides. A building with tasks is taller than one without. The part for completed tasks is drawn solid and the part for remaining tasks is drawn as an outline above it, with a faint line for each task's floor.
+Each building shows how far construction has come. A progress bar shows the construction progress number the model provides. A building with tasks is taller than one without. The part for completed tasks is drawn solid and the part for remaining tasks is drawn as an outline above it, with a faint line for each task's floor. (Amended 2026-12-18: the bar is drawn only on hover, FR-028; at rest the floors show progress.)
 
 **Why this priority**: Showing progress is the purpose of the game.
 
@@ -164,7 +164,8 @@ At rest the map shows no name labels. When the mouse is over an object (building
 7. **Given** a building whose label is shortened at rest in earlier versions, **When** it is hovered, **Then** the label shows the full name.
 8. **Given** the sample sheet, **When** it is rendered, **Then** every kind drawn here appears once at rest with no label and once hovered with its label.
 9. **Given** a new map-object kind that draws its label at rest, **When** the tests run, **Then** a test fails naming the kind.
-10. **Given** an object whose progress is 100 percent (the green bar), **When** the scene is drawn with no hover, **Then** no progress bar or percent is drawn for it; **When** the mouse is over it, **Then** its bar and percent appear with its label; an object at 99 percent or less keeps its bar at rest (FR-028).
+10. **Given** an object whose progress is 100 percent (the green bar), **When** the scene is drawn with no hover, **Then** no progress bar or percent is drawn for it; **When** the mouse is over it, **Then** its bar and percent appear with its label; an object at 99 percent or less keeps its bar at rest (FR-028). (Superseded 2026-12-18 by sc.10a.)
+10a. **Given** a building at any progress, 0 to 100 percent, **When** the scene is drawn with no hover, **Then** no progress bar or percent is drawn for it; **When** the mouse is over it, **Then** its bar and percent appear with its label, and they go when the mouse leaves (FR-028, amended 2026-12-18).
 
 ---
 
@@ -257,6 +258,7 @@ The developer's bug: a middle-button drag pans only after a pause following the 
 
 ## History
 
+- 2026-12-18: Amended after the developer's words "I think I only want to show building health bars on mouseover" (documents only, not built): FR-028 now hides every progress bar and percent until hover, not only full ones; US9 sc.10a replaces sc.10. Tasks T108 to T111.
 - 2026-12-18: US12 to US14 built (T089, T090, T092, T094 to T106). Buildings per line grow with the houses; 8 views with two rotate buttons and `--render --rotate`; mouse events are queued, so a drag starts at the press and a fast click registers (this also covers the menu button's fast click, 016 FR-034). The drag's cause was diagnosed from the code, not reproduced (T091), and event delivery in the real window is unproven (T093). Views 1 to 7 draw shapes, not sprites; the view is not remembered. Candidates: rotation-view-0 to 7, rotation-buttons, town-10-houses.
 - 2026-12-18: Amended after the developer's decisions (documents only, not built): buildings per line grow with the number of agent houses (US12, FR-029, FR-030; the alien sites move with the last column); 8 view rotations with two on-map buttons (US13, FR-031 to FR-033); the middle drag that needs a pause is a bug (US14, FR-034); the roof number (012) is an exception to FR-020. Tasks T089 to T107.
 - 2026-12-16: T087 and T088 built: `Program.Launch` runs `GameStatusSync` before the session first draws; `LaunchSyncTests` pin that `--render`, `FolderSource` and the refresh write nothing. No golden image changes.
@@ -283,7 +285,7 @@ The developer's bug: a middle-button drag pans only after a pause following the 
 - **FR-001**: The game MUST show the colony as an isometric map, derived only from the headless colony model (003). The map keeps no private state.
 - **FR-002**: Every feature (spec) MUST appear as a building with a label (the label is drawn only on hover, FR-020; amended 2026-12-16). Without tasks, the building has a low placeholder height.
 - **FR-003**: A building's height MUST follow its number of tasks: the solid part is the completed tasks, an outline above it is the remaining tasks, and a faint line marks each task's floor. Up to 30 tasks each task is one floor; above 30 tasks the height stops at 30 floors and the label shows the true task count (feature 012 owns the rule).
-- **FR-004**: Each building MUST show a progress bar that draws the construction progress number from the model. The map MUST NOT compute progress itself.
+- **FR-004**: Each building MUST show a progress bar that draws the construction progress number from the model. The map MUST NOT compute progress itself. The bar is drawn only on hover (FR-028, amended 2026-12-18).
 - **FR-005**: Each named agent (from its definition file) MUST have a labeled house. Watney MUST NOT have a house.
 - **FR-006**: Watney's data core MUST be on the map from the start, in every project folder.
 - **FR-007**: When the model places an agent inside a building, the map MUST show a roof cutaway placeholder on that building with the agent visible. Real cutaway and animation belong to later features.
@@ -305,7 +307,7 @@ The developer's bug: a middle-button drag pans only after a pause following the 
 - **FR-025** (amended 2026-12-16): The window MUST be resizable and maximizable at any size and aspect ratio above a minimum (proposal 640 by 480), with F11 toggling full screen (proposal); the map area MUST be the whole window above the ticker strip, at the unchanged scale, never letterboxed or stretched.
 - **FR-026** (amended 2026-12-16): Screen-anchored parts (the ticker strip, the banner, the tooltip) MUST stay anchored to their edges and fit the width; the camera keeps the world point at the center of the map area across a resize; pan limit, zoom about the mouse and hover MUST use the current size.
 - **FR-027** (amended 2026-12-16): The default render size MUST stay 1280 by 720 and the approved golden images MUST NOT change; `--render` takes an optional `--size WxH` for other sizes.
-- **FR-028** (amended 2026-12-16, developer: "anything at 100% shouldn't show its health bar (green) unless there is a mouse over"): a progress bar at 100 percent (the green full bar) and its percent text MUST be drawn only while the mouse is over its object, like the label (FR-020), for every object kind with a progress bar, today's and later ones; a bar below 100 percent stays visible at rest. This narrows D2 for full bars only.
+- **FR-028** (amended 2026-12-16, developer: "anything at 100% shouldn't show its health bar (green) unless there is a mouse over"): a progress bar at 100 percent (the green full bar) and its percent text MUST be drawn only while the mouse is over its object, like the label (FR-020), for every object kind with a progress bar, today's and later ones; a bar below 100 percent stays visible at rest. This narrows D2 for full bars only. **Superseded 2026-12-18** (developer: "I think I only want to show building health bars on mouseover"): a progress bar and its percent text MUST be drawn only while the mouse is over its object, at every progress value, for every object kind with a progress bar. At rest, progress is shown by the solid and outline floors (FR-005 of 012). STALE marks and other state text stay visible at rest.
 - **FR-023** (amended 2026-12-16, proposal D1): The label is the object's name above it; the tooltip chip near the mouse stays only for detail beyond the name and never repeats the label.
 - **FR-024** (amended 2026-12-16, proposal D5): The colony center MUST be drawn on the map from the start, at tile (0, 2), 2 by 2, in Watney coordinates (moved from (-2, 0) 2026-12-16), with Picard inside and its roof cut away. Beacons on the map and the desk screen are not part of this requirement (undecided).
 - **FR-029** (amended 2026-12-18): Feature buildings MUST be laid in lines along tx, further lines following along ty as before. The number of buildings per line, N, MUST be the smallest number, never under 4, whose last building reaches past (greater tx than) the far edge of the last agent house: with H houses, the lot's far edge 3N + 2 is greater than 2H + 1. N is 4 for up to 6 houses, 5 for 7, 6 for 8, 7 for 10. This supersedes "rows of four" wherever it is written.
@@ -330,7 +332,7 @@ The developer's bug: a middle-button drag pans only after a pause following the 
 ### Measurable Outcomes
 
 - **SC-001**: For every use-case fixture, the rendered scene matches its approved golden image, and repeated rendering of the same colony gives identical images.
-- **SC-002**: The developer can read each feature's progress (percent and floors done) from the map at a glance, without opening a file.
+- **SC-002**: The developer can read each feature's progress (percent and floors done) from the map at a glance, without opening a file. (Amended 2026-12-18: floors done at a glance; the percent on hover.)
 - **SC-003**: Opening a folder with a `specs/` directory but no data shows a map promptly with no error message.
 - **SC-004**: The sample sheet shows 100 percent of the map-object kinds the model defines, each at rest and hovered (amended 2026-12-16), checked by a test.
 - **SC-005**: 100 percent of the acceptance scenarios here run as scenario-harness tests or golden-image checks, with no manual step except approving the sample sheet.

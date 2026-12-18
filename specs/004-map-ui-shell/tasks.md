@@ -231,3 +231,10 @@ Build before 005 Phase 12 and 012 Phase 13. Each red task is run and seen failin
 - [x] T105 Run `tools/check.ps1`, `tools/tdd_check.ps1` and `py tools/complexity.py src/MarsTown.Scene src/MarsTown.Game`.
 - [x] T106 Update spec History and `specs/README.md`.
 - [ ] T107 STOP, owed to the developer: walk the rotation, the buttons and the drag in the window; accept US12 to US14.
+
+## Phase 14: Amendment 2026-12-18 - progress bars on hover only (FR-028)
+
+- [ ] T108 [US9] Red: in `tests/MarsTown.Scene.Tests`, no `progress_bar` or `progress_text` at rest at 0, 50, 99 and 100 percent, and both under hover (US9 sc.10a); replace the tests that keep a bar at rest.
+- [ ] T109 [US9] Implement in `src/MarsTown.Scene/BuildingDrawing.cs`; green; check the sample sheet's hovered building still shows a bar.
+- [ ] T110 [US9] Update `docs/style-guide/map.md` and regenerate the HTML mirror; refresh the scene pins; render changed images as candidates (never edit an approved golden unseen), tests skipped by name.
+- [ ] T111 Run `tools/check.ps1` and `tools/tdd_check.ps1`; update spec Status, History and `specs/README.md`.

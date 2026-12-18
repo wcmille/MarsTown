@@ -159,3 +159,7 @@ Build order: this spec first, then 005, then 012 (all three change `src/MarsTown
 **Open**: (1) sprites (012 US5) are drawn for one view; suggested: shapes at views 1 to 7. (2) pivot: suggested as above. (3) remember the view per project: suggested no.
 
 **Constitution check**: pass (Red-Green, headless scene library, no new package or asset).
+
+## Amendment 2026-12-18: progress bars on hover only (FR-028)
+
+`BuildingDrawing.ProgressBar` writes the bar and percent into the object's hover parts (`Scene.Labels`) at every progress value; today only a full bar goes there. Nothing else moves: `WithHover` already adds those parts, and floors, outline and STALE are unchanged. Red first: scene tests for no bar at rest at 0, 50, 99 and 100 percent, and bar plus percent under hover. Scene pins change; approved goldens with a bar at rest are re-rendered as candidates for the developer, never overwritten unseen. The sample sheet shows the bar on its hovered building.
