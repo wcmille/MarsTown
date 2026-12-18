@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="marstown-source-sha256" content="089a9ba5a32eb2dab9a83ac4b37641881ea1bd116c20acb27cf006c95b5f5e50">
+<meta name="marstown-source-sha256" content="b58a5700db6566a8f06fd9a70198691a1afabc4ff520298ec1209c299c87a99b">
 <title>Agents</title>
 <style>
 body { font-family: "Segoe UI", sans-serif; max-width: 48em; margin: 2em auto; padding: 0 1em; line-height: 1.5; color: #222; }
@@ -36,6 +36,12 @@ pre { padding: 0.5em; overflow-x: auto; }
 <li>Xavier stands in the middle of the review office at (8, 2).</li>
 <li>The Wrights stand on farm tiles, one per figure, in the fixed order of <a href="map.html">map.md</a> (from the near corner, tx -3, ty 4), wrapping after the last tile. Hover reads &quot;Wright · branch · worktree&quot;.</li>
 <li>A place with an agent inside has its roof cut away; the roof returns when the agent walks home. No findings tag is drawn: what waits on the developer is a beacon on the map (<a href="beacons.html">beacons.md</a>).</li>
+</ul>
+<h2>Walking and spots (amendment 2026-12-18; not yet accepted by the developer)</h2>
+<ul>
+<li>A walking figure moves with the clock at every draw and steps through a cycle of 4 frames, 8 a second: the plain figure, a step on the left foot with the body raised 1 pixel, both feet down, a step on the right foot. The footprints and the <code>&gt;&gt;</code> tag stay.</li>
+<li>Outside the houses no two agents at a place, or in front of one house, stand on the same point. They form a grid around the place's middle, ordered by worktree path (a row with no path first), then agent name; a lone agent stands in the middle as before. The spots are on the ground, so they turn with the view.</li>
+<li>A walk starts and ends on the agent's spot. A walking agent does not move the agents standing at either end.</li>
 </ul>
 </body>
 </html>

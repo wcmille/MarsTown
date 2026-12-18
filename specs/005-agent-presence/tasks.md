@@ -141,11 +141,11 @@ Order: T055, T056 (red then green), T057, T058 after T056 and T057, T059 last.
 
 Depends on 004 T095 (turned ground points) and T090 (buildings per line).
 
-- [ ] T060 [US9] Red: `tests/MarsTown.Scene.Tests/Scenarios/Presence/AgentSpotTests.cs`: for 1 to 12 rows (mixed agents and worktrees) at a building, office, data core, colony center, farm, alien site and in front of a house: all spots differ, lie inside the place, are stable across builds and turn with all 8 views; one agent keeps today's point; sleepers in houses unchanged.
-- [ ] T061 [US9] Implement the spot function in `MapPlaces.cs` and use it in `PresenceDrawing`, `WorkplaceDrawing`, `ColonyCenterDrawing` and `AlienDrawing`; green; name any built test that changes.
-- [ ] T062 [US8] Red: tests (Scene, and `MapSessionTests`) that a walking figure's position follows the clock between refreshes, ends on its spot, and is the same for the same time.
-- [ ] T063 [US8] Implement the draw time in `MapSession` and `SceneBuilder`; green.
-- [ ] T064 [US8] Red then green: the 4 frame walk cycle in `PresenceDrawing`, and its row in the animation table (FR-007); the grayscale difference between states still holds.
-- [ ] T065 Update the agent page of `docs/style-guide/` (spots, walk cycle) and regenerate the HTML mirror.
-- [ ] T066 Render candidates (several agents at one building and office; the walk frames), tests skipped by name; never edit an approved image; run `tools/check.ps1`, `tools/tdd_check.ps1`, `py tools/complexity.py src/MarsTown.Scene`.
+- [x] T060 [US9] Red: `tests/MarsTown.Scene.Tests/Scenarios/Presence/AgentSpotTests.cs`: for 1 to 12 rows (mixed agents and worktrees) at a building, office, data core, colony center, farm, alien site and in front of a house: all spots differ, lie inside the place, are stable across builds and turn with all 8 views; one agent keeps today's point; sleepers in houses unchanged.
+- [x] T061 [US9] Implement the spot function in `MapPlaces.cs` and use it in `PresenceDrawing`, `WorkplaceDrawing`, `ColonyCenterDrawing` and `AlienDrawing`; green; name any built test that changes.
+- [x] T062 [US8] Red: tests (Scene, and `MapSessionTests`) that a walking figure's position follows the clock between refreshes, ends on its spot, and is the same for the same time.
+- [x] T063 [US8] Implement the draw time in `MapSession` and `SceneBuilder`; green.
+- [x] T064 [US8] Red then green: the 4 frame walk cycle in `PresenceDrawing`, and its row in the animation table (FR-007); the grayscale difference between states still holds.
+- [x] T065 Update the agent page of `docs/style-guide/` (spots, walk cycle) and regenerate the HTML mirror.
+- [x] T066 Render candidates (several agents at one building and office; the walk frames), tests skipped by name; never edit an approved image; run `tools/check.ps1`, `tools/tdd_check.ps1`, `py tools/complexity.py src/MarsTown.Scene`.
 - [ ] T067 STOP, owed to the developer: watch a walk and a crowded building in the window; accept US8 and US9.

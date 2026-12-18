@@ -34,3 +34,9 @@ Board: [workplaces.png](../mockups/2026-12-16/workplaces.png). The same states a
 - Xavier stands in the middle of the review office at (8, 2).
 - The Wrights stand on farm tiles, one per figure, in the fixed order of [map.md](map.md) (from the near corner, tx -3, ty 4), wrapping after the last tile. Hover reads "Wright · branch · worktree".
 - A place with an agent inside has its roof cut away; the roof returns when the agent walks home. No findings tag is drawn: what waits on the developer is a beacon on the map ([beacons.md](beacons.md)).
+
+## Walking and spots (amendment 2026-12-18; not yet accepted by the developer)
+
+- A walking figure moves with the clock at every draw and steps through a cycle of 4 frames, 8 a second: the plain figure, a step on the left foot with the body raised 1 pixel, both feet down, a step on the right foot. The footprints and the `>>` tag stay.
+- Outside the houses no two agents at a place, or in front of one house, stand on the same point. They form a grid around the place's middle, ordered by worktree path (a row with no path first), then agent name; a lone agent stands in the middle as before. The spots are on the ground, so they turn with the view.
+- A walk starts and ends on the agent's spot. A walking agent does not move the agents standing at either end.
