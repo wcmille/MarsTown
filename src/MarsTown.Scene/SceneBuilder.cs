@@ -15,6 +15,7 @@ public static class SceneBuilder
     public const string WalkingTag = PresenceDrawing.WalkingTag;
     public const string WeldingTag = PresenceDrawing.WeldingTag;
     public const string WaitingTag = PresenceDrawing.WaitingTag;
+    public const int WalkFrames = PresenceDrawing.WalkFrames;
     public const string FarmTitle = FarmDrawing.Title;
     public const string EmptyColonyBanner = ColonyView.EmptyColonyText;
 

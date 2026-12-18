@@ -41,10 +41,14 @@ internal static class AgentDrawing
         return o;
     }
 
-    /// <summary>A standing placeholder figure whose feet are at <paramref name="feet"/>.</summary>
-    internal static void Standing(MapObject o, Point2 feet, Rgba color, string name)
+    /// <summary>
+    /// A standing placeholder figure whose feet are at <paramref name="feet"/>; <paramref name="lift"/> raises the figure
+    /// over its shadow, as a walking one is at some of its frames.
+    /// </summary>
+    internal static void Standing(MapObject o, Point2 feet, Rgba color, string name, int lift = 0)
     {
         o.Body.Polygon("agent_shadow", Shapes.Ellipse(feet, 8, 3), Fill.Solid, Palette.Shadow, Palette.Shadow);
+        feet = feet with { Y = feet.Y - lift };
         o.Body.Polygon("agent", Shapes.Rect(feet.X - 6, feet.Y - 15, 12, 13), Fill.Solid, color, Palette.Edge);
         o.Body.Polygon("agent_head", Shapes.Ellipse(new Point2(feet.X, feet.Y - 20), 6, 6), Fill.Solid, Palette.Helmet, Palette.Edge);
         o.Body.Polygon("agent_visor", Shapes.Ellipse(new Point2(feet.X + 1, feet.Y - 20), 4, 3), Fill.Solid, Palette.Visor, Palette.Visor);

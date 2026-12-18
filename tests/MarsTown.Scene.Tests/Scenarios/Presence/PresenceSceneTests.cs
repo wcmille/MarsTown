@@ -62,6 +62,29 @@ public class PresenceSceneTests
         Assert.Equal(At(3.2).Primitives, At(3.2).Primitives);
     }
 
+    [Fact]
+    public void US8_a_walking_figure_shows_four_frames_that_repeat_with_the_time()
+    {
+        var walk = new WalkView("house:hodor", Site004, "2026-12-16T10:00:00.000Z", "2026-12-16T10:00:10.000Z");
+        var view = ColonyView.Empty with { Features = [A, B], Agents = [Agent("Hodor", Row("walking", Site004, walk: walk))], PresenceAt = walk.StartedAt };
+
+        // The figure's own shape, relative to its shadow, so that its way along the walk does not count.
+        string Frame(int milliseconds)
+        {
+            var scene = SceneBuilder.Build(view, [], null, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, SceneSize.Default,
+                new Menu.SceneOptions { At = new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero).AddMilliseconds(milliseconds) });
+            var parts = Of(scene, "agent:hodor").OfType<PolygonPrimitive>().Where(p => p.Part is "agent_shadow" or "agent" or "agent_leg").ToList();
+            var origin = parts.Single(p => p.Part == "agent_shadow").Points[0];
+            return string.Join(";", parts.Select(p => p.Part + ":" + string.Join(" ", p.Points.Select(q => $"{q.X - origin.X},{q.Y - origin.Y}"))));
+        }
+
+        var frames = Enumerable.Range(0, SceneBuilder.WalkFrames).Select(k => Frame(k * 125)).ToList();
+
+        Assert.Equal(4, frames.Distinct().Count());
+        Assert.Equal(frames[0], Frame(500));
+        Assert.Equal(frames[1], Frame(1700));
+    }
+
     private static Point2 Mid(Point2 a, Point2 b) => new((a.X + b.X) / 2, (a.Y + b.Y) / 2);
 
     [Fact]

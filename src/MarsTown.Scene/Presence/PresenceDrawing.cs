@@ -16,6 +16,10 @@ internal static class PresenceDrawing
 
     private const int FootprintStep = 6;
 
+    /// <summary>The frames of the walk cycle, as 005's animation table gives them, and the time each is shown.</summary>
+    internal const int WalkFrames = 4;
+    private const int FrameMilliseconds = 125;
+
     /// <summary>The buildings an agent is inside according to its presence rows (FR-003, 005 <c>inside_building</c>).</summary>
     internal static IEnumerable<int> Occupied(ColonyView view, Dictionary<string, int> features) =>
         view.Agents
@@ -100,7 +104,7 @@ internal static class PresenceDrawing
                 Sleeping(o, s.Feet, color, agent.Name);
                 break;
             case "walking":
-                AgentDrawing.Standing(o, s.Feet, color, agent.Name);
+                Walker(o, s.Feet, color, agent.Name, Frame(at.Now, row.Walk));
                 Footprints(o, s.Feet, WalkDirection(at, row));
                 Tag(o, WalkingTag, s.Feet);
                 break;
@@ -133,6 +137,36 @@ internal static class PresenceDrawing
         var (width, _) = BitmapFont.Measure(SleepingTag, 1);
         o.Overlay.Text("state_tag", SleepingTag, new Point2(eavesTop.X - (width / 2), eavesTop.Y - 30), 1, Palette.LabelText);
     }
+
+    /// <summary>
+    /// The frame of the walk cycle: from the time since the walk began, the first before it, after its end and when a
+    /// time is missing.
+    /// </summary>
+    private static int Frame(DateTimeOffset? at, WalkView? walk) =>
+        at is { } now && walk is not null && Time(walk.StartedAt, out var start) && Time(walk.EndsAt, out var end) && now > start && now < end
+            ? (int)((long)(now - start).TotalMilliseconds / FrameMilliseconds % WalkFrames)
+            : 0;
+
+    /// <summary>
+    /// A walking figure in one of its 4 frames: the plain figure, a step on one foot with the body raised, both feet down,
+    /// and a step on the other foot.
+    /// </summary>
+    private static void Walker(MapObject o, Point2 feet, Rgba color, string name, int frame)
+    {
+        AgentDrawing.Standing(o, feet, color, name, lift: frame % 2);
+        if (frame is 1 or 2)
+        {
+            Leg(o, feet.X - 5, feet.Y);
+        }
+
+        if (frame is 2 or 3)
+        {
+            Leg(o, feet.X + 2, feet.Y);
+        }
+    }
+
+    private static void Leg(MapObject o, int x, int footY) =>
+        o.Body.Polygon("agent_leg", Shapes.Rect(x, footY - 3, 3, 3), Fill.Solid, Palette.Edge, Palette.Edge);
 
     /// <summary>The state's text tag above the figure's head.</summary>
     private static void Tag(MapObject o, string tag, Point2 feet)

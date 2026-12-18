@@ -33,6 +33,9 @@ public sealed class AnimationTable(IReadOnlyDictionary<AgentState, AnimationId> 
         _ => throw new ArgumentOutOfRangeException(nameof(animation), animation, "no JSON name"),
     };
 
+    /// <summary>The frames of an animation's cycle (005 FR-007, FR-024): walking steps through 4, the others hold one pose.</summary>
+    public static int Frames(AnimationId animation) => animation == AnimationId.Walking ? 4 : 1;
+
     /// <summary>The states that have no entry, in enum order.</summary>
     public IReadOnlyList<AgentState> MissingStates() => [.. Enum.GetValues<AgentState>().Where(state => !Entries.ContainsKey(state))];
 

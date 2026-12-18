@@ -82,6 +82,13 @@ public sealed class MapSessionTests : IDisposable
     }
 
     [Fact]
+    public void The_walk_has_as_many_frames_as_the_animation_table_says()
+    {
+        Assert.Equal(SceneBuilder.WalkFrames, Presence.AnimationTable.Frames(Presence.AnimationId.Walking));
+        Assert.Equal(1, Presence.AnimationTable.Frames(Presence.AnimationId.Welding));
+    }
+
+    [Fact]
     public void Gaining_focus_rebuilds_at_once()
     {
         var session = NewSession();
