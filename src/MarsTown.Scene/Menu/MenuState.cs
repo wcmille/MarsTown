@@ -48,4 +48,7 @@ public sealed record SceneOptions
 
     /// <summary>The project menu to draw: the button, the log shifted by the button's width, and the dialog when open.</summary>
     public MenuState? ProjectMenu { get; init; }
+
+    /// <summary>Which of the 8 views the map is drawn in (FR-031): steps of 45 degrees, 0 the default, taken modulo 8.</summary>
+    public int View { get; init; }
 }

@@ -18,7 +18,7 @@ internal static class BeaconDrawing
     private const string NeedsDecision = "needs a decision";
 
     /// <summary>The beacons' primitives, drawn after every object, and their hover labels.</summary>
-    internal static (List<Primitive> Items, List<Primitive> Labels) Draw(ColonyView view)
+    internal static (List<Primitive> Items, List<Primitive> Labels) Draw(ColonyView view, MapFrame frame)
     {
         var items = new List<Primitive>();
         var labels = new List<Primitive>();
@@ -28,7 +28,7 @@ internal static class BeaconDrawing
             var beacons = row.ToList();
             for (var i = 0; i < beacons.Count; i++)
             {
-                var (center, stemFrom, stemTo) = Spot(view, row.Key, i, beacons.Count);
+                var (center, stemFrom, stemTo) = Spot(frame, row.Key, i, beacons.Count);
                 var shapes = new Shapes(Beacons.Prefix + beacons[i].Kind, Beacons.Kind);
                 Beacon(shapes, beacons[i], center, i == 0 || row.Key != DataCore ? (stemFrom, stemTo) : null);
                 items.AddRange(shapes.Items);
@@ -58,31 +58,30 @@ internal static class BeaconDrawing
     }
 
     /// <summary>The center of the <paramref name="index"/>-th of <paramref name="count"/> beacons at <paramref name="place"/>, and its stem.</summary>
-    private static (Point2 Center, Point2 StemFrom, Point2 StemTo) Spot(ColonyView view, string place, int index, int count)
+    private static (Point2 Center, Point2 StemFrom, Point2 StemTo) Spot(MapFrame frame, string place, int index, int count)
     {
         if (place == DataCore)
         {
-            var top = Layout.Project(Layout.DataCoreTile.X, Layout.DataCoreTile.Y);
-            var lid = top.Y + (Layout.TileHeight / 2) - 8 - 30;
+            var top = frame.Center(Layout.DataCoreTile, 1);
+            var lid = top.Y - 8 - 30;
             var first = new Point2(top.X + CoreRowGap, lid);
             return (first with { X = first.X + (index * Beacons.Pitch) }, new Point2(top.X + CoreLidRadius + 3, lid), new Point2(first.X - Beacons.Radius - 4, lid));
         }
 
-        var roof = RoofTop(view, place);
+        var roof = RoofTop(frame, place);
         var x = roof.X + (int)Math.Round((index - ((count - 1) / 2.0)) * Beacons.Pitch);
         return (new Point2(x, roof.Y - Lift), new Point2(x, roof.Y - Lift + Beacons.Radius + 2), new Point2(x, roof.Y));
     }
 
     /// <summary>The middle X and the top Y of a drawn place's roof.</summary>
-    private static Point2 RoofTop(ColonyView view, string place)
+    private static Point2 RoofTop(MapFrame frame, string place)
     {
         if (place == ColonyCenterDrawing.Place)
         {
-            var high = Shapes.Diamond(Layout.ColonyCenterTile, Layout.ColonyCenterSize, 18);
-            return new Point2(high[0].X, high.Min(p => p.Y));
+            return MapFrame.Apex(frame.Diamond(Layout.ColonyCenterTile, Layout.ColonyCenterSize, 18));
         }
 
-        var anchor = WorkplaceDrawing.LabelAnchor(place);
+        var anchor = WorkplaceDrawing.LabelAnchor(frame, place);
         return anchor with { Y = anchor.Y + Shapes.LabelGap - 8 };
     }
 

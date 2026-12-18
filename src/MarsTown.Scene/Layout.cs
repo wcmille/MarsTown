@@ -139,7 +139,7 @@ public static class Layout
     /// The diamond of building <paramref name="tile"/>'s body raised by <paramref name="lift"/>: its lot moved in by
     /// <see cref="BuildingInset"/> on every side (012 FR-017); top, right, bottom, left.
     /// </summary>
-    public static Point2[] BuildingBody(Tile tile, int lift = 0) => Shapes.Inset(tile, BuildingSize, BuildingInset, lift);
+    public static Point2[] BuildingBody(Tile tile, int lift = 0) => MapFrame.Default.Inset(tile, BuildingSize, BuildingInset, lift);
 
     public static Tile BuildingTile(int index, int perRow = MinBuildingsPerRow) =>
         new(BuildingFirstX + (BuildingPitch * (index % perRow)), BuildingFirstY + (BuildingPitch * (index / perRow)));

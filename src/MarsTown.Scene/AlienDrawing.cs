@@ -38,7 +38,7 @@ internal static class AlienDrawing
 
         foreach (var site in alien.Sites)
         {
-            var o = new MapObject($"alien-site:{site.Index.ToString(CultureInfo.InvariantCulture)}", "alien-site", frame.AlienSiteTile(site.Index), Layout.AlienSiteSize);
+            var o = new MapObject(frame, $"alien-site:{site.Index.ToString(CultureInfo.InvariantCulture)}", "alien-site", frame.AlienSiteTile(site.Index), Layout.AlienSiteSize);
             Ground(frame, o, site);
             foreach (var shape in site.Shapes)
             {
@@ -71,13 +71,12 @@ internal static class AlienDrawing
     private static Point2 SiteCenter(MapFrame frame, int siteIndex)
     {
         var tile = frame.AlienSiteTile(siteIndex);
-        var half = Layout.AlienSiteSize / 2;
-        return Layout.Project(tile.X + half, tile.Y + half);
+        return frame.Center(tile, Layout.AlienSiteSize);
     }
 
     private static void Ground(MapFrame frame, MapObject o, AlienSiteView site)
     {
-        o.Body.Polygon("alien_site", Shapes.Diamond(o.Tile, o.Size, 0), Fill.Solid, AlienSiteFill, Palette.Cutaway, dashed: true);
+        o.Body.Polygon("alien_site", o.Ground, Fill.Solid, AlienSiteFill, Palette.Cutaway, dashed: true);
         o.Body.Polygon("alien_crater", Shapes.Ellipse(SiteCenter(frame, site.Index), 92, 40), Fill.Solid, AlienCrater, AlienCrater);
     }
 
@@ -106,7 +105,7 @@ internal static class AlienDrawing
         }
 
         var text = site.OpenWounded.ToString(CultureInfo.InvariantCulture);
-        var top = Layout.Project(o.Tile.X, o.Tile.Y);
+        var top = MapFrame.Apex(o.Ground);
         var (width, height) = BitmapFont.Measure(text, 2);
         o.Overlay.Polygon("alien_count_box", Shapes.Rect(top.X - (width / 2) - 8, top.Y - height - 18, width + 16, height + 10), Fill.Solid, Palette.LabelBox, Palette.Cutaway);
         o.Overlay.Text("alien_count", text, new Point2(top.X - (width / 2), top.Y - height - 13), 2, Palette.LabelText);
@@ -117,7 +116,7 @@ internal static class AlienDrawing
     {
         var sites = alien.HiddenSites == 1 ? "site" : "sites";
         var text = string.Create(CultureInfo.InvariantCulture, $"+{alien.HiddenSites} more {sites} ({alien.HiddenOpenWounded} aliens)");
-        var bottom = Layout.Project(o.Tile.X + o.Size, o.Tile.Y + o.Size);
+        var bottom = MapFrame.Base(o.Ground);
         var (width, height) = BitmapFont.Measure(text, 1);
         o.Overlay.Polygon("alien_more_box", Shapes.Rect(bottom.X - (width / 2) - 6, bottom.Y + 8, width + 12, height + 8), Fill.Solid, Palette.LabelBox, Palette.Cutaway);
         o.Overlay.Text("alien_more", text, new Point2(bottom.X - (width / 2), bottom.Y + 12), 1, Palette.LabelText);

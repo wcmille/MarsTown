@@ -13,23 +13,27 @@ internal static class ColonyCenterDrawing
     private const int PlazaLift = 2;
 
     /// <summary>Where a figure inside the center stands: the middle of its footprint.</summary>
-    internal static Point2 Spot => Layout.Project(Layout.ColonyCenterTile.X + 1, Layout.ColonyCenterTile.Y + 1);
+    internal static Point2 Spot(MapFrame frame) => frame.Center(Layout.ColonyCenterTile, Layout.ColonyCenterSize);
 
     /// <summary>Agents whose presence puts them inside the center now (not walking, not asleep).</summary>
     internal static IEnumerable<AgentView> Inside(ColonyView view) =>
         view.Agents.Where(a => a.Presence.Any(r => r.Place == Place && r.Animation is not ("walking" or "sleeping")));
 
-    internal static MapObject Center(ColonyView view)
+    internal static MapObject Center(ColonyView view, MapFrame frame)
     {
         var tile = Layout.ColonyCenterTile;
         const int size = Layout.ColonyCenterSize;
-        var o = new MapObject(Place, Place, tile, size);
-        var floor = Shapes.Diamond(tile, size, 0);
+        var o = new MapObject(frame, Place, Place, tile, size);
+        var floor = o.Ground;
         o.Body.Polygon("plaza", floor, Fill.Solid, Palette.Plaza, Palette.Edge);
-        o.Body.Polygon("plaza_edge", [floor[3], floor[2], floor[2] with { Y = floor[2].Y + PlazaLift }, floor[3] with { Y = floor[3].Y + PlazaLift }], Fill.Solid, Palette.Shade(Palette.Plaza, 70), Palette.Edge);
-        o.Body.Polygon("plaza_edge", [floor[2], floor[1], floor[1] with { Y = floor[1].Y + PlazaLift }, floor[2] with { Y = floor[2].Y + PlazaLift }], Fill.Solid, Palette.Shade(Palette.Plaza, 55), Palette.Edge);
+        var middle = floor.Min(p => p.X) + floor.Max(p => p.X);
+        foreach (var (a, b) in Shapes.FrontFaces(floor))
+        {
+            var shade = Palette.Shade(Palette.Plaza, a.X + b.X <= middle ? 70 : 55);
+            o.Body.Polygon("plaza_edge", [a, b, b with { Y = b.Y + PlazaLift }, a with { Y = a.Y + PlazaLift }], Fill.Solid, shade, Palette.Edge);
+        }
 
-        var high = Shapes.Diamond(tile, size, WallHeight);
+        var high = frame.Diamond(tile, size, WallHeight);
         var occupants = Inside(view).ToList();
         if (occupants.Count > 0)
         {
@@ -38,11 +42,14 @@ internal static class ColonyCenterDrawing
         }
         else
         {
-            o.Body.Polygon("back_wall", [floor[3], floor[0], high[0], high[3]], Fill.Solid, Palette.Shade(Palette.Plaza, 60), Palette.Edge);
-            o.Body.Polygon("back_wall", [floor[0], floor[1], high[1], high[0]], Fill.Solid, Palette.Shade(Palette.Plaza, 45), Palette.Edge);
+            foreach (var (from, to) in Shapes.BackFaces(floor))
+            {
+                var shade = Palette.Shade(Palette.Plaza, from.X + to.X <= middle ? 60 : 45);
+                o.Body.Polygon("back_wall", Shapes.Face(from, to, 0, WallHeight), Fill.Solid, shade, Palette.Edge);
+            }
         }
 
-        var desk = Spot with { Y = Spot.Y - 10 };
+        var desk = Spot(frame) with { Y = Spot(frame).Y - 10 };
         o.Body.Polygon("desk", [new(desk.X - 12, desk.Y), new(desk.X, desk.Y - 6), new(desk.X + 12, desk.Y), new(desk.X, desk.Y + 6)], Fill.Solid, Palette.CoreLid, Palette.Edge);
         o.Body.Polygon("desk", [new(desk.X - 12, desk.Y), new(desk.X, desk.Y + 6), new(desk.X, desk.Y + 11), new(desk.X - 12, desk.Y + 5)], Fill.Solid, Palette.Shade(Palette.CoreLid, 60), Palette.Edge);
         o.Body.Polygon("desk", [new(desk.X, desk.Y + 6), new(desk.X + 12, desk.Y), new(desk.X + 12, desk.Y + 5), new(desk.X, desk.Y + 11)], Fill.Solid, Palette.Shade(Palette.CoreLid, 45), Palette.Edge);
@@ -57,7 +64,7 @@ internal static class ColonyCenterDrawing
         }
 
         var name = occupants.Any(a => string.Equals(a.Name, "Picard", StringComparison.OrdinalIgnoreCase)) ? "Colony center · Picard" : "Colony center";
-        o.Overlay.Label(name, high[0].X, high.Min(p => p.Y) - Shapes.LabelGap + 8, Palette.LabelBorder, Palette.LabelText);
+        o.Overlay.Label(name, MapFrame.Apex(high).X, MapFrame.Apex(high).Y - Shapes.LabelGap + 8, Palette.LabelBorder, Palette.LabelText);
         return o;
     }
 }

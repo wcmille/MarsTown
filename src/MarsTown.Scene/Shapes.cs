@@ -31,39 +31,8 @@ internal sealed class Shapes(string objectId, string kind)
     public static Point2 OnWall(Point2 a, Point2 b, int num, int den, int up) =>
         new(a.X + ((b.X - a.X) * num / den), a.Y + ((b.Y - a.Y) * num / den) - up);
 
-    /// <summary>The four screen corners of a footprint of <paramref name="size"/> tiles, raised by <paramref name="lift"/> pixels: top, right, bottom, left.</summary>
-    public static Point2[] Diamond(Tile tile, int size, int lift) => Diamond(tile, size, size, lift);
-
-    /// <summary>As <see cref="Diamond(Tile, int, int)"/> for a footprint <paramref name="sizeX"/> tiles along tx and <paramref name="sizeY"/> along ty.</summary>
-    public static Point2[] Diamond(Tile tile, int sizeX, int sizeY, int lift)
-    {
-        Point2 Up(Point2 p) => new(p.X, p.Y - lift);
-        return
-        [
-            Up(Layout.Project(tile.X, tile.Y)),
-            Up(Layout.Project(tile.X + sizeX, tile.Y)),
-            Up(Layout.Project(tile.X + sizeX, tile.Y + sizeY)),
-            Up(Layout.Project(tile.X, tile.Y + sizeY)),
-        ];
-    }
-
-    /// <summary>
-    /// The diamond of a footprint of <paramref name="size"/> tiles moved in by <paramref name="inset"/> quarter tiles on every
-    /// side and raised by <paramref name="lift"/> pixels: top, right, bottom, left, in whole pixels.
-    /// </summary>
-    public static Point2[] Inset(Tile tile, int size, int inset, int lift)
-    {
-        var (near, far) = (inset, (4 * size) - inset);
-        var (qx, qy) = (4 * tile.X, 4 * tile.Y);
-        return Lift(
-            [
-                Layout.ProjectQuarter(qx + near, qy + near),
-                Layout.ProjectQuarter(qx + far, qy + near),
-                Layout.ProjectQuarter(qx + far, qy + far),
-                Layout.ProjectQuarter(qx + near, qy + far),
-            ],
-            lift);
-    }
+    /// <summary>The four screen corners of a footprint of <paramref name="size"/> tiles at view 0, raised by <paramref name="lift"/> pixels: top, right, bottom, left.</summary>
+    public static Point2[] Diamond(Tile tile, int size, int lift) => MapFrame.Default.Diamond(tile, size, lift);
 
     /// <summary>The points raised by <paramref name="lift"/> pixels.</summary>
     public static Point2[] Lift(IReadOnlyList<Point2> points, int lift) => [.. points.Select(p => p with { Y = p.Y - lift })];
@@ -90,22 +59,18 @@ internal sealed class Shapes(string objectId, string kind)
     public void Text(string part, string text, Point2 position, int scale, Rgba color) =>
         Items.Add(new TextPrimitive(objectId, kind, part, text, position, scale, color));
 
-    /// <summary>The two visible walls of a box on a footprint, from <paramref name="bottom"/> to <paramref name="bottom"/> + <paramref name="height"/> pixels up.</summary>
-    public void Walls(string part, Tile tile, int size, int bottom, int height, BoxColors colors, Fill fill, bool dashed = false) =>
-        Walls(part, Diamond(tile, size, 0), bottom, height, colors, fill, dashed);
-
-    /// <summary>The two visible walls of a box on the <paramref name="ground"/> diamond (top, right, bottom, left).</summary>
+    /// <summary>
+    /// The walls of a box on the <paramref name="ground"/> polygon that face the viewer, from <paramref name="bottom"/> to
+    /// <paramref name="bottom"/> + <paramref name="height"/> pixels up; the left one in the left color.
+    /// </summary>
     public void Walls(string part, IReadOnlyList<Point2> ground, int bottom, int height, BoxColors colors, Fill fill, bool dashed = false)
     {
-        var low = Lift(ground, bottom);
-        var high = Lift(ground, bottom + height);
-        Polygon(part, [low[3], low[2], high[2], high[3]], fill, colors.Left, colors.Edge, dashed);
-        Polygon(part, [low[2], low[1], high[1], high[2]], fill, colors.Right, colors.Edge, dashed);
+        var middle = ground.Min(p => p.X) + ground.Max(p => p.X);
+        foreach (var (from, to) in FrontFaces(ground))
+        {
+            Polygon(part, Face(from, to, bottom, height), fill, from.X + to.X <= middle ? colors.Left : colors.Right, colors.Edge, dashed);
+        }
     }
-
-    /// <summary>The top face of a footprint raised by <paramref name="lift"/> pixels.</summary>
-    public void Top(string part, Tile tile, int size, int lift, BoxColors colors, Fill fill, bool dashed = false) =>
-        Top(part, Diamond(tile, size, 0), lift, colors, fill, dashed);
 
     /// <summary>The <paramref name="ground"/> diamond raised by <paramref name="lift"/> pixels, as a top face.</summary>
     public void Top(string part, IReadOnlyList<Point2> ground, int lift, BoxColors colors, Fill fill, bool dashed = false) =>
@@ -118,17 +83,22 @@ internal sealed class Shapes(string objectId, string kind)
     public const int TrimHeight = 2;
 
     /// <summary>
-    /// The far faces of a footprint (top, right, bottom, left for a diamond; any convex point list): the edges whose midpoint
-    /// lies above the footprint's middle, ordered left to right on screen (012 FR-021).
+    /// The faces of a ground polygon (corners clockwise on screen) that look away from the viewer, each from its left end
+    /// to its right, ordered left to right (012 FR-021). A face seen edge on is neither a back nor a front face.
     /// </summary>
-    public static List<(Point2 From, Point2 To)> BackFaces(IReadOnlyList<Point2> ground)
-    {
-        var middle = ground.Min(p => p.Y) + ground.Max(p => p.Y);
-        return [.. Enumerable.Range(0, ground.Count)
+    public static List<(Point2 From, Point2 To)> BackFaces(IReadOnlyList<Point2> ground) => Faces(ground, away: true);
+
+    /// <summary>As <see cref="BackFaces"/>, the faces that look toward the viewer.</summary>
+    public static List<(Point2 From, Point2 To)> FrontFaces(IReadOnlyList<Point2> ground) => Faces(ground, away: false);
+
+    private static List<(Point2 From, Point2 To)> Faces(IReadOnlyList<Point2> ground, bool away) =>
+    [
+        .. Enumerable.Range(0, ground.Count)
             .Select(i => (From: ground[i], To: ground[(i + 1) % ground.Count]))
-            .Where(e => e.From.Y + e.To.Y < middle)
-            .OrderBy(e => e.From.X + e.To.X)];
-    }
+            .Where(e => away ? e.To.X - e.From.X > 1 : e.From.X - e.To.X > 1)
+            .Select(e => away ? e : (From: e.To, To: e.From))
+            .OrderBy(e => e.From.X + e.To.X),
+    ];
 
     /// <summary>The wall on the face from <paramref name="a"/> to <paramref name="b"/>, <paramref name="bottom"/> to <paramref name="bottom"/> + <paramref name="height"/> up, wound as <see cref="Walls(string, IReadOnlyList{Point2}, int, int, BoxColors, Fill, bool)"/>.</summary>
     public static Point2[] Face(Point2 a, Point2 b, int bottom, int height) =>

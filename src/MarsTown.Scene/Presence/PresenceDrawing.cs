@@ -103,10 +103,10 @@ internal static class PresenceDrawing
 
     private static Figure? PresenceFigure(Ends at, AgentView agent, int agentIndex, PresenceView row, string id)
     {
-        var house = at.HouseIndex >= 0 ? MapPlaces.HouseSpot(at.HouseIndex) : ((Tile, Point2)?)null;
+        var house = at.HouseIndex >= 0 ? MapPlaces.HouseSpot(at.Frame, at.HouseIndex) : ((Tile, Point2)?)null;
         (Tile Tile, Point2 Feet, int Size)? spot = row.Animation switch
         {
-            SleepingAnimation => at.SleepsInside ? (MapPlaces.HouseInside(at.HouseIndex).Tile, MapPlaces.HouseInside(at.HouseIndex).Feet, 1) : null,
+            SleepingAnimation => at.SleepsInside ? (MapPlaces.HouseInside(at.Frame, at.HouseIndex).Tile, MapPlaces.HouseInside(at.Frame, at.HouseIndex).Feet, 1) : null,
             "walking" => WalkSpot(at, row),
             _ => PlaceEnd(at, row, row.Place) is { } place ? (place.Tile, place.Feet, place.Size)
                 : house is { } h2 ? (h2.Item1, h2.Item2, 1) : null,
@@ -116,7 +116,7 @@ internal static class PresenceDrawing
             return null;
         }
 
-        var o = new MapObject(id, "agent", s.Tile, s.Size, rank: 1);
+        var o = new MapObject(at.Frame, id, "agent", s.Tile, s.Size, rank: 1);
         var color = Palette.Agent(agent.Name, agentIndex);
         switch (row.Animation)
         {
@@ -149,7 +149,7 @@ internal static class PresenceDrawing
     /// <summary>Lying on the floor inside the house, with zZZ above the opening (005 FR-017).</summary>
     private static void Sleeping(MapObject o, Point2 feet, Rgba color, string name)
     {
-        var eavesTop = Shapes.Diamond(o.Tile, 1, AgentDrawing.HouseWallHeight)[0];
+        var eavesTop = MapFrame.Apex(o.Frame.Diamond(o.Tile, 1, AgentDrawing.HouseWallHeight));
         o.Body.Polygon("agent_shadow", Shapes.Ellipse(feet with { Y = feet.Y - 1 }, 12, 3), Fill.Solid, Palette.Shadow, Palette.Shadow);
         o.Body.Polygon("agent_lying", Shapes.Rect(feet.X - 8, feet.Y - 7, 16, 6), Fill.Solid, color, Palette.Edge);
         o.Body.Polygon("agent_head", Shapes.Ellipse(new Point2(feet.X + 12, feet.Y - 4), 4, 4), Fill.Solid, Palette.Helmet, Palette.Edge);
@@ -194,7 +194,7 @@ internal static class PresenceDrawing
         var feet = new Point2(
             e.From.Feet.X + (int)Math.Round((e.To.Feet.X - e.From.Feet.X) * f, MidpointRounding.AwayFromZero),
             e.From.Feet.Y + (int)Math.Round((e.To.Feet.Y - e.From.Feet.Y) * f, MidpointRounding.AwayFromZero));
-        var deeper = Depth(e.From) >= Depth(e.To) ? e.From : e.To;
+        var deeper = at.Frame.Depth(e.From.Tile, e.From.Size) >= at.Frame.Depth(e.To.Tile, e.To.Size) ? e.From : e.To;
         return (deeper.Tile, feet, deeper.Size);
     }
 
@@ -212,12 +212,10 @@ internal static class PresenceDrawing
 
     private sealed record End(Tile Tile, Point2 Feet, int Size);
 
-    private static int Depth(End end) => end.Tile.X + end.Tile.Y + end.Size;
-
     /// <summary>The two ends of a walk: a place with a spot (<see cref="PlaceEnd"/>) or the agent's house; an unknown end is the house.</summary>
     private static (End From, End To)? WalkEnds(Ends at, PresenceView row)
     {
-        End? house = at.HouseIndex >= 0 ? new End(MapPlaces.HouseSpot(at.HouseIndex).Tile, MapPlaces.HouseSpot(at.HouseIndex).Feet, 1) : null;
+        End? house = at.HouseIndex >= 0 ? new End(MapPlaces.HouseSpot(at.Frame, at.HouseIndex).Tile, MapPlaces.HouseSpot(at.Frame, at.HouseIndex).Feet, 1) : null;
         End? At(string? place) => PlaceEnd(at, row, place) ?? house;
         return At(row.Walk?.From) is { } from && At(row.Walk?.To ?? row.Place) is { } to ? (from, to) : null;
     }
@@ -233,21 +231,20 @@ internal static class PresenceDrawing
             return new End(at.Frame.BuildingTile(b), MapPlaces.BuildingSpot(at.Frame, b), Layout.BuildingSize);
         }
 
-        if (WorkplaceDrawing.Spot(at.View, place) is { } office)
+        if (WorkplaceDrawing.Spot(at.View, at.Frame, place) is { } office)
         {
             return new End(office.Tile, office.Feet, Layout.WorkplaceSize);
         }
 
         if (place == ColonyCenterDrawing.Place)
         {
-            return new End(Layout.ColonyCenterTile, ColonyCenterDrawing.Spot, Layout.ColonyCenterSize);
+            return new End(Layout.ColonyCenterTile, ColonyCenterDrawing.Spot(at.Frame), Layout.ColonyCenterSize);
         }
 
         if (place == FarmPlace)
         {
             var tile = Layout.FarmFigureTile(at.FarmSlot, at.Frame.FarmDepth(at.View.Features.Count));
-            var top = Layout.Project(tile.X, tile.Y);
-            return new End(tile, top with { Y = top.Y + (Layout.TileHeight / 2) }, 1);
+            return new End(tile, at.Frame.Center(tile, 1), 1);
         }
 
         return SiteEnd(at.View, at.Frame, row, place);

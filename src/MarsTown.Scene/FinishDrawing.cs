@@ -18,7 +18,7 @@ internal static class FinishDrawing
         var ground = BuildingDrawing.Body(o);
         var windowHeight = Math.Clamp(height / 2, 1, 6);
         var bottom = (height - windowHeight) / 2;
-        (Point2, Point2)[] walls = open ? [(ground[3], ground[0]), (ground[0], ground[1])] : [(ground[3], ground[2]), (ground[2], ground[1])];
+        var walls = open ? Shapes.BackFaces(ground) : Shapes.FrontFaces(ground);
         var edge = open ? Palette.InteriorEdge : Palette.Window;
         foreach (var (from, to) in walls)
         {
@@ -36,7 +36,7 @@ internal static class FinishDrawing
         }
 
         var roof = BuildingDrawing.Body(o, height);
-        var foot = open ? roof[0] : new Point2((roof[0].X + roof[2].X) / 2, (roof[0].Y + roof[2].Y) / 2);
+        var foot = open ? MapFrame.Apex(roof) : new Point2((roof[0].X + roof[2].X) / 2, (roof[0].Y + roof[2].Y) / 2);
         var tip = foot with { Y = foot.Y - FlagPole };
         o.Body.Line("roof_flag_pole", foot, tip, Palette.FlagPole);
         o.Body.Polygon("roof_flag", [tip, new(tip.X + 9, tip.Y + 3), new(tip.X, tip.Y + 6)], Fill.Solid, Palette.Done, Palette.Done);

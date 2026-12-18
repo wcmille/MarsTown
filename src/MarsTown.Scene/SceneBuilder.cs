@@ -61,27 +61,32 @@ public static class SceneBuilder
         ArgumentNullException.ThrowIfNull(ticker);
         var housed = view.Agents.Where(a => a.House is not null && !MapPlaces.NoHouse.Contains(a.Name)).ToList();
         var features = MapPlaces.FeatureIndex(view);
-        var frame = new MapFrame(Layout.BuildingsPerRow(housed.Count));
+        var frame = new MapFrame(Layout.BuildingsPerRow(housed.Count), options.View & 7);
+        if (frame.View != 0)
+        {
+            sprites = Sprites.EmptySpriteSet.Instance; // Sprites are drawn for one view (012 US5).
+        }
+
         var places = AgentDrawing.AgentPlaces(view, housed, features);
         var agentsStale = Staleness.AgentsStale(view);
-        var objects = new List<MapObject> { ColonyCenterDrawing.Center(view), DataCore() };
+        var objects = new List<MapObject> { ColonyCenterDrawing.Center(view, frame), DataCore(frame) };
         var unreadable = Staleness.UnreadableHouses(view);
-        objects.AddRange(AgentDrawing.Houses(housed, agentsStale, unreadable, PresenceDrawing.Sleepers(housed, unreadable)));
+        objects.AddRange(AgentDrawing.Houses(frame, housed, agentsStale, unreadable, PresenceDrawing.Sleepers(housed, unreadable)));
         objects.AddRange(BuildingDrawing.Buildings(view, frame, [.. places.Select(p => p.Building).OfType<int>(), .. PresenceDrawing.Occupied(view, features)], sprites));
         objects.AddRange(AlienDrawing.Sites(view, frame));
-        objects.AddRange(WorkplaceDrawing.Drawn(view));
+        objects.AddRange(WorkplaceDrawing.Drawn(view, frame));
         objects.AddRange(places.Select(p => AgentDrawing.AgentFigure(frame, view.Agents[p.AgentIndex], p.AgentIndex, p.Building, p.HouseIndex)));
         objects.AddRange(PresenceDrawing.Figures(view, frame, housed, features, unreadable));
 
         FigureLabels.Add(objects, view);
-        var ordered = objects.OrderBy(o => o.Depth).ThenBy(o => o.Tile.X).ThenBy(o => o.Rank).ToList();
+        var ordered = DrawOrder(frame, objects);
         var banner = view.Refusal ?? (view.IsEmptyColony ? EmptyColonyBanner : null);
         var field = farm is null ? null : FarmDrawing.Field(farm, frame, view.Features.Count);
-        var beacons = BeaconDrawing.Draw(view);
+        var beacons = BeaconDrawing.Draw(view, frame);
         List<Primitive> primitives =
         [
             .. Background(size),
-            .. Ground(field is null ? ordered : [.. ordered, field]),
+            .. Ground(frame, field is null ? ordered : [.. ordered, field]),
             .. field?.Body.Items ?? [],
             .. ordered.SelectMany(o => o.Body.Items),
             .. ordered.SelectMany(o => o.Overlay.Items),
@@ -111,15 +116,15 @@ public static class SceneBuilder
     /// <summary>Where Floyd stands at site <paramref name="siteIndex"/>: in front of the aliens, on the site.</summary>
     public static Point2 AlienFloydSpot(int siteIndex) => AlienDrawing.FloydSpot(MapFrame.Default, siteIndex);
 
-    private static MapObject DataCore()
+    private static MapObject DataCore(MapFrame frame)
     {
-        var o = new MapObject("data-core", "data-core", Layout.DataCoreTile, 1);
+        var o = new MapObject(frame, "data-core", "data-core", Layout.DataCoreTile, 1);
         var colors = new BoxColors(Palette.CoreTop, Palette.CoreLeft, Palette.CoreRight, Palette.Edge);
-        o.Body.Walls("plinth", o.Tile, 1, 0, CorePlinthHeight, colors, Fill.Solid);
-        o.Body.Top("plinth", o.Tile, 1, CorePlinthHeight, colors, Fill.Solid);
+        o.Body.Walls("plinth", o.Ground, 0, CorePlinthHeight, colors, Fill.Solid);
+        o.Body.Top("plinth", o.Ground, CorePlinthHeight, colors, Fill.Solid);
 
-        var top = Layout.Project(o.Tile.X, o.Tile.Y);
-        var baseCenter = new Point2(top.X, top.Y + (Layout.TileHeight / 2) - CorePlinthHeight);
+        var top = frame.Center(o.Tile, 1);
+        var baseCenter = top with { Y = top.Y - CorePlinthHeight };
         var lidCenter = new Point2(baseCenter.X, baseCenter.Y - CoreHeight);
         const int rx = 18, ry = 9;
         var lower = Shapes.Ellipse(baseCenter, rx, ry).Where(p => p.Y >= baseCenter.Y).OrderBy(p => p.X).ToList();
@@ -175,19 +180,48 @@ public static class SceneBuilder
     private static IEnumerable<Primitive> MenuParts(Menu.MenuState? menu, SceneSize size) =>
         menu is null ? [] : [.. Menu.MenuButtonDrawing.Draw(menu, size), .. Menu.MenuDialogDrawing.Draw(menu, size)];
 
-    private static IEnumerable<Primitive> Ground(IReadOnlyList<MapObject> objects)
+    /// <summary>
+    /// The order the objects are drawn in, each over those behind it. View 0 sorts by the near side of the footprint; a
+    /// turned view takes, again and again, the farthest object that no other left stands behind.
+    /// </summary>
+    private static List<MapObject> DrawOrder(MapFrame frame, List<MapObject> objects)
+    {
+        var sorted = objects.OrderBy(o => o.Depth).ThenBy(o => o.Tile.X).ThenBy(o => o.Rank).ToList();
+        if (frame.View == 0)
+        {
+            return sorted;
+        }
+
+        static (Tile, int, int) Footprint(MapObject o) => (o.Tile, o.Size, o.SizeY);
+        bool Before(MapObject a, MapObject b) => frame.Behind(Footprint(a), Footprint(b)) && !frame.Behind(Footprint(b), Footprint(a));
+        var ordered = new List<MapObject>(sorted.Count);
+        while (sorted.Count > 0)
+        {
+            var next = sorted.FirstOrDefault(o => !sorted.Any(other => other != o && Before(other, o))) ?? sorted[0];
+            sorted.Remove(next);
+            ordered.Add(next);
+        }
+
+        return ordered;
+    }
+
+    private static IEnumerable<Primitive> Ground(MapFrame frame, IReadOnlyList<MapObject> objects)
     {
         var minX = Math.Min(-2, objects.Min(o => o.Tile.X) - 1);
         var minY = Math.Min(1, objects.Min(o => o.Tile.Y) - 2);
         var maxX = objects.Max(o => o.Tile.X + o.Size) + 2;
         var maxY = Math.Max(10, objects.Max(o => o.Tile.Y + o.SizeY) + 2);
         var ground = new Shapes("ground", "ground");
-        Point2 P(int x, int y) => Layout.Project(x, y);
+        Point2 P(int x, int y) => frame.Project(x, y);
         Point2 Down(Point2 p) => p with { Y = p.Y + 12 };
-        var (t, r, b, l) = (P(minX, minY), P(maxX, minY), P(maxX, maxY), P(minX, maxY));
-        ground.Polygon("ground_edge", [l, b, Down(b), Down(l)], Fill.Solid, Palette.GroundLeft, Palette.Edge);
-        ground.Polygon("ground_edge", [b, r, Down(r), Down(b)], Fill.Solid, Palette.GroundRight, Palette.Edge);
-        ground.Polygon("ground", [t, r, b, l], Fill.Solid, Palette.GroundTop, Palette.Edge);
+        Point2[] corners = [P(minX, minY), P(maxX, minY), P(maxX, maxY), P(minX, maxY)];
+        var middle = corners.Min(p => p.X) + corners.Max(p => p.X);
+        foreach (var (a, b) in Shapes.FrontFaces(corners))
+        {
+            ground.Polygon("ground_edge", [a, b, Down(b), Down(a)], Fill.Solid, a.X + b.X <= middle ? Palette.GroundLeft : Palette.GroundRight, Palette.Edge);
+        }
+
+        ground.Polygon("ground", corners, Fill.Solid, Palette.GroundTop, Palette.Edge);
         for (var x = minX + 1; x < maxX; x++)
         {
             ground.Line("grid", P(x, minY), P(x, maxY), Palette.GroundGrid);

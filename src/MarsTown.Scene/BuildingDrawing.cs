@@ -121,8 +121,8 @@ internal static partial class BuildingDrawing
     private static MapObject Building(MapFrame frame, FeatureView feature, string label, int index, bool agentInside, bool stale)
     {
         var id = "building:" + (feature.Id ?? index.ToString(CultureInfo.InvariantCulture));
-        var o = new MapObject(id, "building", frame.BuildingTile(index), Layout.BuildingSize);
-        o.Body.Polygon("lot", Shapes.Diamond(o.Tile, Layout.BuildingSize, 0), Fill.Solid, Palette.Lot, Palette.LotEdge);
+        var o = new MapObject(frame, id, "building", frame.BuildingTile(index), Layout.BuildingSize);
+        o.Body.Polygon("lot", o.Ground, Fill.Solid, Palette.Lot, Palette.LotEdge);
         var (solid, tentative, outline) = BuildingFloors(feature);
         var height = Height(feature);
         var stakes = StageDrawing.HasStakes(feature);
@@ -137,7 +137,7 @@ internal static partial class BuildingDrawing
             StageDrawing.Stakes(o, front: true);
         }
 
-        var roofTop = Shapes.Diamond(o.Tile, Layout.BuildingSize, height)[0];
+        var roofTop = MapFrame.Apex(o.Frame.Diamond(o.Tile, Layout.BuildingSize, height));
         var text = label + TaskCount(feature);
         o.Overlay.Label(text, roofTop.X, roofTop.Y - Shapes.LabelGap, Palette.LabelBorder, Palette.LabelText);
         ProgressBar(o.Overlay, feature.Progress, roofTop.X, roofTop.Y - Shapes.LabelGap + 4);
@@ -150,7 +150,7 @@ internal static partial class BuildingDrawing
     }
 
     /// <summary>The body's diamond raised by <paramref name="lift"/>: the lot moved in by <see cref="Layout.BuildingInset"/> (012 FR-017).</summary>
-    internal static Point2[] Body(MapObject o, int lift = 0) => Layout.BuildingBody(o.Tile, lift);
+    internal static Point2[] Body(MapObject o, int lift = 0) => o.Frame.Inset(o.Tile, Layout.BuildingSize, Layout.BuildingInset, lift);
 
     /// <summary>The building's height in pixels: its floors, at least the placeholder floor; 0 for a flat blueprint.</summary>
     internal static int Height(FeatureView feature)
@@ -235,8 +235,10 @@ internal static partial class BuildingDrawing
             var at = Body(o, floor * Layout.FloorHeight);
             var color = floor < solid ? Palette.FloorLineSolid : Palette.FloorLineOutline;
             var tentativeFloor = floor > solid && floor <= solid + tentative;
-            o.Body.Line("floor_line", at[3], at[2], color, dashed: tentativeFloor, faint: true);
-            o.Body.Line("floor_line", at[2], at[1], color, dashed: tentativeFloor, faint: true);
+            foreach (var (from, to) in Shapes.FrontFaces(at))
+            {
+                o.Body.Line("floor_line", from, to, color, dashed: tentativeFloor, faint: true);
+            }
         }
 
         var open = tentative + outline > 0;

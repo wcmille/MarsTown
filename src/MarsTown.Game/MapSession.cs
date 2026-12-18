@@ -117,7 +117,7 @@ public sealed class MapSession
 
     /// <summary>The scene from the last read colony, ticker and farm, with the notes and the menu as they are now.</summary>
     private void Rebuild() =>
-        Scene = SceneBuilder.Build(View, WithPresence(lastTicker), lastFarm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size, new SceneOptions { ProjectMenu = menu });
+        Scene = SceneBuilder.Build(View, WithPresence(lastTicker), lastFarm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size, new SceneOptions { ProjectMenu = menu, View = Heading });
 
     /// <summary>
     /// Diffs the new presence snapshot with the previous one and keeps the lines (FR-014). The previous snapshot is
@@ -147,6 +147,20 @@ public sealed class MapSession
     /// <summary>The ticker lines with the presence lines among them by time; lines without a time (warnings) stay first.</summary>
     private IReadOnlyList<Scene.TickerLine> WithPresence(IReadOnlyList<Scene.TickerLine> lines) =>
         presenceLines.Count + notes.Count == 0 ? lines : [.. lines.Concat(presenceLines).Concat(notes).OrderBy(l => l.Time, StringComparer.Ordinal).TakeLast(Ticker.MaxLines)];
+
+    /// <summary>The view the map is drawn in, 0 to 7 (FR-031); not remembered between launches.</summary>
+    public int Heading { get; private set; }
+
+    /// <summary>Turns the town by <paramref name="steps"/> of 45 degrees, clockwise when positive; nothing under the dialog or the desk.</summary>
+    public void Rotate(int steps)
+    {
+        if (!DeskOpen && !MenuOpen)
+        {
+            Heading = (Heading + steps) & 7;
+            Rebuild();
+            Camera = Limited(Camera);
+        }
+    }
 
     /// <summary>An arrow key pans one step, within the pan limit (FR-018).</summary>
     public void Key(Direction direction) => Camera = Limited(Camera.Pan(direction));

@@ -41,13 +41,13 @@ internal static class AgentDrawing
         Point2 feet;
         if (buildingIndex is int b)
         {
-            o = new MapObject(id, "agent", frame.BuildingTile(b), Layout.BuildingSize, rank: 1);
+            o = new MapObject(frame, id, "agent", frame.BuildingTile(b), Layout.BuildingSize, rank: 1);
             feet = MapPlaces.BuildingSpot(frame, b);
         }
         else
         {
-            var house = MapPlaces.HouseSpot(houseIndex);
-            o = new MapObject(id, "agent", house.Tile, 1, rank: 1);
+            var house = MapPlaces.HouseSpot(frame, houseIndex);
+            o = new MapObject(frame, id, "agent", house.Tile, 1, rank: 1);
             feet = house.Feet;
         }
 
@@ -65,24 +65,25 @@ internal static class AgentDrawing
         o.Body.Text("agent_initial", name[..1].ToUpperInvariant(), new Point2(feet.X - 2, feet.Y - 12), 1, Palette.Visor);
     }
 
-    internal static IEnumerable<MapObject> Houses(List<AgentView> withHouse, bool stale, IReadOnlySet<string> unreadable, IReadOnlySet<int> sleepers)
+    internal static IEnumerable<MapObject> Houses(MapFrame frame, List<AgentView> withHouse, bool stale, IReadOnlySet<string> unreadable, IReadOnlySet<int> sleepers)
     {
         var labels = Layout.UniqueLabels(withHouse.Select(a => a.Name).ToList());
         for (var i = 0; i < withHouse.Count; i++)
         {
             yield return unreadable.Contains(withHouse[i].House!)
-                ? UnreadableHouse(withHouse[i].House!, i)
-                : House(withHouse[i], labels[i], i, stale, sleepers.Contains(i));
+                ? UnreadableHouse(frame, withHouse[i].House!, i)
+                : House(frame, withHouse[i], labels[i], i, stale, sleepers.Contains(i));
         }
     }
 
-    private static MapObject House(AgentView agent, string label, int index, bool stale, bool open)
+    private static MapObject House(MapFrame frame, AgentView agent, string label, int index, bool stale, bool open)
     {
-        var o = new MapObject(agent.House!, "house", Layout.HouseTile(index), 1);
+        var o = new MapObject(frame, agent.House!, "house", Layout.HouseTile(index), 1);
         var color = Palette.Agent(agent.Name, index);
-        var low = Shapes.Diamond(o.Tile, 1, 0);
-        var eaves = Shapes.Diamond(o.Tile, 1, HouseWallHeight);
-        var apex = new Point2(eaves[0].X, ((eaves[0].Y + eaves[2].Y) / 2) - HouseRoofHeight);
+        var low = o.Ground;
+        var eaves = frame.Diamond(o.Tile, 1, HouseWallHeight);
+        var middle = new Point2((eaves[0].X + eaves[2].X) / 2, (eaves[0].Y + eaves[2].Y) / 2);
+        var apex = middle with { Y = middle.Y - HouseRoofHeight };
         if (open)
         {
             // Someone sleeps inside (005 FR-018, 012 FR-022): the floor on the ground, the back walls seen from inside and
@@ -94,36 +95,51 @@ internal static class AgentDrawing
         else
         {
             var walls = new BoxColors(Palette.Shade(color, 75), Palette.Shade(color, 60), Palette.Shade(color, 45), Palette.Edge);
-            o.Body.Walls("wall", o.Tile, 1, 0, HouseWallHeight, walls, Fill.Solid);
-            var doorBottom = new Point2((low[3].X + (2 * low[2].X)) / 3, (low[3].Y + (2 * low[2].Y)) / 3);
-            var doorStart = new Point2((low[3].X + low[2].X) / 2, (low[3].Y + low[2].Y) / 2);
-            o.Body.Polygon("door", [doorStart, doorBottom, doorBottom with { Y = doorBottom.Y - 12 }, doorStart with { Y = doorStart.Y - 12 }], Fill.Solid, Palette.Door, Palette.Door);
-            o.Body.Polygon("roof", [eaves[0], eaves[1], apex], Fill.Solid, color, Palette.Edge);
-            o.Body.Polygon("roof", [eaves[3], eaves[0], apex], Fill.Solid, color, Palette.Edge);
-            o.Body.Polygon("roof", [eaves[3], eaves[2], apex], Fill.Solid, Palette.Shade(color, 80), Palette.Edge);
-            o.Body.Polygon("roof", [eaves[2], eaves[1], apex], Fill.Solid, Palette.Shade(color, 65), Palette.Edge);
+            o.Body.Walls("wall", low, 0, HouseWallHeight, walls, Fill.Solid);
+            if (low[2].X - low[3].X > 1)
+            {
+                // The door is on one wall and turns with the house; it shows while that wall faces the viewer.
+                var doorBottom = new Point2((low[3].X + (2 * low[2].X)) / 3, (low[3].Y + (2 * low[2].Y)) / 3);
+                var doorStart = new Point2((low[3].X + low[2].X) / 2, (low[3].Y + low[2].Y) / 2);
+                o.Body.Polygon("door", [doorStart, doorBottom, doorBottom with { Y = doorBottom.Y - 12 }, doorStart with { Y = doorStart.Y - 12 }], Fill.Solid, Palette.Door, Palette.Door);
+            }
+
+            Roof(o, eaves, apex, color);
         }
 
         o.Overlay.Label(label, apex.X, apex.Y - 4, color, Palette.LabelText);
         if (stale)
         {
-            o.StaleMark(HouseWallHeight, new Point2(apex.X, eaves[2].Y - 10));
+            o.StaleMark(HouseWallHeight, new Point2(apex.X, MapFrame.Base(eaves).Y - 10));
         }
 
         return o;
     }
 
-    /// <summary>The house of an agent whose file has no name: dashed, with "?" and the label "unreadable" (research R8).</summary>
-    private static MapObject UnreadableHouse(string house, int index)
+    /// <summary>The pyramid roof, its farther faces drawn first; the near faces are shaded, the right one darker.</summary>
+    private static void Roof(MapObject o, Point2[] eaves, Point2 apex, Rgba color)
     {
-        var o = new MapObject(house, "house", Layout.HouseTile(index), 1);
+        var middleY = eaves[0].Y + eaves[2].Y;
+        var middleX = eaves[0].X + eaves[2].X;
+        (Point2 A, Point2 B)[] faces = [(eaves[0], eaves[1]), (eaves[3], eaves[0]), (eaves[3], eaves[2]), (eaves[2], eaves[1])];
+        foreach (var (a, b) in faces.OrderBy(f => f.A.Y + f.B.Y))
+        {
+            var shade = a.Y + b.Y < middleY - 2 ? color : Palette.Shade(color, a.X + b.X <= middleX + 2 ? 80 : 65);
+            o.Body.Polygon("roof", [a, b, apex], Fill.Solid, shade, Palette.Edge);
+        }
+    }
+
+    /// <summary>The house of an agent whose file has no name: dashed, with "?" and the label "unreadable" (research R8).</summary>
+    private static MapObject UnreadableHouse(MapFrame frame, string house, int index)
+    {
+        var o = new MapObject(frame, house, "house", Layout.HouseTile(index), 1);
         var gray = new BoxColors(Palette.Blueprint, Palette.Blueprint, Palette.Blueprint, Palette.Blueprint);
-        o.Body.Walls("wall", o.Tile, 1, 0, HouseWallHeight, gray, Fill.Outline, dashed: true);
-        o.Body.Top("wall", o.Tile, 1, HouseWallHeight, gray, Fill.Outline, dashed: true);
-        var top = Shapes.Diamond(o.Tile, 1, HouseWallHeight);
+        o.Body.Walls("wall", o.Ground, 0, HouseWallHeight, gray, Fill.Outline, dashed: true);
+        o.Body.Top("wall", o.Ground, HouseWallHeight, gray, Fill.Outline, dashed: true);
+        var top = MapFrame.Apex(frame.Diamond(o.Tile, 1, HouseWallHeight));
         var (width, _) = BitmapFont.Measure("?", 2);
-        o.Body.Text("unreadable_mark", "?", new Point2(top[0].X - (width / 2), top[0].Y + 4), 2, Palette.Blueprint);
-        o.Overlay.Label("unreadable", top[0].X, top[0].Y - 4, Palette.Blueprint, Palette.LabelText);
+        o.Body.Text("unreadable_mark", "?", new Point2(top.X - (width / 2), top.Y + 4), 2, Palette.Blueprint);
+        o.Overlay.Label("unreadable", top.X, top.Y - 4, Palette.Blueprint, Palette.LabelText);
         return o;
     }
 }

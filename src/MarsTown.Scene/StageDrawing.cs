@@ -51,8 +51,9 @@ internal static class StageDrawing
     /// </summary>
     internal static void Stakes(MapObject o, bool front)
     {
-        var corners = Shapes.Diamond(o.Tile, Layout.BuildingSize, 0);
-        foreach (var foot in front ? corners[1..] : corners[..1])
+        var corners = o.Ground;
+        var middle = corners.Min(p => p.Y) + corners.Max(p => p.Y);
+        foreach (var foot in corners.Where(p => (2 * p.Y < middle - 2) != front))
         {
             var tip = foot with { Y = foot.Y - StakeHeight };
             o.Body.Line("stake", foot, tip, Palette.Stake);

@@ -22,13 +22,13 @@ internal static class WorkplaceDrawing
     ];
 
     /// <summary>The offices a known agent lists.</summary>
-    internal static IEnumerable<MapObject> Drawn(ColonyView view)
+    internal static IEnumerable<MapObject> Drawn(ColonyView view, MapFrame frame)
     {
         foreach (var (type, label, agent, hexagon) in Offices)
         {
             if (IsDrawn(view, type))
             {
-                yield return Office(type, label, Palette.Agent(agent, 0), hexagon, IsOccupied(view, type));
+                yield return Office(frame, type, label, Palette.Agent(agent, 0), hexagon, IsOccupied(view, type));
             }
         }
     }
@@ -37,9 +37,9 @@ internal static class WorkplaceDrawing
     internal static bool IsDrawn(ColonyView view, string type) => view.Agents.Any(a => a.WorkplaceTypes.Contains(type));
 
     /// <summary>Where an agent stands in the office of <paramref name="type"/>: the middle of its footprint; null for no office.</summary>
-    internal static (Tile Tile, Point2 Feet)? Spot(ColonyView view, string? type) =>
+    internal static (Tile Tile, Point2 Feet)? Spot(ColonyView view, MapFrame frame, string? type) =>
         type is not null && Layout.WorkplaceTile(type) is { } tile && IsDrawn(view, type)
-            ? (tile, Layout.Project(tile.X + 1, tile.Y + 1))
+            ? (tile, frame.Center(tile, Layout.WorkplaceSize))
             : null;
 
     /// <summary>The hover text of an office (014 T039): its agent, the audit office as the fallback, and its findings.</summary>
@@ -72,42 +72,42 @@ internal static class WorkplaceDrawing
     private static bool IsOccupied(ColonyView view, string type) =>
         view.Agents.SelectMany(a => a.Presence).Any(r => r.Place == type && r.Animation is not ("walking" or "sleeping"));
 
-    private static MapObject Office(string type, string label, Rgba color, bool hexagon, bool occupied)
+    private static MapObject Office(MapFrame frame, string type, string label, Rgba color, bool hexagon, bool occupied)
     {
         var tile = Layout.WorkplaceTile(type)!.Value;
-        var o = new MapObject("workplace:" + type, "workplace", tile, Layout.WorkplaceSize);
+        var o = new MapObject(frame, "workplace:" + type, "workplace", tile, Layout.WorkplaceSize);
         var colors = new BoxColors(Palette.Shade(color, 85), Palette.Shade(color, 65), Palette.Shade(color, 48), Palette.Edge);
-        var roof = hexagon ? Hexagon(tile, OfficeHeight) : Shapes.Diamond(tile, Layout.WorkplaceSize, OfficeHeight);
+        var roof = hexagon ? Hexagon(frame, tile, OfficeHeight) : frame.Diamond(tile, Layout.WorkplaceSize, OfficeHeight);
         if (occupied)
         {
-            OpenOffice(o, hexagon ? Hexagon(tile, 0) : Shapes.Diamond(tile, Layout.WorkplaceSize, 0), color, hexagon);
+            OpenOffice(o, hexagon ? Hexagon(frame, tile, 0) : o.Ground, color, hexagon);
             o.Body.Polygon("cutaway", roof, Fill.Outline, Palette.Cutaway, Palette.Cutaway, dashed: true);
         }
         else
         {
             if (hexagon)
             {
-                HexagonWalls(o, tile, colors, Palette.Door);
+                HexagonWalls(o, colors, Palette.Door);
             }
             else
             {
-                BoxWalls(o, tile, colors, Palette.Door);
+                BoxWalls(o, colors, Palette.Door);
             }
 
             o.Body.Polygon("office_roof", roof, Fill.Solid, colors.Top, colors.Edge);
         }
 
-        var anchor = LabelAnchor(type);
+        var anchor = LabelAnchor(frame, type);
         o.Overlay.Label(label, anchor.X, anchor.Y, color, Palette.LabelText);
         return o;
     }
 
     /// <summary>Where the office's label is drawn: the footprint's middle X and its bottom Y above the roof.</summary>
-    internal static Point2 LabelAnchor(string type)
+    internal static Point2 LabelAnchor(MapFrame frame, string type)
     {
         var tile = Layout.WorkplaceTile(type)!.Value;
-        var roof = type == ReviewOffice ? Hexagon(tile, OfficeHeight) : Shapes.Diamond(tile, Layout.WorkplaceSize, OfficeHeight);
-        return new Point2(Layout.Project(tile.X + 1, tile.Y + 1).X, roof.Min(p => p.Y) - Shapes.LabelGap + 8);
+        var roof = type == ReviewOffice ? Hexagon(frame, tile, OfficeHeight) : frame.Diamond(tile, Layout.WorkplaceSize, OfficeHeight);
+        return new Point2(frame.Center(tile, Layout.WorkplaceSize).X, roof.Min(p => p.Y) - Shapes.LabelGap + 8);
     }
 
     /// <summary>
@@ -132,26 +132,30 @@ internal static class WorkplaceDrawing
         }
     }
 
-    private static void BoxWalls(MapObject o, Tile tile, BoxColors colors, Rgba window)
+    private static void BoxWalls(MapObject o, BoxColors colors, Rgba window)
     {
-        o.Body.Walls("office_wall", tile, Layout.WorkplaceSize, 0, OfficeHeight, colors, Fill.Solid);
-        var low = Shapes.Diamond(tile, Layout.WorkplaceSize, 0);
-        foreach (var (a, b) in new[] { (low[3], low[2]), (low[2], low[1]) })
+        o.Body.Walls("office_wall", o.Ground, 0, OfficeHeight, colors, Fill.Solid);
+        foreach (var (a, b) in Shapes.FrontFaces(o.Ground))
         {
             Window(o, a, b, 1, window);
             Window(o, a, b, 3, window);
         }
     }
 
-    private static void HexagonWalls(MapObject o, Tile tile, BoxColors colors, Rgba window)
+    private static void HexagonWalls(MapObject o, BoxColors colors, Rgba window)
     {
-        var low = Hexagon(tile, 0);
-        var high = Hexagon(tile, OfficeHeight);
-        Rgba[] shades = [colors.Right, colors.Left, colors.Left];
-        for (var k = 0; k < 3; k++)
+        var low = Hexagon(o.Frame, o.Tile, 0);
+        var high = Hexagon(o.Frame, o.Tile, OfficeHeight);
+        var center = o.Frame.Center(o.Tile, Layout.WorkplaceSize);
+        for (var k = 0; k < low.Length; k++)
         {
-            o.Body.Polygon("office_wall", [low[k], low[k + 1], high[k + 1], high[k]], Fill.Solid, shades[k], colors.Edge);
-            Window(o, low[k + 1], low[k], 1, window, den: 3);
+            var next = (k + 1) % low.Length;
+            if (low[k].X - low[next].X > 1)
+            {
+                var shade = low[k].X + low[next].X > (2 * center.X) + 2 ? colors.Right : colors.Left;
+                o.Body.Polygon("office_wall", [low[k], low[next], high[next], high[k]], Fill.Solid, shade, colors.Edge);
+                Window(o, low[next], low[k], 1, window, den: 3);
+            }
         }
     }
 
@@ -165,16 +169,18 @@ internal static class WorkplaceDrawing
         ];
         o.Body.Polygon("office_window", points, Fill.Solid, color, edge ?? Palette.Edge);
     }
-
-    /// <summary>The hexagon on the office footprint raised by <paramref name="lift"/>, from its right corner clockwise on screen (lower half first).</summary>
-    private static Point2[] Hexagon(Tile tile, int lift)
+    /// <summary>
+    /// The hexagon on the office footprint raised by <paramref name="lift"/>, from its right corner clockwise on screen
+    /// (lower half first) at view 0. It is a circle on the ground, so it turns by the view's angle.
+    /// </summary>
+    private static Point2[] Hexagon(MapFrame frame, Tile tile, int lift)
     {
-        var center = Layout.Project(tile.X + 1, tile.Y + 1);
+        var center = frame.Center(tile, Layout.WorkplaceSize);
         return
         [
-            .. Enumerable.Range(0, 6).Select(k => new Point2(
-                center.X + (int)Math.Round(HexRadiusX * Math.Cos(Math.PI * k / 3)),
-                center.Y - lift + (int)Math.Round(HexRadiusY * Math.Sin(Math.PI * k / 3)))),
+            .. Enumerable.Range(0, 6).Select(k => (Math.PI * k / 3) + (Math.PI * frame.View / 4)).Select(angle => new Point2(
+                center.X + (int)Math.Round(HexRadiusX * Math.Cos(angle)),
+                center.Y - lift + (int)Math.Round(HexRadiusY * Math.Sin(angle)))),
         ];
     }
 }

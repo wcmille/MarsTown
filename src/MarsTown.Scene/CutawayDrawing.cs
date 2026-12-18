@@ -32,8 +32,10 @@ internal static partial class BuildingDrawing
         {
             var at = Body(o, floor * Layout.FloorHeight);
             var tentativeFloor = floor > solid && floor <= solid + tentative;
-            o.Body.Line("floor_line", at[3], at[0], Palette.InteriorFloorLine, dashed: tentativeFloor, faint: true);
-            o.Body.Line("floor_line", at[0], at[1], Palette.InteriorFloorLine, dashed: tentativeFloor, faint: true);
+            foreach (var (from, to) in Shapes.BackFaces(at))
+            {
+                o.Body.Line("floor_line", from, to, Palette.InteriorFloorLine, dashed: tentativeFloor, faint: true);
+            }
         }
     }
 }

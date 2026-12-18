@@ -14,9 +14,9 @@ internal static class FarmDrawing
     internal static MapObject Field(FarmLayer farm, MapFrame frame, int buildings)
     {
         var depth = frame.FarmDepth(buildings);
-        var o = new MapObject("farm", "farm", Layout.FarmTile, Layout.FarmWidth, sizeY: depth);
-        Point2 At(UnitPoint p) => FarmPoint(p, depth);
-        var top = At(new UnitPoint(0, 0));
+        var o = new MapObject(frame, "farm", "farm", Layout.FarmTile, Layout.FarmWidth, sizeY: depth);
+        Point2 At(UnitPoint p) => frame.Project(Layout.FarmTile.X + (p.U * Layout.FarmWidth), Layout.FarmTile.Y + (p.V * depth));
+        var top = MapFrame.Apex(o.Ground);
         foreach (var mark in farm.Marks)
         {
             var points = mark.Points.Select(At).ToList();
@@ -45,15 +45,5 @@ internal static class FarmDrawing
         var title = farm.Label is null ? Title : $"{Title} · {farm.Label}";
         o.Overlay.Label(title, top.X, top.Y - Shapes.LabelGap + 6, Palette.LabelBorder, Palette.LabelText);
         return o;
-    }
-
-    /// <summary>A unit-square point on a farm <paramref name="depth"/> tiles deep: u over its width, v over its depth; whole pixels.</summary>
-    private static Point2 FarmPoint(UnitPoint p, int depth)
-    {
-        var x = Layout.FarmTile.X + (p.U * Layout.FarmWidth);
-        var y = Layout.FarmTile.Y + (p.V * depth);
-        return new Point2(
-            (int)Math.Round(Layout.OriginX + ((x - y) * Layout.TileWidth / 2), MidpointRounding.AwayFromZero),
-            (int)Math.Round(Layout.OriginY + ((x + y) * Layout.TileHeight / 2), MidpointRounding.AwayFromZero));
     }
 }
