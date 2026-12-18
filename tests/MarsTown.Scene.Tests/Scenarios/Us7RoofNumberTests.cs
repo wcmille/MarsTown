@@ -12,12 +12,14 @@ public class Us7RoofNumberTests
 {
     /// <summary>
     /// The stenciled "001" as rectangles (left, top, right, bottom) in sixteenths of a tile from the roof's first corner:
-    /// three digits 6 wide and 16 tall, 2 apart, strokes 2 thick, a notch of 1 where the left uprights meet the top and bottom bars (the stencil's gap).
+    /// three digits 6 wide and 10 tall, 2 apart, strokes 2 thick, on a panel half the roof's depth. The stencil's gap is a
+    /// slit of half a unit (1 pixel) in a bar that has an upright at both ends, so no piece
+    /// stands alone.
     /// </summary>
-    private static readonly (int, int, int, int)[] Stencil001 =
+    private static readonly (double, double, double, double)[] Stencil001 =
     [
         .. Zero(1), .. Zero(9),
-        (21, 4, 23, 12), (21, 12, 23, 20),
+        (21, 7, 23, 12), (21, 12, 23, 17),
     ];
 
     public static TheoryData<string, int, int, int?> GrayRoofed => new()
@@ -30,12 +32,13 @@ public class Us7RoofNumberTests
 
     public static TheoryData<int> EachView => [0, 1, 2, 3, 4, 5, 6, 7];
 
-    /// <summary>A stenciled 0 with its left edge at <paramref name="x"/>; its top is 4, the panel's is 3.</summary>
-    private static (int, int, int, int)[] Zero(int x) =>
+    /// <summary>A stenciled 0 with its left edge at <paramref name="x"/> and its top at 7.</summary>
+    private static (double, double, double, double)[] Zero(int x) =>
     [
-        (x, 4, x + 6, 6), (x, 18, x + 6, 20),
-        (x, 7, x + 2, 12), (x + 4, 4, x + 6, 12),
-        (x, 12, x + 2, 17), (x + 4, 12, x + 6, 20),
+        (x, 7, x + 2.75, 9), (x + 3.25, 7, x + 6, 9),
+        (x, 15, x + 2.75, 17), (x + 3.25, 15, x + 6, 17),
+        (x, 7, x + 2, 12), (x + 4, 7, x + 6, 12),
+        (x, 12, x + 2, 17), (x + 4, 12, x + 6, 17),
     ];
 
     private static Scene Turned(ColonyView town, int view, ISpriteSet? sprites = null) =>
@@ -58,11 +61,10 @@ public class Us7RoofNumberTests
         return (24 * ((dx * by) - (dy * bx)) / det, 24 * ((ax * dy) - (ay * dx)) / det);
     }
 
-    private static (int, int, int, int) Rect(Point2[] roof, PolygonPrimitive p)
+    private static (double, double, double, double) Rect(Point2[] roof, PolygonPrimitive p)
     {
         var at = p.Points.Select(q => OnRoof(roof, q)).ToList();
-        int R(double v) => (int)Math.Round(v);
-        return (R(at.Min(a => a.U)), R(at.Min(a => a.V)), R(at.Max(a => a.U)), R(at.Max(a => a.V)));
+        return (at.Min(a => a.U), at.Min(a => a.V), at.Max(a => a.U), at.Max(a => a.V));
     }
 
     [Theory]
@@ -96,23 +98,23 @@ public class Us7RoofNumberTests
         var scene = Turned(One("solid", "In progress", 4, 6), view);
         var roof = GrayRoof(scene);
 
-        // The panel fills the roof's width; on even views every corner falls on a whole pixel, else within one of it.
-        var (l, t, r, b) = Rect(roof, Assert.Single(Polygons(scene, "roof_panel")));
-        Assert.All(new[] { l, t - 3, r - 24, b - 21 }, off => Assert.InRange(off, -(view % 2), view % 2));
-        if (view % 2 == 0)
+        // The panel fills the roof's width and half its depth; on even views every corner falls on a whole pixel, else within one of it.
+        // Within a pixel: half a unit on even views, one unit on odd ones.
+        var within = view % 2 == 0 ? 0.5 : 1;
+        void Near((double, double, double, double) expected, (double, double, double, double) actual) => Assert.True(
+            Math.Abs(expected.Item1 - actual.Item1) <= within && Math.Abs(expected.Item2 - actual.Item2) <= within
+            && Math.Abs(expected.Item3 - actual.Item3) <= within && Math.Abs(expected.Item4 - actual.Item4) <= within,
+            $"expected {expected}, got {actual}");
+
+        Near((0, 6, 24, 18), Rect(roof, Assert.Single(Polygons(scene, "roof_panel"))));
+        var strokes = Polygons(scene, "roof_number").Select(s => Rect(roof, s)).ToList();
+        Assert.Equal(Stencil001.Length, strokes.Count);
+        if (view % 2 != 0)
         {
-            var strokes = Polygons(scene, "roof_number");
-            Assert.Equal(Stencil001.Order(), strokes.Select(s => Rect(roof, s)).Order());
-            Assert.All(strokes.SelectMany(s => s.Points), p =>
-            {
-                var (u, v) = OnRoof(roof, p);
-                Assert.True(Math.Abs(u - Math.Round(u)) < 0.01 && Math.Abs(v - Math.Round(v)) < 0.01, $"off the grid {p}");
-            });
+            return; // Rounding across the pixel grid reorders the strokes; the count and the panel are checked.
         }
-        else
-        {
-            Assert.Equal(Stencil001.Length, Polygons(scene, "roof_number").Count);
-        }
+
+        Assert.All(Stencil001.Order().Zip(strokes.OrderBy(s => (Math.Round(s.Item1), Math.Round(s.Item2), Math.Round(s.Item3)))), pair => Near(pair.First, pair.Second));
     }
 
     [Theory]

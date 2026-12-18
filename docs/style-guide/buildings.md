@@ -32,7 +32,7 @@ A feature's building does not go to the edge of its 2 by 2 tile area. Each featu
 Every feature building with built floors carries on its gray roof (never on a hologram outline above it) its spec's feature number, stenciled: a dark number (#171920) on a light painted panel (#E8E4D8, edge #6B6658), told apart by light and dark, not color. It shows at rest, without hover.
 
 - Panel and number lie in the roof plane and turn with it at all 8 views, so at some views the number reads sideways or upside down.
-- The panel takes the roof's width. Each stroke of a digit is one rectangle with its sides along the roof's axes (6 by 16 units of 1/16 tile, strokes 2 thick), with a stencil's notch where the left uprights meet the top and bottom bars.
+- The panel takes the roof's width and half its depth. Each stroke of a digit is one rectangle with its sides along the roof's axes (a digit is 6 by 10 units of 1/16 tile, strokes 2 thick, digits 2 apart), with a stencil's gap of 1 pixel in a bar that has an upright at both ends.
 - No panel while the roof is cut away, with no built floor (blueprint, hologram), on a feature with no number, or on a roof drawn by a sprite.
 - On a finished building the flag stands on the back top corner, off the number.
 
