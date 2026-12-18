@@ -200,7 +200,7 @@ internal static partial class BuildingDrawing
 
         if (FinishDrawing.IsFinished(feature))
         {
-            FinishDrawing.Draw(o, height, agentInside, roofNumber is not null);
+            FinishDrawing.Draw(o, height, agentInside);
         }
 
         if (agentInside)

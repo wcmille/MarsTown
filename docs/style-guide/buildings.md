@@ -35,7 +35,7 @@ Every feature building with built floors carries on its gray roof (never on a ho
 - The panel stands the same 1/16 tile in from both roof edges it sits by (highest tx, highest ty).
 - The panel and number fill only the roof quadrant with the highest tx and ty; the rest of the roof is plain. Each stroke of a digit is one rectangle with its sides along the roof's axes (a digit is 3 by 5 units of 1/16 tile, strokes 1 thick, digits 1 apart), with no stencil gaps at this size.
 - No panel while the roof is cut away, with no built floor (blueprint, hologram), on a feature with no number, or on a roof drawn by a sprite.
-- On a finished building the flag stands on the back top corner, off the number.
+- On a finished building the flag stands in the middle of the roof; in a view where the number is behind it, it stands in front of the number. With the roof open (an agent inside) it stands on the back top corner.
 
 ## Cutaway (developer decision 2026-12-16, spec 012 US4, FR-021 and FR-022; images awaiting candidates)
 

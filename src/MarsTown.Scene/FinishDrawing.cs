@@ -11,9 +11,9 @@ internal static class FinishDrawing
     /// <summary>
     /// Two lit windows on each visible wall and a flag on the roof of a finished building of <paramref name="height"/> pixels.
     /// When <paramref name="open"/> (an agent inside, FR-021) the windows are on the back walls, edged in the interior color,
-    /// and the flag stands on the back top corner, as it does beside a roof that is <paramref name="numbered"/> (FR-024).
+    /// and the flag stands on the back top corner; otherwise it stands in the middle of the roof, numbered or not.
     /// </summary>
-    internal static void Draw(MapObject o, int height, bool open, bool numbered)
+    internal static void Draw(MapObject o, int height, bool open)
     {
         var ground = BuildingDrawing.Body(o);
         var windowHeight = Math.Clamp(height / 2, 1, 6);
@@ -36,8 +36,7 @@ internal static class FinishDrawing
         }
 
         var roof = BuildingDrawing.Body(o, height);
-        // The panel reaches the sides of a numbered roof, never its corners: the flag stands on the highest one.
-        var foot = numbered ? roof.MinBy(p => p.Y) : open ? MapFrame.Apex(roof) : new Point2((roof[0].X + roof[2].X) / 2, (roof[0].Y + roof[2].Y) / 2);
+        var foot = open ? MapFrame.Apex(roof) : new Point2((roof[0].X + roof[2].X) / 2, (roof[0].Y + roof[2].Y) / 2);
         var tip = foot with { Y = foot.Y - FlagPole };
         o.Body.Line("roof_flag_pole", foot, tip, Palette.FlagPole);
         o.Body.Polygon("roof_flag", [tip, new(tip.X + 9, tip.Y + 3), new(tip.X, tip.Y + 6)], Fill.Solid, Palette.Done, Palette.Done);

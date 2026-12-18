@@ -128,21 +128,21 @@ public class Us4RealCutawayTests
     }
 
     [Fact]
-    public void Sc4_a_finished_building_with_nobody_inside_keeps_its_windows_on_the_front_walls_and_its_flag_on_the_roof()
+    public void Sc4_a_finished_building_with_nobody_inside_keeps_its_windows_on_the_front_walls_and_its_flag_in_the_middle_of_the_roof()
     {
         var scene = Build("solid", "Draft", 10, 0);
 
         Assert.All(FeatureFixture.Polygons(scene, "window").SelectMany(w => w.Points), p => Assert.True(p.Y > Body(40)[3].Y, "front windows hang below the roof's left corner"));
         var roof = FeatureFixture.Polygons(scene, "roof").Single().Points;
-        // 012 FR-024: the number is painted on the roof's middle, so the flag stands on the back top corner.
-        Assert.Equal(roof.MinBy(p => p.Y), Lines(scene, "roof_flag_pole").Single().From);
+        var middle = new Point2((roof[0].X + roof[2].X) / 2, (roof[0].Y + roof[2].Y) / 2);
+        Assert.Equal(middle, Lines(scene, "roof_flag_pole").Single().From);
     }
 
     /// <summary>Characterization: the building with nobody inside (hash of its primitives as SceneText writes them), retaken for 004 FR-028 (bars on hover only).</summary>
     [Theory]
     [InlineData("annotated-hologram", 0, 8, null, "17164868898fa32c")]
     [InlineData("solid", 4, 6, null, "c063b18b7f04dedf")]
-    [InlineData("solid", 10, 0, null, "b252b1ee6f12eed8")] // 012 FR-024: the flag moved off the numbered roof
+    [InlineData("solid", 10, 0, null, "c5fdc2f69418350d")] // 012: the flag stands in the middle of the roof
     [InlineData("solid", 2, 6, 4, "bffd81b2e8631255")]
     [InlineData("solid", 10, 30, null, "52d949ecfe48d839")]
     public void With_nobody_inside_the_building_is_drawn_as_before(string stage, int done, int remaining, int? tentative, string hash)

@@ -134,16 +134,20 @@ public class Us7RoofNumberTests
     public void A_sprite_roof_has_no_number() =>
         NoNumber(Turned(One("solid", "In progress", 4, 6), 0, new RoofSprite()));
 
+    /// <summary>The flag stands in the middle of the roof (developer, 2026-12-18); where the panel is behind it on screen it stands in front of the number.</summary>
     [Theory]
     [MemberData(nameof(EachView))]
-    public void The_flag_of_a_finished_building_stands_clear_of_the_panel(int view)
+    public void The_flag_of_a_finished_building_stands_in_the_middle_of_the_roof_over_the_number(int view)
     {
         var scene = Turned(One("finished", "Done", 10, 0), view);
-        var panel = Assert.Single(Polygons(scene, "roof_panel")).Points.ToArray();
+        var roof = Assert.Single(Polygons(scene, "roof")).Points;
+        var middle = new Point2((int)Math.Round(roof.Average(p => p.X)), (int)Math.Round(roof.Average(p => p.Y)));
 
-        var pole = Assert.Single(Lines(scene, "roof_flag_pole"));
-        Assert.False(CutawayFixture.Inside(panel, pole.From), $"pole {pole.From}");
-        Assert.All(Assert.Single(Polygons(scene, "roof_flag")).Points, p => Assert.False(CutawayFixture.Inside(panel, p), $"flag {p}"));
+        var foot = Assert.Single(Lines(scene, "roof_flag_pole")).From;
+        Assert.InRange(foot.X - middle.X, -1, 1);
+        Assert.InRange(foot.Y - middle.Y, -1, 1);
+        var parts = Parts(scene).ToList();
+        Assert.True(parts.IndexOf("roof_flag") > parts.LastIndexOf("roof_number"));
     }
 
     private static void NoNumber(Scene scene) => Assert.DoesNotContain(Parts(scene), p => p is "roof_panel" or "roof_number");

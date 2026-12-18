@@ -112,7 +112,7 @@ cutaway+somesprites/agent d58fe0865fc44cb3
 cutaway+somesprites/agent+hover a4467e9740d2e915
 cutaway+somesprites/background 600e901ea54e8114
 cutaway+somesprites/banner e3b0c44298fc1c14
-cutaway+somesprites/building c319bf0e0f1847e4
+cutaway+somesprites/building e12c1efc90f3ec60
 cutaway+somesprites/building+hover ab4717ed0bbac454
 cutaway+somesprites/colony-center d4a3491697770679
 cutaway+somesprites/colony-center+hover 7612100349e3f46e
@@ -138,7 +138,7 @@ cutaway+ticker/agent d58fe0865fc44cb3
 cutaway+ticker/agent+hover a4467e9740d2e915
 cutaway+ticker/background 600e901ea54e8114
 cutaway+ticker/banner e3b0c44298fc1c14
-cutaway+ticker/building c0811a76ebe38599
+cutaway+ticker/building 438a7b99d646e81f
 cutaway+ticker/building+hover ab4717ed0bbac454
 cutaway+ticker/colony-center d4a3491697770679
 cutaway+ticker/colony-center+hover 7612100349e3f46e
@@ -152,7 +152,7 @@ cutaway/agent d58fe0865fc44cb3
 cutaway/agent+hover a4467e9740d2e915
 cutaway/background 600e901ea54e8114
 cutaway/banner e3b0c44298fc1c14
-cutaway/building c0811a76ebe38599
+cutaway/building 438a7b99d646e81f
 cutaway/building+hover ab4717ed0bbac454
 cutaway/colony-center d4a3491697770679
 cutaway/colony-center+hover 7612100349e3f46e
@@ -222,7 +222,7 @@ farm/farm+hover 8fae073ac684b3fb
 farm/ground 9c747f9417343429
 height+somesprites/background 600e901ea54e8114
 height+somesprites/banner e3b0c44298fc1c14
-height+somesprites/building e5e43c13498793ef
+height+somesprites/building 1dc9bd1f9378698c
 height+somesprites/building+hover e980fc11a0652373
 height+somesprites/colony-center d4a3491697770679
 height+somesprites/colony-center+hover 7612100349e3f46e
@@ -240,7 +240,7 @@ height+sprites/data-core+hover d12dac047124b0a2
 height+sprites/ground 62ff8f87ffe87b6a
 height+ticker/background 600e901ea54e8114
 height+ticker/banner e3b0c44298fc1c14
-height+ticker/building 462057dbcd57f574
+height+ticker/building 247d407e9f5ac86e
 height+ticker/building+hover e980fc11a0652373
 height+ticker/colony-center d4a3491697770679
 height+ticker/colony-center+hover 7612100349e3f46e
@@ -250,7 +250,7 @@ height+ticker/ground 62ff8f87ffe87b6a
 height+ticker/ticker 914198428a83cb5b
 height/background 600e901ea54e8114
 height/banner e3b0c44298fc1c14
-height/building 462057dbcd57f574
+height/building 247d407e9f5ac86e
 height/building+hover e980fc11a0652373
 height/colony-center d4a3491697770679
 height/colony-center+hover 7612100349e3f46e
@@ -413,7 +413,7 @@ presence/house ed09e8fa450f55ea
 presence/house+hover b9f91adac6a2571a
 progress+somesprites/background 600e901ea54e8114
 progress+somesprites/banner e3b0c44298fc1c14
-progress+somesprites/building ae2f67899866e961
+progress+somesprites/building 06a7887413afd0af
 progress+somesprites/building+hover 111be4d7a2cf0b1f
 progress+somesprites/colony-center d4a3491697770679
 progress+somesprites/colony-center+hover 7612100349e3f46e
@@ -431,7 +431,7 @@ progress+sprites/data-core+hover d12dac047124b0a2
 progress+sprites/ground 62ff8f87ffe87b6a
 progress+ticker/background 600e901ea54e8114
 progress+ticker/banner e3b0c44298fc1c14
-progress+ticker/building 475250101ec53db9
+progress+ticker/building 83a66a6dd0d7f6c3
 progress+ticker/building+hover 111be4d7a2cf0b1f
 progress+ticker/colony-center d4a3491697770679
 progress+ticker/colony-center+hover 7612100349e3f46e
@@ -441,7 +441,7 @@ progress+ticker/ground 62ff8f87ffe87b6a
 progress+ticker/ticker 914198428a83cb5b
 progress/background 600e901ea54e8114
 progress/banner e3b0c44298fc1c14
-progress/building 475250101ec53db9
+progress/building 83a66a6dd0d7f6c3
 progress/building+hover 111be4d7a2cf0b1f
 progress/colony-center d4a3491697770679
 progress/colony-center+hover 7612100349e3f46e
@@ -461,7 +461,7 @@ sample-sheet/agent eeb5f348d4b7ac6f
 sample-sheet/agent+hover e90f0ae007bfdef0
 sample-sheet/background 3799d42c07076095
 sample-sheet/banner e3b0c44298fc1c14
-sample-sheet/building c600c8b3bc250f5c
+sample-sheet/building 127e8deca298ac78
 sample-sheet/building+hover 5b4325a88c5e72be
 sample-sheet/colony-center 8c16fd9c98507c03
 sample-sheet/colony-center+hover 85d87edb802c1be4
@@ -502,7 +502,7 @@ sleepers-3/house+hover 9cdaa629cdd8c34f
 sleepers-3/ticker 1c24cf0b27f3245e
 stages+somesprites/background 600e901ea54e8114
 stages+somesprites/banner e3b0c44298fc1c14
-stages+somesprites/building e210154a72fd1b52
+stages+somesprites/building 627417a41c8b73c6
 stages+somesprites/building+hover 2d0266cc8dbe2032
 stages+somesprites/colony-center d4a3491697770679
 stages+somesprites/colony-center+hover 7612100349e3f46e
@@ -520,7 +520,7 @@ stages+sprites/data-core+hover d12dac047124b0a2
 stages+sprites/ground f9b2de4b7ac49117
 stages+ticker/background 600e901ea54e8114
 stages+ticker/banner e3b0c44298fc1c14
-stages+ticker/building d2ef605d7695527c
+stages+ticker/building d6a87ebdf823d5f5
 stages+ticker/building+hover 2d0266cc8dbe2032
 stages+ticker/colony-center d4a3491697770679
 stages+ticker/colony-center+hover 7612100349e3f46e
@@ -530,7 +530,7 @@ stages+ticker/ground f9b2de4b7ac49117
 stages+ticker/ticker 914198428a83cb5b
 stages/background 600e901ea54e8114
 stages/banner e3b0c44298fc1c14
-stages/building d2ef605d7695527c
+stages/building d6a87ebdf823d5f5
 stages/building+hover 2d0266cc8dbe2032
 stages/colony-center d4a3491697770679
 stages/colony-center+hover 7612100349e3f46e
@@ -541,7 +541,7 @@ stale+somesprites/agent 2314365f910af2a5
 stale+somesprites/agent+hover dc469df85087d967
 stale+somesprites/background 600e901ea54e8114
 stale+somesprites/banner e3b0c44298fc1c14
-stale+somesprites/building b11ab11d24b5ff84
+stale+somesprites/building bc842f536fd4cea5
 stale+somesprites/building+hover fe515711294244f2
 stale+somesprites/colony-center d4a3491697770679
 stale+somesprites/colony-center+hover 7612100349e3f46e
@@ -567,7 +567,7 @@ stale+ticker/agent 2314365f910af2a5
 stale+ticker/agent+hover dc469df85087d967
 stale+ticker/background 600e901ea54e8114
 stale+ticker/banner e3b0c44298fc1c14
-stale+ticker/building 9f2ee17491fb9795
+stale+ticker/building 7388d061524f3df2
 stale+ticker/building+hover fe515711294244f2
 stale+ticker/colony-center d4a3491697770679
 stale+ticker/colony-center+hover 7612100349e3f46e
@@ -581,7 +581,7 @@ stale/agent 2314365f910af2a5
 stale/agent+hover dc469df85087d967
 stale/background 600e901ea54e8114
 stale/banner e3b0c44298fc1c14
-stale/building 9f2ee17491fb9795
+stale/building 7388d061524f3df2
 stale/building+hover fe515711294244f2
 stale/colony-center d4a3491697770679
 stale/colony-center+hover 7612100349e3f46e

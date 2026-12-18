@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="marstown-source-sha256" content="bafea048859c7a6b7218c3f448dbf0a8f66e5be00761dde10954e3168b819242">
+<meta name="marstown-source-sha256" content="5d94c1b838bec8e13947584b926975102c82afecd1d47863040bf35f2c172423">
 <title>Buildings</title>
 <style>
 body { font-family: "Segoe UI", sans-serif; max-width: 48em; margin: 2em auto; padding: 0 1em; line-height: 1.5; color: #222; }
@@ -41,7 +41,7 @@ pre { padding: 0.5em; overflow-x: auto; }
 <li>The panel stands the same 1/16 tile in from both roof edges it sits by (highest tx, highest ty).</li>
 <li>The panel and number fill only the roof quadrant with the highest tx and ty; the rest of the roof is plain. Each stroke of a digit is one rectangle with its sides along the roof's axes (a digit is 3 by 5 units of 1/16 tile, strokes 1 thick, digits 1 apart), with no stencil gaps at this size.</li>
 <li>No panel while the roof is cut away, with no built floor (blueprint, hologram), on a feature with no number, or on a roof drawn by a sprite.</li>
-<li>On a finished building the flag stands on the back top corner, off the number.</li>
+<li>On a finished building the flag stands in the middle of the roof; in a view where the number is behind it, it stands in front of the number. With the roof open (an agent inside) it stands on the back top corner.</li>
 </ul>
 <h2>Cutaway (developer decision 2026-12-16, spec 012 US4, FR-021 and FR-022; images awaiting candidates)</h2>
 <p>The developer: &quot;I think there is a bug where the cutaway cuts away the back walls, not the front walls.&quot; He is right: the first cutaway only took off the roof and kept the two front walls (the faces nearest the viewer), which hid the agent, and never drew the back walls. The cutaway of a building that has a roof (annotated hologram or solid, finished or not) with an agent inside is now drawn as an isometric cutaway.</p>
