@@ -3,12 +3,15 @@ using MarsTown.Scene.Menu;
 namespace MarsTown.Scene;
 
 /// <summary>
-/// The two rotate buttons (004 FR-032): 68 px squares in the menu button's style at the right end above the ticker strip,
+/// The two rotate buttons (004 FR-032): 68 px squares in the menu button's style 16 px from the right edge and the ticker strip,
 /// each with a curved arrow that points its way. One click is one step.
 /// </summary>
 public static class RotateButtons
 {
     public const string Kind = "rotate";
+
+    /// <summary>The gap to the right edge of the window and to the ticker strip.</summary>
+    private const int Margin = 16;
 
     private const int Radius = 18;
     private const int ArcSegments = 8;
@@ -35,8 +38,8 @@ public static class RotateButtons
 
     private static Bounds Button(SceneSize size, int fromRight)
     {
-        var right = size.Width - (fromRight * Side);
-        var bottom = size.Height - SceneBuilder.TickerStripHeight;
+        var right = size.Width - Margin - (fromRight * Side);
+        var bottom = size.Height - SceneBuilder.TickerStripHeight - Margin;
         return new Bounds(right - Side, bottom - Side, right, bottom);
     }
 

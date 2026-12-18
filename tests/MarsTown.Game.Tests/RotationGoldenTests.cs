@@ -54,6 +54,27 @@ public class RotationGoldenTests
     [Fact]
     public void A_colony_with_10_houses_matches_the_approved_golden() => Compare("town-10-houses");
 
+    /// <summary>The buttons are screen parts: they are drawn where clicks are tested, however the map is moved (FR-032).</summary>
+    [Fact]
+    public void The_rotate_buttons_stay_put_when_the_camera_moves()
+    {
+        var scene = SceneBuilder.Build(Town(2), [], null, EmptySpriteSet.Instance, SceneSize.Default, new SceneOptions { RotateButtons = true });
+        var box = RotateButtons.Left(SceneSize.Default);
+        var right = RotateButtons.Right(SceneSize.Default);
+
+        byte[] Buttons(Camera camera)
+        {
+            var image = OffscreenRenderer.Render(scene.Width, scene.Height, d => PrimitiveRenderer.Draw(d, scene, camera));
+            return
+            [
+                .. Enumerable.Range(box.Top, box.Height).SelectMany(y =>
+                    image.Rgba.Skip(4 * ((y * image.Width) + box.Left)).Take(4 * (right.Right - box.Left))),
+            ];
+        }
+
+        Assert.Equal(Buttons(Camera.Default), Buttons(new Camera(-100, -60, 1.5)));
+    }
+
     private static void Compare(string name) => GoldenTests.CompareWithGolden(name, Images[name]());
 
     [Fact]

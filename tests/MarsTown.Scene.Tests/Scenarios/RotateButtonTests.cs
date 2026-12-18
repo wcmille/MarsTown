@@ -14,14 +14,14 @@ public class RotateButtonTests
     [Theory]
     [InlineData(1280, 720)]
     [InlineData(640, 480)]
-    public void Two_68_px_buttons_stand_at_the_right_end_above_the_ticker(int width, int height)
+    public void Two_68_px_buttons_stand_16_px_from_the_right_edge_and_the_ticker(int width, int height)
     {
         var size = new SceneSize(width, height);
-        var top = height - SceneBuilder.TickerStripHeight - 68;
+        var top = height - SceneBuilder.TickerStripHeight - 16 - 68;
         var scene = Build(size, true);
 
-        Assert.Equal(new Bounds(width - 136, top, width - 68, top + 68), RotateButtons.Left(size));
-        Assert.Equal(new Bounds(width - 68, top, width, top + 68), RotateButtons.Right(size));
+        Assert.Equal(new Bounds(width - 152, top, width - 84, top + 68), RotateButtons.Left(size));
+        Assert.Equal(new Bounds(width - 84, top, width - 16, top + 68), RotateButtons.Right(size));
         foreach (var (id, box) in new[] { ("rotate:left", RotateButtons.Left(size)), ("rotate:right", RotateButtons.Right(size)) })
         {
             var frame = Assert.Single(scene.Primitives.OfType<PolygonPrimitive>(), p => p.ObjectId == id && p.Part == "rotate_button");

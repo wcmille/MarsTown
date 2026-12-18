@@ -238,3 +238,4 @@ Build before 005 Phase 12 and 012 Phase 13. Each red task is run and seen failin
 - [x] T109 [US9] Implement in `src/MarsTown.Scene/BuildingDrawing.cs`; green; check the sample sheet's hovered building still shows a bar.
 - [x] T110 [US9] Update `docs/style-guide/map.md` and regenerate the HTML mirror; refresh the scene pins; the changed images were promoted (developer: "Otherwise, the renders look good"), only bar pixels and two sheet captions differing.
 - [x] T111 Run `tools/check.ps1` and `tools/tdd_check.ps1`; update spec Status, History and `specs/README.md`.
+- [x] T112 [US13] Red then green: the rotate buttons are drawn without the camera (`PrimitiveRenderer`) and stand 16 px from the right edge and the ticker (`RotateButtons`); `rotation-buttons.png` updated.

@@ -80,6 +80,6 @@ The colony center is on the map from the start, next to Watney's data core: tile
 - There are 8 views, 45 degrees apart; the game starts in the first, today's. The town turns about the ground under the middle of the default map area. Walls toward the viewer are the ones cut away; nearer footprints are drawn over farther ones.
 - Figures, text, labels, bars, tags and bubbles stay upright. The ticker, banner and buttons do not move.
 - Views 1 to 7 draw the built-in shapes, never sprites.
-- Two rotate buttons stand at the lower right of the map, above the ticker: 68 px squares in the menu button's style, each a curved arrow mirrored from the other. On hover: an inner accent border, a heavier arrow and the tooltip "Rotate left" or "Rotate right". One click is one step of 45 degrees; rotate right turns the town clockwise. They do nothing under a dialog or the beacon panel. Rendered pictures do not have them.
+- Two rotate buttons stand at the lower right of the map, 16 px from the right edge and 16 px above the ticker, never moved by pan, zoom or resize: 68 px squares in the menu button's style, each a curved arrow mirrored from the other. On hover: an inner accent border, a heavier arrow and the tooltip "Rotate left" or "Rotate right". One click is one step of 45 degrees; rotate right turns the town clockwise. They do nothing under a dialog or the beacon panel. Rendered pictures do not have them.
 - The number on a roof ([buildings.md](buildings.md)) is an exception to the rule that labels show on hover only.
 

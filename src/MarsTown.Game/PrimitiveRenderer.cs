@@ -12,7 +12,7 @@ public static class PrimitiveRenderer
 {
     public static void Draw(GraphicsDevice device, Scene.Scene scene) => Draw(device, scene, Camera.Default);
 
-    /// <summary>Draws the scene through the camera; the background, banner, ticker, tooltip and project menu stay fixed on the screen.</summary>
+    /// <summary>Draws the scene through the camera; the background, banner, ticker, tooltip, project menu and rotate buttons stay fixed on the screen.</summary>
     public static void Draw(GraphicsDevice device, Scene.Scene scene, Camera camera)
     {
         ArgumentNullException.ThrowIfNull(device);
@@ -30,7 +30,7 @@ public static class PrimitiveRenderer
         using var sprites = new SpriteDrawer(device);
         foreach (var primitive in scene.Primitives)
         {
-            var view = primitive.Kind is "background" or "banner" or "ticker" or "tooltip" or Scene.Menu.MenuLayout.Kind ? Camera.Default : camera;
+            var view = primitive.Kind is "background" or "banner" or "ticker" or "tooltip" or Scene.Menu.MenuLayout.Kind or RotateButtons.Kind ? Camera.Default : camera;
             switch (primitive)
             {
                 case PolygonPrimitive p:
