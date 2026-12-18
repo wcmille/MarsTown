@@ -153,26 +153,18 @@ public sealed class Us9HoverLabelTests
         Assert.Equal("Hodor · working", scene.WithHover("agent:hodor").Primitives.OfType<TextPrimitive>().Single(t => t.Part == "label").Text);
     }
 
-    [Fact]
-    public void Sc10_a_full_bar_and_its_percent_are_drawn_only_on_hover()
-    {
-        var scene = SceneBuilder.Build(ColonyView.Empty with { Features = [Feature(1)] });
-
-        Assert.DoesNotContain(scene.Primitives, p => BarParts.Contains(p.Part));
-        var hovered = scene.WithHover("building:004-map-ui-shell");
-        Assert.All(BarParts, part => Assert.Contains(hovered.Primitives, p => p.Part == part));
-        Assert.Contains(hovered.Primitives.OfType<TextPrimitive>(), t => t.Part == "progress_text" && t.Text == "100%");
-    }
-
     [Theory]
+    [InlineData(1)]
     [InlineData(0.99)]
-    [InlineData(0.4)]
+    [InlineData(0.5)]
     [InlineData(0)]
-    public void Sc10_a_bar_below_100_percent_stays_at_rest(double progress)
+    public void Sc10_a_bar_and_its_percent_are_drawn_only_on_hover(double progress)
     {
         var scene = SceneBuilder.Build(ColonyView.Empty with { Features = [Feature(progress)] });
 
-        Assert.All(new[] { "progress_bar", "progress_text" }, part => Assert.Contains(scene.Primitives, p => p.Part == part));
+        Assert.DoesNotContain(scene.Primitives, p => BarParts.Contains(p.Part));
+        var hovered = scene.WithHover("building:004-map-ui-shell");
+        Assert.All(new[] { "progress_bar", "progress_text" }, part => Assert.Contains(hovered.Primitives, p => p.Part == part));
     }
 
     private static string RepoRoot()

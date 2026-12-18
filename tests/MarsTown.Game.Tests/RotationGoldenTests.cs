@@ -7,12 +7,11 @@ namespace MarsTown.Game.Tests;
 
 /// <summary>
 /// Golden images of 004 US12 and US13 (T103): the 8 views of one colony with an occupied building, the rotate buttons and
-/// a colony with 10 houses. Until the developer approves an image it stays in Golden/candidates/ and its test is skipped
-/// by name; <see cref="Every_candidate_render_repeats"/> writes the renders next to the test binaries.
+/// a colony with 10 houses.
+/// <see cref="Every_candidate_render_repeats"/> writes the renders next to the test binaries.
 /// </summary>
 public class RotationGoldenTests
 {
-    private const string Awaiting = "awaiting developer approval of the candidate image in Golden/candidates/";
 
     private static ColonyView Town(int houses) => ColonyView.Empty with
     {
@@ -38,7 +37,7 @@ public class RotationGoldenTests
             KeyValuePair.Create<string, Func<byte[]>>("town-10-houses", () => Render(10, 0)),
         ]);
 
-    [Theory(Skip = Awaiting)]
+    [Theory]
     [InlineData(0)]
     [InlineData(1)]
     [InlineData(2)]
@@ -49,10 +48,10 @@ public class RotationGoldenTests
     [InlineData(7)]
     public void Each_view_matches_the_approved_golden(int view) => Compare($"rotation-view-{view}");
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void The_rotate_buttons_match_the_approved_golden() => Compare("rotation-buttons");
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void A_colony_with_10_houses_matches_the_approved_golden() => Compare("town-10-houses");
 
     private static void Compare(string name) => GoldenTests.CompareWithGolden(name, Images[name]());

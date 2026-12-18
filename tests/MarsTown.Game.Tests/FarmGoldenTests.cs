@@ -45,19 +45,19 @@ public class FarmGoldenTests
 
     private const string Awaiting = "awaiting developer approval of the candidate image in Golden/candidates/";
 
-    [Fact(Skip = "012 T093: the roof number (FR-024); awaiting approval of Golden/candidates/farm-five-buildings.png")]
+    [Fact]
     public void The_farm_7_deep_beside_five_buildings_matches_the_approved_golden() => CompareDeep("farm-five-buildings");
 
-    [Fact(Skip = "012 T093: the roof number (FR-024); awaiting approval of Golden/candidates/farm-nine-buildings.png")]
+    [Fact]
     public void The_farm_10_deep_beside_nine_buildings_matches_the_approved_golden() => CompareDeep("farm-nine-buildings");
 
-    [Fact(Skip = "012 T093: the roof number (FR-024); awaiting approval of Golden/candidates/farm-deep-wrights-five.png")]
+    [Fact]
     public void Five_Wrights_on_the_7_deep_farm_match_the_approved_golden() => CompareDeep("farm-deep-wrights-five");
 
-    [Fact(Skip = "012 T093: the roof number (FR-024); awaiting approval of Golden/candidates/farm-deep-empty.png")]
+    [Fact]
     public void The_empty_7_deep_farm_matches_the_approved_golden() => CompareDeep("farm-deep-empty");
 
-    [Fact(Skip = "012 T093: the roof number (FR-024); awaiting approval of Golden/candidates/farm-deep-stale.png")]
+    [Fact]
     public void The_stale_7_deep_farm_matches_the_approved_golden() => CompareDeep("farm-deep-stale");
 
     private static void CompareDeep(string name) => GoldenTests.CompareWithGolden(name, DeepImages[name]());

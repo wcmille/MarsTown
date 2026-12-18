@@ -99,7 +99,7 @@ public class Us2ProgressTests
             Features = [new FeatureView("004-map-ui-shell", 4, "Map, UI Shell and Watney's Data Core", "Draft", true, "solid", done, remaining, placeholder, progress)],
         });
 
-    /// <summary>The building's parts as drawn with the mouse over it: a full bar and the label show only then (FR-020, FR-028).</summary>
+    /// <summary>The building's parts as drawn with the mouse over it: the bar and the label show only then (FR-020, FR-028).</summary>
     private static List<PolygonPrimitive> Parts(Scene scene, string part) =>
         scene.WithHover(Id).Primitives.OfType<PolygonPrimitive>().Where(p => p.ObjectId == Id && p.Part == part).ToList();
 

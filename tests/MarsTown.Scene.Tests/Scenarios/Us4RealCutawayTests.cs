@@ -138,13 +138,13 @@ public class Us4RealCutawayTests
         Assert.Equal(roof.MinBy(p => p.Y), Lines(scene, "roof_flag_pole").Single().From);
     }
 
-    /// <summary>Characterization: the building with nobody inside, taken before T069 (hash of its primitives as SceneText writes them).</summary>
+    /// <summary>Characterization: the building with nobody inside (hash of its primitives as SceneText writes them), retaken for 004 FR-028 (bars on hover only).</summary>
     [Theory]
-    [InlineData("annotated-hologram", 0, 8, null, "e03f132d40aef607")]
-    [InlineData("solid", 4, 6, null, "636d30b8de239040")]
+    [InlineData("annotated-hologram", 0, 8, null, "17164868898fa32c")]
+    [InlineData("solid", 4, 6, null, "c063b18b7f04dedf")]
     [InlineData("solid", 10, 0, null, "b252b1ee6f12eed8")] // 012 FR-024: the flag moved off the numbered roof
-    [InlineData("solid", 2, 6, 4, "bbbbc58bf8b8369e")]
-    [InlineData("solid", 10, 30, null, "3868de4663dcf1c3")]
+    [InlineData("solid", 2, 6, 4, "bffd81b2e8631255")]
+    [InlineData("solid", 10, 30, null, "52d949ecfe48d839")]
     public void With_nobody_inside_the_building_is_drawn_as_before(string stage, int done, int remaining, int? tentative, string hash)
     {
         // Without the roof number of 012 FR-024, which came later.

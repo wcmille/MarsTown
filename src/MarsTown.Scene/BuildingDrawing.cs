@@ -251,14 +251,11 @@ internal static partial class BuildingDrawing
         var open = tentative + outline > 0;
         o.Body.Top("roof", ground, total, open ? holoColors : solidColors, open ? Fill.Outline : Fill.Solid, dashed: outline == 0 && tentative > 0);
     }
-    /// <summary>The progress bar draws the model's progress as given (FR-004), with the percent as text; a full bar is drawn only on hover (FR-028).</summary>
+    /// <summary>The progress bar draws the model's progress as given (FR-004), with the percent as text, only on hover (FR-028).</summary>
     private static void ProgressBar(Shapes s, double progress, int centerX, int top)
     {
         progress = double.IsNaN(progress) ? 0 : Math.Clamp(progress, 0, 1);
-        if (progress >= 1)
-        {
-            s = s.HoverOnly;
-        }
+        s = s.HoverOnly;
 
         var left = centerX - (ProgressBarWidth / 2);
         s.Polygon("progress_bar", Shapes.Rect(left - 1, top - 1, ProgressBarWidth + 2, 6), Fill.Solid, Palette.LabelBox, Palette.BarBorder);

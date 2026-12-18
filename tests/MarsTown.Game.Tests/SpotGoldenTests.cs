@@ -4,12 +4,11 @@ namespace MarsTown.Game.Tests;
 
 /// <summary>
 /// Spec 005 US8 and US9 (T066): several agents at a building, an office, the colony center and in front of one house,
-/// and four walking figures, one at each frame of the walk. Until the developer approves an image it stays in
-/// Golden/candidates/ and its test is skipped by name.
+/// and four walking figures, one at each frame of the walk.
+/// 
 /// </summary>
 public class SpotGoldenTests
 {
-    private const string Awaiting = "awaiting developer approval of the candidate image in Golden/candidates/";
     private const string Site = "construction-site:001-alpha";
 
     private static readonly FeatureView Alpha = new("001-alpha", 1, "Alpha", "Planned", true, "solid", 3, 5, false, 0.375);
@@ -52,7 +51,7 @@ public class SpotGoldenTests
     [Fact]
     public void A_crowded_building_and_office_match_the_approved_golden() => Compare("spots-crowd");
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void The_four_walk_frames_match_the_approved_golden() => Compare("walk-frames");
 
     private static void Compare(string name) => GoldenTests.CompareWithGolden(name, Images[name]());

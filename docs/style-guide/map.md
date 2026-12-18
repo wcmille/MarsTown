@@ -44,8 +44,8 @@ Rule for every map object, today's and every future one: **a name label (the whi
 
 - One label at a time: the topmost object under the mouse (the one drawn last). The label is drawn above everything else. A label is never a hover target.
 - The label stands above the object where it stood before, and shows the full name (never shortened on hover) with the facts it showed, such as the task count.
-- A full bar is shown on hover only (developer decision, 2026-12-16): a progress bar at 100 percent (the green bar) and its percent are drawn only while the mouse is over its object, like the label; a bar below 100 percent stays visible. This holds for every object with a progress bar, today's and every future one.
-- Text that shows state, not a name, stays visible: progress bar and percent below 100 percent, STALE, the alien count, state tags, the ticker and the banner (they carry state, FR-016).
+- A progress bar and its percent are shown on hover only, at every value (developer decision, 2026-12-18): they are drawn only while the mouse is over their object, like the label. At rest the solid and outline floors show progress. This holds for every object with a progress bar.
+- Text that shows state, not a name, stays visible: STALE, the alien count, state tags, the ticker and the banner (they carry state, FR-016).
 - The tooltip near the mouse stays only for detail beyond the name (an alien's worktree and branch, a Wright's worktree, an office's findings); it never repeats the label. An object with no name (an alien, a plot) shows only that tooltip.
 - No label while the view is being panned, over the ticker, outside the window or while the beacon panel is open.
 - An agent figure's label is its name and state ("Hodor · working"); a figure with several rows uses its row's label (G3).

@@ -96,9 +96,9 @@ public static class SampleSheet
 
     private static void Captions(List<Primitive> into)
     {
-        Caption(into, Below(Layout.BuildingTile(0), 2), 0, "building", "building: no tasks");
-        Caption(into, Below(Layout.BuildingTile(1), 2), 0, "building: in progress", "cutaway", "agent", "progress bar");
-        Caption(into, Below(Layout.BuildingTile(2), 2), 0, "building: done", "full bar on hover");
+        Caption(into, Below(Layout.BuildingTile(0), 2), 0, "building", "building: no tasks", "progress bar");
+        Caption(into, Below(Layout.BuildingTile(1), 2), 0, "building: in progress", "cutaway", "agent");
+        Caption(into, Below(Layout.BuildingTile(2), 2), 0, "building: done");
         Caption(into, Below(Layout.BuildingTile(3), 2), 0, "stale mark");
         Caption(into, Below(Layout.HouseTile(0), 1), 0, "house");
         Caption(into, Below(Layout.DataCoreTile, 1), 0, "data-core");

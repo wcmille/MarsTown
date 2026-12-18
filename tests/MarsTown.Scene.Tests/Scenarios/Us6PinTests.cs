@@ -47,7 +47,7 @@ public class Us6PinTests
 
         var box = scene.Labels.OfType<PolygonPrimitive>().Single(p => p.ObjectId == Id && p.Part == "label_box").Points;
         Assert.Equal((432, 184), ((box.Min(p => p.X) + box.Max(p => p.X)) / 2, box.Max(p => p.Y)));
-        Assert.Equal([new(411, 187), new(453, 187), new(453, 193), new(411, 193)], Polygons(scene, "progress_bar").Single().Points.ToArray());
+        Assert.Equal([new(411, 187), new(453, 187), new(453, 193), new(411, 193)], Polygons(scene.WithHover(Id), "progress_bar").Single().Points.ToArray());
         var stale = Polygons(scene, "stale_box").Single().Points;
         Assert.Equal((432, 210), ((stale.Min(p => p.X) + stale.Max(p => p.X)) / 2, stale.Min(p => p.Y)));
         Assert.Equal(212, scene.Primitives.OfType<TextPrimitive>().Single(t => t.ObjectId == Id && t.Part == "stale_text").Position.Y);

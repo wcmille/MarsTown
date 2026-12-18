@@ -234,7 +234,7 @@ Build before 005 Phase 12 and 012 Phase 13. Each red task is run and seen failin
 
 ## Phase 14: Amendment 2026-12-18 - progress bars on hover only (FR-028)
 
-- [ ] T108 [US9] Red: in `tests/MarsTown.Scene.Tests`, no `progress_bar` or `progress_text` at rest at 0, 50, 99 and 100 percent, and both under hover (US9 sc.10a); replace the tests that keep a bar at rest.
-- [ ] T109 [US9] Implement in `src/MarsTown.Scene/BuildingDrawing.cs`; green; check the sample sheet's hovered building still shows a bar.
-- [ ] T110 [US9] Update `docs/style-guide/map.md` and regenerate the HTML mirror; refresh the scene pins; render changed images as candidates (never edit an approved golden unseen), tests skipped by name.
-- [ ] T111 Run `tools/check.ps1` and `tools/tdd_check.ps1`; update spec Status, History and `specs/README.md`.
+- [x] T108 [US9] Red: in `tests/MarsTown.Scene.Tests`, no `progress_bar` or `progress_text` at rest at 0, 50, 99 and 100 percent, and both under hover (US9 sc.10a); replace the tests that keep a bar at rest.
+- [x] T109 [US9] Implement in `src/MarsTown.Scene/BuildingDrawing.cs`; green; check the sample sheet's hovered building still shows a bar.
+- [x] T110 [US9] Update `docs/style-guide/map.md` and regenerate the HTML mirror; refresh the scene pins; the changed images were promoted (developer: "Otherwise, the renders look good"), only bar pixels and two sheet captions differing.
+- [x] T111 Run `tools/check.ps1` and `tools/tdd_check.ps1`; update spec Status, History and `specs/README.md`.
