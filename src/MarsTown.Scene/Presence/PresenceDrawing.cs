@@ -43,8 +43,9 @@ internal static class PresenceDrawing
 
     private const string SleepingAnimation = "sleeping";
 
-    internal static IEnumerable<MapObject> Figures(ColonyView view, MapFrame frame, List<AgentView> housed, AgentSpots spots, IReadOnlySet<string> unreadable)
+    internal static IEnumerable<MapObject> Figures(ColonyView view, MapFrame frame, List<AgentView> housed, AgentSpots spots, IReadOnlySet<string> unreadable, DateTimeOffset? drawAt)
     {
+        var now = drawAt ?? (Time(view.PresenceAt, out var read) ? read : null);
         for (var agentIndex = 0; agentIndex < view.Agents.Count; agentIndex++)
         {
             var agent = view.Agents[agentIndex];
@@ -58,7 +59,7 @@ internal static class PresenceDrawing
             for (var row = 0; row < agent.Presence.Count; row++)
             {
                 var id = "agent:" + agent.Name.ToLowerInvariant() + (agent.Presence.Count > 1 ? ":" + row.ToString(CultureInfo.InvariantCulture) : "");
-                var at = new Ends(view, frame, spots, houseIndex, agentIndex, row, sleeper == row);
+                var at = new Ends(frame, spots, now, houseIndex, agentIndex, row, sleeper == row);
                 var figure = PresenceFigure(at, agent, agentIndex, agent.Presence[row], id);
                 if (figure is not null)
                 {
@@ -76,7 +77,7 @@ internal static class PresenceDrawing
     private sealed record Figure(MapObject Object, Point2 Feet);
 
     /// <summary>What a figure's spot depends on, and whether it is the sleeper drawn inside its house (005 US7).</summary>
-    private sealed record Ends(ColonyView View, MapFrame Frame, AgentSpots Spots, int HouseIndex, int AgentIndex, int Row, bool SleepsInside);
+    private sealed record Ends(MapFrame Frame, AgentSpots Spots, DateTimeOffset? Now, int HouseIndex, int AgentIndex, int Row, bool SleepsInside);
 
     private static Figure? PresenceFigure(Ends at, AgentView agent, int agentIndex, PresenceView row, string id)
     {
@@ -165,7 +166,7 @@ internal static class PresenceDrawing
             return null;
         }
 
-        var f = row.Walk is { } walk ? Fraction(at.View.PresenceAt, walk) : 0;
+        var f = row.Walk is { } walk ? Fraction(at.Now, walk) : 0;
         var feet = new Point2(
             e.From.Feet.X + (int)Math.Round((e.To.Feet.X - e.From.Feet.X) * f, MidpointRounding.AwayFromZero),
             e.From.Feet.Y + (int)Math.Round((e.To.Feet.Y - e.From.Feet.Y) * f, MidpointRounding.AwayFromZero));
@@ -199,10 +200,14 @@ internal static class PresenceDrawing
     private static (AgentSpot From, AgentSpot To)? WalkEnds(Ends at, PresenceView row) =>
         At(at, row.Walk?.From) is { } from && At(at, row.Walk?.To ?? row.Place) is { } to ? (from, to) : null;
 
-    /// <summary>How far along the walk the presence time is, 0 to 1; 0 when the time is missing or unreadable.</summary>
-    private static double Fraction(string? at, WalkView walk)
+    /// <summary>True while a walking row of <paramref name="view"/> ends after <paramref name="time"/>.</summary>
+    internal static bool WalksAfter(ColonyView view, DateTimeOffset time) =>
+        view.Agents.SelectMany(a => a.Presence).Any(r => r.Animation == "walking" && r.Walk is { } walk && Time(walk.EndsAt, out var end) && end > time);
+
+    /// <summary>How far along the walk the draw time is, 0 to 1; 0 when a time is missing or unreadable.</summary>
+    private static double Fraction(DateTimeOffset? at, WalkView walk)
     {
-        if (!Time(at, out var now) || !Time(walk.StartedAt, out var start) || !Time(walk.EndsAt, out var end) || end <= start)
+        if (at is not { } now || !Time(walk.StartedAt, out var start) || !Time(walk.EndsAt, out var end) || end <= start)
         {
             return 0;
         }

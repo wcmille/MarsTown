@@ -32,6 +32,7 @@ public sealed class MapSession
     private Store.IClock clock = new Store.SystemClock();
     private bool goneNoted;
     private bool showRotateButtons;
+    private DateTimeOffset drawnAt;
 
     public MapSession(Func<ColonySnapshot> source)
     {
@@ -45,6 +46,14 @@ public sealed class MapSession
     {
         ArgumentNullException.ThrowIfNull(presence);
         this.presence = presence;
+    }
+
+    /// <summary>A session whose walking figures are drawn by <paramref name="clock"/> (005 FR-024).</summary>
+    public MapSession(Func<ColonySnapshot> source, Store.IClock clock)
+        : this(source)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        this.clock = clock;
     }
 
     private MapSession(string notAProject) => this.notAProject = notAProject;
@@ -75,11 +84,19 @@ public sealed class MapSession
         return session;
     }
 
-    /// <summary>Rebuilds the scene when it is due or the window just gained focus; true when it did.</summary>
+    /// <summary>
+    /// Reads the colony and rebuilds the scene when it is due or the window just gained focus; true when it did. Between
+    /// reads the scene is redrawn while a figure is walking, so that it follows the clock (005 FR-024).
+    /// </summary>
     public bool Update(TimeSpan now, bool focused)
     {
         if (lastBuilt is TimeSpan last && now - last < RefreshEvery && !focused)
         {
+            if (SceneBuilder.WalksAfter(View, drawnAt))
+            {
+                Rebuild();
+            }
+
             return false;
         }
 
@@ -117,8 +134,11 @@ public sealed class MapSession
     }
 
     /// <summary>The scene from the last read colony, ticker and farm, with the notes and the menu as they are now.</summary>
-    private void Rebuild() =>
-        Scene = SceneBuilder.Build(View, WithPresence(lastTicker), lastFarm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size, new SceneOptions { ProjectMenu = menu, View = Heading, RotateButtons = ShowRotateButtons });
+    private void Rebuild()
+    {
+        drawnAt = clock.UtcNow;
+        Scene = SceneBuilder.Build(View, WithPresence(lastTicker), lastFarm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size, new SceneOptions { ProjectMenu = menu, View = Heading, RotateButtons = ShowRotateButtons, At = drawnAt });
+    }
 
     /// <summary>
     /// Diffs the new presence snapshot with the previous one and keeps the lines (FR-014). The previous snapshot is

@@ -40,6 +40,47 @@ public sealed class MapSessionTests : IDisposable
         Assert.Equal(2, reads);
     }
 
+    private sealed class Clock : Store.IClock
+    {
+        public DateTimeOffset UtcNow { get; set; } = new(2026, 12, 16, 10, 0, 0, TimeSpan.Zero);
+    }
+
+    private const string Walking = """
+        {"model_version":1,"presence_at":"2026-12-16T10:00:00.000Z","features":[],"agents":[{"name":"Hodor","house":"house:hodor","presence":[
+          {"state":"walking","animation":"walking","place":"colony-center","walk":{"from":"house:hodor","to":"colony-center",
+           "started_at":"2026-12-16T10:00:00.000Z","ends_at":"2026-12-16T10:00:10.000Z"}}]}]}
+        """;
+
+    private static Point2 Shadow(Scene.Scene scene)
+    {
+        var points = scene.Primitives.OfType<PolygonPrimitive>().Single(p => p.ObjectId == "agent:hodor" && p.Part == "agent_shadow").Points;
+        return new Point2((points.Min(p => p.X) + points.Max(p => p.X)) / 2, (points.Min(p => p.Y) + points.Max(p => p.Y)) / 2);
+    }
+
+    [Fact]
+    public void A_walking_figure_follows_the_clock_between_refreshes_and_ends_on_its_spot()
+    {
+        var clock = new Clock();
+        var session = new MapSession(() => { reads++; return new ColonySnapshot(Walking, "[]"); }, clock);
+        session.Update(TimeSpan.Zero, focused: false);
+        var start = Shadow(session.Scene);
+
+        clock.UtcNow = clock.UtcNow.AddSeconds(1);
+        Assert.False(session.Update(TimeSpan.FromSeconds(1), focused: false));
+        var later = Shadow(session.Scene);
+
+        Assert.NotEqual(start, later);
+        Assert.Equal(1, reads);
+
+        clock.UtcNow = clock.UtcNow.AddSeconds(20);
+        session.Update(TimeSpan.FromSeconds(1.5), focused: false);
+        var tile = Layout.ColonyCenterTile;
+        Assert.Equal(Layout.Project(tile.X + 1, tile.Y + 1), Shadow(session.Scene));
+        var arrived = session.Scene;
+        session.Update(TimeSpan.FromSeconds(1.6), focused: false);
+        Assert.Same(arrived, session.Scene);
+    }
+
     [Fact]
     public void Gaining_focus_rebuilds_at_once()
     {

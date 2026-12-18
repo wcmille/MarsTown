@@ -50,6 +50,21 @@ public class PresenceSceneTests
     }
 
     [Fact]
+    public void US8_a_walking_figure_is_drawn_at_the_draw_time_when_one_is_given()
+    {
+        var walk = new WalkView("house:hodor", Site004, "2026-12-16T10:00:00.000Z", "2026-12-16T10:00:10.000Z");
+        var view = ColonyView.Empty with { Features = [A, B], Agents = [Agent("Hodor", Row("walking", Site004, walk: walk))], PresenceAt = walk.StartedAt };
+        Scene At(double seconds) => SceneBuilder.Build(view, [], null, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, SceneSize.Default,
+            new Menu.SceneOptions { At = new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero).AddSeconds(seconds) });
+
+        Assert.Equal(Mid(HouseFeet(0), BuildingFeet(0)), Feet(At(5), "agent:hodor"));
+        Assert.Equal(BuildingFeet(0), Feet(At(10), "agent:hodor"));
+        Assert.Equal(At(3.2).Primitives, At(3.2).Primitives);
+    }
+
+    private static Point2 Mid(Point2 a, Point2 b) => new((a.X + b.X) / 2, (a.Y + b.Y) / 2);
+
+    [Fact]
     public void US6_3_Hodor_working_at_a_feature_building_is_drawn_welding_inside_it_with_the_roof_cut_away()
     {
         var scene = Build(null, Agent("Hodor", Row("welding", Site004, inside: true)));

@@ -77,7 +77,7 @@ public static class SceneBuilder
         objects.AddRange(AlienDrawing.Sites(view, frame));
         objects.AddRange(WorkplaceDrawing.Drawn(view, frame));
         objects.AddRange(places.Select(p => AgentDrawing.AgentFigure(frame, view.Agents[p.AgentIndex], p.AgentIndex, spots.Unreported(p.AgentIndex))));
-        objects.AddRange(PresenceDrawing.Figures(view, frame, housed, spots, unreadable));
+        objects.AddRange(PresenceDrawing.Figures(view, frame, housed, spots, unreadable, options.At));
 
         FigureLabels.Add(objects, view);
         var ordered = DrawOrder(frame, objects);
@@ -100,6 +100,13 @@ public static class SceneBuilder
         ];
         List<MapObject> all = field is null ? ordered : [.. ordered, field];
         return new Scene(size.Width, size.Height, [.. primitives], banner) { Labels = [.. all.SelectMany(o => o.Body.Labels.Concat(o.Overlay.Labels)), .. beacons.Labels] };
+    }
+
+    /// <summary>True while a figure of <paramref name="view"/> has a walk that ends after <paramref name="time"/> (005 FR-024).</summary>
+    public static bool WalksAfter(ColonyView view, DateTimeOffset time)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        return PresenceDrawing.WalksAfter(view, time);
     }
 
     /// <summary>

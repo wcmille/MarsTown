@@ -54,4 +54,10 @@ public sealed record SceneOptions
 
     /// <summary>Draw the two rotate buttons (FR-032); only the window asks, so rendered pictures have none.</summary>
     public bool RotateButtons { get; init; }
+
+    /// <summary>
+    /// The time walking figures are drawn at (005 FR-024); null draws them at the colony's presence time, the time of the
+    /// last read.
+    /// </summary>
+    public DateTimeOffset? At { get; init; }
 }
