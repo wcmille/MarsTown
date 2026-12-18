@@ -19,7 +19,8 @@ public static class Layout
     /// <summary>The screen point of tile (0, 0), Watney's data core: tiles are in Watney coordinates (decided 2026-12-16).</summary>
     public const int OriginX = 592;
     public const int OriginY = 64;
-    public const int BuildingsPerRow = 4;
+    /// <summary>The fewest buildings in a line along tx, and the number with up to 6 houses (FR-029).</summary>
+    public const int MinBuildingsPerRow = 4;
     public const int BuildingPitch = 3;
     public const int BuildingFirstX = 3;
 
@@ -63,9 +64,9 @@ public static class Layout
     /// The farm's depth in tiles along ty (008 FR-018, plan "Farm depth"): its near edge is level with the far edge of the
     /// last building row, and it is never under <see cref="FarmMinDepth"/>. The last row counts in full (decision D2); no cap (D1).
     /// </summary>
-    public static int FarmDepth(int buildingCount)
+    public static int FarmDepth(int buildingCount, int perRow = MinBuildingsPerRow)
     {
-        var rows = (Math.Max(0, buildingCount) + BuildingsPerRow - 1) / BuildingsPerRow;
+        var rows = (Math.Max(0, buildingCount) + perRow - 1) / perRow;
         var farEdge = BuildingFirstY + (BuildingPitch * (rows - 1)) + BuildingSize;
         return rows == 0 ? FarmMinDepth : Math.Max(FarmMinDepth, farEdge - FarmTopY);
     }
@@ -73,9 +74,6 @@ public static class Layout
     private const int FarmNearEdgeX = -2;
 
     private const int FarmTopY = 4;
-
-    /// <summary>The first alien attack site's tx (009, approved 2026-12-16): down and right of the buildings, which end at tx 14.</summary>
-    public const int AlienSiteFirstX = 15;
 
     /// <summary>Tiles between two sites' top corners along ty: a 4-tile site and a 1-tile gap.</summary>
     public const int AlienSitePitch = 5;
@@ -88,8 +86,11 @@ public static class Layout
     /// <summary>At most this many sites are drawn (009 D10).</summary>
     public const int MaxAlienSites = 6;
 
-    /// <summary>The top tile of alien site <paramref name="index"/>: (15, 8 + 5 x index), each next site down and left on screen (009 FR-018).</summary>
-    public static Tile AlienSiteTile(int index) => new(AlienSiteFirstX, AlienSiteFirstY + (AlienSitePitch * index));
+    /// <summary>
+    /// The top tile of alien site <paramref name="index"/>: (3N + 3, 8 + 5 x index), just past the last building column
+    /// (004 FR-030), each next site down and left on screen (009 FR-018).
+    /// </summary>
+    public static Tile AlienSiteTile(int index, int perRow = MinBuildingsPerRow) => new(BuildingFirstX + (BuildingPitch * perRow), AlienSiteFirstY + (AlienSitePitch * index));
 
     /// <summary>The offices of feature 014 are 2 by 2 tiles.</summary>
     public const int WorkplaceSize = 2;
@@ -140,8 +141,13 @@ public static class Layout
     /// </summary>
     public static Point2[] BuildingBody(Tile tile, int lift = 0) => Shapes.Inset(tile, BuildingSize, BuildingInset, lift);
 
-    public static Tile BuildingTile(int index) =>
-        new(BuildingFirstX + (BuildingPitch * (index % BuildingsPerRow)), BuildingFirstY + (BuildingPitch * (index / BuildingsPerRow)));
+    public static Tile BuildingTile(int index, int perRow = MinBuildingsPerRow) =>
+        new(BuildingFirstX + (BuildingPitch * (index % perRow)), BuildingFirstY + (BuildingPitch * (index / perRow)));
+
+    /// <summary>The buildings in a line along tx with <paramref name="houses"/> houses (FR-029).</summary>
+    public static int BuildingsPerRow(int houses) =>
+        // The smallest N with 3N + 2 > 2H + 1: the last building's far edge past the last house's.
+        Math.Max(MinBuildingsPerRow, (((2 * houses) - 1) / BuildingPitch) + 1);
 
     /// <summary>The houses follow the data core along its row.</summary>
     public static Tile HouseTile(int index) => new(HousePitch * (index + 1), HouseRowY);

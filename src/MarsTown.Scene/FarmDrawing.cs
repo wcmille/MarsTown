@@ -11,9 +11,9 @@ internal static class FarmDrawing
     /// <summary>Pixels from the farm's top corner down to its STALE mark (D5: the marks stay at the top).</summary>
     private const int TopMarkDrop = 12;
 
-    internal static MapObject Field(FarmLayer farm, int buildings)
+    internal static MapObject Field(FarmLayer farm, MapFrame frame, int buildings)
     {
-        var depth = Layout.FarmDepth(buildings);
+        var depth = frame.FarmDepth(buildings);
         var o = new MapObject("farm", "farm", Layout.FarmTile, Layout.FarmWidth, sizeY: depth);
         Point2 At(UnitPoint p) => FarmPoint(p, depth);
         var top = At(new UnitPoint(0, 0));

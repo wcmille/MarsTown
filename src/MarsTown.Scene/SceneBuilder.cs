@@ -61,21 +61,22 @@ public static class SceneBuilder
         ArgumentNullException.ThrowIfNull(ticker);
         var housed = view.Agents.Where(a => a.House is not null && !MapPlaces.NoHouse.Contains(a.Name)).ToList();
         var features = MapPlaces.FeatureIndex(view);
+        var frame = new MapFrame(Layout.BuildingsPerRow(housed.Count));
         var places = AgentDrawing.AgentPlaces(view, housed, features);
         var agentsStale = Staleness.AgentsStale(view);
         var objects = new List<MapObject> { ColonyCenterDrawing.Center(view), DataCore() };
         var unreadable = Staleness.UnreadableHouses(view);
         objects.AddRange(AgentDrawing.Houses(housed, agentsStale, unreadable, PresenceDrawing.Sleepers(housed, unreadable)));
-        objects.AddRange(BuildingDrawing.Buildings(view, [.. places.Select(p => p.Building).OfType<int>(), .. PresenceDrawing.Occupied(view, features)], sprites));
-        objects.AddRange(AlienDrawing.Sites(view));
+        objects.AddRange(BuildingDrawing.Buildings(view, frame, [.. places.Select(p => p.Building).OfType<int>(), .. PresenceDrawing.Occupied(view, features)], sprites));
+        objects.AddRange(AlienDrawing.Sites(view, frame));
         objects.AddRange(WorkplaceDrawing.Drawn(view));
-        objects.AddRange(places.Select(p => AgentDrawing.AgentFigure(view.Agents[p.AgentIndex], p.AgentIndex, p.Building, p.HouseIndex)));
-        objects.AddRange(PresenceDrawing.Figures(view, housed, features, unreadable));
+        objects.AddRange(places.Select(p => AgentDrawing.AgentFigure(frame, view.Agents[p.AgentIndex], p.AgentIndex, p.Building, p.HouseIndex)));
+        objects.AddRange(PresenceDrawing.Figures(view, frame, housed, features, unreadable));
 
         FigureLabels.Add(objects, view);
         var ordered = objects.OrderBy(o => o.Depth).ThenBy(o => o.Tile.X).ThenBy(o => o.Rank).ToList();
         var banner = view.Refusal ?? (view.IsEmptyColony ? EmptyColonyBanner : null);
-        var field = farm is null ? null : FarmDrawing.Field(farm, view.Features.Count);
+        var field = farm is null ? null : FarmDrawing.Field(farm, frame, view.Features.Count);
         var beacons = BeaconDrawing.Draw(view);
         List<Primitive> primitives =
         [
@@ -105,10 +106,10 @@ public static class SceneBuilder
     public static string FullLabel(FeatureView feature) => BuildingDrawing.FullLabel(feature);
 
     /// <summary>Where the shape of <paramref name="slot"/> (0 to 11) stands at site <paramref name="siteIndex"/>: its feet.</summary>
-    public static Point2 AlienSlotSpot(int siteIndex, int slot) => AlienDrawing.SlotSpot(siteIndex, slot);
+    public static Point2 AlienSlotSpot(int siteIndex, int slot) => AlienDrawing.SlotSpot(MapFrame.Default, siteIndex, slot);
 
     /// <summary>Where Floyd stands at site <paramref name="siteIndex"/>: in front of the aliens, on the site.</summary>
-    public static Point2 AlienFloydSpot(int siteIndex) => AlienDrawing.FloydSpot(siteIndex);
+    public static Point2 AlienFloydSpot(int siteIndex) => AlienDrawing.FloydSpot(MapFrame.Default, siteIndex);
 
     private static MapObject DataCore()
     {

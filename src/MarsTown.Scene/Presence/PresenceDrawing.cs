@@ -43,7 +43,7 @@ internal static class PresenceDrawing
 
     private const string SleepingAnimation = "sleeping";
 
-    internal static IEnumerable<MapObject> Figures(ColonyView view, List<AgentView> housed, Dictionary<string, int> features, IReadOnlySet<string> unreadable)
+    internal static IEnumerable<MapObject> Figures(ColonyView view, MapFrame frame, List<AgentView> housed, Dictionary<string, int> features, IReadOnlySet<string> unreadable)
     {
         var farmSlots = FarmSlots(view);
         for (var agentIndex = 0; agentIndex < view.Agents.Count; agentIndex++)
@@ -59,7 +59,7 @@ internal static class PresenceDrawing
             for (var row = 0; row < agent.Presence.Count; row++)
             {
                 var id = "agent:" + agent.Name.ToLowerInvariant() + (agent.Presence.Count > 1 ? ":" + row.ToString(CultureInfo.InvariantCulture) : "");
-                var at = new Ends(view, houseIndex, features, farmSlots.GetValueOrDefault((agentIndex, row)), sleeper == row);
+                var at = new Ends(view, frame, houseIndex, features, farmSlots.GetValueOrDefault((agentIndex, row)), sleeper == row);
                 var figure = PresenceFigure(at, agent, agentIndex, agent.Presence[row], id);
                 if (figure is not null)
                 {
@@ -80,7 +80,7 @@ internal static class PresenceDrawing
     /// What a figure's spots depend on: the view, its house, the buildings, its farm tile (014 R13) and whether it is
     /// the sleeper drawn inside its house (005 US7).
     /// </summary>
-    private sealed record Ends(ColonyView View, int HouseIndex, Dictionary<string, int> Features, int FarmSlot, bool SleepsInside);
+    private sealed record Ends(ColonyView View, MapFrame Frame, int HouseIndex, Dictionary<string, int> Features, int FarmSlot, bool SleepsInside);
 
     /// <summary>
     /// The farm tile of each row at the farm, working there or walking to or from it (014 research R13): rows in ordinal
@@ -230,7 +230,7 @@ internal static class PresenceDrawing
     {
         if (MapPlaces.BuildingOf(place, at.Features) is int b)
         {
-            return new End(Layout.BuildingTile(b), MapPlaces.BuildingSpot(b), Layout.BuildingSize);
+            return new End(at.Frame.BuildingTile(b), MapPlaces.BuildingSpot(at.Frame, b), Layout.BuildingSize);
         }
 
         if (WorkplaceDrawing.Spot(at.View, place) is { } office)
@@ -245,12 +245,12 @@ internal static class PresenceDrawing
 
         if (place == FarmPlace)
         {
-            var tile = Layout.FarmFigureTile(at.FarmSlot, Layout.FarmDepth(at.View.Features.Count));
+            var tile = Layout.FarmFigureTile(at.FarmSlot, at.Frame.FarmDepth(at.View.Features.Count));
             var top = Layout.Project(tile.X, tile.Y);
             return new End(tile, top with { Y = top.Y + (Layout.TileHeight / 2) }, 1);
         }
 
-        return SiteEnd(at.View, row, place);
+        return SiteEnd(at.View, at.Frame, row, place);
     }
 
     /// <summary>How far along the walk the presence time is, 0 to 1; 0 when the time is missing or unreadable.</summary>
@@ -271,7 +271,7 @@ internal static class PresenceDrawing
     /// The standing spot for <paramref name="place"/> when it is the alien attack site and a drawn site has the row's
     /// worktree (ignoring case, FR-021); null otherwise, so the figure stays at its house.
     /// </summary>
-    private static End? SiteEnd(ColonyView view, PresenceView row, string? place)
+    private static End? SiteEnd(ColonyView view, MapFrame frame, PresenceView row, string? place)
     {
         if (place != AlienDrawing.AttackSite || row.WorktreePath is null)
         {
@@ -279,6 +279,6 @@ internal static class PresenceDrawing
         }
 
         var site = view.Alien?.Sites.FirstOrDefault(s => string.Equals(s.Worktree, row.WorktreePath, StringComparison.OrdinalIgnoreCase));
-        return site is null ? null : new End(Layout.AlienSiteTile(site.Index), AlienDrawing.FloydSpot(site.Index), Layout.AlienSiteSize);
+        return site is null ? null : new End(frame.AlienSiteTile(site.Index), AlienDrawing.FloydSpot(frame, site.Index), Layout.AlienSiteSize);
     }
 }

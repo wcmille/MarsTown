@@ -151,14 +151,14 @@ public class Us6LotTests
         Assert.All(bodies, b => Assert.Equal((6, 6), (b.MaxX - b.MinX, b.MaxY - b.MinY)));
         for (var i = 0; i < count; i++)
         {
-            if (i % Layout.BuildingsPerRow < Layout.BuildingsPerRow - 1 && i + 1 < count)
+            if (i % Layout.MinBuildingsPerRow < Layout.MinBuildingsPerRow - 1 && i + 1 < count)
             {
                 Assert.Equal(6, bodies[i + 1].MinX - bodies[i].MaxX);
             }
 
-            if (i + Layout.BuildingsPerRow < count)
+            if (i + Layout.MinBuildingsPerRow < count)
             {
-                Assert.Equal(6, bodies[i + Layout.BuildingsPerRow].MinY - bodies[i].MaxY);
+                Assert.Equal(6, bodies[i + Layout.MinBuildingsPerRow].MinY - bodies[i].MaxY);
             }
 
             for (var j = i + 1; j < count; j++)

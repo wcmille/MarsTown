@@ -90,7 +90,7 @@ public class LayoutTests
     {
         // SC-006 at today's first building row (ty 8, moved from 6 by 004 T081): max(4, 3 x rows + 3). Changes on purpose when the row moves.
         Assert.Equal(8, Layout.BuildingFirstY);
-        Assert.Equal([4, 6, 6, 9, 12, 15, 18], new[] { 0, 1, 4, 5, 9, 13, 17 }.Select(Layout.FarmDepth));
+        Assert.Equal([4, 6, 6, 9, 12, 15, 18], new[] { 0, 1, 4, 5, 9, 13, 17 }.Select(n => Layout.FarmDepth(n)));
     }
 
     [Fact]
@@ -193,6 +193,24 @@ public class LayoutTests
     }
 
     [Theory]
+    [InlineData(0, 4)]
+    [InlineData(6, 4)]
+    [InlineData(7, 5)]
+    [InlineData(8, 6)]
+    [InlineData(10, 7)]
+    [InlineData(20, 14)]
+    public void The_building_line_reaches_past_the_house_row(int houses, int perRow)
+    {
+        // 004 T089, FR-029, FR-030.
+        Assert.Equal(perRow, Layout.BuildingsPerRow(houses));
+        Assert.Equal(new Tile(3 + (3 * (perRow - 1)), 8), Layout.BuildingTile(perRow - 1, perRow));
+        Assert.Equal(new Tile(3, 11), Layout.BuildingTile(perRow, perRow));
+        Assert.Equal(new Tile((3 * perRow) + 3, 8), Layout.AlienSiteTile(0, perRow));
+        Assert.Equal(6, Layout.FarmDepth(perRow, perRow));
+        Assert.Equal(9, Layout.FarmDepth(perRow + 1, perRow));
+    }
+
+    [Theory]
     [InlineData(0, 15, 8)]
     [InlineData(1, 15, 13)]
     [InlineData(2, 15, 18)]
@@ -201,7 +219,7 @@ public class LayoutTests
     {
         // 009 T050, FR-018; first tile (15, 6) in Watney coordinates and pitch 5 approved by the developer 2026-12-16.
         Assert.Equal(new Tile(tx, ty), Layout.AlienSiteTile(index));
-        Assert.Equal((15, 8, 5, 4, 6), (Layout.AlienSiteFirstX, Layout.AlienSiteFirstY, Layout.AlienSitePitch, Layout.AlienSiteSize, Layout.MaxAlienSites));
+        Assert.Equal((15, 8, 5, 4, 6), (Layout.AlienSiteTile(0).X, Layout.AlienSiteFirstY, Layout.AlienSitePitch, Layout.AlienSiteSize, Layout.MaxAlienSites));
     }
 
     [Fact]

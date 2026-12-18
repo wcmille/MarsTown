@@ -28,9 +28,9 @@ internal static class MapPlaces
         place is not null && place.StartsWith(Site, StringComparison.Ordinal) && features.TryGetValue(place[Site.Length..], out var index) ? index : null;
 
     /// <summary>Where an agent stands inside building <paramref name="index"/>: the middle of its footprint.</summary>
-    internal static Point2 BuildingSpot(int index)
+    internal static Point2 BuildingSpot(MapFrame frame, int index)
     {
-        var tile = Layout.BuildingTile(index);
+        var tile = frame.BuildingTile(index);
         return Layout.Project(tile.X + 1, tile.Y + 1);
     }
 

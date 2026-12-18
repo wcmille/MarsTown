@@ -82,14 +82,14 @@ internal static partial class BuildingDrawing
             ? Math.Min(t, Math.Max(0, f.TasksDone) + Math.Max(0, f.TasksRemaining))
             : null;
 
-    internal static IEnumerable<MapObject> Buildings(ColonyView view, HashSet<int> occupied, Sprites.ISpriteSet sprites)
+    internal static IEnumerable<MapObject> Buildings(ColonyView view, MapFrame frame, HashSet<int> occupied, Sprites.ISpriteSet sprites)
     {
         var features = view.Features;
         var names = features.Select(BuildingName).ToList();
         var labels = Layout.UniqueLabels(names);
         for (var i = 0; i < features.Count; i++)
         {
-            var building = Building(features[i], labels[i], i, occupied.Contains(i), Staleness.IsFeatureStale(view, features[i]));
+            var building = Building(frame, features[i], labels[i], i, occupied.Contains(i), Staleness.IsFeatureStale(view, features[i]));
             Sprites.SpriteDrawing.Apply(building, sprites, BuildingFloors(features[i]));
             yield return building;
         }
@@ -118,10 +118,10 @@ internal static partial class BuildingDrawing
         return f.Name is null ? number : $"{number} {f.Name}";
     }
 
-    private static MapObject Building(FeatureView feature, string label, int index, bool agentInside, bool stale)
+    private static MapObject Building(MapFrame frame, FeatureView feature, string label, int index, bool agentInside, bool stale)
     {
         var id = "building:" + (feature.Id ?? index.ToString(CultureInfo.InvariantCulture));
-        var o = new MapObject(id, "building", Layout.BuildingTile(index), Layout.BuildingSize);
+        var o = new MapObject(id, "building", frame.BuildingTile(index), Layout.BuildingSize);
         o.Body.Polygon("lot", Shapes.Diamond(o.Tile, Layout.BuildingSize, 0), Fill.Solid, Palette.Lot, Palette.LotEdge);
         var (solid, tentative, outline) = BuildingFloors(feature);
         var height = Height(feature);
@@ -157,13 +157,6 @@ internal static partial class BuildingDrawing
     {
         var (solid, tentative, outline) = BuildingFloors(feature);
         return StageDrawing.IsFlat(feature) ? 0 : Math.Max(solid + tentative + outline, PlaceholderFloors) * Layout.FloorHeight;
-    }
-
-    /// <summary>Where building <paramref name="index"/>'s label is drawn: its center X and its bottom Y.</summary>
-    internal static Point2 LabelAnchor(FeatureView feature, int index)
-    {
-        var roofTop = Shapes.Diamond(Layout.BuildingTile(index), Layout.BuildingSize, Height(feature))[0];
-        return roofTop with { Y = roofTop.Y - Shapes.LabelGap };
     }
 
     /// <summary>

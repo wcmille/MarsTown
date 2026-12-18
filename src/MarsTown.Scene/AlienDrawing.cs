@@ -29,7 +29,7 @@ internal static class AlienDrawing
     private static readonly Rgba AlienHit = new(0xe8, 0x4a, 0x4a);
 
     /// <summary>One map object per drawn site; none without an <c>aliens</c> section, so the scene is as before (R15).</summary>
-    internal static IEnumerable<MapObject> Sites(ColonyView view)
+    internal static IEnumerable<MapObject> Sites(ColonyView view, MapFrame frame)
     {
         if (view.Alien is not { } alien)
         {
@@ -38,14 +38,14 @@ internal static class AlienDrawing
 
         foreach (var site in alien.Sites)
         {
-            var o = new MapObject($"alien-site:{site.Index.ToString(CultureInfo.InvariantCulture)}", "alien-site", Layout.AlienSiteTile(site.Index), Layout.AlienSiteSize);
-            Ground(o, site);
+            var o = new MapObject($"alien-site:{site.Index.ToString(CultureInfo.InvariantCulture)}", "alien-site", frame.AlienSiteTile(site.Index), Layout.AlienSiteSize);
+            Ground(frame, o, site);
             foreach (var shape in site.Shapes)
             {
-                o.Body.Items.AddRange(Body(site.Index, shape));
+                o.Body.Items.AddRange(Body(frame, site.Index, shape));
             }
 
-            Attack(o, site);
+            Attack(frame, o, site);
             Count(o, site);
             if (site.Index == alien.Sites[^1].Index && alien.HiddenSites > 0)
             {
@@ -57,42 +57,42 @@ internal static class AlienDrawing
     }
 
     /// <summary>Where the shape of <paramref name="slot"/> (0 to 11) stands at site <paramref name="siteIndex"/>: its feet.</summary>
-    internal static Point2 SlotSpot(int siteIndex, int slot)
+    internal static Point2 SlotSpot(MapFrame frame, int siteIndex, int slot)
     {
-        var center = SiteCenter(siteIndex);
+        var center = SiteCenter(frame, siteIndex);
         var column = slot % SlotColumns;
         var row = slot / SlotColumns;
         return new Point2(center.X + (column * SlotStepX) - (SlotStepX * 3 / 2), center.Y - SlotBackY + (row * SlotStepY));
     }
 
     /// <summary>Where Floyd stands at site <paramref name="siteIndex"/>: in front of the aliens, on the site.</summary>
-    internal static Point2 FloydSpot(int siteIndex) => SiteCenter(siteIndex) with { Y = SiteCenter(siteIndex).Y + FloydFrontY };
+    internal static Point2 FloydSpot(MapFrame frame, int siteIndex) => SiteCenter(frame, siteIndex) with { Y = SiteCenter(frame, siteIndex).Y + FloydFrontY };
 
-    private static Point2 SiteCenter(int siteIndex)
+    private static Point2 SiteCenter(MapFrame frame, int siteIndex)
     {
-        var tile = Layout.AlienSiteTile(siteIndex);
+        var tile = frame.AlienSiteTile(siteIndex);
         var half = Layout.AlienSiteSize / 2;
         return Layout.Project(tile.X + half, tile.Y + half);
     }
 
-    private static void Ground(MapObject o, AlienSiteView site)
+    private static void Ground(MapFrame frame, MapObject o, AlienSiteView site)
     {
         o.Body.Polygon("alien_site", Shapes.Diamond(o.Tile, o.Size, 0), Fill.Solid, AlienSiteFill, Palette.Cutaway, dashed: true);
-        o.Body.Polygon("alien_crater", Shapes.Ellipse(SiteCenter(site.Index), 92, 40), Fill.Solid, AlienCrater, AlienCrater);
+        o.Body.Polygon("alien_crater", Shapes.Ellipse(SiteCenter(frame, site.Index), 92, 40), Fill.Solid, AlienCrater, AlienCrater);
     }
 
     /// <summary>Red hit lines from Floyd's spot to each open or wounded alien while he is at the site (mockup panel 2).</summary>
-    private static void Attack(MapObject o, AlienSiteView site)
+    private static void Attack(MapFrame frame, MapObject o, AlienSiteView site)
     {
         if (site.Floyd != "at_site")
         {
             return;
         }
 
-        var floyd = FloydSpot(site.Index);
+        var floyd = FloydSpot(frame, site.Index);
         foreach (var shape in site.Shapes.Where(s => s.State is "open" or "wounded"))
         {
-            var feet = SlotSpot(site.Index, shape.Slot);
+            var feet = SlotSpot(frame, site.Index, shape.Slot);
             o.Body.Line("alien_attack", floyd, feet with { Y = feet.Y - (BodyHeight / 2) }, AlienHit);
         }
     }
@@ -124,10 +124,10 @@ internal static class AlienDrawing
     }
 
     /// <summary>One alien's primitives, object <c>alien:&lt;id&gt;</c>, its feet at its slot.</summary>
-    private static List<Primitive> Body(int siteIndex, AlienShapeView shape)
+    private static List<Primitive> Body(MapFrame frame, int siteIndex, AlienShapeView shape)
     {
         var s = new Shapes("alien:" + shape.Id, "alien");
-        var feet = SlotSpot(siteIndex, shape.Slot);
+        var feet = SlotSpot(frame, siteIndex, shape.Slot);
         switch (shape.Posture)
         {
             case "tilted":
