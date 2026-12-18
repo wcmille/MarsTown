@@ -2,6 +2,8 @@
 
 Only the developer moves a spec from Draft to Planned. Build order is in [roadmap.md](roadmap.md). The shared description is [docs/MarsTown_Vision.md](../docs/MarsTown_Vision.md).
 
+2026-12-18: the developer approved the renders then in `Golden/candidates/`; all are now golden images, so rows below that still ask for candidate approval are closed on that point. The walks in the window are still owed.
+
 | # | Spec | Status | Depends on |
 |---|---|---|---|
 | 001 | [Documentation trees](001-documentation-trees/spec.md) | Done (2026-12-16): built; accepted by the developer 2026-12-16 | none |
