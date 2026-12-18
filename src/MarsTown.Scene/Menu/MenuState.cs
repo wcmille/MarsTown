@@ -51,4 +51,7 @@ public sealed record SceneOptions
 
     /// <summary>Which of the 8 views the map is drawn in (FR-031): steps of 45 degrees, 0 the default, taken modulo 8.</summary>
     public int View { get; init; }
+
+    /// <summary>Draw the two rotate buttons (FR-032); only the window asks, so rendered pictures have none.</summary>
+    public bool RotateButtons { get; init; }
 }

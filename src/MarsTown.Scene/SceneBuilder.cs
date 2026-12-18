@@ -94,6 +94,7 @@ public static class SceneBuilder
             .. beacons.Items,
             .. Banner(banner, size.Width),
             .. TickerStrip(ticker, size, options.ProjectMenu is null ? 0 : Menu.MenuLayout.ButtonSide),
+            .. options.RotateButtons ? RotateButtons.Draw(size, 0) : [],
             .. MenuParts(options.ProjectMenu, size),
         ];
         List<MapObject> all = field is null ? ordered : [.. ordered, field];

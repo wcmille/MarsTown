@@ -1,0 +1,68 @@
+using MarsTown.Scene;
+
+namespace MarsTown.Game.Tests;
+
+/// <summary>004 FR-032: clicks and hover on the rotate buttons in the session, and the --rotate render option.</summary>
+public class RotateClickTests
+{
+    private static readonly Point2 RightButton = new(1250, 600);
+
+    private readonly MapSession session = new(() => new ColonySnapshot("{}", "[]")) { ShowRotateButtons = true };
+
+    public RotateClickTests() => session.Update(TimeSpan.Zero, focused: true);
+
+    [Fact]
+    public void One_click_on_a_button_is_one_step()
+    {
+        Assert.True(session.ClickRotate(RightButton));
+        Assert.Equal(1, session.Heading);
+        Assert.True(session.ClickRotate(new Point2(1180, 600)));
+        Assert.Equal(0, session.Heading);
+        Assert.False(session.ClickRotate(new Point2(600, 300)));
+    }
+
+    [Fact]
+    public void Under_the_desk_the_buttons_do_nothing()
+    {
+        session.DeskOpen = true;
+
+        Assert.False(session.ClickRotate(RightButton));
+        Assert.Equal(0, session.Heading);
+    }
+
+    [Fact]
+    public void Over_a_button_it_shows_its_tooltip_and_the_map_under_it_is_no_target()
+    {
+        var scene = session.SceneAt(RightButton);
+
+        Assert.Contains(scene.Primitives.OfType<TextPrimitive>(), t => t.Text == "Rotate right");
+        Assert.Null(session.HoverAt(RightButton));
+    }
+
+    [Fact]
+    public void Render_takes_a_view_from_0_to_7_and_rejects_any_other()
+    {
+        var folder = Directory.CreateTempSubdirectory("marstown-rotate").FullName;
+        try
+        {
+            var colony = Path.Combine(folder, "colony.json");
+            File.WriteAllText(colony, """{"features":[{"id":"a","tasks_done":2,"tasks_remaining":2}]}""");
+            byte[] Render(params string[] rotate)
+            {
+                var output = Path.Combine(folder, "out.png");
+                Assert.Equal(0, Program.Run(["--render", colony, .. rotate, output], TextWriter.Null));
+                return File.ReadAllBytes(output);
+            }
+
+            Assert.Equal(Render(), Render("--rotate", "0"));
+            Assert.NotEqual(Render(), Render("--rotate", "2"));
+            using var error = new StringWriter();
+            Assert.Equal(2, Program.Run(["--render", colony, "--rotate", "8", Path.Combine(folder, "bad.png")], error));
+            Assert.Contains("--rotate", error.ToString(), StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+}

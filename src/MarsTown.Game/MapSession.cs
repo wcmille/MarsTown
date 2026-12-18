@@ -31,6 +31,7 @@ public sealed class MapSession
     private string? folder;
     private Store.IClock clock = new Store.SystemClock();
     private bool goneNoted;
+    private bool showRotateButtons;
 
     public MapSession(Func<ColonySnapshot> source)
     {
@@ -117,7 +118,7 @@ public sealed class MapSession
 
     /// <summary>The scene from the last read colony, ticker and farm, with the notes and the menu as they are now.</summary>
     private void Rebuild() =>
-        Scene = SceneBuilder.Build(View, WithPresence(lastTicker), lastFarm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size, new SceneOptions { ProjectMenu = menu, View = Heading });
+        Scene = SceneBuilder.Build(View, WithPresence(lastTicker), lastFarm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size, new SceneOptions { ProjectMenu = menu, View = Heading, RotateButtons = ShowRotateButtons });
 
     /// <summary>
     /// Diffs the new presence snapshot with the previous one and keeps the lines (FR-014). The previous snapshot is
@@ -150,6 +151,31 @@ public sealed class MapSession
 
     /// <summary>The view the map is drawn in, 0 to 7 (FR-031); not remembered between launches.</summary>
     public int Heading { get; private set; }
+
+    /// <summary>True in the window: the rotate buttons are drawn and take clicks (FR-032).</summary>
+    public bool ShowRotateButtons
+    {
+        get => showRotateButtons;
+        set
+        {
+            if (showRotateButtons != value)
+            {
+                showRotateButtons = value;
+                Rebuild();
+            }
+        }
+    }
+
+    /// <summary>A click on a rotate button turns one step; false when the click is not for a button.</summary>
+    public bool ClickRotate(Point2 at)
+    {
+        var step = RotateStepAt(at);
+        Rotate(step);
+        return step != 0;
+    }
+
+    /// <summary>The step of the rotate button under <paramref name="at"/>, 0 when there is none to press.</summary>
+    private int RotateStepAt(Point2 at) => ShowRotateButtons && !DeskOpen && !MenuOpen ? RotateButtons.At(at, Size) : 0;
 
     /// <summary>Turns the town by <paramref name="steps"/> of 45 degrees, clockwise when positive; nothing under the dialog or the desk.</summary>
     public void Rotate(int steps)
@@ -270,6 +296,11 @@ public sealed class MapSession
             return Scene;
         }
 
+        if (RotateStepAt(mouse) is not 0 and var step)
+        {
+            return Scene with { Primitives = [.. Scene.Primitives, .. RotateButtons.Draw(Size, step)] };
+        }
+
         var world = Camera.ToWorld(mouse);
         var hovered = Scene.WithHover(Hover.ObjectAt(Scene, world));
         return Hover.Chip(Scene, View, world) is string chip
@@ -307,5 +338,5 @@ public sealed class MapSession
     }
 
     /// <summary>The full name under a screen point, for the tooltip.</summary>
-    public string? HoverAt(Point2 screen) => Hover.At(Scene, View, Camera.ToWorld(screen));
+    public string? HoverAt(Point2 screen) => RotateStepAt(screen) != 0 ? null : Hover.At(Scene, View, Camera.ToWorld(screen));
 }

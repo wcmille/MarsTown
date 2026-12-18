@@ -150,6 +150,7 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
     {
         var mouse = Mouse.GetState();
         var at = new Point2(mouse.X, mouse.Y);
+        Session.ShowRotateButtons = true;
         Session.DeskOpen = Beacons is { IsOpen: true };
         menu.Controller.Hover(at, Session.Size);
         pointer.Apply(Session, point => Click(point, now), IsActive);
@@ -170,6 +171,11 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
     private void Click(Point2 at, TimeSpan now)
     {
         var size = Session.Size;
+        if (Session.ClickRotate(at))
+        {
+            return;
+        }
+
         if (!menu.Controller.IsOpen && !Scene.Menu.MenuLayout.Button(size).Contains(at))
         {
             Beacons?.Click(Session.Scene, Session.Camera, at, size);

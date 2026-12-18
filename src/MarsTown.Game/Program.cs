@@ -6,14 +6,14 @@ namespace MarsTown.Game;
 /// <summary>The marstown-game command (contracts/game-command.md).</summary>
 public static class Program
 {
-    private const string Usage = "marstown-game: usage: marstown-game --render <colony.json> [--events <events.json>] [--sprites <folder>] [--hover <object-id>] [--size WxH] <out.png> | --render-sheet <out.png> | [<folder>]";
+    private const string Usage = "marstown-game: usage: marstown-game --render <colony.json> [--events <events.json>] [--sprites <folder>] [--hover <object-id>] [--size WxH] [--rotate 0-7] <out.png> | --render-sheet <out.png> | [<folder>]";
 
     /// <summary>The smallest and largest side of a headless render, in pixels (contracts/game-command.md).</summary>
     public const int MinRenderSide = 320;
 
     public const int MaxRenderSide = 8192;
 
-    private static readonly string[] RenderOptions = ["--events", "--sprites", "--hover", "--size"];
+    private static readonly string[] RenderOptions = ["--events", "--sprites", "--hover", "--size", "--rotate"];
 
     public static int Main(string[] args) => Run(args, Console.Error);
 
@@ -61,7 +61,18 @@ public static class Program
             }
         }
 
-        return Render(colonyFile, options.GetValueOrDefault("--events"), options.GetValueOrDefault("--sprites"), options.GetValueOrDefault("--hover"), size ?? SceneSize.Default, rest[^1], error);
+        var view = 0;
+        if (options.TryGetValue("--rotate", out var turn))
+        {
+            if (turn.Length != 1 || turn[0] is < '0' or > '7')
+            {
+                return Fail(error, $"marstown-game: bad --rotate {turn}: give a view from 0 to 7");
+            }
+
+            view = turn[0] - '0';
+        }
+
+        return Render(colonyFile, options.GetValueOrDefault("--events"), options.GetValueOrDefault("--sprites"), options.GetValueOrDefault("--hover"), size ?? SceneSize.Default, view, rest[^1], error);
     }
 
     /// <summary>"WxH" with each side from <see cref="MinRenderSide"/> to <see cref="MaxRenderSide"/>; null otherwise.</summary>
@@ -76,7 +87,7 @@ public static class Program
             : null;
     }
 
-    private static int Render(string colonyFile, string? eventsFile, string? spriteFolder, string? hover, SceneSize size, string output, TextWriter error)
+    private static int Render(string colonyFile, string? eventsFile, string? spriteFolder, string? hover, SceneSize size, int heading, string output, TextWriter error)
     {
         if (!TryRead(colonyFile, error, out var colony))
         {
@@ -97,7 +108,7 @@ public static class Program
 
         var view = ColonyReader.Read(colony);
         Scene.Sprites.ISpriteSet sprites = spriteFolder is null ? Scene.Sprites.EmptySpriteSet.Instance : new Scene.Sprites.FolderSpriteSet(spriteFolder);
-        var scene = SceneBuilder.Build(view, Ticker.Compose(view, Ticker.Read(events)), null, sprites, size).WithHover(hover);
+        var scene = SceneBuilder.Build(view, Ticker.Compose(view, Ticker.Read(events)), null, sprites, size, new Scene.Menu.SceneOptions { View = heading }).WithHover(hover);
         var camera = Camera.Default.Resize(new Bounds(0, 0, SceneBuilder.Width, SceneBuilder.Height - SceneBuilder.TickerStripHeight), scene.MapArea);
         return TryWrite(output, SceneImage.Png(scene, camera), error) ? 0 : 2;
     }
