@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="marstown-source-sha256" content="1ce51445582a7962b368ce467d1171d5cd876ab8b9ca7db19dcbd4ab23871f5c">
+<meta name="marstown-source-sha256" content="d8406b86fd6d8ed9549e6256092a3e706cf799d7d7def23864e290116f996e21">
 <title>Buildings</title>
 <style>
 body { font-family: "Segoe UI", sans-serif; max-width: 48em; margin: 2em auto; padding: 0 1em; line-height: 1.5; color: #222; }
@@ -35,11 +35,11 @@ pre { padding: 0.5em; overflow-x: auto; }
 <li>Only feature buildings are inset. The houses, the colony center, the offices, Watney's data core, the farm and the alien sites are drawn as before.</li>
 </ul>
 <h2>Feature number on the roof (developer decision 2026-12-18, spec 012 US7, FR-024 and FR-025; images awaiting a candidate)</h2>
-<p>Every feature building with a roof (annotated hologram, tentative, solid or finished) carries its spec's feature number, stenciled: a dark number (#171920) on a light painted panel (#E8E4D8, edge #6B6658), told apart by light and dark, not color. It shows at rest, without hover.</p>
+<p>Every feature building with built floors carries on its gray roof (never on a hologram outline above it) its spec's feature number, stenciled: a dark number (#171920) on a light painted panel (#E8E4D8, edge #6B6658), told apart by light and dark, not color. It shows at rest, without hover.</p>
 <ul>
 <li>Panel and number lie in the roof plane and turn with it at all 8 views, so at some views the number reads sideways or upside down.</li>
-<li>The digits are 4 by 5 cells about 1/10 tile wide (the 5 by 7 label font breaks up at that size). A whole horizontal bar has a stencil's gap in its middle.</li>
-<li>No panel while the roof is cut away, on a blueprint or a hologram box, on a feature with no number, or on a roof drawn by a sprite.</li>
+<li>The panel takes the roof's width. Each stroke of a digit is one rectangle with its sides along the roof's axes (6 by 16 units of 1/16 tile, strokes 2 thick), with a stencil's notch where the left uprights meet the top and bottom bars.</li>
+<li>No panel while the roof is cut away, with no built floor (blueprint, hologram), on a feature with no number, or on a roof drawn by a sprite.</li>
 <li>On a finished building the flag stands on the back top corner, off the number.</li>
 </ul>
 <h2>Cutaway (developer decision 2026-12-16, spec 012 US4, FR-021 and FR-022; images awaiting candidates)</h2>

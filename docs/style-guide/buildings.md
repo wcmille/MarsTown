@@ -29,11 +29,11 @@ A feature's building does not go to the edge of its 2 by 2 tile area. Each featu
 
 ## Feature number on the roof (developer decision 2026-12-18, spec 012 US7, FR-024 and FR-025; images awaiting a candidate)
 
-Every feature building with a roof (annotated hologram, tentative, solid or finished) carries its spec's feature number, stenciled: a dark number (#171920) on a light painted panel (#E8E4D8, edge #6B6658), told apart by light and dark, not color. It shows at rest, without hover.
+Every feature building with built floors carries on its gray roof (never on a hologram outline above it) its spec's feature number, stenciled: a dark number (#171920) on a light painted panel (#E8E4D8, edge #6B6658), told apart by light and dark, not color. It shows at rest, without hover.
 
 - Panel and number lie in the roof plane and turn with it at all 8 views, so at some views the number reads sideways or upside down.
-- The digits are 4 by 5 cells about 1/10 tile wide (the 5 by 7 label font breaks up at that size). A whole horizontal bar has a stencil's gap in its middle.
-- No panel while the roof is cut away, on a blueprint or a hologram box, on a feature with no number, or on a roof drawn by a sprite.
+- The panel takes the roof's width. Each stroke of a digit is one rectangle with its sides along the roof's axes (6 by 16 units of 1/16 tile, strokes 2 thick), with a stencil's notch where the left uprights meet the top and bottom bars.
+- No panel while the roof is cut away, with no built floor (blueprint, hologram), on a feature with no number, or on a roof drawn by a sprite.
 - On a finished building the flag stands on the back top corner, off the number.
 
 ## Cutaway (developer decision 2026-12-16, spec 012 US4, FR-021 and FR-022; images awaiting candidates)

@@ -36,7 +36,8 @@ internal static class FinishDrawing
         }
 
         var roof = BuildingDrawing.Body(o, height);
-        var foot = open || numbered ? MapFrame.Apex(roof) : new Point2((roof[0].X + roof[2].X) / 2, (roof[0].Y + roof[2].Y) / 2);
+        // The panel reaches the sides of a numbered roof, never its corners: the flag stands on the highest one.
+        var foot = numbered ? roof.MinBy(p => p.Y) : open ? MapFrame.Apex(roof) : new Point2((roof[0].X + roof[2].X) / 2, (roof[0].Y + roof[2].Y) / 2);
         var tip = foot with { Y = foot.Y - FlagPole };
         o.Body.Line("roof_flag_pole", foot, tip, Palette.FlagPole);
         o.Body.Polygon("roof_flag", [tip, new(tip.X + 9, tip.Y + 3), new(tip.X, tip.Y + 6)], Fill.Solid, Palette.Done, Palette.Done);

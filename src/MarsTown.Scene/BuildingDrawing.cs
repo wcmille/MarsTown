@@ -191,9 +191,10 @@ internal static partial class BuildingDrawing
         else
         {
             DrawFloors(o, floors);
-            if (roofNumber is int number)
+            // The number is on the gray roof, the top of the built floors, over any hologram floors above (012 FR-024).
+            if (roofNumber is int number && floors.Solid > 0)
             {
-                RoofNumberDrawing.Draw(o, number, height);
+                RoofNumberDrawing.Draw(o, number, floors.Solid * Layout.FloorHeight);
             }
         }
 

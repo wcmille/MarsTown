@@ -49,7 +49,7 @@ public class SpotGoldenTests
         ["walk-frames"] = () => Render(Walkers()),
     };
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void A_crowded_building_and_office_match_the_approved_golden() => Compare("spots-crowd");
 
     [Fact(Skip = Awaiting)]

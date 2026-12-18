@@ -212,7 +212,7 @@ MVP is T001 to T011: the rounding rule, the stage drawings and the finished look
 Depends on 004 T095 and T097 (turned projection and walls) and 005 T061.
 
 - [x] T090 [US7] Red: `tests/MarsTown.Scene.Tests/Scenarios/Us7RoofNumberTests.cs`: annotated hologram, solid and finished buildings have `roof_panel` and `roof_number` inside the roof polygon, dark on light; none when cut away, blueprint or hologram; corners turn with the roof at all 8 views; it shows with no hover.
-- [x] T091 [US7] Implement in `BuildingDrawing.cs` (cells of `BitmapFont` projected onto the roof plane); green; name any built test that changes. **Hodor 2026-12-18**: built in `RoofNumberDrawing.cs` with its own 4 by 5 stencil digits, not `BitmapFont`: 5 by 7 cells were unreadable in the render.
+- [x] T091 [US7] Implement in `BuildingDrawing.cs` (cells of `BitmapFont` projected onto the roof plane); green; name any built test that changes. **Hodor 2026-12-18**: built in `RoofNumberDrawing.cs` with its own stroke digits, not `BitmapFont` (font cells were unreadable); amended the same day after review: sharper strokes, gray roof only.
 - [x] T092 [US7] Update `docs/style-guide/` (building page: the stencil, style B) and regenerate the HTML mirror; the sample sheet shows it.
 - [x] T093 [US7] Render candidates (never edit an approved image), tests skipped by name; run `tools/check.ps1`, `tools/tdd_check.ps1`, `py tools/complexity.py src/MarsTown.Scene`.
 - [ ] T094 [US7] STOP, owed to the developer: look at the number at several views; accept US7.

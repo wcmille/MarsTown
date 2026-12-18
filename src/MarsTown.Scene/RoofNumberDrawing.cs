@@ -3,91 +3,93 @@ using System.Globalization;
 namespace MarsTown.Scene;
 
 /// <summary>
-/// Feature 012 US7 (FR-024, FR-025): the feature number stenciled on a roof, dark on a light painted panel. Panel and
-/// number are quads of ground points at the roof's height, so they lie in the roof plane and turn with it. The digits
-/// are 4 by 5 cells: the 5 by 7 font of <see cref="BitmapFont"/> breaks up at the few pixels a roof gives each cell.
+/// Feature 012 US7 (FR-024, FR-025): the feature number stenciled on the gray roof, dark on a light painted panel.
+/// Each stroke is one rectangle in the roof plane with its sides along the roof's axes, so it has straight edges and
+/// turns with the view. At the even views every corner is a whole pixel.
 /// </summary>
 internal static class RoofNumberDrawing
 {
-    private const int DigitWidth = 4;
-    private const int DigitHeight = 5;
+    // Sizes in units of the roof: a unit is 1/16 tile, 2 pixels along x and 1 along y at view 0.
+    private const double UnitTiles = 1.0 / 16;
+    private const int DigitWidth = 6;
+    private const int DigitHeight = 16;
+    private const int Stroke = 2;
 
-    /// <summary>A digit and the empty column after it.</summary>
-    private const int Advance = DigitWidth + 1;
+    /// <summary>The stencil's gap, a notch at the left corners of a digit; also the panel above and below the digits.</summary>
+    private const int Gap = 1;
 
-    /// <summary>The width, in cells, of the stencil's gap through the middle of a horizontal bar.</summary>
-    private const double Gap = 0.4;
+    /// <summary>A digit and the space after it.</summary>
+    private const int Advance = DigitWidth + Stroke;
 
-    /// <summary>The side of one cell in tiles; a number too long for the roof gets smaller cells.</summary>
-    private const double CellTiles = 1.0 / 10;
+    private const int PanelHeight = DigitHeight + (2 * Gap);
 
-    /// <summary>The share of the roof's side the panel may take.</summary>
-    private const double MaxShare = 0.95;
-
-    private static readonly string[][] Digits =
+    /// <summary>The seven strokes of each digit: top, upper right, lower right, bottom, lower left, upper left, middle.</summary>
+    private static readonly string[] Digits =
     [
-        ["1111", "1001", "1001", "1001", "1111"],
-        ["0010", "0110", "0010", "0010", "0111"],
-        ["1111", "0001", "1111", "1000", "1111"],
-        ["1111", "0001", "1111", "0001", "1111"],
-        ["1001", "1001", "1111", "0001", "0001"],
-        ["1111", "1000", "1111", "0001", "1111"],
-        ["1111", "1000", "1111", "1001", "1111"],
-        ["1111", "0001", "0010", "0100", "0100"],
-        ["1111", "1001", "1111", "1001", "1111"],
-        ["1111", "1001", "1111", "0001", "1111"],
+        "abcdef", "bc", "abged", "abgcd", "fgbc", "afgcd", "afgedc", "abc", "abcdefg", "abcdfg",
     ];
 
     /// <summary>The panel and number on the roof of the building <paramref name="o"/>, <paramref name="height"/> pixels up.</summary>
     internal static void Draw(MapObject o, int number, int height)
     {
         var text = Math.Abs((long)number).ToString("000", CultureInfo.InvariantCulture);
-
-        // Half a cell of panel shows all round the number.
-        var (columns, lines) = (text.Length * Advance, DigitHeight + 1);
+        var columns = text.Length * Advance;
         var side = o.Size - (Layout.BuildingInset / 2.0);
-        var cell = Math.Min(CellTiles, MaxShare * side / columns);
-        var (left, top) = ((o.Size - (columns * cell)) / 2, (o.Size - (lines * cell)) / 2);
 
-        Point2[] Quad(double x, double y, double wide, double tall)
+        // The panel takes the roof's whole width; a number too long for it gets smaller units.
+        var unit = Math.Min(UnitTiles, side / columns);
+        var (left, top) = ((o.Size - (columns * unit)) / 2, (o.Size - (PanelHeight * unit)) / 2);
+
+        Point2[] Rect(int x, int y, int right, int bottom)
         {
-            Point2 At(double column, double line) => o.Frame.Project(o.Tile.X + left + (column * cell), o.Tile.Y + top + (line * cell));
-            return Shapes.Lift([At(x, y), At(x + wide, y), At(x + wide, y + tall), At(x, y + tall)], height);
+            Point2 At(int column, int line) => o.Frame.Project(o.Tile.X + left + (column * unit), o.Tile.Y + top + (line * unit));
+            return Shapes.Lift([At(x, y), At(right, y), At(right, bottom), At(x, bottom)], height);
         }
 
-        o.Body.Polygon("roof_panel", Quad(0, 0, columns, lines), Fill.Solid, Palette.RoofPanel, Palette.RoofPanelEdge);
+        o.Body.Polygon("roof_panel", Rect(0, 0, columns, PanelHeight), Fill.Solid, Palette.RoofPanel, Palette.RoofPanelEdge);
 
-        // No outline on the number: it would close the stencil's gaps.
+        // No outline on a stroke: it would blur its edges and close the gaps.
         var bare = Palette.RoofNumber with { A = 0 };
         for (var i = 0; i < text.Length; i++)
         {
-            var glyph = Digits[text[i] - '0'];
-            for (var row = 0; row < DigitHeight; row++)
+            var x = (i * Advance) + (Stroke / 2);
+            foreach (var (l, t, r, b) in Strokes(Digits[text[i] - '0']))
             {
-                foreach (var (from, to) in Strokes(glyph[row]))
-                {
-                    o.Body.Polygon("roof_number", Quad((i * Advance) + 0.5 + from, row + 0.5, to - from, 1), Fill.Solid, Palette.RoofNumber, bare);
-                }
+                o.Body.Polygon("roof_number", Rect(x + l, Gap + t, x + r, Gap + b), Fill.Solid, Palette.RoofNumber, bare);
             }
         }
     }
 
-    /// <summary>The inked spans of one row of a digit, in cells; a whole bar is broken in its middle, a stencil's gap.</summary>
-    private static IEnumerable<(double From, double To)> Strokes(string row)
+    /// <summary>
+    /// The rectangles of a digit: one solid shape, with the stencil's notch where the left uprights meet the top and
+    /// bottom bars. More gaps split a digit into two rows at this size.
+    /// </summary>
+    private static IEnumerable<(int Left, int Top, int Right, int Bottom)> Strokes(string lit)
     {
-        if (row.All(c => c == '1'))
+        const int middle = (DigitHeight - Stroke) / 2;
+        const int half = DigitHeight / 2;
+        const int foot = DigitHeight - Stroke;
+
+        foreach (var (stroke, y) in new[] { ('a', 0), ('g', middle), ('d', foot) })
         {
-            yield return (0, (DigitWidth - Gap) / 2);
-            yield return ((DigitWidth + Gap) / 2, DigitWidth);
-            yield break;
+            if (lit.Contains(stroke))
+            {
+                yield return (0, y, DigitWidth, y + Stroke);
+            }
         }
 
-        for (var start = row.IndexOf('1'); start >= 0; start = row.IndexOf('1', start))
+        var upperLeft = lit.Contains('a') ? Stroke + Gap : 0;
+        var lowerLeft = lit.Contains('d') ? foot - Gap : DigitHeight;
+        foreach (var (stroke, x, from, to) in new[]
         {
-            var end = row.IndexOf('0', start);
-            end = end < 0 ? row.Length : end;
-            yield return (start, end);
-            start = end;
+            ('f', 0, upperLeft, half), ('b', DigitWidth - Stroke, 0, half),
+            ('e', 0, half, lowerLeft), ('c', DigitWidth - Stroke, half, DigitHeight),
+        })
+        {
+            if (lit.Contains(stroke))
+            {
+                yield return (x, from, x + Stroke, to);
+            }
         }
     }
 }
