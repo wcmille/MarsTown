@@ -12,12 +12,12 @@ public class Us7RoofNumberTests
 {
     /// <summary>
     /// "001" as rectangles (left, top, right, bottom) in sixteenths of a tile from the roof's first corner: digits 3 wide
-    /// and 5 tall, 1 apart, strokes 1 thick, inside the roof's quadrant of the highest tx and ty (12 to 24 both ways).
+    /// and 5 tall, 1 apart, strokes 1 thick, inside the roof's quadrant of the highest tx and ty, the panel 1 unit in from both roof edges there.
     /// </summary>
     private static readonly (double, double, double, double)[] Stencil001 =
     [
-        .. Zero(12.5), .. Zero(16.5),
-        (22.5, 15, 23.5, 18), (22.5, 17, 23.5, 20),
+        .. Zero(11.5), .. Zero(15.5),
+        (21.5, 17, 22.5, 20), (21.5, 19, 22.5, 22),
     ];
 
     public static TheoryData<string, int, int, int?> GrayRoofed => new()
@@ -30,12 +30,12 @@ public class Us7RoofNumberTests
 
     public static TheoryData<int> EachView => [0, 1, 2, 3, 4, 5, 6, 7];
 
-    /// <summary>A 0 with its left edge at <paramref name="x"/> and its top at 15.</summary>
+    /// <summary>A 0 with its left edge at <paramref name="x"/> and its top at 17.</summary>
     private static (double, double, double, double)[] Zero(double x) =>
     [
-        (x, 15, x + 3, 16), (x, 19, x + 3, 20),
-        (x, 15, x + 1, 18), (x + 2, 15, x + 3, 18),
+        (x, 17, x + 3, 18), (x, 21, x + 3, 22),
         (x, 17, x + 1, 20), (x + 2, 17, x + 3, 20),
+        (x, 19, x + 1, 22), (x + 2, 19, x + 3, 22),
     ];
 
     private static Scene Turned(ColonyView town, int view, ISpriteSet? sprites = null) =>
@@ -103,7 +103,7 @@ public class Us7RoofNumberTests
             && Math.Abs(expected.Item3 - actual.Item3) <= within && Math.Abs(expected.Item4 - actual.Item4) <= within,
             $"expected {expected}, got {actual}");
 
-        Near((12, 14, 24, 21), Rect(roof, Assert.Single(Polygons(scene, "roof_panel"))));
+        Near((11, 16, 23, 23), Rect(roof, Assert.Single(Polygons(scene, "roof_panel"))));
         var strokes = Polygons(scene, "roof_number").Select(s => Rect(roof, s)).ToList();
         Assert.Equal(Stencil001.Length, strokes.Count);
         if (view % 2 != 0)

@@ -11,6 +11,9 @@ internal static class RoofNumberDrawing
 {
     // Sizes in units of the roof: a unit is 1/16 tile, 2 pixels along x and 1 along y at view 0.
     private const double UnitTiles = 1.0 / 16;
+    /// <summary>The same gap from the panel to each of the two roof edges it sits by.</summary>
+    private const int EdgeMargin = 1;
+
     private const int DigitWidth = 3;
     private const int DigitHeight = 5;
 
@@ -41,7 +44,8 @@ internal static class RoofNumberDrawing
         var middle = o.Size / 2.0;
         var quadrant = (o.Size - (Layout.BuildingInset / 2.0)) / 2;
         var unit = Math.Min(UnitTiles, quadrant / columns);
-        var (left, top) = (middle + ((quadrant - (columns * unit)) / 2), middle + ((quadrant - (PanelHeight * unit)) / 2) - (unit / 2));
+        var far = middle + quadrant - (EdgeMargin * unit);
+        var (left, top) = (far - (columns * unit), far - (PanelHeight * unit));
 
         Point2[] Rect(double x, int y, double right, int bottom)
         {
