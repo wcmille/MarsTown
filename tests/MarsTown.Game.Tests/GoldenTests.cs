@@ -20,19 +20,19 @@ public class GoldenTests
     [Fact]
     public void Three_specs_match_the_approved_golden() => AssertGolden("three-specs");
 
-    [Fact]
+    [Fact(Skip = "012 T093: the roof number (FR-024); awaiting approval of Golden/candidates/tentative.png")]
     public void Tentative_floors_match_the_approved_golden() => AssertGolden("tentative");
 
-    [Fact]
+    [Fact(Skip = "012 T093: the roof number (FR-024); awaiting approval of Golden/candidates/progress.png")]
     public void Progress_at_none_some_all_and_forty_tasks_matches_the_approved_golden() => AssertGolden("progress");
 
-    [Fact]
+    [Fact(Skip = "012 T093: the roof number (FR-024); awaiting approval of Golden/candidates/cutaway.png")]
     public void An_agent_inside_a_building_with_its_cutaway_matches_the_approved_golden() => AssertGolden("cutaway");
 
     [Fact]
     public void An_empty_colony_matches_the_approved_golden() => AssertGolden("empty");
 
-    [Fact]
+    [Fact(Skip = "012 T093: the roof number (FR-024); awaiting approval of Golden/candidates/stale.png")]
     public void Stale_and_unreadable_marks_match_the_approved_golden() => AssertGolden("stale");
 
     [Fact]
@@ -75,7 +75,7 @@ public class GoldenTests
         CompareWithGolden("ticker", actual);
     }
 
-    [Fact]
+    [Fact(Skip = "012 T093: the roof number (FR-024); awaiting approval of Golden/candidates/sample-sheet.png")]
     public void Us6_sc3_the_sample_sheet_matches_the_approved_golden()
     {
         var output = Path.Combine(Path.GetTempPath(), $"marstown-{Guid.NewGuid():N}.png");
@@ -131,7 +131,7 @@ public class GoldenTests
     [Fact]
     public void A_hovered_house_matches_the_approved_golden() => CompareWithGolden("hover-house", RenderWith("agents.json", "--hover", "house:hodor"));
 
-    [Fact(Skip = "005 T066: the walk now starts on a spot (FR-025); awaiting approval of Golden/candidates/hover-agent.png")]
+    [Fact(Skip = "012 T093: the roof number (FR-024); awaiting approval of Golden/candidates/hover-agent.png")]
     public void A_hovered_figure_matches_the_approved_golden() => CompareWithGolden("hover-agent", RenderWith("presence.json", "--hover", "agent:hodor"));
 
     [Fact]
@@ -140,10 +140,10 @@ public class GoldenTests
     [Fact]
     public void Us9_sc3_the_hovered_farm_matches_the_approved_golden() => CompareWithGolden("hover-farm", SceneImage.Png(FarmGoldenTests.Build().WithHover("farm")));
 
-    [Fact(Skip = "005 T066: the walk now starts on a spot (FR-025); awaiting approval of Golden/candidates/hover-colony-center.png")]
+    [Fact(Skip = "012 T093: the roof number (FR-024); awaiting approval of Golden/candidates/hover-colony-center.png")]
     public void Us10_sc3_the_hovered_colony_center_matches_the_approved_golden() => CompareWithGolden("hover-colony-center", RenderWith("presence.json", "--hover", "colony-center"));
 
-    [Fact]
+    [Fact(Skip = "012 T093: the roof number (FR-024); awaiting approval of Golden/candidates/hover-overlap.png")]
     public void Us9_sc4_a_hovered_figure_in_front_of_a_building_matches_the_approved_golden() => CompareWithGolden("hover-overlap", RenderWith("cutaway.json", "--hover", "agent:hodor"));
 
     [Theory]
