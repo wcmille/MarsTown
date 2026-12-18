@@ -11,15 +11,13 @@ namespace MarsTown.Scene.Tests.Scenarios;
 public class Us7RoofNumberTests
 {
     /// <summary>
-    /// The stenciled "001" as rectangles (left, top, right, bottom) in sixteenths of a tile from the roof's first corner:
-    /// three digits 6 wide and 10 tall, 2 apart, strokes 2 thick, on a panel half the roof's depth. The stencil's gap is a
-    /// slit of half a unit (1 pixel) in a bar that has an upright at both ends, so no piece
-    /// stands alone.
+    /// "001" as rectangles (left, top, right, bottom) in sixteenths of a tile from the roof's first corner: digits 3 wide
+    /// and 5 tall, 1 apart, strokes 1 thick, inside the roof's quadrant of the highest tx and ty (12 to 24 both ways).
     /// </summary>
     private static readonly (double, double, double, double)[] Stencil001 =
     [
-        .. Zero(1), .. Zero(9),
-        (21, 7, 23, 12), (21, 12, 23, 17),
+        .. Zero(12.5), .. Zero(16.5),
+        (22.5, 15, 23.5, 18), (22.5, 17, 23.5, 20),
     ];
 
     public static TheoryData<string, int, int, int?> GrayRoofed => new()
@@ -32,13 +30,12 @@ public class Us7RoofNumberTests
 
     public static TheoryData<int> EachView => [0, 1, 2, 3, 4, 5, 6, 7];
 
-    /// <summary>A stenciled 0 with its left edge at <paramref name="x"/> and its top at 7.</summary>
-    private static (double, double, double, double)[] Zero(int x) =>
+    /// <summary>A 0 with its left edge at <paramref name="x"/> and its top at 15.</summary>
+    private static (double, double, double, double)[] Zero(double x) =>
     [
-        (x, 7, x + 2.75, 9), (x + 3.25, 7, x + 6, 9),
-        (x, 15, x + 2.75, 17), (x + 3.25, 15, x + 6, 17),
-        (x, 7, x + 2, 12), (x + 4, 7, x + 6, 12),
-        (x, 12, x + 2, 17), (x + 4, 12, x + 6, 17),
+        (x, 15, x + 3, 16), (x, 19, x + 3, 20),
+        (x, 15, x + 1, 18), (x + 2, 15, x + 3, 18),
+        (x, 17, x + 1, 20), (x + 2, 17, x + 3, 20),
     ];
 
     private static Scene Turned(ColonyView town, int view, ISpriteSet? sprites = null) =>
@@ -98,7 +95,7 @@ public class Us7RoofNumberTests
         var scene = Turned(One("solid", "In progress", 4, 6), view);
         var roof = GrayRoof(scene);
 
-        // The panel fills the roof's width and half its depth; on even views every corner falls on a whole pixel, else within one of it.
+        // The panel is in one quadrant of the roof, fixed in ground coordinates; on even views every corner falls on a whole pixel, else within one of it.
         // Within a pixel: half a unit on even views, one unit on odd ones.
         var within = view % 2 == 0 ? 0.5 : 1;
         void Near((double, double, double, double) expected, (double, double, double, double) actual) => Assert.True(
@@ -106,7 +103,7 @@ public class Us7RoofNumberTests
             && Math.Abs(expected.Item3 - actual.Item3) <= within && Math.Abs(expected.Item4 - actual.Item4) <= within,
             $"expected {expected}, got {actual}");
 
-        Near((0, 6, 24, 18), Rect(roof, Assert.Single(Polygons(scene, "roof_panel"))));
+        Near((12, 14, 24, 21), Rect(roof, Assert.Single(Polygons(scene, "roof_panel"))));
         var strokes = Polygons(scene, "roof_number").Select(s => Rect(roof, s)).ToList();
         Assert.Equal(Stencil001.Length, strokes.Count);
         if (view % 2 != 0)
