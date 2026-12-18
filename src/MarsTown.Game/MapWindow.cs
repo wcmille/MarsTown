@@ -18,9 +18,9 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
 
     private readonly ProjectMenu menu;
     private KeyboardState lastKeys;
-    private ButtonState lastButton;
-    private Point2 pressedAt;
-    private ButtonState lastMiddle;
+    private readonly InputQueue input = new();
+    private readonly PointerInput pointer;
+    private SdlPointerEvents? pointerEvents;
     private readonly WheelSteps wheelSteps = new();
     private bool wasActive;
     private (TimeSpan At, Point2 Where)? lastClick;
@@ -29,6 +29,7 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
     {
         ArgumentNullException.ThrowIfNull(menu);
         this.menu = menu;
+        pointer = new PointerInput(input);
         graphics = new GraphicsDeviceManager(this)
         {
             PreferredBackBufferWidth = SceneBuilder.Width,
@@ -58,6 +59,22 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
         graphics.PreferredBackBufferWidth = size.Width;
         graphics.PreferredBackBufferHeight = size.Height;
         graphics.ApplyChanges();
+    }
+
+    protected override void Initialize()
+    {
+        base.Initialize();
+        pointerEvents = new SdlPointerEvents(input);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            pointerEvents?.Dispose();
+        }
+
+        base.Dispose(disposing);
     }
 
     protected override void Update(GameTime gameTime)
@@ -125,32 +142,17 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
         }
     }
 
-    /// <summary>The middle button drags the map, the wheel zooms about the mouse or scrolls the open dialog; losing focus ends a drag (US7, US8).</summary>
+    /// <summary>
+    /// The middle button drags the map and a left click goes to the menu or the beacons, both from the queued events
+    /// (FR-033, FR-034); the wheel zooms about the mouse or scrolls the open dialog; losing focus ends a drag (US7, US8).
+    /// </summary>
     private void UpdateMouse(TimeSpan now)
     {
         var mouse = Mouse.GetState();
         var at = new Point2(mouse.X, mouse.Y);
         Session.DeskOpen = Beacons is { IsOpen: true };
         menu.Controller.Hover(at, Session.Size);
-        UpdateClicks(mouse, at, now);
-        if (!IsActive)
-        {
-            Session.FocusLost();
-        }
-        else if (mouse.MiddleButton == ButtonState.Pressed && lastMiddle == ButtonState.Released)
-        {
-            Session.BeginDrag(MouseButton.Middle, at);
-        }
-        else if (mouse.MiddleButton == ButtonState.Released)
-        {
-            Session.EndDrag();
-        }
-        else
-        {
-            Session.DragTo(at);
-        }
-
-        lastMiddle = mouse.MiddleButton;
+        pointer.Apply(Session, point => Click(point, now), IsActive);
         if (wheelSteps.Take(mouse.ScrollWheelValue) is not 0 and var steps)
         {
             if (menu.Controller.IsOpen)
@@ -164,24 +166,7 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
         }
     }
 
-    /// <summary>
-    /// A left press and release at most 4 pixels apart is a click: on the menu button or the open dialog it goes to the
-    /// menu (a second one within 400 ms at the same place is a double-click), otherwise to the beacons (006 FR-017).
-    /// </summary>
-    private void UpdateClicks(MouseState mouse, Point2 at, TimeSpan now)
-    {
-        if (mouse.LeftButton == ButtonState.Pressed && lastButton == ButtonState.Released)
-        {
-            pressedAt = at;
-        }
-        else if (mouse.LeftButton == ButtonState.Released && lastButton == ButtonState.Pressed && IsActive && Scene.Beacons.IsClick(pressedAt, at))
-        {
-            Click(at, now);
-        }
-
-        lastButton = mouse.LeftButton;
-    }
-
+    /// <summary>On the menu button or the open dialog a click goes to the menu (a second one within 400 ms at the same place is a double-click), otherwise to the beacons (006 FR-017).</summary>
     private void Click(Point2 at, TimeSpan now)
     {
         var size = Session.Size;

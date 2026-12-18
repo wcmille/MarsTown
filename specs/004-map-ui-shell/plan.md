@@ -152,6 +152,8 @@ Build order: this spec first, then 005, then 012 (all three change `src/MarsTown
 
 **Press handling (FR-033, FR-034)**: `MapWindow` reads `Mouse.GetState` once per update, so a press and release between two reads is invisible; that is a known cause for a lost fast click. The cause of the drag that needs a pause is NOT established by reading the code (`BeginDrag` then `DragTo` looks correct): T091 reproduces and diagnoses it first. Likely remedy for both: collect button presses, releases and their positions from input events and feed `MapSession` and the clicks from that queue (adjust after T091). 016's fast click on the menu button (016 FR-034) uses the same path.
 
+**T091 (2026-12-18), from the code; not reproduced in the window**: the window polled `Mouse.GetState` once per update, so (1) a press and release between two polls was never seen, and (2) a drag began at the pointer's position at the next poll, not at the press, so the movement in between did not pan. MonoGame also fills the button state only while the window has mouse focus. Whether (2) is all of the developer's "needs a pause" is unproven. Built: `SdlPointerEvents` (an SDL event watch) feeds `InputQueue`, and `PointerInput` plays the drag and the left clicks from the events' own positions; this also covers 016 FR-034 for the menu button. The wheel and the keys are still polled.
+
 **Sample sheet, goldens**: view 0 images are unchanged except where a fixture has more than 6 houses. New candidates only.
 
 **Open**: (1) sprites (012 US5) are drawn for one view; suggested: shapes at views 1 to 7. (2) pivot: suggested as above. (3) remember the view per project: suggested no.
