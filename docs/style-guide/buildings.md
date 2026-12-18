@@ -27,6 +27,15 @@ A feature's building does not go to the edge of its 2 by 2 tile area. Each featu
 - Hover and click: the whole lot counts as the building, margin included, as well as its walls.
 - Only feature buildings are inset. The houses, the colony center, the offices, Watney's data core, the farm and the alien sites are drawn as before.
 
+## Feature number on the roof (developer decision 2026-12-18, spec 012 US7, FR-024 and FR-025; images awaiting a candidate)
+
+Every feature building with a roof (annotated hologram, tentative, solid or finished) carries its spec's feature number, stenciled: a dark number (#171920) on a light painted panel (#E8E4D8, edge #6B6658), told apart by light and dark, not color. It shows at rest, without hover.
+
+- Panel and number lie in the roof plane and turn with it at all 8 views, so at some views the number reads sideways or upside down.
+- The digits are 4 by 5 cells about 1/10 tile wide (the 5 by 7 label font breaks up at that size). A whole horizontal bar has a stencil's gap in its middle.
+- No panel while the roof is cut away, on a blueprint or a hologram box, on a feature with no number, or on a roof drawn by a sprite.
+- On a finished building the flag stands on the back top corner, off the number.
+
 ## Cutaway (developer decision 2026-12-16, spec 012 US4, FR-021 and FR-022; images awaiting candidates)
 
 The developer: "I think there is a bug where the cutaway cuts away the back walls, not the front walls." He is right: the first cutaway only took off the roof and kept the two front walls (the faces nearest the viewer), which hid the agent, and never drew the back walls. The cutaway of a building that has a roof (annotated hologram or solid, finished or not) with an agent inside is now drawn as an isometric cutaway.

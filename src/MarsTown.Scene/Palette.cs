@@ -22,6 +22,11 @@ public static class Palette
     public static readonly Rgba FloorLineSolid = new(0xff, 0xff, 0xff, 0x70);
     public static readonly Rgba FloorLineOutline = new(0xbf, 0xe9, 0xff, 0xc0);
 
+    /// <summary>The painted panel on a roof and its stenciled number (012 FR-024): told apart by light and dark.</summary>
+    public static readonly Rgba RoofPanel = new(0xe8, 0xe4, 0xd8);
+    public static readonly Rgba RoofPanelEdge = new(0x6b, 0x66, 0x58);
+    public static readonly Rgba RoofNumber = new(0x17, 0x19, 0x20);
+
     public static readonly Rgba BarBorder = new(0xff, 0xff, 0xff, 0x44);
     public static readonly Rgba InProgress = new(0xff, 0xcf, 0x3d);
     public static readonly Rgba Done = new(0x5d, 0xd6, 0xa2);

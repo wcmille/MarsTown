@@ -65,7 +65,8 @@ public class NotByColorAloneTests
     /// <summary>The object's primitives without colors, positions and its name: type, part, fill, dash, and non-name text.</summary>
     private static string Signature(Scene scene, string objectId) => string.Join(
         ';',
-        scene.Primitives.Where(p => p.ObjectId == objectId && p.Part != "label").Select(p => p switch
+        // The roof number (012 FR-024) is the feature's name, as the label is.
+        scene.Primitives.Where(p => p.ObjectId == objectId && p.Part is not ("label" or "roof_number")).Select(p => p switch
         {
             PolygonPrimitive polygon => $"polygon {polygon.Part} {polygon.Fill} {polygon.Dashed}",
             LinePrimitive line => $"line {line.Part} {line.Dashed} {line.Faint}",

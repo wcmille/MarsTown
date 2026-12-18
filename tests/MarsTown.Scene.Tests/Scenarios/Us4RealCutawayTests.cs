@@ -134,19 +134,23 @@ public class Us4RealCutawayTests
 
         Assert.All(FeatureFixture.Polygons(scene, "window").SelectMany(w => w.Points), p => Assert.True(p.Y > Body(40)[3].Y, "front windows hang below the roof's left corner"));
         var roof = FeatureFixture.Polygons(scene, "roof").Single().Points;
-        Assert.Equal(new Point2((roof[0].X + roof[2].X) / 2, (roof[0].Y + roof[2].Y) / 2), Lines(scene, "roof_flag_pole").Single().From);
+        // 012 FR-024: the number is painted on the roof's middle, so the flag stands on the back top corner.
+        Assert.Equal(roof.MinBy(p => p.Y), Lines(scene, "roof_flag_pole").Single().From);
     }
 
     /// <summary>Characterization: the building with nobody inside, taken before T069 (hash of its primitives as SceneText writes them).</summary>
     [Theory]
     [InlineData("annotated-hologram", 0, 8, null, "e03f132d40aef607")]
     [InlineData("solid", 4, 6, null, "636d30b8de239040")]
-    [InlineData("solid", 10, 0, null, "c5fdc2f69418350d")]
+    [InlineData("solid", 10, 0, null, "b252b1ee6f12eed8")] // 012 FR-024: the flag moved off the numbered roof
     [InlineData("solid", 2, 6, 4, "bbbbc58bf8b8369e")]
     [InlineData("solid", 10, 30, null, "3868de4663dcf1c3")]
     public void With_nobody_inside_the_building_is_drawn_as_before(string stage, int done, int remaining, int? tentative, string hash)
     {
-        Assert.Equal(hash, Hash(Build(stage, "Draft", done, remaining, tentative), Id));
+        // Without the roof number of 012 FR-024, which came later.
+        var scene = Build(stage, "Draft", done, remaining, tentative);
+        var before = scene with { Primitives = [.. scene.Primitives.Where(p => p.Part is not ("roof_panel" or "roof_number"))] };
+        Assert.Equal(hash, Hash(before, Id));
     }
 
     [Theory]

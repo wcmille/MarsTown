@@ -89,7 +89,9 @@ internal static partial class BuildingDrawing
         var labels = Layout.UniqueLabels(names);
         for (var i = 0; i < features.Count; i++)
         {
-            var building = Building(frame, features[i], labels[i], i, occupied.Contains(i), Staleness.IsFeatureStale(view, features[i]));
+            // A roof drawn by a sprite carries no number (012 plan, roof number).
+            var numbered = sprites.TryGet(Sprites.SpriteKey.Roof) is null;
+            var building = Building(frame, features[i], labels[i], i, occupied.Contains(i), Staleness.IsFeatureStale(view, features[i]), numbered);
             Sprites.SpriteDrawing.Apply(building, sprites, BuildingFloors(features[i]));
             yield return building;
         }
@@ -118,7 +120,7 @@ internal static partial class BuildingDrawing
         return f.Name is null ? number : $"{number} {f.Name}";
     }
 
-    private static MapObject Building(MapFrame frame, FeatureView feature, string label, int index, bool agentInside, bool stale)
+    private static MapObject Building(MapFrame frame, FeatureView feature, string label, int index, bool agentInside, bool stale, bool numbered)
     {
         var id = "building:" + (feature.Id ?? index.ToString(CultureInfo.InvariantCulture));
         var o = new MapObject(frame, id, "building", frame.BuildingTile(index), Layout.BuildingSize);
@@ -131,7 +133,7 @@ internal static partial class BuildingDrawing
             StageDrawing.Stakes(o, front: false);
         }
 
-        BuildingBody(o, feature, (solid, tentative, outline), height, agentInside);
+        BuildingBody(o, feature, (solid, tentative, outline), height, agentInside, numbered ? feature.Number : null);
         if (stakes)
         {
             StageDrawing.Stakes(o, front: true);
@@ -163,7 +165,7 @@ internal static partial class BuildingDrawing
     /// The building at its stage (012): flat blueprint, hologram box, or floors or the finished look; with an agent inside
     /// a roofed building is drawn open, its back walls and floor under the dashed cut edge (FR-021).
     /// </summary>
-    private static void BuildingBody(MapObject o, FeatureView feature, (int Solid, int Tentative, int Outline) floors, int height, bool agentInside)
+    private static void BuildingBody(MapObject o, FeatureView feature, (int Solid, int Tentative, int Outline) floors, int height, bool agentInside, int? roofNumber)
     {
         if (StageDrawing.IsFlat(feature))
         {
@@ -189,11 +191,15 @@ internal static partial class BuildingDrawing
         else
         {
             DrawFloors(o, floors);
+            if (roofNumber is int number)
+            {
+                RoofNumberDrawing.Draw(o, number, height);
+            }
         }
 
         if (FinishDrawing.IsFinished(feature))
         {
-            FinishDrawing.Draw(o, height, agentInside);
+            FinishDrawing.Draw(o, height, agentInside, roofNumber is not null);
         }
 
         if (agentInside)
