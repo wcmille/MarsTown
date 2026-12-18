@@ -11,6 +11,9 @@ public partial class PolishTests
         ".wav", ".ogg", ".mp3", ".wma", ".ttf", ".otf", ".fnt",
     ];
 
+    /// <summary>The window and taskbar icon (cbf609b): the only asset files allowed; nothing on the map is drawn from them.</summary>
+    private static readonly string[] IconFiles = ["src/MarsTown.Game/Icon.bmp", "src/MarsTown.Game/Icon.ico"];
+
     [Fact]
     public void The_game_and_scene_projects_use_no_asset_files_and_no_content_pipeline()
     {
@@ -20,7 +23,7 @@ public partial class PolishTests
         {
             foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "src", project), "*", SearchOption.AllDirectories).Where(f => !InBuildOutput(f)))
             {
-                if (AssetExtensions.Contains(Path.GetExtension(file).ToLowerInvariant()))
+                if (AssetExtensions.Contains(Path.GetExtension(file).ToLowerInvariant()) && !IconFiles.Contains(Path.GetRelativePath(root, file).Replace('\\', '/')))
                 {
                     offenses.Add(Path.GetRelativePath(root, file));
                 }
