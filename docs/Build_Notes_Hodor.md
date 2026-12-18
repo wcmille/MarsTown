@@ -20,3 +20,4 @@
 18. A long multi-file edit does not fit in one Bash heredoc on Windows; write the script to the scratchpad with the Write tool and run it.
 19. When generating pictures for approval, look at them: a fixture can name an occupant with an id the scene does not resolve and still pass every render test.
 20. When a shared layout depends on who is present, check the lone-item rule while an item is leaving or arriving, not only when all are at rest; a built golden with a walker is a good probe.
+21. Anything drawn smaller than a few pixels per feature (text on a roof, a stencil gap) can pass every geometry test and be unreadable; crop the render, scale it up and look before re-taking pins and candidates.
