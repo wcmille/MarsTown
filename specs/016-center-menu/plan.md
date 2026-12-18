@@ -105,3 +105,7 @@ None of the approved goldens (D12). New candidates only: `menu-button`, `menu-di
 | New library `MarsTown.Projects` | file-system logic that must be tested without a window and does not belong to the colony model or the store (research R5) |
 | `ColonyStore.EnsureDatabase` | the store has no way to create a database without writing a report; adding a report just to create it would put a fake event in the log |
 | `SceneBuilder` option | keeps 004 to 015 goldens unchanged |
+
+## Amendment 2026-12-18: a fast click on the menu button (FR-034)
+
+`MapWindow.UpdateClicks` reads the left button once per update, so a press and release between two reads is lost. 004's amendment of the same date (FR-033, FR-034) replaces the polling with a queue of input events for its rotate buttons and its middle drag; the menu button uses that queue. The lost fast click has this cause; whether 004's drag that needs a pause shares it is not established (004 T091 diagnoses it). Build after 004 T093; no separate input code here.

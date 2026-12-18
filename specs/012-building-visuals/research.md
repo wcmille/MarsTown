@@ -136,7 +136,7 @@ Some 004 fixtures say `stage: solid` with 0 tasks done. Because the floors follo
 - **Margin**: 1/4 tile (16 px by 8 px at the sides). With the gap this leaves 1.5 tiles between two bodies, enough to read each as a separate building at zoom 0.5 to 2, while the body (1.5 by 1.5) keeps room for floor lines, windows and (when built) tags (two per wall; removed 2026-12-16, R13). 1/8 tile (8 by 4 px) is under the tag size and vanishes at zoom 0.5; 1/2 tile leaves a 1 by 1 body, too small.
 - **Lot drawn**: yes, a ground-tone `lot` polygon of the 2 by 2. Without it the margin is not visible and stakes and hover have nothing to sit on.
 - **Hit area**: the whole lot and the body; the lot is part of the same object and the hover rule already takes the topmost polygon of the object. A body-only hit leaves a dead strip beside the walls.
-- **Unchanged**: object footprint (2 by 2 in `MapObject`), agent spot, label anchors, findings and beacon anchors, farm and alien clearances, floor and height rules.
+- **Unchanged**: object footprint (2 by 2 in `MapObject`), agent spot, label anchors, findings and beacon anchors, farm and alien clearances, floor and height rules. (Amended 2026-12-18: the agent spot holds for a lone agent only, 005 FR-025.)
 - **Image impact**: see plan.md "Images that change".
 - **Alternatives rejected**: shrinking `Layout.BuildingSize` to 1 (moves the layout, breaks every clearance and 004, 005, 006, 008, 009 and 014 coordinates); increasing the pitch (the same, and the farm and aliens move); insetting inside `Shapes.Diamond` (would inset the lot, the stakes and every other user of the helper).
 

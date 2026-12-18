@@ -139,3 +139,21 @@ Decisions for the developer (recommendation first): **D7** a bigger window shows
 Images that change: none (default size). New candidates: `size-800x600`, `size-1920x1080`, `size-3440x1440`, `size-1080x1920` (the three-specs fixture; only candidates, never edits; the developer approves them like any golden).
 
 **Full bars on hover (FR-028, 2026-12-16)**: the developer added that a 100 percent (green) progress bar shows only on hover. `BuildingDrawing.ProgressBar` writes a full bar and its percent into the object's hover parts (`Scene.Labels`, the same path as the label), so `WithHover` adds them and the at-rest list has none; a bar below 100 percent is unchanged. A test pins 99 percent at rest. The images with a full bar join the `.hover.png` candidates (T086). Built tests that change: those reading a done building's bar at rest (named by the red run).
+
+## Amendment 2026-12-18: buildings per line, 8 views, rotate buttons, press handling (US12 to US14, FR-029 to FR-034)
+
+Build order: this spec first, then 005, then 012 (all three change `src/MarsTown.Scene`). 005's agent spots and 012's roof number are written in ground coordinates on top of this amendment's projection.
+
+**Buildings per line**: `Layout.BuildingsPerRow` (const 4) becomes a function of the number of drawn houses H, `max(4, smallest N with 3N + 2 > 2H + 1)`. `BuildingTile`, `AlienSiteTile` (tx 3N + 3, was the constant `AlienSiteFirstX` 15) and `FarmDepth` (rows = ceil(buildings / N), so 008 FR-018 still ends the farm at the last line) take N from the view. 005, 012 and 014 read buildings through `BuildingTile` and need no rule of their own. The farm's width does not change here (008, later).
+
+**Views**: a view number 0 to 7, default 0, is a parameter of the scene build (beside the size; the scene stays a pure function, FR-014). Before `Layout.Project`, ground points are turned by view x 45 degrees about a pivot, the ground point at the center of the map area (guess, open); turning from tx toward ty is clockwise on screen. View 0 MUST take today's integer path, byte for byte; other views round to whole pixels. Heights stay vertical. All spots are computed from ground points (`MapPlaces.HouseSpot` and `HouseInside` today offset from a tile's top corner, which is not the top after a turn). A wall is a front wall when its outward normal points down the screen; a wall seen edge on has no width. Draw order uses the turned ground coordinates and must hold for large footprints (farm, alien sites) at every view. Hit testing reads the drawn polygons, so it follows; `BoardBounds`, `Camera.Limit` and `ZoomAt` use the turned scene.
+
+**Buttons**: two screen-anchored squares in the menu button's style (same 68 px size, hover state, tooltip "Rotate left" and "Rotate right"), side by side at the right end above the ticker strip, drawn only when `SceneOptions` asks (as the menu button), so `--render` images are unchanged. `--render` gets `--rotate <0-7>` as the test seam. The view is not remembered between launches (guess, open).
+
+**Press handling (FR-033, FR-034)**: `MapWindow` reads `Mouse.GetState` once per update, so a press and release between two reads is invisible; that is a known cause for a lost fast click. The cause of the drag that needs a pause is NOT established by reading the code (`BeginDrag` then `DragTo` looks correct): T091 reproduces and diagnoses it first. Likely remedy for both: collect button presses, releases and their positions from input events and feed `MapSession` and the clicks from that queue (adjust after T091). 016's fast click on the menu button (016 FR-034) uses the same path.
+
+**Sample sheet, goldens**: view 0 images are unchanged except where a fixture has more than 6 houses. New candidates only.
+
+**Open**: (1) sprites (012 US5) are drawn for one view; suggested: shapes at views 1 to 7. (2) pivot: suggested as above. (3) remember the view per project: suggested no.
+
+**Constitution check**: pass (Red-Green, headless scene library, no new package or asset).

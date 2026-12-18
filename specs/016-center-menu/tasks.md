@@ -89,3 +89,11 @@ Slice 1 first and alone. In slice 2: T010 to T017 (startup, discovery) can be do
 ## Amendment 2026-12-16 (developer: "Those don't have to be gitignored")
 
 - [x] T054 [US8] Write failing tests (change `ProvisioningPlanTests`, `ProvisioningApplyTests`, `NewFilesOnlyTests`, `StarcrossShapeTests` and the CLI tests): the ignore check P7 covers only `dev_tools/`; a project that does not ignore `.marstown/` gets no `needs-manual` for it, and a Starcross-shaped fixture with `dev_tools` ignored reports no `needs-manual` at all. Run, see red for the right reason; change `ProjectProvisioner` (one check removed), the wiki page `docs/wiki/make-a-project-ready.md` and its HTML, spec FR-019, US8 sc.5 and contract row P7 and its rule 2 to say so; green.
+
+## Amendment 2026-12-18: a fast click opens the menu (FR-034)
+
+Depends on 004 T093 (the input event queue).
+
+- [ ] T055 [US1] Red: in `tests/MarsTown.Game.Tests`, a press and release on the menu button between two updates opens the dialog (US1 sc.7). If 004's queue already makes it pass, break the queue path once to see it fail.
+- [ ] T056 [US1] Route the menu button through the queue if it is not already; green; run `tools/check.ps1`.
+- [ ] T057 [US1] STOP, owed to the developer: fast-click the button in the window.

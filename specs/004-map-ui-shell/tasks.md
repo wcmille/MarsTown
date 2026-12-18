@@ -193,3 +193,41 @@ FR-015's one exception (003 FR-014). Only the launch path changes: `Program`, no
 
 - [x] T087 [US1] **Red**: write failing tests in `tests/MarsTown.Game.Tests/LaunchSyncTests.cs` on a fixture repository whose store is available and whose spec has no status copy: `Program.Launch(folder, clock)` runs 003's `GameStatusSync` before the session first draws, so the first `Update` shows the building not stale (`status_synced` true) and the store holds the copy; on a folder that is not a git repository, or with an unreadable store, `Launch` throws nothing and the map draws; `--render` with the colony file inside that folder, `FolderSource.Colony` and `MapSession.ForFolder` plus `Update` write nothing to the store (no new event, the copy still missing). **Pinned**: break on purpose (drop the call in `Launch`, add one to the render path) and see each pin fail, then revert.
 - [x] T088 [US1] Run T087; confirm red. Implement `Program.Launch` (sync, then the session and the desk) and have `Open` use it; green. Update `contracts/game-command.md` (the `<folder>` form runs the sync once; the render forms write only their PNG).
+
+## Phase 13: Amendment 2026-12-18 - buildings per line, 8 views, rotate buttons, press handling (US12 to US14, FR-029 to FR-034)
+
+Build before 005 Phase 12 and 012 Phase 13. Each red task is run and seen failing for the right reason before its code task.
+
+### Buildings per line (US12)
+
+- [ ] T089 [US12] Red: in `tests/MarsTown.Scene.Tests/LayoutTests.cs` and a new `Scenarios/Us12ColumnsTests.cs`: N for 0, 6, 7, 8, 10 and 20 houses is 4, 4, 5, 6, 7, 14; `BuildingTile(i)` wraps at N; the first alien site's tx is 3N + 3; `FarmDepth` uses ceil(buildings / N); no objects overlap for 0 to 20 houses and 0 to 40 buildings.
+- [ ] T090 [US12] Implement in `Layout.cs` and its callers (`SceneBuilder`, `MapPlaces`, `FarmDrawing`, `AlienDrawing`, `SampleSheet`); green; existing pins with 6 houses or fewer stay unchanged, any other changed pin is named in the commit.
+
+### Press handling (US14, FR-033, FR-034)
+
+- [ ] T091 [US14] Diagnose the middle drag that needs a pause (run the game, log the button state and position per update and per input event); record the cause in plan.md.
+- [ ] T092 [US14] Red: tests in `tests/MarsTown.Game.Tests` for an input queue fed with events: press then an immediate move pans from the press point; press and release between two updates is one click at its position.
+- [ ] T093 [US14] Implement the queue in `MapWindow` and `MapSession` for middle drag and left click; green; check by hand that the drag no longer needs a pause.
+
+### Views (US13)
+
+- [ ] T094 [US13] Red: `Us13RotationTests.cs`: view 0 gives the same primitives as `Pins/scene-pins.txt`; rotate right is clockwise on screen (a known tile's screen position); 8 steps return; ground spots turn with their objects; labels, figures and screen parts stay upright and in place.
+- [ ] T095 [US13] Implement the view parameter and the turned projection in `MarsTown.Scene`; green.
+- [ ] T096 [US13] Red: at each of the 8 views, the cutaway omits exactly the walls toward the viewer and nearer footprints are drawn over farther ones (farm and alien sites beside buildings included).
+- [ ] T097 [US13] Implement walls and draw order; green.
+- [ ] T098 [US13] Red: at each of the 8 views, hover and click name the object drawn under the mouse, and `Limit` and `ZoomAt` hold for the turned board.
+- [ ] T099 [US13] Implement in `Hover`, `Camera` and `MapSession`; green.
+
+### Rotate buttons (US13, FR-032)
+
+- [ ] T100 [US13] Red: scene and session tests: two buttons lower right above the ticker at 1280x720 and 640x480, told apart by shape, hover state and tooltip, not map targets, inert with a dialog or the desk open, absent without `SceneOptions`; one click is one step; `--render --rotate` (bad value: exit 2).
+- [ ] T101 [US13] Implement the drawing, the session step, `MapWindow` wiring and `--rotate`; green.
+
+### Docs, goldens, close
+
+- [ ] T102 Update `docs/style-guide/map.md` (buildings per line, site position, views, buttons, the roof number exception to hover only) and `contracts/game-command.md`; regenerate the HTML mirror.
+- [ ] T103 Render candidates (never edit an approved image): the eight views of one colony with an occupied building, the buttons, a colony with 10 houses; tests skipped by name.
+- [ ] T104 Rename "Amended Story 12" to "14" to "User Story" in spec.md, name the tests so the guard finds each scenario, set the count in `PolishTests` to 14.
+- [ ] T105 Run `tools/check.ps1`, `tools/tdd_check.ps1` and `py tools/complexity.py src/MarsTown.Scene src/MarsTown.Game`.
+- [ ] T106 Update spec History and `specs/README.md`.
+- [ ] T107 STOP, owed to the developer: walk the rotation, the buttons and the drag in the window; accept US12 to US14.

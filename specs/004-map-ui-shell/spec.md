@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amendment (US7 to US11, FR-017 to FR-028, the layout move T081) built 2026-12-16; amendment (FR-015: the status sync at launch, T087, T088) built 2026-12-16; owed: the developer's walk in the window (T051, T067, T074) and acceptance (T069, T076), the candidates in tests/MarsTown.Game.Tests/Golden/candidates/ (*.firstrow.png, hover-*, size-*), T064 and T065 (notes to other style-guide pages and specs)
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amendment (US7 to US11, FR-017 to FR-028, the layout move T081) built 2026-12-16; amendment (FR-015: the status sync at launch, T087, T088) built 2026-12-16; owed: the developer's walk in the window (T051, T067, T074) and acceptance (T069, T076), the candidates in tests/MarsTown.Game.Tests/Golden/candidates/ (*.firstrow.png, hover-*, size-*), T064 and T065 (notes to other style-guide pages and specs); amended 2026-12-18 (US12 to US14, FR-029 to FR-034: more buildings per line, 8 view rotations, a middle drag and a click that register at once, the roof number exception to FR-020), not built: owed T089 to T107
 
 **Depends on**: 003 Colony model (required); 002 Colony store (through the model); 001 Documentation trees (the style guide, once written, defines the final look)
 
@@ -201,6 +201,47 @@ The developer can resize the window, maximize it, and toggle full screen (F11, s
 
 ---
 
+### Amended Story 12 - The building block outgrows the house row (Priority: P2) (amended 2026-12-18)
+
+With more agents the house row gets longer, so each line of feature buildings along tx gets longer too.
+
+**Independent Test**: layout tests on the column count, the building tiles and the first alien site.
+
+**Acceptance Scenarios**:
+
+1. **Given** up to 6 agent houses, **When** the map is laid out, **Then** a line holds 4 buildings, as today.
+2. **Given** 7, 8 or 10 agent houses, **When** the map is laid out, **Then** a line holds 5, 6 or 7 buildings, and further buildings start new lines along ty.
+3. **Given** any number of houses, **When** an alien site is drawn, **Then** the first site stands one tile past the last building column (tx 15 with 4 columns).
+
+---
+
+### Amended Story 13 - Turn the town (Priority: P2) (amended 2026-12-18)
+
+Two buttons at the lower right of the map turn the town in steps of 45 degrees, so the developer can look at it from 8 sides.
+
+**Independent Test**: scene, camera and session tests at all 8 views; golden candidates.
+
+**Acceptance Scenarios**:
+
+1. **Given** the game has started, **When** the map is drawn, **Then** the view is today's view.
+2. **Given** any view, **When** the developer clicks rotate right, **Then** the town turns 45 degrees clockwise on screen; rotate left turns it 45 degrees counterclockwise; 8 clicks of one button return to the starting view.
+3. **Given** a rotated view, **When** the mouse is over an object, **Then** that object (the topmost one drawn there) shows its label, upright, as in US9.
+4. **Given** a rotated view with an occupied building, **When** drawn, **Then** the walls toward the viewer are cut away and the far walls and floor show the occupant.
+5. **Given** a rotated view, **When** the developer pans or zooms, **Then** the limits of FR-018 and FR-019 hold for the rotated board, and the buttons and ticker have not moved.
+6. **Given** a press and release on a button too short to span two frames, **When** handled, **Then** the town turns one step.
+
+---
+
+### Amended Story 14 - A drag starts at once (Priority: P1) (amended 2026-12-18)
+
+The developer's bug: a middle-button drag pans only after a pause following the press.
+
+**Acceptance Scenarios**:
+
+1. **Given** the default view, **When** the developer presses the middle button and moves the mouse at once, **Then** the map follows from the point of the press.
+
+---
+
 ### Edge Cases
 
 - A spec name too long for its label: the label is shortened (amended 2026-12-16: the label is shown only on hover, with the full name, US9 sc.7).
@@ -216,6 +257,7 @@ The developer can resize the window, maximize it, and toggle full screen (F11, s
 
 ## History
 
+- 2026-12-18: Amended after the developer's decisions (documents only, not built): buildings per line grow with the number of agent houses (US12, FR-029, FR-030; the alien sites move with the last column); 8 view rotations with two on-map buttons (US13, FR-031 to FR-033); the middle drag that needs a pause is a bug (US14, FR-034); the roof number (012) is an exception to FR-020. The new stories are headed "Amended Story" until built, because `PolishTests` counts "User Story" headings. Tasks T089 to T107.
 - 2026-12-16: T087 and T088 built: `Program.Launch` runs `GameStatusSync` before the session first draws; `LaunchSyncTests` pin that `--render`, `FolderSource` and the refresh write nothing. No golden image changes.
 - 2026-12-16: Amended after the developer's decision "Do the second one, run it in the game. New day and at launch." (every building showed STALE because nothing ran 003's status sync): FR-015 names the one write, the status sync at launch (003 FR-014). New tasks T087 and T088.
 - 2026-12-16: Amendment built (T044 to T063, T068, T070 to T075, T081, T082, T084 to T086): middle-drag pan with the 96 px limit, zoom about the mouse, labels and full bars on hover only, the colony center at (0, 2) with Picard inside, offices at (4, 2) and (8, 2), the first building row at ty 8, resizable window with F11, `--hover` and `--size`. One candidate set in Golden/candidates/ (*.firstrow.png, hover-*, size-*); approved goldens unchanged, their tests skipped by name. Owed: the developer's walk and acceptance, T064, T065.
@@ -256,7 +298,7 @@ The developer can resize the window, maximize it, and toggle full screen (F11, s
 - **FR-017** (amended 2026-12-16): Pressing the middle mouse button and dragging MUST pan the view so the map point under the mouse stays under it; the arrow keys keep panning.
 - **FR-018** (amended 2026-12-16): The view MUST NOT be panned, zoomed or moved by keys so far that fewer than 96 px (guess, D4) of the board's bounding box remain inside the map area on either axis.
 - **FR-019** (amended 2026-12-16): The wheel MUST zoom about the mouse position when it is over the board, else about the center of the map area; scale stays between 0.5 and 2.
-- **FR-020** (amended 2026-12-16): A name label (white text on a dark box) MUST be drawn only while the mouse is over its object, for every map-object kind, today's and later ones; at most one label at a time (the topmost object); a label is never a hover target. State text (progress bar, percent, STALE, the alien count, state tags, ticker, banner) is not a label and stays visible (D2).
+- **FR-020** (amended 2026-12-16): A name label (white text on a dark box) MUST be drawn only while the mouse is over its object, for every map-object kind, today's and later ones; at most one label at a time (the topmost object); a label is never a hover target. State text (progress bar, percent, STALE, the alien count, state tags, ticker, banner) is not a label and stays visible (D2). Amended 2026-12-18: two exceptions. The feature number stenciled on a building roof (012 FR-024) is part of the drawing, not a label, and shows at rest. All white farm text, including "not measured", shows only on hover (008 FR-024, built with 008).
 - **FR-021** (amended 2026-12-16): The hover rule MUST be written in the style guide (docs/style-guide/map.md) and the sample sheet MUST show how a label appears on hover.
 - **FR-022** (amended 2026-12-16): A test MUST fail when a map-object kind draws its label without hover.
 - **FR-025** (amended 2026-12-16): The window MUST be resizable and maximizable at any size and aspect ratio above a minimum (proposal 640 by 480), with F11 toggling full screen (proposal); the map area MUST be the whole window above the ticker strip, at the unchanged scale, never letterboxed or stretched.
@@ -265,6 +307,12 @@ The developer can resize the window, maximize it, and toggle full screen (F11, s
 - **FR-028** (amended 2026-12-16, developer: "anything at 100% shouldn't show its health bar (green) unless there is a mouse over"): a progress bar at 100 percent (the green full bar) and its percent text MUST be drawn only while the mouse is over its object, like the label (FR-020), for every object kind with a progress bar, today's and later ones; a bar below 100 percent stays visible at rest. This narrows D2 for full bars only.
 - **FR-023** (amended 2026-12-16, proposal D1): The label is the object's name above it; the tooltip chip near the mouse stays only for detail beyond the name and never repeats the label.
 - **FR-024** (amended 2026-12-16, proposal D5): The colony center MUST be drawn on the map from the start, at tile (0, 2), 2 by 2, in Watney coordinates (moved from (-2, 0) 2026-12-16), with Picard inside and its roof cut away. Beacons on the map and the desk screen are not part of this requirement (undecided).
+- **FR-029** (amended 2026-12-18): Feature buildings MUST be laid in lines along tx, further lines following along ty as before. The number of buildings per line, N, MUST be the smallest number, never under 4, whose last building reaches past (greater tx than) the far edge of the last agent house: with H houses, the lot's far edge 3N + 2 is greater than 2H + 1. N is 4 for up to 6 houses, 5 for 7, 6 for 8, 7 for 10. This supersedes "rows of four" wherever it is written.
+- **FR-030** (amended 2026-12-18): The alien sites (009) MUST stand just past the last building column with today's gap: the first site's tx is 3N + 3 (15 with N = 4); ty and pitch are unchanged. No two map objects may overlap at any house or building count.
+- **FR-031** (amended 2026-12-18): The map MUST have 8 views, 45 degrees apart. The default is today's view, drawn exactly as today. Rotate right MUST turn the town clockwise on screen and rotate left counterclockwise. The projection, the draw order, hit testing and hover, the cutaway walls (the walls toward the viewer are the ones removed), the pan limit and zoom MUST all follow the view. Figures, text, labels, bars, tags and bubbles MUST stay upright, and screen-anchored parts MUST NOT turn. The roof number (012 FR-024) is fixed to its roof and turns with it.
+- **FR-032** (amended 2026-12-18): Two buttons, rotate left and rotate right, MUST be drawn on the map at its lower right, above the ticker strip, anchored there at any window size, in the style of the menu button (016 FR-001, FR-003), and told apart by shape, not color. One click is one step. While the pointer is on a button the map under it is not a target; while a modal dialog or the desk is open the buttons do nothing.
+- **FR-033** (amended 2026-12-18): A click on an on-map button MUST register however fast it is, including a press and release between two frames.
+- **FR-034** (amended 2026-12-18, bug): A middle-button drag MUST pan from the point of the press even when the mouse moves immediately after it (FR-017).
 
 ### Key Entities
 
@@ -287,6 +335,7 @@ The developer can resize the window, maximize it, and toggle full screen (F11, s
 - **SC-005**: 100 percent of the acceptance scenarios here run as scenario-harness tests or golden-image checks, with no manual step except approving the sample sheet.
 - **SC-006**: Every state that differs by color also differs by shape, texture or text.
 - **SC-007** (amended 2026-12-16): No scene built without a hover contains a label, for every kind (test); a zoom about a point leaves that point within 1 px; no pan or zoom leaves less of the board visible than the limit (tests).
+- **SC-008** (amended 2026-12-18): At each of the 8 views, hover names the object drawn under the mouse, the board stays within the pan limit, and view 0 gives the same primitives as before the amendment; for 0 to 20 houses no two objects overlap (tests).
 
 ## Assumptions
 

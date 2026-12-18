@@ -114,3 +114,16 @@ Added 2026-12-16 from the developer's request (spec.md US5, FR-018 to FR-021, SC
 - [ ] T048 [US5] **Waits for 004 T081** (the first building row moves from ty 6 to ty 8; developer decision 2026-12-16, "The feature buildings should move +2 in the ty direction..."). After T081 is merged: (a) run the T038, T040, T043 and T044 tests and confirm they stay green with no edit (they read the constants; if one holds a literal 7, 10 or 13, fix it and say so in the commit); (b) in `FarmGoldenTests` and any farm fixture, re-render the farm candidates (`farm`, the Wright images, the T046 images) as new files `*.firstrow.png` in `Golden/candidates/`, tests skipped by name until the developer approves, never editing an approved file; (c) check no farm tile meets a building, an office or the colony center (T040 already does, for 0 to 40 buildings). No constant is changed here.
 
 Dependencies for Phase 11: T038 to T040 first (the depth rule), then T041 to T042 (treemap) and T043 (figures) in parallel, then T044 to T045 (scene and end to end), then T046 and T047; T048 after 004 T081.
+
+## Phase 12: farm width and hover-only text (amendment 2026-12-18; not scheduled)
+
+Depends on 004 T090 (buildings per line) and T095.
+
+- [ ] T049 [US5] Red: layout tests: width 4, 7, 13 for N 4, 5, 7; near edge tx -2; no overlap for 0 to 40 buildings and 0 to 20 houses; figure tiles keep the first 16, then fill the added columns, wrap after width x depth; treemap shape width : depth.
+- [ ] T050 [US5] Implement in `Layout.cs`, `FarmDrawing`, `PresenceDrawing` and the area passed to `FarmDeriver`; green.
+- [ ] T051 [US1] Red: with no hover the farm has no white text part; hover on a plot shows only that plot's text as the standard label, at all 8 views; "not measured" and "no data" only on hover; the STALE mark stays.
+- [ ] T052 [US1] Implement per-plot objects and labels through `Shapes.Label`; green; name any built test that changes.
+- [ ] T053 [US1] Red then green: the not-measured texture in `FarmDrawList`; it differs from every other state and from an empty slab with all colors set equal.
+- [ ] T054 Update `docs/style-guide/farm.md` and the HTML mirror.
+- [ ] T055 Render candidates (never edit an approved image); run `tools/check.ps1` and `tools/tdd_check.ps1`.
+- [ ] T056 STOP, owed to the developer: hover the plots in the window and accept.

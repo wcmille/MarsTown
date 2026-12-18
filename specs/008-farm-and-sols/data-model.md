@@ -64,3 +64,5 @@ Written by `NewDay` after the fast tests: `source` `game`, `outcome` `ok` or `un
 ## Farm area (US5)
 
 `width` = 4 tiles (tx), `depth` = max(4, 3 x rows + 3) tiles (ty; `BuildingFirstY` + `BuildingPitch` x (rows - 1) + `BuildingSize` - 4, first row at ty 8) where rows = ceil(buildings / 4); top tile (-6, 4). Given to the deriver by the scene; the farm library does not read buildings. The snapshot format is unchanged: `rect` is in the area's own coordinates, so a later reader of a snapshot needs the sol's building count (or the area) to draw it; the contract is not touched.
+
+Amended 2026-12-18 (not built): `width` = 4 + 3 x (N - 4), top tile (-2 - width, 4), rows = ceil(buildings / N), N from 004 FR-029. Plot and farm text is hover-only (FR-024).

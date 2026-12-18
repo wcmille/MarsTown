@@ -46,6 +46,8 @@ Stakes and flag are exclusive by construction (`Stakes` needs `!Finished`, `Flag
 | Heights | unchanged: `Layout.FloorHeight` = 4 px per floor, cap 30, placeholder and hologram heights |
 | Stakes | at the lot corners; the blueprint grid on the inset blueprint |
 | Hit area | lot plus body (same object id); agent spot = lot center (`MapPlaces.BuildingSpot`) |
+
+Amended 2026-12-18: the agent spot above is that of a lone agent (005 FR-025 to FR-027). A roofed, unoccupied building also has the parts `roof_panel` and `roof_number` (FR-024).
 | Not inset | houses, colony center, offices, data core, farm, alien sites |
 
 New part: `lot`. No new input field; `FeatureView` is unchanged.

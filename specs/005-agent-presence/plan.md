@@ -171,3 +171,12 @@ The developer: "if at least one Hodor is awake, no Hodors should be sleeping." T
 Red-Green order (tasks T055 to T059): RED scenarios with a stub that still keeps the rows, GREEN the calculator, then remove the setting (RED: the settings test no longer names it; GREEN: delete), then deliberate-break pins and the check.
 
 Built tests that change on purpose: `tests/MarsTown.Store.Tests/Scenarios/Presence/SleeperScenarios.cs` (scenarios (a), (b), (d), (e), (f) expect kept sleeping rows or the longer read window), `PresenceSettingsTests.cs` (the `sleep_minutes` tests are removed), and any scene pin or fixture built from a snapshot with a sleeper beside an awake sibling (the run names them). No approved golden image shows that case.
+
+## Amendment 2026-12-18: smoother walking and a spot for every agent (US8, US9, FR-024 to FR-027)
+
+Built after 004 Phase 13 (turned projection, buildings per line) and before 012 Phase 13.
+
+- **Why walking jumps**: `PresenceDrawing.WalkSpot` uses `view.PresenceAt`, the time of the last refresh (every 2 seconds), so a 10 second walk moves in about 5 jumps. The draw passes the current time (the session's clock) to the scene for walking figures; no state is stored.
+- **Frames**: a 4 frame walk cycle drawn by code (guess: 4 frames, about 8 per second), chosen from the time, so tests set the clock.
+- **Spots**: one function in `MapPlaces`, (place footprint, k, count) to a ground point in quarter tiles or finer. Count 1 gives today's point. For more, points are spread inside the footprint (inside the 1.5 by 1.5 body of a feature building), spacing shrinking as the count grows. The farm keeps `FarmFigureTile` and alien sites keep their slots, which are already distinct; the function covers only clashes there. Picard at the colony center counts as one of its agents. Figures in front of a house are spread along the tiles before it.
+- **Constitution check**: pass.

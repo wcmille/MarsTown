@@ -206,3 +206,13 @@ MVP is T001 to T011: the rounding rule, the stage drawings and the finished look
 ### Dependencies (Phase 12)
 
 - T081 done. T082 first, T083 then red, T084 (palette and helper, building, house, office), T085 (after T084), T086 after both, T087 and T088 last. Phase 12 changes the same files as T068 to T072 and `ColonyCenterDrawing.cs`; merge main first and re-run the full suite after. No data and no input field change.
+
+## Phase 13: the feature number on the roof (US7; amendment 2026-12-18)
+
+Depends on 004 T095 and T097 (turned projection and walls) and 005 T061.
+
+- [ ] T090 [US7] Red: `tests/MarsTown.Scene.Tests/Scenarios/Us7RoofNumberTests.cs`: annotated hologram, solid and finished buildings have `roof_panel` and `roof_number` inside the roof polygon, dark on light; none when cut away, blueprint or hologram; corners turn with the roof at all 8 views; it shows with no hover.
+- [ ] T091 [US7] Implement in `BuildingDrawing.cs` (cells of `BitmapFont` projected onto the roof plane); green; name any built test that changes.
+- [ ] T092 [US7] Update `docs/style-guide/` (building page: the stencil, style B) and regenerate the HTML mirror; the sample sheet shows it.
+- [ ] T093 [US7] Render candidates (never edit an approved image), tests skipped by name; run `tools/check.ps1`, `tools/tdd_check.ps1`, `py tools/complexity.py src/MarsTown.Scene`.
+- [ ] T094 [US7] STOP, owed to the developer: look at the number at several views; accept US7.

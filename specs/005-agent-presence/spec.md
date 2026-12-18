@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; US7 and the amendment T055-T059 (no sleeper beside an awake sibling) built 2026-12-16 and awaiting the developer's acceptance; owed: T046 promote the US7 candidates, T048 walk in the game window
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; US7 and the amendment T055-T059 (no sleeper beside an awake sibling) built 2026-12-16 and awaiting the developer's acceptance; owed: T046 promote the US7 candidates, T048 walk in the game window; amended 2026-12-18 (US8 smoother walking, US9 a spot for every agent, FR-024 to FR-027), not built: owed T060 to T067
 
 **Depends on**: 002 Colony store (report template, events, shared views); 003 Colony model (place registry, agent definition files, actors); 004 Map and UI shell (drawing, roof cutaway placeholder)
 
@@ -139,6 +139,30 @@ An agent with no live report is drawn inside its house, not lying on the ground 
 
 ---
 
+### User Story 8 - Agents walk smoothly (Priority: P3, amended 2026-12-18)
+
+A walking figure moves steadily and steps, with a few animation frames; it need not be seamless.
+
+**Acceptance Scenarios**:
+
+1. **Given** an agent walking, **When** drawn at two times a quarter second apart with no data refresh between them, **Then** the figure has moved along its path in proportion to the time.
+2. **Given** an agent walking, **When** drawn through one step cycle, **Then** the figure shows more than one pose, and the same time always gives the same pose.
+
+---
+
+### User Story 9 - Every agent has its own spot (Priority: P2, amended 2026-12-18)
+
+Except in the agent houses, the developer sees how many agents are doing something because no two share a spot.
+
+**Acceptance Scenarios**:
+
+1. **Given** two agents, or two worktrees of one agent, at one building, office, the data core, the colony center, the farm or an alien site, **When** drawn, **Then** their figures stand at different tx, ty points inside that place.
+2. **Given** one agent at a place, **When** drawn, **Then** it stands where it stood before this story.
+3. **Given** a house, **When** drawn, **Then** 005 US7 is unchanged (one sleeper inside).
+4. **Given** the same colony, **When** drawn twice, **Then** every figure has the same spot.
+
+---
+
 ### Edge Cases
 
 - The developer opens the game after a long time with old reports: all agents show as asleep (expired), not as working.
@@ -179,6 +203,10 @@ An agent with no live report is drawn inside its house, not lying on the ground 
 - **FR-021**: The sleeping state MUST differ from a closed house without color (open dashed roof line and the zZZ text), as the other states do (004 FR-016).
 - **FR-022**: Text that names an object shows only while the mouse is over it (the hover-only rule 004 and docs/style-guide/map.md carry from 2026-12-16): a house with a sleeper reads "<Agent> · asleep"; the sleeper figure reads "<Agent> · <branch> · <worktree path>" of the row it draws (a sleeper with no worktree reads "<Agent> · asleep"); an empty house reads "<Agent>". The zZZ tag is a state tag, not hover text, and always show.
 - **FR-023**: The stale hatch and tag of a stale colony MUST stay visible over an open roof, and the sleeper is drawn over them; the unreadable mark (dashed look, "?") does not change.
+- **FR-024** (amended 2026-12-18): A walking figure's position MUST follow the current time at every draw, not only at the data refresh, and it MUST show a short walk cycle of a few frames, a function of time only (FR-012, FR-013). This refines FR-007 and the placeholder animations.
+- **FR-025** (amended 2026-12-18): Except inside agent houses, no two agents standing at a place (building, office, data core, colony center, farm, alien site) or in front of a house may share a tx, ty point, including several worktrees of one agent. Fractional tx, ty is allowed. A figure that is walking is on its way and is not bound by this; its walk starts and ends at spots. This supersedes 012 FR-019's "the agent's spot stays the lot's center" for two or more agents.
+- **FR-026** (amended 2026-12-18): Spots MUST be assigned deterministically (rows ordered as the farm's: worktree path ordinal, a row with no path first, then agent name), lie inside the place, be ground points that turn with the view (004 FR-031), and each figure keeps its own hover label.
+- **FR-027** (amended 2026-12-18): An agent alone at a place MUST stand where it stands today.
 
 ### Key Entities
 
@@ -201,6 +229,7 @@ An agent with no live report is drawn inside its house, not lying on the ground 
 - **SC-005**: Every agent state has an animation entry, checked by a test.
 - **SC-006**: Every acceptance scenario runs as a scenario-harness test or golden-image check with no manual step.
 - **SC-007**: In 100 percent of the US7 scenarios the figure is inside the house and the roof is cut away exactly when a sleeping row exists for that house, and no sleeping figure is ever drawn in front of a house; checked by scene tests and, after the developer approves them, by golden images.
+- **SC-008** (amended 2026-12-18): For 1 to 12 agents at each kind of place, at all 8 views, the spots are all different (tests).
 
 ## Assumptions
 
@@ -228,6 +257,7 @@ An agent with no live report is drawn inside its house, not lying on the ground 
 
 ## History
 
+- 2026-12-18: Amended after the developer's decisions (documents only, not built): smoother walking with a modest number of extra frames (US8, FR-024) and a separate spot for every agent outside the houses (US9, FR-025 to FR-027). Tasks T060 to T067.
 - 2026-12-16: Planned. Built by Hodor in three rounds: T001-T025 (headless presence), then T016, T026, T027, T030 (ticker, placeholders, answer ends waiting), then T028, T031 (colony JSON contributor, folder presence source). Every acceptance scenario runs as a harness or scene test (SC-006); the presence golden image waits in `Golden/candidates/`.
 - 2026-12-16: Amended after the developer's decisions "I would like agents to sleep inside their houses instead of on the ground in front of the house." and "I want the roof cut away if someone is in it, that's consistent with everything else." Added US7, FR-017 to FR-023, SC-007, edge cases and assumptions. The presence data is unchanged except one rule for several worktrees of one agent (FR-020, an extra read window and the `sleep_minutes` setting); the drawing changes: the figure inside the house, the house's roof cut away, the zZZ and count tags, hover text. Detail board `docs/mockups/2026-12-16/Sleeping.dc.html` and `sleeping.png` awaiting approval. New tasks T033 to T049 (Phase 10); the built tests and candidate images that change are listed in plan.md. Picard's figure at the colony center is a finding, not changed (research R13). Awaiting the developer's answers to D2 and D3 and his approval of the board.
 - 2026-12-16: The developer approved the board ("These look like we discussed. I approve."), answered D2 yes and D3 leave, and said "There's only ever one agent in a sleeping.": a house draws one sleeper figure, never several. FR-020, FR-021, FR-022, US7.5 and the edge case now say one figure per house; the board's panel 2 (several sleepers, cap of 3, `zZZ xN`) is superseded; the data side keeps D2's sleeping row per worktree so a worktree that walks home does not vanish while a sibling works. Tasks T039, T040, T041, T043, T045 changed to match (no `sleeping-several` candidate, no `sleepers-3`/`sleepers-5` pins).
