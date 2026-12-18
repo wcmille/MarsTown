@@ -16,3 +16,6 @@
 14. In the PowerShell tool, `String.Replace` of a multi-line here-string silently misses CRLF files (and the tool can drop blank lines from literals); use the Edit tool for multi-line edits and check `git diff --stat` after any scripted edit.
 15. A command line that must run under both Git Bash and PowerShell (for example a Claude Code hook) can be `powershell -NoProfile -NonInteractive -OutputFormat Text -EncodedCommand <base64>`: base64 has no character either shell expands; test it through `bash -c` and `powershell -Command`.
 16. Inside a class with a property named `Scene`, a namespace path `Scene.Menu.X` binds to the property; add a `using` for the namespace instead.
+17. Before giving an existing method an optional parameter, grep for it used as a method group: `Select(Layout.FarmDepth)` silently binds the new parameter to the element index.
+18. A long multi-file edit does not fit in one Bash heredoc on Windows; write the script to the scratchpad with the Write tool and run it.
+19. When generating pictures for approval, look at them: a fixture can name an occupant with an id the scene does not resolve and still pass every render test.
