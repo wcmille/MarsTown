@@ -257,8 +257,8 @@ height/colony-center+hover 7612100349e3f46e
 height/data-core 0a2f85eb681b39a1
 height/data-core+hover d12dac047124b0a2
 height/ground 62ff8f87ffe87b6a
-presence+somesprites/agent 4630f5fe22f5575f
-presence+somesprites/agent+hover a6ee86fbdb00938d
+presence+somesprites/agent 847dea46144ec9be
+presence+somesprites/agent+hover 0bd61319892cabfa
 presence+somesprites/background 600e901ea54e8114
 presence+somesprites/banner e3b0c44298fc1c14
 presence+somesprites/building 5ba12c159bb01523
@@ -270,8 +270,8 @@ presence+somesprites/data-core+hover d12dac047124b0a2
 presence+somesprites/ground b5d4ce79c8fe18e8
 presence+somesprites/house ed09e8fa450f55ea
 presence+somesprites/house+hover b9f91adac6a2571a
-presence+sprites/agent 4630f5fe22f5575f
-presence+sprites/agent+hover a6ee86fbdb00938d
+presence+sprites/agent 847dea46144ec9be
+presence+sprites/agent+hover 0bd61319892cabfa
 presence+sprites/background 600e901ea54e8114
 presence+sprites/banner e3b0c44298fc1c14
 presence+sprites/building 02264d99cd7d6bcc
@@ -283,8 +283,8 @@ presence+sprites/data-core+hover d12dac047124b0a2
 presence+sprites/ground b5d4ce79c8fe18e8
 presence+sprites/house ed09e8fa450f55ea
 presence+sprites/house+hover b9f91adac6a2571a
-presence+ticker/agent 4630f5fe22f5575f
-presence+ticker/agent+hover a6ee86fbdb00938d
+presence+ticker/agent 847dea46144ec9be
+presence+ticker/agent+hover 0bd61319892cabfa
 presence+ticker/background 600e901ea54e8114
 presence+ticker/banner e3b0c44298fc1c14
 presence+ticker/building efe4334b54b13087
@@ -398,8 +398,8 @@ presence-none/data-core+hover d12dac047124b0a2
 presence-none/ground b5d4ce79c8fe18e8
 presence-none/house b6a623f79be3a340
 presence-none/house+hover b9f91adac6a2571a
-presence/agent 4630f5fe22f5575f
-presence/agent+hover a6ee86fbdb00938d
+presence/agent 847dea46144ec9be
+presence/agent+hover 0bd61319892cabfa
 presence/background 600e901ea54e8114
 presence/banner e3b0c44298fc1c14
 presence/building efe4334b54b13087
@@ -473,8 +473,8 @@ sample-sheet/house+hover 2729301110c82961
 sample-sheet/mystery a05dbb39cc5525fb
 sample-sheet/other c3b7ed4fbe1a8ae4
 sample-sheet/sheet d2e4b22329263a3e
-sleepers-1/agent 2b73c6c77f321655
-sleepers-1/agent+hover aeb6eda86c9d4968
+sleepers-1/agent 8c878db171193572
+sleepers-1/agent+hover 05cd5ddbda1d5a83
 sleepers-1/background 600e901ea54e8114
 sleepers-1/banner e3b0c44298fc1c14
 sleepers-1/building 9c85ed777f17484f
@@ -486,8 +486,8 @@ sleepers-1/data-core+hover d12dac047124b0a2
 sleepers-1/ground f7794b57f5342753
 sleepers-1/house f34dfe296af7d356
 sleepers-1/house+hover 9cdaa629cdd8c34f
-sleepers-3/agent 8e63930e30f7d9ae
-sleepers-3/agent+hover 30f70fc61726ddd2
+sleepers-3/agent 250f24e40bba6cdf
+sleepers-3/agent+hover 87055ddfbb5495ff
 sleepers-3/background 600e901ea54e8114
 sleepers-3/banner e3b0c44298fc1c14
 sleepers-3/building 9c85ed777f17484f

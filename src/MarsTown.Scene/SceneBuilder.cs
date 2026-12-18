@@ -68,6 +68,7 @@ public static class SceneBuilder
         }
 
         var places = AgentDrawing.AgentPlaces(view, housed, features);
+        var spots = AgentSpots.Of(view, frame, housed, features, places);
         var agentsStale = Staleness.AgentsStale(view);
         var objects = new List<MapObject> { ColonyCenterDrawing.Center(view, frame), DataCore(frame) };
         var unreadable = Staleness.UnreadableHouses(view);
@@ -75,8 +76,8 @@ public static class SceneBuilder
         objects.AddRange(BuildingDrawing.Buildings(view, frame, [.. places.Select(p => p.Building).OfType<int>(), .. PresenceDrawing.Occupied(view, features)], sprites));
         objects.AddRange(AlienDrawing.Sites(view, frame));
         objects.AddRange(WorkplaceDrawing.Drawn(view, frame));
-        objects.AddRange(places.Select(p => AgentDrawing.AgentFigure(frame, view.Agents[p.AgentIndex], p.AgentIndex, p.Building, p.HouseIndex)));
-        objects.AddRange(PresenceDrawing.Figures(view, frame, housed, features, unreadable));
+        objects.AddRange(places.Select(p => AgentDrawing.AgentFigure(frame, view.Agents[p.AgentIndex], p.AgentIndex, spots.Unreported(p.AgentIndex))));
+        objects.AddRange(PresenceDrawing.Figures(view, frame, housed, spots, unreadable));
 
         FigureLabels.Add(objects, view);
         var ordered = DrawOrder(frame, objects);
@@ -187,7 +188,7 @@ public static class SceneBuilder
     /// </summary>
     private static List<MapObject> DrawOrder(MapFrame frame, List<MapObject> objects)
     {
-        var sorted = objects.OrderBy(o => o.Depth).ThenBy(o => o.Tile.X).ThenBy(o => o.Rank).ToList();
+        var sorted = objects.OrderBy(o => o.Depth).ThenBy(o => o.Tile.X).ThenBy(o => o.Rank).ThenBy(o => o.Front).ToList();
         if (frame.View == 0)
         {
             return sorted;

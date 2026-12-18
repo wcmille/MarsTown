@@ -24,6 +24,9 @@ internal sealed class MapObject(MapFrame frame, string id, string kind, Tile til
 
     public double Depth => Frame.Depth(Tile, Size);
 
+    /// <summary>A figure's feet on screen: of the figures on one footprint, the lower ones are drawn later.</summary>
+    public int Front { get; set; }
+
     /// <summary>The footprint on the ground, its corners clockwise on screen.</summary>
     public Point2[] Ground => Frame.Diamond(Tile, Size, SizeY, 0);
 

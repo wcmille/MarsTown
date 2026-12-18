@@ -30,6 +30,26 @@ internal static class MapPlaces
     internal static Point2 BuildingSpot(MapFrame frame, int index) => frame.Center(frame.BuildingTile(index), Layout.BuildingSize);
 
     /// <summary>
+    /// Where the <paramref name="k"/>-th of <paramref name="count"/> agents at a place stands (005 FR-025 to FR-027): a
+    /// grid of ground points within <paramref name="reach"/> tiles of the middle of the footprint, moved with
+    /// <paramref name="lone"/>, the spot of an agent alone there, which one agent keeps.
+    /// </summary>
+    internal static Point2 Spread(MapFrame frame, Tile tile, int size, Point2 lone, double reach, int k, int count)
+    {
+        if (count <= 1)
+        {
+            return lone;
+        }
+
+        var columns = (int)Math.Ceiling(Math.Sqrt(count));
+        var rows = (count + columns - 1) / columns;
+        double Offset(int i, int of) => reach * ((((2 * i) + 1) / (double)of) - 1);
+        var (x, y) = (tile.X + (size / 2.0), tile.Y + (size / 2.0));
+        var (middle, spot) = (frame.Project(x, y), frame.Project(x + Offset(k % columns, columns), y + Offset(k / columns, rows)));
+        return new Point2(lone.X + spot.X - middle.X, lone.Y + spot.Y - middle.Y);
+    }
+
+    /// <summary>
     /// Where a sleeper lies inside house <paramref name="houseIndex"/>: on the floor at the eaves, its body centered in
     /// the opening (005 US7, FR-017). The lying body reaches 8 pixels left and 16 right of its feet, 8 up.
     /// </summary>

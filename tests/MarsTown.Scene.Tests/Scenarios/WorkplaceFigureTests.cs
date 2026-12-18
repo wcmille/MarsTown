@@ -89,7 +89,9 @@ public sealed class WorkplaceFigureTests
     {
         var scene = Build(Agent("Xavier", ["review-office"], Working("review-office", "C:/a", "Xavier (a)"), Working("review-office", "C:/b", "Xavier (b)")));
 
-        Assert.Equal([OfficeFeet("review-office"), OfficeFeet("review-office")], new[] { "agent:xavier:0", "agent:xavier:1" }.Select(id => Feet(scene, id)));
+        var feet = new[] { "agent:xavier:0", "agent:xavier:1" }.Select(id => Feet(scene, id)).ToList();
+        Assert.NotEqual(feet[0], feet[1]); // 005 FR-025: each row has its own spot in the office.
+        Assert.All(feet, p => Assert.True(Math.Abs(p.X - OfficeFeet("review-office").X) <= Layout.TileWidth / 2 && Math.Abs(p.Y - OfficeFeet("review-office").Y) <= Layout.TileHeight / 2));
         Assert.Equal(2, scene.Labels.OfType<TextPrimitive>().Count(t => t.Text is "Xavier (a)" or "Xavier (b)"));
     }
 
@@ -155,7 +157,10 @@ public sealed class WorkplaceFigureTests
         var rows = Enumerable.Range(0, tiles + 1).Select(i => Working("farm", $"C:/w/{i:00}", $"Wright (b{i:00})")).ToArray();
         var scene = Build(Agent("Wright", ["farm"], rows));
 
-        Assert.Equal(FarmFeet(0), Feet(scene, $"agent:wright:{tiles}"));
+        // The wrapped row shares tile 0 with row 0 and stands beside it (005 FR-025).
+        var (first, wrapped) = (Feet(scene, "agent:wright:0"), Feet(scene, $"agent:wright:{tiles}"));
+        Assert.NotEqual(first, wrapped);
+        Assert.Equal(FarmFeet(0), new Point2((first.X + wrapped.X) / 2, (first.Y + wrapped.Y) / 2));
         Assert.Equal(tiles + 1, scene.Labels.OfType<TextPrimitive>().Count(t => t.Text.StartsWith("Wright (b", StringComparison.Ordinal)));
     }
 
@@ -214,7 +219,10 @@ public sealed class WorkplaceFigureTests
 
         var tile = Layout.BuildingTile(0);
         var spot = Layout.Project(tile.X + 1, tile.Y + 1);
-        Assert.Equal([spot, spot], new[] { "agent:hodor", "agent:scrooge" }.Select(id => Feet(scene, id)));
+        // Both at the building, on their own spots either side of its middle (005 FR-025).
+        var (hodor, scrooge) = (Feet(scene, "agent:hodor"), Feet(scene, "agent:scrooge"));
+        Assert.NotEqual(hodor, scrooge);
+        Assert.Equal(spot, new Point2((hodor.X + scrooge.X) / 2, (hodor.Y + scrooge.Y) / 2));
         Assert.Contains(scene.Primitives, p => p.ObjectId == "building:004-map-ui-shell" && p.Part == "cutaway");
     }
 

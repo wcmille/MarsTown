@@ -43,9 +43,8 @@ internal static class PresenceDrawing
 
     private const string SleepingAnimation = "sleeping";
 
-    internal static IEnumerable<MapObject> Figures(ColonyView view, MapFrame frame, List<AgentView> housed, Dictionary<string, int> features, IReadOnlySet<string> unreadable)
+    internal static IEnumerable<MapObject> Figures(ColonyView view, MapFrame frame, List<AgentView> housed, AgentSpots spots, IReadOnlySet<string> unreadable)
     {
-        var farmSlots = FarmSlots(view);
         for (var agentIndex = 0; agentIndex < view.Agents.Count; agentIndex++)
         {
             var agent = view.Agents[agentIndex];
@@ -59,7 +58,7 @@ internal static class PresenceDrawing
             for (var row = 0; row < agent.Presence.Count; row++)
             {
                 var id = "agent:" + agent.Name.ToLowerInvariant() + (agent.Presence.Count > 1 ? ":" + row.ToString(CultureInfo.InvariantCulture) : "");
-                var at = new Ends(view, frame, houseIndex, features, farmSlots.GetValueOrDefault((agentIndex, row)), sleeper == row);
+                var at = new Ends(view, frame, spots, houseIndex, agentIndex, row, sleeper == row);
                 var figure = PresenceFigure(at, agent, agentIndex, agent.Presence[row], id);
                 if (figure is not null)
                 {
@@ -76,47 +75,23 @@ internal static class PresenceDrawing
 
     private sealed record Figure(MapObject Object, Point2 Feet);
 
-    /// <summary>
-    /// What a figure's spots depend on: the view, its house, the buildings, its farm tile (014 R13) and whether it is
-    /// the sleeper drawn inside its house (005 US7).
-    /// </summary>
-    private sealed record Ends(ColonyView View, MapFrame Frame, int HouseIndex, Dictionary<string, int> Features, int FarmSlot, bool SleepsInside);
-
-    /// <summary>
-    /// The farm tile of each row at the farm, working there or walking to or from it (014 research R13): rows in ordinal
-    /// order of worktree path, a row with no path first, then by agent; the k-th row takes <see cref="Layout.FarmFigureTile"/> k.
-    /// </summary>
-    private static Dictionary<(int Agent, int Row), int> FarmSlots(ColonyView view) =>
-        view.Agents
-            .SelectMany((a, i) => a.Presence.Select((row, r) => (Key: (i, r), Row: row, a.Name)))
-            .Where(x => IsAtFarm(x.Row))
-            .OrderBy(x => x.Row.WorktreePath is not null)
-            .ThenBy(x => x.Row.WorktreePath, StringComparer.Ordinal)
-            .ThenBy(x => x.Name, StringComparer.Ordinal)
-            .Select((x, k) => (x.Key, k))
-            .ToDictionary(x => x.Key, x => x.k);
-
-    private static bool IsAtFarm(PresenceView row) =>
-        row.Animation != "sleeping" && (row.Place == FarmPlace || row.Walk?.From == FarmPlace || row.Walk?.To == FarmPlace);
-
-    private const string FarmPlace = "farm";
+    /// <summary>What a figure's spot depends on, and whether it is the sleeper drawn inside its house (005 US7).</summary>
+    private sealed record Ends(ColonyView View, MapFrame Frame, AgentSpots Spots, int HouseIndex, int AgentIndex, int Row, bool SleepsInside);
 
     private static Figure? PresenceFigure(Ends at, AgentView agent, int agentIndex, PresenceView row, string id)
     {
-        var house = at.HouseIndex >= 0 ? MapPlaces.HouseSpot(at.Frame, at.HouseIndex) : ((Tile, Point2)?)null;
-        (Tile Tile, Point2 Feet, int Size)? spot = row.Animation switch
+        var spot = row.Animation switch
         {
-            SleepingAnimation => at.SleepsInside ? (MapPlaces.HouseInside(at.Frame, at.HouseIndex).Tile, MapPlaces.HouseInside(at.Frame, at.HouseIndex).Feet, 1) : null,
+            SleepingAnimation => at.SleepsInside ? Inside(at) : null,
             "walking" => WalkSpot(at, row),
-            _ => PlaceEnd(at, row, row.Place) is { } place ? (place.Tile, place.Feet, place.Size)
-                : house is { } h2 ? (h2.Item1, h2.Item2, 1) : null,
+            _ => At(at, row.Place),
         };
         if (spot is not { } s)
         {
             return null;
         }
 
-        var o = new MapObject(at.Frame, id, "agent", s.Tile, s.Size, rank: 1);
+        var o = new MapObject(at.Frame, id, "agent", s.Tile, s.Size, rank: 1) { Front = s.Feet.Y };
         var color = Palette.Agent(agent.Name, agentIndex);
         switch (row.Animation)
         {
@@ -182,7 +157,7 @@ internal static class PresenceDrawing
     /// The walking figure's spot: from its start toward its end by the time. It takes the depth of the deeper end, so
     /// it is drawn over both the building and the house it walks between.
     /// </summary>
-    private static (Tile, Point2, int)? WalkSpot(Ends at, PresenceView row)
+    private static AgentSpot? WalkSpot(Ends at, PresenceView row)
     {
         var ends = WalkEnds(at, row);
         if (ends is not { } e)
@@ -195,7 +170,7 @@ internal static class PresenceDrawing
             e.From.Feet.X + (int)Math.Round((e.To.Feet.X - e.From.Feet.X) * f, MidpointRounding.AwayFromZero),
             e.From.Feet.Y + (int)Math.Round((e.To.Feet.Y - e.From.Feet.Y) * f, MidpointRounding.AwayFromZero));
         var deeper = at.Frame.Depth(e.From.Tile, e.From.Size) >= at.Frame.Depth(e.To.Tile, e.To.Size) ? e.From : e.To;
-        return (deeper.Tile, feet, deeper.Size);
+        return deeper with { Feet = feet };
     }
 
     private static (double X, double Y) WalkDirection(Ends at, PresenceView row)
@@ -210,45 +185,19 @@ internal static class PresenceDrawing
         return length < 1 ? (1, 0) : (dx / length, dy / length);
     }
 
-    private sealed record End(Tile Tile, Point2 Feet, int Size);
-
-    /// <summary>The two ends of a walk: a place with a spot (<see cref="PlaceEnd"/>) or the agent's house; an unknown end is the house.</summary>
-    private static (End From, End To)? WalkEnds(Ends at, PresenceView row)
+    private static AgentSpot Inside(Ends at)
     {
-        End? house = at.HouseIndex >= 0 ? new End(MapPlaces.HouseSpot(at.Frame, at.HouseIndex).Tile, MapPlaces.HouseSpot(at.Frame, at.HouseIndex).Feet, 1) : null;
-        End? At(string? place) => PlaceEnd(at, row, place) ?? house;
-        return At(row.Walk?.From) is { } from && At(row.Walk?.To ?? row.Place) is { } to ? (from, to) : null;
+        var (tile, feet) = MapPlaces.HouseInside(at.Frame, at.HouseIndex);
+        return new AgentSpot(tile, feet, 1);
     }
 
-    /// <summary>
-    /// Where a figure stands at <paramref name="place"/>: a drawn feature's building, the row's alien site, a drawn office
-    /// (014) or the row's farm tile (014); null for any other place.
-    /// </summary>
-    private static End? PlaceEnd(Ends at, PresenceView row, string? place)
-    {
-        if (MapPlaces.BuildingOf(place, at.Features) is int b)
-        {
-            return new End(at.Frame.BuildingTile(b), MapPlaces.BuildingSpot(at.Frame, b), Layout.BuildingSize);
-        }
+    /// <summary>Where a figure stands at <paramref name="place"/>, or in front of its house for a place not on the map.</summary>
+    private static AgentSpot? At(Ends at, string? place) =>
+        at.Spots.AtPlace(at.AgentIndex, at.Row, place) ?? at.Spots.AtHouse(at.AgentIndex, at.Row);
 
-        if (WorkplaceDrawing.Spot(at.View, at.Frame, place) is { } office)
-        {
-            return new End(office.Tile, office.Feet, Layout.WorkplaceSize);
-        }
-
-        if (place == ColonyCenterDrawing.Place)
-        {
-            return new End(Layout.ColonyCenterTile, ColonyCenterDrawing.Spot(at.Frame), Layout.ColonyCenterSize);
-        }
-
-        if (place == FarmPlace)
-        {
-            var tile = Layout.FarmFigureTile(at.FarmSlot, at.Frame.FarmDepth(at.View.Features.Count));
-            return new End(tile, at.Frame.Center(tile, 1), 1);
-        }
-
-        return SiteEnd(at.View, at.Frame, row, place);
-    }
+    /// <summary>The two ends of a walk; an unknown end is the agent's house.</summary>
+    private static (AgentSpot From, AgentSpot To)? WalkEnds(Ends at, PresenceView row) =>
+        At(at, row.Walk?.From) is { } from && At(at, row.Walk?.To ?? row.Place) is { } to ? (from, to) : null;
 
     /// <summary>How far along the walk the presence time is, 0 to 1; 0 when the time is missing or unreadable.</summary>
     private static double Fraction(string? at, WalkView walk)
@@ -263,19 +212,4 @@ internal static class PresenceDrawing
 
     private static bool Time(string? text, out DateTimeOffset time) =>
         DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out time);
-
-    /// <summary>
-    /// The standing spot for <paramref name="place"/> when it is the alien attack site and a drawn site has the row's
-    /// worktree (ignoring case, FR-021); null otherwise, so the figure stays at its house.
-    /// </summary>
-    private static End? SiteEnd(ColonyView view, MapFrame frame, PresenceView row, string? place)
-    {
-        if (place != AlienDrawing.AttackSite || row.WorktreePath is null)
-        {
-            return null;
-        }
-
-        var site = view.Alien?.Sites.FirstOrDefault(s => string.Equals(s.Worktree, row.WorktreePath, StringComparison.OrdinalIgnoreCase));
-        return site is null ? null : new End(frame.AlienSiteTile(site.Index), AlienDrawing.FloydSpot(frame, site.Index), Layout.AlienSiteSize);
-    }
 }

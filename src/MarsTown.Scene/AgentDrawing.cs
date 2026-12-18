@@ -33,25 +33,11 @@ internal static class AgentDrawing
         return places;
     }
 
-    /// <summary>The agent placeholder figure, inside the building it works at or in front of its house.</summary>
-    internal static MapObject AgentFigure(MapFrame frame, AgentView agent, int agentIndex, int? buildingIndex, int houseIndex)
+    /// <summary>The agent placeholder figure, inside the building it works at or in front of its house, at its spot.</summary>
+    internal static MapObject AgentFigure(MapFrame frame, AgentView agent, int agentIndex, AgentSpot spot)
     {
-        var id = "agent:" + agent.Name.ToLowerInvariant();
-        MapObject o;
-        Point2 feet;
-        if (buildingIndex is int b)
-        {
-            o = new MapObject(frame, id, "agent", frame.BuildingTile(b), Layout.BuildingSize, rank: 1);
-            feet = MapPlaces.BuildingSpot(frame, b);
-        }
-        else
-        {
-            var house = MapPlaces.HouseSpot(frame, houseIndex);
-            o = new MapObject(frame, id, "agent", house.Tile, 1, rank: 1);
-            feet = house.Feet;
-        }
-
-        Standing(o, feet, Palette.Agent(agent.Name, agentIndex), agent.Name);
+        var o = new MapObject(frame, "agent:" + agent.Name.ToLowerInvariant(), "agent", spot.Tile, spot.Size, rank: 1) { Front = spot.Feet.Y };
+        Standing(o, spot.Feet, Palette.Agent(agent.Name, agentIndex), agent.Name);
         return o;
     }
 

@@ -131,7 +131,7 @@ public class GoldenTests
     [Fact]
     public void A_hovered_house_matches_the_approved_golden() => CompareWithGolden("hover-house", RenderWith("agents.json", "--hover", "house:hodor"));
 
-    [Fact]
+    [Fact(Skip = "005 T066: the walk now starts on a spot (FR-025); awaiting approval of Golden/candidates/hover-agent.png")]
     public void A_hovered_figure_matches_the_approved_golden() => CompareWithGolden("hover-agent", RenderWith("presence.json", "--hover", "agent:hodor"));
 
     [Fact]
@@ -140,7 +140,7 @@ public class GoldenTests
     [Fact]
     public void Us9_sc3_the_hovered_farm_matches_the_approved_golden() => CompareWithGolden("hover-farm", SceneImage.Png(FarmGoldenTests.Build().WithHover("farm")));
 
-    [Fact]
+    [Fact(Skip = "005 T066: the walk now starts on a spot (FR-025); awaiting approval of Golden/candidates/hover-colony-center.png")]
     public void Us10_sc3_the_hovered_colony_center_matches_the_approved_golden() => CompareWithGolden("hover-colony-center", RenderWith("presence.json", "--hover", "colony-center"));
 
     [Fact]
