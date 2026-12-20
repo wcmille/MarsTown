@@ -82,7 +82,7 @@ public static class Hover
         var parts = objectId.Split(':');
         var agent = parts.Length > 1 ? view.Agents.FirstOrDefault(a => string.Equals(a.Name, parts[1], StringComparison.OrdinalIgnoreCase)) : null;
         var row = agent is null ? null
-            : parts.Length > 2 && int.TryParse(parts[2], System.Globalization.CultureInfo.InvariantCulture, out var i) && i < agent.Presence.Count ? agent.Presence[i]
+            : parts.Length > 2 && int.TryParse(parts[2], System.Globalization.CultureInfo.InvariantCulture, out var i) && i >= 0 && i < agent.Presence.Count ? agent.Presence[i]
             : agent.Presence.Count == 1 ? agent.Presence[0] : null;
         return row switch
         {
@@ -130,6 +130,11 @@ public static class Hover
     /// <summary>Inside or on the edge of a convex polygon, in either winding.</summary>
     internal static bool Contains(IReadOnlyList<Point2> polygon, Point2 p)
     {
+        if (polygon.Count < 3)
+        {
+            return false;
+        }
+
         bool positive = false, negative = false;
         for (var i = 0; i < polygon.Count; i++)
         {
