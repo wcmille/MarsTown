@@ -176,6 +176,11 @@ public static class Layout
             return new Label(text, text);
         }
 
-        return new Label(text[..Math.Max(0, maxChars - Ellipsis.Length)].TrimEnd() + Ellipsis, text);
+        if (maxChars <= Ellipsis.Length)
+        {
+            return new Label(text[..Math.Max(0, maxChars)], text);
+        }
+
+        return new Label(text[..(maxChars - Ellipsis.Length)].TrimEnd() + Ellipsis, text);
     }
 }
