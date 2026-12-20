@@ -10,6 +10,9 @@ public sealed class MirrorGenerator(IMarkdownConverter converter)
 {
     private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
 
+    private static readonly IEqualityComparer<PageId> PageComparer =
+        OperatingSystem.IsWindows() ? CaseInsensitivePageIdComparer.Instance : EqualityComparer<PageId>.Default;
+
     public MirrorGenerator()
         : this(new MarkdownConverter())
     {
@@ -18,7 +21,7 @@ public sealed class MirrorGenerator(IMarkdownConverter converter)
     public GenerateResult Generate(string docsRoot)
     {
         var pages = DocsFolder.Pages(docsRoot);
-        var known = pages.ToHashSet();
+        var known = pages.ToHashSet(PageComparer);
         var written = new List<PageId>();
         var unchanged = new List<PageId>();
         var warnings = new List<LinkWarning>();
@@ -58,5 +61,31 @@ public sealed class MirrorGenerator(IMarkdownConverter converter)
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         File.WriteAllBytes(file, html);
         return true;
+    }
+
+    private sealed class CaseInsensitivePageIdComparer : IEqualityComparer<PageId>
+    {
+        public static readonly CaseInsensitivePageIdComparer Instance = new();
+
+        public bool Equals(PageId? x, PageId? y)
+        {
+            if (ReferenceEquals(x, y))
+            {
+                return true;
+            }
+
+            if (x is null || y is null)
+            {
+                return false;
+            }
+
+            return string.Equals(x.Tree, y.Tree, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(x.Path.Value, y.Path.Value, StringComparison.OrdinalIgnoreCase);
+        }
+
+        public int GetHashCode(PageId obj) =>
+            HashCode.Combine(
+                StringComparer.OrdinalIgnoreCase.GetHashCode(obj.Tree),
+                StringComparer.OrdinalIgnoreCase.GetHashCode(obj.Path.Value));
     }
 }
