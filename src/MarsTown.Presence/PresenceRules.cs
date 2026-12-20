@@ -111,7 +111,7 @@ internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory p
     /// <summary>The place of the latest report before <c>done</c> that named one.</summary>
     private PlaceRef? PreviousPlace(AgentDefinition agent, IReadOnlyList<StoredReport> reports)
     {
-        for (var i = reports.Count - 2; i >= 0 && reports[i].Kind != StoredReport.Done; i--)
+        for (var i = reports.Count - 2; i >= 0 && Continues(reports[i], reports[i + 1]); i--)
         {
             if (Place(agent, reports[i]).Place is { } place)
             {
