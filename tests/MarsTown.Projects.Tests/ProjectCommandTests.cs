@@ -224,6 +224,44 @@ public sealed partial class ProjectCommandTests : IDisposable
     }
 
     [Fact]
+    public void Remove_store_does_not_read_standard_input_when_uninstall_is_refused()
+    {
+        using var output = new StringWriter();
+        var reader = new TrackingReader();
+        var environment = new ProjectEnvironment(PhysicalProjectFileSystem.Instance, settings, Cli, new GitRepositoryProbe(), new ColonyStoreProvisioner(new TestClock()));
+
+        var exit = MarsTownCommand.Run(["project", "uninstall", repo.MainPath, "--remove-store"], reader, output, repo.OutsidePath, new TestClock(), environment);
+
+        Assert.Equal(2, exit);
+        Assert.False(reader.ReadCalled);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void A_blank_folder_argument_exits_2_instead_of_using_the_current_directory(string folder)
+    {
+        var (exit, output) = RunIn(null, repo.MainPath, null, "project", "provision", folder, "--check");
+
+        Assert.Equal(2, exit);
+        Assert.Contains("error", output, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("   ")]
+    [InlineData("a\0b")]
+    public void Invalid_paths_in_settings_do_not_crash_uninstall_or_provision(string badPath)
+    {
+        settings.Current = settings.Current with { Project = badPath, Cli = badPath };
+
+        var (provisionExit, _) = Run("project", "provision", repo.MainPath);
+        var (uninstallExit, _) = Run("project", "uninstall", repo.MainPath);
+
+        Assert.Equal(0, provisionExit);
+        Assert.Equal(0, uninstallExit);
+    }
+
+    [Fact]
     public void The_command_names_no_project()
     {
         var text = File.ReadAllText(RepositoryFiles.Path("src/MarsTown.Cli/ProjectCommand.cs"));
@@ -234,6 +272,18 @@ public sealed partial class ProjectCommandTests : IDisposable
 
     [GeneratedRegex(@"^(created|skipped|needs-manual) P\d+ \S+")]
     private static partial Regex ResultLine();
+
+    /// <summary>A reader that records whether a line was read from standard input.</summary>
+    private sealed class TrackingReader : TextReader
+    {
+        public bool ReadCalled { get; private set; }
+
+        public override string? ReadLine()
+        {
+            ReadCalled = true;
+            return "no";
+        }
+    }
 
     /// <summary>A settings store in memory that counts its writes.</summary>
     private sealed class CountingSettings : ISettingsStore

@@ -80,9 +80,10 @@ public static class ProjectCommand
         }
 
         var removeStore = args.Has("--remove-store");
-        var confirmed = removeStore && string.Equals(stdin.ReadLine()?.Trim(), "yes", StringComparison.OrdinalIgnoreCase);
         var provisioner = new ProjectProvisioner(clock);
         var plan = provisioner.PlanUninstall(folder, environment.FileSystem, environment.Probe);
+        var confirmed = removeStore && plan.Refusal is null && plan.Repository is not null
+            && string.Equals(stdin.ReadLine()?.Trim(), "yes", StringComparison.OrdinalIgnoreCase);
         var report = provisioner.Uninstall(plan, environment.FileSystem, removeStore, confirmed, environment.Store);
         stdout.WriteLine(new JsonObject
         {
@@ -106,11 +107,25 @@ public static class ProjectCommand
         }
     }
 
-    private static bool SamePath(string a, string b) =>
-        a.Length > 0 && b.Length > 0 && string.Equals(
-            Path.TrimEndingDirectorySeparator(Path.GetFullPath(a)),
-            Path.TrimEndingDirectorySeparator(Path.GetFullPath(b)),
-            StringComparison.OrdinalIgnoreCase);
+    private static bool SamePath(string a, string b)
+    {
+        if (string.IsNullOrWhiteSpace(a) || string.IsNullOrWhiteSpace(b))
+        {
+            return false;
+        }
+
+        try
+        {
+            return string.Equals(
+                Path.TrimEndingDirectorySeparator(Path.GetFullPath(a)),
+                Path.TrimEndingDirectorySeparator(Path.GetFullPath(b)),
+                StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception e) when (e is ArgumentException or NotSupportedException)
+        {
+            return false;
+        }
+    }
 
     private static void Write(TextWriter stdout, bool json, string folder, bool ok, IReadOnlyList<ProvisioningItem> items, IReadOnlyList<string> leftBehind, bool check)
     {
@@ -179,6 +194,8 @@ public static class ProjectCommand
 
         public string Folder(string currentDirectory, bool required) => folder is null
             ? required ? throw new StoreException($"the folder is missing; {Usage}") : RepositoryLocator.NormalizePath(currentDirectory)
-            : RepositoryLocator.NormalizePath(Path.Combine(currentDirectory, folder));
+            : string.IsNullOrWhiteSpace(folder)
+                ? throw new StoreException($"the folder is empty; {Usage}")
+                : RepositoryLocator.NormalizePath(Path.Combine(currentDirectory, folder));
     }
 }
