@@ -79,8 +79,18 @@ public static class DeskTexts
     {
         ArgumentNullException.ThrowIfNull(text);
         var max = width / BitmapFont.Advance;
+        if (max <= 0)
+        {
+            return string.Empty;
+        }
+
         var line = text.ReplaceLineEndings(" ");
-        return line.Length <= max ? line : string.Concat(line.AsSpan(0, max - 3), "...");
+        if (line.Length <= max)
+        {
+            return line;
+        }
+
+        return max <= 3 ? line[..max] : string.Concat(line.AsSpan(0, max - 3), "...");
     }
 
     /// <summary>Word-wrapped lines of at most <paramref name="width"/> pixels; a word longer than a line is cut.</summary>

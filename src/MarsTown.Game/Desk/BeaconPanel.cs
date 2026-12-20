@@ -143,8 +143,9 @@ public static class BeaconPanel
         {
             var item = items[i];
             var itemRef = DeskTexts.Str(item, "ref");
-            var lines = DeskTexts.ItemLines(item, itemRef == selected, kind, width - (2 * Pad));
-            var buttons = itemRef == selected ? DeskTexts.Buttons(kind) : [];
+            var isSelected = itemRef is not null && itemRef == selected;
+            var lines = DeskTexts.ItemLines(item, isSelected, kind, width - (2 * Pad));
+            var buttons = isSelected ? DeskTexts.Buttons(kind) : [];
             var height = (lines.Count * LineHeight) + (2 * Pad) + (buttons.Count > 0 ? ButtonRow : 0);
             if (y + height > box.Bottom - Pad)
             {

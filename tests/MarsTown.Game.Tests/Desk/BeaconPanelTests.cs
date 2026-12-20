@@ -165,4 +165,28 @@ public class BeaconPanelTests
         Assert.True(box.Points.Min(p => p.X) >= 0 && box.Points.Max(p => p.X) <= 640 && box.Points.Min(p => p.Y) >= 0 && box.Points.Max(p => p.Y) <= 480);
         Assert.Equal(Build(Waiting), Build(Waiting));
     }
+
+    [Fact]
+    public void Fit_does_not_throw_when_width_is_smaller_than_three_characters()
+    {
+        var narrow = DeskTexts.Fit("004-map-ui-shell", 12);
+        Assert.True(narrow.Length <= 12 / BitmapFont.Advance);
+        Assert.Equal(string.Empty, DeskTexts.Fit("004-map-ui-shell", 0));
+        Assert.Equal(string.Empty, DeskTexts.Fit(string.Empty, -6));
+    }
+
+    [Fact]
+    public void An_item_without_a_ref_is_not_treated_as_selected()
+    {
+        const string noRef = """
+            {"nothing_waiting":false,"notes":[],"beacons":[
+              {"kind":"draft-spec","place":"data-core","label":"Draft specs awaiting Planned","count":1,"items":[
+                {"ref":null,"subject":"004-map-ui-shell","raised_by":"Scrooge","raised_at":null,"deferred":false,"text":"Full body text","note":null}]}]}
+            """;
+
+        var scene = Build(noRef);
+
+        Assert.DoesNotContain(scene.Primitives, p => p.Part == "item_button_box");
+        Assert.DoesNotContain(scene.Primitives, p => p.Part == "item_full_text");
+    }
 }
