@@ -24,7 +24,7 @@ public sealed class LostAlienCloser(ColonyStore store, IClock clock)
     {
         var rows = StoreEventReader.Read(Store);
         var key = new WorktreeKey(Store.Repository.WorktreePath, Store.Repository.Branch);
-        var run = rows.LastOrDefault(r => r.Kind == "test_result" && IsGame(r) && new WorktreeKey(r.WorktreePath, r.Branch) == key);
+        var run = rows.LastOrDefault(r => r.Kind == "test_result" && IsGame(r) && !IsUnreadable(r) && new WorktreeKey(r.WorktreePath, r.Branch) == key);
         if (run is null)
         {
             return [];
@@ -46,6 +46,9 @@ public sealed class LostAlienCloser(ColonyStore store, IClock clock)
 
     private static bool IsGame(EventRow row) =>
         row.Detail?["source"] is JsonValue source && source.TryGetValue(out string? text) && text == "game";
+
+    private static bool IsUnreadable(EventRow row) =>
+        row.Detail?["outcome"] is JsonValue outcome && outcome.TryGetValue(out string? text) && text == "unreadable";
 
     private void Write(string alien)
     {
