@@ -15,7 +15,7 @@ public sealed class CodeMetricsRunner(string? scriptPath = null, string python =
 
     /// <summary>The script: the one given, else <c>CodeMetrics\code_metrics.py</c> beside the main checkout.</summary>
     public string ScriptFor(string repoRoot) =>
-        scriptPath ?? Path.Combine(Path.GetDirectoryName(MainCheckout.Root(repoRoot)) ?? repoRoot, "CodeMetrics", "code_metrics.py");
+        scriptPath ?? Path.Combine(Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(MainCheckout.Root(repoRoot))) ?? repoRoot, "CodeMetrics", "code_metrics.py");
 
     /// <summary>The arguments after the interpreter.</summary>
     public IReadOnlyList<string> Arguments(string repoRoot) =>
