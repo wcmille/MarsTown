@@ -102,4 +102,21 @@ public sealed class Us1ReportReaderTests
 
         Assert.Null(new ReportReader().Read(folder.Folder));
     }
+
+    [Fact]
+    public void An_escaped_trailing_pipe_without_a_closing_pipe_is_kept_as_a_pipe()
+    {
+        using var folder = new FakeReportFolder();
+        folder.File("src/A.cs", cx: 4, line: 90);
+        var path = folder.Write();
+        var hotspots = Path.Combine(path, "hotspots.md");
+        File.WriteAllText(
+            hotspots,
+            "## Not measured\n| file | cx | LOC | why |\n| --- | --- | --- | --- |\n| `a.cs` | 10 | 5 | foo \\|\n");
+
+        var report = new ReportReader().Read(path);
+
+        Assert.NotNull(report);
+        Assert.Equal("foo |", Assert.Single(report.NotMeasured).Reason);
+    }
 }

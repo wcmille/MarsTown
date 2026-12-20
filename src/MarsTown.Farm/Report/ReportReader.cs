@@ -105,7 +105,8 @@ public sealed partial class ReportReader : IReportReader
         var cells = new List<string>();
         var cell = new StringBuilder();
         var body = line.Trim();
-        body = body[1..(body.EndsWith('|') && body.Length > 1 ? body.Length - 1 : body.Length)];
+        var hasClosingPipe = body.Length > 1 && body[^1] == '|' && TrailingBackslashCount(body, body.Length - 2) % 2 == 0;
+        body = body[1..(hasClosingPipe ? body.Length - 1 : body.Length)];
         for (var i = 0; i < body.Length; i++)
         {
             if (body[i] == '\\' && i + 1 < body.Length && body[i + 1] == '|')
@@ -126,6 +127,18 @@ public sealed partial class ReportReader : IReportReader
 
         cells.Add(cell.ToString().Trim());
         return cells;
+    }
+
+    private static int TrailingBackslashCount(string text, int index)
+    {
+        var count = 0;
+        while (index >= 0 && text[index] == '\\')
+        {
+            count++;
+            index--;
+        }
+
+        return count;
     }
 
     [GeneratedRegex(@"^Run (?<date>\d{4}-\d{2}-\d{2} \d{2}:\d{2}), commit `(?<commit>[^`]*)`", RegexOptions.Multiline)]
