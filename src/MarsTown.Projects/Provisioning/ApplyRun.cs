@@ -102,11 +102,17 @@ internal sealed class ApplyRun(ProvisioningPlan plan, IProjectFileSystem fs, ISt
         }
 
         var old = fs.ReadAllBytes(path);
-        var updated = InstallManifest.Write(InstallManifest.Read(old) ?? InstallManifest.Empty, entries, clock);
+        var existing = InstallManifest.Read(old);
+        if (existing is not null && existing.Version != InstallManifest.CurrentVersion)
+        {
+            throw new IOException($"the MarsTown manifest is from a newer MarsTown (version {existing.Version})");
+        }
+
+        var updated = InstallManifest.Write(existing ?? InstallManifest.Empty, entries, clock);
         var temporary = path + ProjectProvisioner.TemporarySuffix;
-        replacedManifest = (path, old);
         fs.WriteAllBytes(temporary, updated);
         fs.Move(temporary, path, overwrite: true);
+        replacedManifest = (path, old);
         return item with { State = ItemState.Created, Detail = $"updated: {entries.Count} items added" };
     }
 

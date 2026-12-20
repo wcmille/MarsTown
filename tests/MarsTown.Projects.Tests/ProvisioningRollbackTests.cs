@@ -115,4 +115,46 @@ public sealed class ProvisioningRollbackTests
         Assert.Equal("rolled back: P3 failed", report.Items.Single(i => i.Id == "P1").Detail);
         Assert.Equal("skipped", report.Items.Single(i => i.Id == "P2").Result);
     }
+
+    [Fact]
+    public void A_newer_manifest_version_is_refused_and_left_untouched()
+    {
+        const string newer = """{ "version": 2, "items": [ { "id": "P1", "path": ".claude/agents/picard.md", "mode": "Create" } ] }""";
+        f.Fs.AddFile(ProjectFixture.P(".marstown/manifest.json"), newer);
+        var before = f.Snapshot();
+
+        var report = f.Apply();
+
+        Assert.False(report.Ok);
+        Assert.Equal(newer, f.Fs.Text(ProjectFixture.P(".marstown/manifest.json")));
+        ProjectFixture.AssertSameTree(before, f.Snapshot());
+        Assert.Contains("newer", report.Items.Single(i => i.Id == "P11").Detail, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void A_failed_manifest_overwrite_does_not_restore_over_the_untouched_manifest()
+    {
+        f.Apply();
+        f.Fs.DeleteFile(ProjectFixture.P(".marstown/tools/log-quota.ps1"));
+        var manifestBefore = f.Fs.Text(ProjectFixture.P(".marstown/manifest.json"));
+        f.Fs.Log.Clear();
+        var failedOnce = false;
+        f.Fs.FailWhen = (op, p) =>
+        {
+            if (!failedOnce && op == "write" && p.EndsWith(".marstown/manifest.json.marstown-tmp".Replace('/', '\\'), StringComparison.OrdinalIgnoreCase))
+            {
+                failedOnce = true;
+                return true;
+            }
+
+            return false;
+        };
+
+        var report = f.Apply();
+
+        Assert.False(report.Ok);
+        Assert.Equal(manifestBefore, f.Fs.Text(ProjectFixture.P(".marstown/manifest.json")));
+        Assert.Empty(report.LeftBehind);
+        Assert.DoesNotContain(f.Fs.Log, e => e.Op == "move" && e.Path.EndsWith("manifest.json", StringComparison.OrdinalIgnoreCase));
+    }
 }

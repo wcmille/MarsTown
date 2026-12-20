@@ -97,4 +97,14 @@ public sealed class ManifestTests
 
         Assert.DoesNotContain(f.Fs.Log, e => e.Path.StartsWith(ProjectFixture.P("tools") + "\\", StringComparison.OrdinalIgnoreCase));
     }
+
+    [Theory]
+    [InlineData("""{ "version": 1, "items": "not-an-array" }""")]
+    [InlineData("""{ "version": 1, "items": {} }""")]
+    public void Read_returns_null_when_items_is_present_and_not_an_array(string json)
+    {
+        var manifest = InstallManifest.Read(System.Text.Encoding.UTF8.GetBytes(json));
+
+        Assert.Null(manifest);
+    }
 }

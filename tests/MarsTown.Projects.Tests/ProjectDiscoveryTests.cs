@@ -174,4 +174,16 @@ public sealed class ProjectDiscoveryTests
         Assert.Empty(fs.Changed);
         Assert.Equal([Path.Combine(Root, "Tree", ".git")], fs.Log.Where(e => e.Op == "read").Select(e => e.Path));
     }
+
+    [Fact]
+    public void Check_accepts_a_project_path_with_a_trailing_separator()
+    {
+        Repo(fs, "Alpha", manifest: true, database: true);
+
+        var candidate = ProjectDiscovery.Check(Root, Path.Combine(Root, "Alpha") + Path.DirectorySeparatorChar, fs);
+
+        Assert.NotNull(candidate);
+        Assert.Equal("Alpha", candidate.Name);
+        Assert.Equal(Path.Combine(Root, "Alpha"), candidate.Path);
+    }
 }

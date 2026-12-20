@@ -32,7 +32,13 @@ public sealed record InstallManifest(int Version, IReadOnlyList<ManifestEntry> I
                 return new InstallManifest(number, []);
             }
 
-            var items = (json["items"] as JsonArray ?? new JsonArray()).Select(EntryOf).ToList();
+            var itemsNode = json["items"];
+            if (itemsNode is not null and not JsonArray)
+            {
+                return null;
+            }
+
+            var items = (itemsNode as JsonArray ?? new JsonArray()).Select(EntryOf).ToList();
             return items.Contains(null) ? null : new InstallManifest(number, [.. items.OfType<ManifestEntry>()]);
         }
         catch (JsonException)

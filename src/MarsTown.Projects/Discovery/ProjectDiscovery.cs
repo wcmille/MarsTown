@@ -50,7 +50,7 @@ public static class ProjectDiscovery
             return null;
         }
 
-        var segments = path.Split('\\', '/');
+        var segments = path.TrimEnd('\\', '/').Split('\\', '/');
         if (segments.Any(s => s == "..") || !SafeName(segments[^1]))
         {
             return null;

@@ -132,4 +132,30 @@ public sealed class UninstallTests
         Assert.False(report.Ok);
         Assert.Contains("cannot be read", report.Message, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void A_failed_file_delete_keeps_the_manifest_and_does_not_report_the_file_as_removed()
+    {
+        f.Apply();
+        f.Fs.FailWhen = (op, p) => op == "delete" && p.EndsWith("log-quota.ps1", StringComparison.OrdinalIgnoreCase);
+
+        var report = Uninstall();
+
+        Assert.False(report.Ok);
+        Assert.True(f.Fs.FileExists(ProjectFixture.P(".marstown/manifest.json")));
+        Assert.Contains(ProjectFixture.P(".marstown/tools/log-quota.ps1"), report.LeftBehind);
+        Assert.DoesNotContain(report.Items, i => i.Path == ".marstown/tools/log-quota.ps1" && i.Action == UninstallAction.Remove);
+    }
+
+    [Fact]
+    public void A_missing_folder_remains_KeepMissing_after_uninstall()
+    {
+        f.Apply();
+        f.Fs.DeleteFile(ProjectFixture.P("docs/Characters.md"));
+        f.Fs.DeleteEmptyDirectory(ProjectFixture.P("docs"));
+
+        var report = Uninstall();
+
+        Assert.Equal(UninstallAction.KeepMissing, report.Items.Single(i => i.Path == "docs").Action);
+    }
 }

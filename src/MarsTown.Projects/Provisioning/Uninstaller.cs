@@ -36,20 +36,36 @@ internal static class Uninstaller
 
         var leftBehind = new List<string>();
         var results = new List<UninstallItem>();
+        var deleteFailed = false;
         foreach (var item in plan.Items.Where(i => i.Mode == "Create"))
         {
             if (item.Action == UninstallAction.Remove)
             {
-                Attempt(leftBehind, ProjectProvisioner.Full(plan.Project, item.Path), fs.DeleteFile);
+                if (Attempt(leftBehind, ProjectProvisioner.Full(plan.Project, item.Path), fs.DeleteFile))
+                {
+                    results.Add(item);
+                }
+                else
+                {
+                    deleteFailed = true;
+                }
             }
-
-            results.Add(item);
+            else
+            {
+                results.Add(item);
+            }
         }
 
-        Attempt(leftBehind, ProjectProvisioner.Full(plan.Project, ProjectProvisioner.ManifestPath), fs.DeleteFile);
+        if (!deleteFailed)
+        {
+            Attempt(leftBehind, ProjectProvisioner.Full(plan.Project, ProjectProvisioner.ManifestPath), fs.DeleteFile);
+        }
+
         foreach (var folder in plan.Items.Where(i => i.Mode == "Folder").Reverse())
         {
-            results.Add(folder with { Action = RemoveFolder(fs, ProjectProvisioner.Full(plan.Project, folder.Path), leftBehind) });
+            results.Add(folder.Action == UninstallAction.Remove
+                ? folder with { Action = RemoveFolder(fs, ProjectProvisioner.Full(plan.Project, folder.Path), leftBehind) }
+                : folder);
         }
 
         RemoveFolder(fs, ProjectProvisioner.Full(plan.Project, ".marstown"), leftBehind);
