@@ -134,8 +134,11 @@ public static class AlienProjector
             var unreadable = Text(row.Detail, "outcome") == "unreadable";
             if (Text(row.Detail, "source") == "game")
             {
-                lastGameRun = row.Id;
                 MarkStale(key, unreadable);
+                if (!unreadable)
+                {
+                    lastGameRun = row.Id;
+                }
             }
 
             if (unreadable)

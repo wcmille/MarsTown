@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
 using MarsTown.Colony.Sources;
 
@@ -13,7 +14,7 @@ public sealed partial class GitMainHistory(string folder) : IMainHistory
 {
     private static readonly string[] MainNames = ["main", "master"];
 
-    private readonly HashSet<string> known = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, byte> known = new(StringComparer.Ordinal);
 
     public string Folder { get; } = folder;
 
@@ -26,15 +27,15 @@ public sealed partial class GitMainHistory(string folder) : IMainHistory
             return null;
         }
 
-        foreach (var commit in commits.Where(c => Hex().IsMatch(c) && !known.Contains(c)))
+        foreach (var commit in commits.Where(c => Hex().IsMatch(c) && !known.ContainsKey(c)))
         {
             if (GitReader.Run(Folder, "merge-base", "--is-ancestor", commit, main).ExitCode == 0)
             {
-                known.Add(commit);
+                known.TryAdd(commit, 0);
             }
         }
 
-        return commits.Where(known.Contains).ToHashSet(StringComparer.Ordinal);
+        return commits.Where(known.ContainsKey).ToHashSet(StringComparer.Ordinal);
     }
 
     [GeneratedRegex("^[0-9a-fA-F]{7,64}$")]

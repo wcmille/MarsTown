@@ -52,4 +52,16 @@ public sealed class ProjectorEdgeCaseTests
 
         Assert.Equal(("N.C.Fail", AlienState.Wounded, true), (alien.Test, alien.State, alien.Stale));
     }
+
+    [Fact]
+    public void Unreadable_game_run_does_not_retire_closed_site()
+    {
+        var report = events.Add(Reports.BugFound(new Bug("B1")), W1);
+        events.Add(Reports.AlienClosed($"{report}-0"), W1);
+        events.Add(Reports.GameUnreadable(1), W1);
+
+        var site = Assert.Single(events.Project().Sites);
+
+        Assert.Equal(W1.WorktreePath, site.WorktreePath);
+    }
 }
