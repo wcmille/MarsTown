@@ -20,6 +20,12 @@ public static class Treemap
         var row = new List<int>();
         for (var i = 0; i < weights.Count; i++)
         {
+            if (weights[i] <= 0)
+            {
+                rects[i] = new PlotRect(free.X, free.Y, 0, 0);
+                continue;
+            }
+
             var side = Math.Min(free.Width, free.Height);
             if (row.Count == 0 || Worst(row, i, weights, scale, side) <= Worst(row, null, weights, scale, side))
             {
@@ -32,7 +38,11 @@ public static class Treemap
             row.Add(i);
         }
 
-        PlaceRow(row, weights, scale, free, rects);
+        if (row.Count > 0)
+        {
+            PlaceRow(row, weights, scale, free, rects);
+        }
+
         return rects;
     }
 
@@ -54,6 +64,16 @@ public static class Treemap
     /// <summary>Lays the row along the shorter side of <paramref name="free"/> and returns what is left.</summary>
     private static PlotRect PlaceRow(List<int> row, IReadOnlyList<double> weights, double scale, PlotRect free, PlotRect[] rects)
     {
+        if (free.Width <= 0 || free.Height <= 0)
+        {
+            foreach (var i in row)
+            {
+                rects[i] = new PlotRect(free.X, free.Y, 0, 0);
+            }
+
+            return free;
+        }
+
         var sum = row.Sum(i => weights[i] * scale);
         if (free.Width >= free.Height)
         {
