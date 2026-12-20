@@ -162,6 +162,76 @@ public sealed class FixCommitTests
     }
 
     [Fact]
+    public void A_green_with_a_commit_that_came_before_the_bug_report_settles_its_alien()
+    {
+        events.Add(Reports.Started());
+        events.Add(Reports.AgentResults(new Result("N.C.A", "green", Commit: "aaa1111"), new Result("N.C.B", "green", Commit: "bbb2222")));
+        var report = events.Add(Reports.BugFound(new Bug("B1", Test: "N.C.A"), new Bug("B2", Test: "N.C.B"), new Bug("B3", Test: "N.C.A")));
+
+        var colony = events.Project();
+
+        Assert.Equal(
+            [("N.C.A", AlienState.Dead, "aaa1111"), ("N.C.B", AlienState.Dead, "bbb2222")],
+            colony.Aliens.Select(a => (a.Test!, a.State, a.FixCommit!)));
+        Assert.All(colony.Aliens, a => Assert.Equal(
+            [(AlienState.Open, report), (AlienState.Dead, report)],
+            a.History.Select(h => (h.State, h.EventId))));
+        Assert.Equal(FloydState.Home, colony.FloydOf(EventScript.W1.WorktreePath));
+    }
+
+    [Theory]
+    [InlineData("N.C.A", null, false)]
+    [InlineData("N.C.Other", "aaa1111", false)]
+    [InlineData("N.C.A", "aaa1111", true)]
+    public void An_earlier_green_with_no_commit_or_of_another_test_or_worktree_settles_nothing(string test, string? commit, bool otherWorktree)
+    {
+        events.Add(Reports.AgentResults(new Result(test, "green", Commit: commit)), otherWorktree ? EventScript.W2 : EventScript.W1);
+        events.Add(Reports.BugFound(new Bug("B1", Test: "N.C.A")));
+
+        var alien = Assert.Single(events.Project().Aliens);
+
+        Assert.Equal((AlienState.Open, (string?)null), (alien.State, alien.FixCommit));
+    }
+
+    [Fact]
+    public void An_earlier_green_settles_only_the_first_bug_report_of_its_test()
+    {
+        events.Add(Reports.AgentResults(new Result("N.C.A", "green", Commit: "aaa1111")));
+        events.Add(Reports.BugFound(new Bug("B1", Test: "N.C.A")));
+        events.Add(Reports.BugFound(new Bug("B2", Test: "N.C.A")));
+
+        var aliens = events.Project().Aliens;
+
+        Assert.Equal([AlienState.Dead, AlienState.Open], aliens.Select(a => a.State));
+    }
+
+    [Fact]
+    public void A_green_used_on_an_alien_settles_no_later_bug_of_the_same_test()
+    {
+        events.Add(Reports.BugFound(new Bug("B1", Test: "N.C.A")));
+        events.Add(Reports.AgentResults(new Result("N.C.A", "green", Commit: "aaa1111")));
+        events.Add(Reports.AgentResults(new Result("N.C.A", "green", Commit: "bbb2222")));
+        events.Add(Reports.BugFound(new Bug("B2", Test: "N.C.A")));
+
+        var aliens = events.Project().Aliens;
+
+        Assert.Equal([AlienState.Dead, AlienState.Open], aliens.Select(a => a.State));
+    }
+
+    [Fact]
+    public void A_red_after_an_earlier_green_voids_that_green()
+    {
+        events.Add(Reports.AgentResults(new Result("N.C.A", "green", Commit: "aaa1111")));
+        events.Add(Reports.AgentResults(new Result("N.C.A", "red")));
+        events.Add(Reports.AgentResults(new Result("N.C.A", "green")));
+        events.Add(Reports.BugFound(new Bug("B1", Test: "N.C.A")));
+
+        var aliens = events.Project().Aliens;
+
+        Assert.Equal([AlienState.Dead, AlienState.Open], aliens.Select(a => a.State));
+    }
+
+    [Fact]
     public void ToJson_writes_fix_commit_and_null_when_absent()
     {
         events.Add(Reports.BugFound(new Bug("B1", Test: "N.C.A"), new Bug("B2")));

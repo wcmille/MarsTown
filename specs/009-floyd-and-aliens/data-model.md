@@ -39,9 +39,12 @@ Open    --red on its test, or red naming its bug id--> Wounded
 Wounded --green on its test--> Dead
 Open    --green with commit, on its test--> Dead (no red was reported, A4)
 Open    --green without commit--> Open (no change, A4)
+(new from Floyd report whose test has an orphan green) -> Open, then Dead at once
 Open without test --alien_closed--> ClosedLost (only an open alien)
 Dead    --test red again--> a NEW alien (Previous = the dead one); the dead one stays
 ```
+
+An orphan green is a green with a `commit` that arrives while its worktree and branch have no alien of its test (or bug) in any state. The first later `bug_found` of the same worktree and branch that names that test takes it: its new alien is Open then Dead (both at the `bug_found` event), with that commit. It is used once; a red of the test voids it.
 
 Wounded stays wounded on a repeated red. Dead and ClosedLost never change.
 
@@ -76,4 +79,4 @@ Floyd's position and animation come from 005's presence row (place `alien-attack
 
 ## Amendment 2026-12-16: the fix commit (US6, R18)
 
-`Alien` gains `FixCommit` (string or null): the `commit` of the green `test_result` result that moved it to dead (from wounded, or from open); or, for a dead alien that has none, the `commit` of a later green result for its test in its worktree while it is that test's most recent alien there (set once, no state or history change); null for any other state and while no green has named a commit. It is written in the alien's JSON as `fix_commit` (null when absent). `AlienProjector.Project(rows, landed)` takes an optional set of commits known to be on main: dead aliens whose `FixCommit` is in it stay in `AlienColony.Aliens` but are left out of the aliens that `AlienSites.List` groups, so they have no shape and take no slot; a worktree left with no alien and no hunting or at-site Floyd is not listed (same rule as D11 for a path with no aliens). Port: `IMainHistory.OnMain(IReadOnlyCollection<string> commits)` returns the commits that are ancestors of main, or null when main cannot be read (null and an exception both mean none). Open, wounded, closed and stale aliens are never filtered.
+`Alien` gains `FixCommit` (string or null): the `commit` of the green `test_result` result that moved it to dead (from wounded, or from open), or of the orphan green that settled it; or, for a dead alien that has none, the `commit` of a later green result for its test in its worktree while it is that test's most recent alien there (set once, no state or history change); null for any other state and while no green has named a commit. It is written in the alien's JSON as `fix_commit` (null when absent). `AlienProjector.Project(rows, landed)` takes an optional set of commits known to be on main: dead aliens whose `FixCommit` is in it stay in `AlienColony.Aliens` but are left out of the aliens that `AlienSites.List` groups, so they have no shape and take no slot; a worktree left with no alien and no hunting or at-site Floyd is not listed (same rule as D11 for a path with no aliens). Port: `IMainHistory.OnMain(IReadOnlyCollection<string> commits)` returns the commits that are ancestors of main, or null when main cannot be read (null and an exception both mean none). Open, wounded, closed and stale aliens are never filtered.

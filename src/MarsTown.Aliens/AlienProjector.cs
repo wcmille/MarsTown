@@ -32,6 +32,9 @@ public static class AlienProjector
         private readonly List<WorktreeKey> stale = [];
         private readonly List<string> warnings = [];
 
+        // Fix commits of greens that arrived before any alien of their test: the next bug report of that test takes them.
+        private readonly Dictionary<(WorktreeKey Key, string Test), string> orphanGreens = [];
+
         // One Floyd per worktree path, compared ignoring case (FR-017, research R17).
         private readonly Dictionary<string, FloydMark> floyds = new(StringComparer.OrdinalIgnoreCase);
         private long lastGameRun;
@@ -104,11 +107,15 @@ public static class AlienProjector
             };
         }
 
-        /// <summary>One open alien per bug, <c>&lt;event id&gt;-&lt;index&gt;</c> (A3); gives the number of bugs.</summary>
+        /// <summary>
+        /// One open alien per bug, <c>&lt;event id&gt;-&lt;index&gt;</c> (A3); gives the number of bugs. A new alien whose test
+        /// has an orphan green is dead at once.
+        /// </summary>
         private int BugFound(EventRow row)
         {
             var bugs = row.Detail?["bugs"] as JsonArray ?? [];
             var key = new WorktreeKey(row.WorktreePath, row.Branch);
+            var created = new List<Builder>();
             for (var i = 0; i < bugs.Count; i++)
             {
                 var bug = bugs[i] as JsonObject;
@@ -129,6 +136,17 @@ public static class AlienProjector
                 };
                 alien.Enter(AlienState.Open, row);
                 aliens.Add(alien);
+                created.Add(alien);
+            }
+
+            // After the loop, so a second bug of the report with the same test has joined its alien first.
+            foreach (var alien in created)
+            {
+                if (alien.Test is { } test && orphanGreens.Remove((key, test), out var commit))
+                {
+                    alien.FixCommit = commit;
+                    alien.Enter(AlienState.Dead, row);
+                }
             }
 
             return bugs.Count;
@@ -181,7 +199,8 @@ public static class AlienProjector
         /// <summary>
         /// Kills the active alien matched by test in this worktree, or by bug id (same worktree first, then
         /// cross-worktree) when no test match exists: a wounded one always, an open one (no red was reported) only when the
-        /// green names a fix commit. A later green with a commit fills a missing fix commit on a dead alien.
+        /// green names a fix commit. A later green with a commit fills a missing fix commit on a dead alien. A green with a
+        /// commit that finds no alien of its test or bug at all is kept as an orphan for a later bug report.
         /// </summary>
         private void Green(EventRow row, WorktreeKey key, string test, string? bug, string? commit)
         {
@@ -196,10 +215,20 @@ public static class AlienProjector
                 return;
             }
 
-            if (commit is not null && (Latest(key, test) ?? LatestByBug(key, bug)) is { State: AlienState.Dead, FixCommit: null } dead)
+            if (commit is null)
+            {
+                return;
+            }
+
+            var latest = Latest(key, test) ?? LatestByBug(key, bug);
+            if (latest is null)
+            {
+                orphanGreens.TryAdd((key, test), commit);
+            }
+            else if (latest is { State: AlienState.Dead, FixCommit: null })
             {
                 // A later green names the fix of an alien that died without one (US6); state and history stay.
-                dead.FixCommit = commit;
+                latest.FixCommit = commit;
             }
         }
 
@@ -222,6 +251,8 @@ public static class AlienProjector
         /// </summary>
         private void Red(EventRow row, WorktreeKey key, int index, string test, string? bug)
         {
+            // The test fails again, so an earlier green of it fixes nothing.
+            orphanGreens.Remove((key, test));
             if ((Active(key, test) ?? Adopt(key, bug, test) ?? ActiveByBug(key, bug)) is { } alien)
             {
                 if (alien.State == AlienState.Open)
