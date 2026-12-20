@@ -42,7 +42,7 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
             reports = StoredReport.ReadAll(store, new HistoryFilter { Since = readFrom })
                 .ToLookup(r => agents.Find(r.Agent)?.Name);
         }
-        catch (SqliteException)
+        catch (Exception ex) when (ex is SqliteException or StoreException)
         {
             return Missing(now);
         }
@@ -105,20 +105,20 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
             {
                 Agent = agent,
                 Worktree = worktree,
-                Feature = what == OnWhat.Feature ? value : null,
                 Since = readFrom,
             };
             var lastReportAt = StoredReport.ParseTime((string)row["last_report_at"]!);
-            return new PresenceAnswerRow(agent, worktree, (string)row["branch"]!, Since(StoredReport.ReadAll(store, filter)) ?? lastReportAt, lastReportAt);
+            var feature = what == OnWhat.Feature ? value : null;
+            return new PresenceAnswerRow(agent, worktree, (string)row["branch"]!, Since(StoredReport.ReadAll(store, filter), feature) ?? lastReportAt, lastReportAt);
         });
         return new PresenceAnswer(who.Answer ?? PresenceAnswer.Nobody, [.. rows]);
     }
 
-    /// <summary>The latest <c>started</c> since the last <c>done</c>, else the first report since then.</summary>
-    private static DateTimeOffset? Since(IReadOnlyList<StoredReport> reports)
+    /// <summary>The latest <c>started</c> since the last <c>done</c> in the worktree, else the first report since then, scoped to <paramref name="feature"/> when given.</summary>
+    private static DateTimeOffset? Since(IReadOnlyList<StoredReport> reports, string? feature)
     {
         var lastDone = reports.Select((r, i) => r.Kind == StoredReport.Done ? i : -1).DefaultIfEmpty(-1).Max();
-        var stint = reports.Skip(lastDone + 1).ToList();
+        var stint = reports.Skip(lastDone + 1).Where(r => feature is null || r.Feature == feature).ToList();
         return (stint.LastOrDefault(r => r.Kind == "started") ?? stint.FirstOrDefault())?.At;
     }
 
