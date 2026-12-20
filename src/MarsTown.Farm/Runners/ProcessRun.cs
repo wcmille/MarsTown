@@ -46,7 +46,14 @@ internal static class ProcessRun
             }
             catch (OperationCanceledException)
             {
-                process.Kill(entireProcessTree: true);
+                try
+                {
+                    process.Kill(entireProcessTree: true);
+                }
+                catch (Exception e) when (e is InvalidOperationException or Win32Exception)
+                {
+                    // Process already exited between WaitForExitAsync cancellation and Kill.
+                }
                 await process.WaitForExitAsync(CancellationToken.None);
                 ct.ThrowIfCancellationRequested();
                 return new ProcessEnd(null, true, null);
