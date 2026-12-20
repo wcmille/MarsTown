@@ -39,7 +39,7 @@ internal static class OnThisQuery
                 command.Parameters.AddWithValue("$key", key);
             }
 
-            command.Parameters.AddWithValue("$threshold", ColonyStore.FormatTime(clock.UtcNow - Expiry(connection)));
+            command.Parameters.AddWithValue("$threshold", ColonyStore.FormatTime(clock.UtcNow - Expiry(connection, clock.UtcNow)));
             using var reader = command.ExecuteReader();
             while (reader.Read())
             {
@@ -47,6 +47,7 @@ internal static class OnThisQuery
                 {
                     rows.Add(new JsonObject
                     {
+                        ["event_id"] = reader.GetInt64(0),
                         ["agent"] = reader.GetString(2),
                         ["worktree_path"] = reader.GetString(3),
                         ["branch"] = reader.GetString(4),
@@ -61,12 +62,15 @@ internal static class OnThisQuery
     }
 
     /// <summary>The one expiry setting (settings.expiry_minutes).</summary>
-    private static TimeSpan Expiry(SqliteConnection connection)
+    private static TimeSpan Expiry(SqliteConnection connection, DateTimeOffset now)
     {
         using var command = connection.CreateCommand();
         command.CommandText = "SELECT value FROM settings WHERE key = 'expiry_minutes';";
         var value = command.ExecuteScalar() as string;
-        return double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var minutes) && minutes > 0
+        return double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var minutes)
+            && double.IsFinite(minutes)
+            && minutes > 0
+            && minutes < (now - DateTimeOffset.MinValue).TotalMinutes
             ? TimeSpan.FromMinutes(minutes)
             : throw new StoreException($"settings.expiry_minutes is not a positive number: '{value}'");
     }

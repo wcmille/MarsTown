@@ -37,12 +37,12 @@ public sealed class StoreReader(ColonyStore store) : IStoreReader
     public IReadOnlyList<StoreEvent> LatestPerAgent()
     {
         var live = store.InWorktree(null).Rows
-            .Select(r => (Agent: Text(r, "agent"), At: Text(r, "last_report_at"), Path: Text(r, "worktree_path")))
+            .Select(r => r["event_id"]!.GetValue<long>())
             .ToHashSet();
         return
         [
             .. store.AgentsNow().Rows.Select(r => EventOf(r, Text(r, "kind") != "done"
-                && live.Contains((Text(r, "agent"), Text(r, "recorded_at"), Text(r, "worktree_path"))))),
+                && live.Contains(r["event_id"]!.GetValue<long>()))),
         ];
     }
 
@@ -81,15 +81,15 @@ public sealed class StoreReader(ColonyStore store) : IStoreReader
     /// </summary>
     public IReadOnlyList<StoreEvent> LiveProgress()
     {
-        var live = store.OnFeature(null).Rows
-            .Select(r => (Agent: Text(r, "agent"), Feature: Text(r, "feature"), At: Text(r, "last_report_at")))
-            .Where(r => r.Feature is not null)
+        var onFeature = store.OnFeature(null).Rows
+            .Where(r => Text(r, "feature") is not null)
             .ToList();
+        var liveIds = onFeature.Select(r => r["event_id"]!.GetValue<long>()).ToHashSet();
         return
         [
-            .. live.Select(l => l.Feature!).Distinct(StringComparer.Ordinal)
+            .. onFeature.Select(r => Text(r, "feature")!).Distinct(StringComparer.Ordinal)
                 .SelectMany(feature => store.History(new HistoryFilter { Feature = feature }).Rows)
-                .Where(r => Text(r, "kind") == "progress" && live.Contains((Text(r, "agent"), Text(r, "feature"), Text(r, "recorded_at"))))
+                .Where(r => Text(r, "kind") == "progress" && liveIds.Contains(r["event_id"]!.GetValue<long>()))
                 .Select(r => EventOf(r, live: true)),
         ];
     }

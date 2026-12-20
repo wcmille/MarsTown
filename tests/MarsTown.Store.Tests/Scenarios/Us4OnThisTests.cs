@@ -19,7 +19,7 @@ public sealed class Us4OnThisTests
         s.Expect(
             """
             {"status":"ok","query":"on-feature","answer":"on it","skipped":[],
-             "rows":[{"agent":"Hodor","worktree_path":"{W1}","branch":"b1","feature":"002-colony-store","last_report_at":"2026-12-16T10:00:00.000Z"}]}
+             "rows":[{"event_id":1,"agent":"Hodor","worktree_path":"{W1}","branch":"b1","feature":"002-colony-store","last_report_at":"2026-12-16T10:00:00.000Z"}]}
             """,
             answer);
     }
@@ -77,7 +77,7 @@ public sealed class Us4OnThisTests
         s.Expect(
             """
             {"status":"ok","query":"in-worktree","answer":"on it","skipped":[],
-             "rows":[{"agent":"Hodor","worktree_path":"{W1}","branch":"b1","feature":"002-colony-store","last_report_at":"2026-12-16T10:00:00.000Z"}]}
+             "rows":[{"event_id":1,"agent":"Hodor","worktree_path":"{W1}","branch":"b1","feature":"002-colony-store","last_report_at":"2026-12-16T10:00:00.000Z"}]}
             """,
             answer);
     }
