@@ -77,10 +77,13 @@ internal static partial class BuildingDrawing
     }
 
     /// <summary>The agent-reported done count when it is above the merged count, capped at the total; else null.</summary>
-    private static int? TentativeDone(FeatureView f) =>
-        f.TasksTentativeDone is int t && t > f.TasksDone && !f.PlaceholderHeight
-            ? Math.Min(t, Math.Max(0, f.TasksDone) + Math.Max(0, f.TasksRemaining))
+    private static int? TentativeDone(FeatureView f)
+    {
+        var done = Math.Max(0, f.TasksDone);
+        return f.TasksTentativeDone is int t && t > done && !f.PlaceholderHeight
+            ? Math.Min(t, done + Math.Max(0, f.TasksRemaining))
             : null;
+    }
 
     internal static IEnumerable<MapObject> Buildings(ColonyView view, MapFrame frame, HashSet<int> occupied, Sprites.ISpriteSet sprites)
     {
@@ -107,10 +110,11 @@ internal static partial class BuildingDrawing
     /// <summary>" · N tasks" with the true count, or nothing for a feature without tasks.</summary>
     private static string TaskCount(FeatureView f)
     {
-        var total = f.TasksDone + f.TasksRemaining;
+        var done = Math.Max(0, f.TasksDone);
+        var total = done + Math.Max(0, f.TasksRemaining);
         var tasks = total == 1 ? "task" : "tasks";
         return f.PlaceholderHeight || total == 0 ? ""
-            : TentativeDone(f) is int t ? $" · {f.TasksDone}/{total} {tasks} ({t})"
+            : TentativeDone(f) is int t ? $" · {done}/{total} {tasks} ({t})"
             : $" · {total} {tasks}";
     }
 
