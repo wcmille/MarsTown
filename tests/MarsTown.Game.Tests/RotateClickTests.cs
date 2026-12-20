@@ -22,6 +22,15 @@ public class RotateClickTests
     }
 
     [Fact]
+    public void Clicking_off_a_rotate_button_does_not_rebuild_the_scene()
+    {
+        var before = session.Scene;
+
+        Assert.False(session.ClickRotate(new Point2(600, 300)));
+        Assert.Same(before, session.Scene);
+    }
+
+    [Fact]
     public void Us13_sc6_a_press_and_release_between_two_updates_turns_one_step()
     {
         var queue = new InputQueue();

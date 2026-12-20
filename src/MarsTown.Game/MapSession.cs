@@ -190,8 +190,13 @@ public sealed class MapSession
     public bool ClickRotate(Point2 at)
     {
         var step = RotateStepAt(at);
+        if (step == 0)
+        {
+            return false;
+        }
+
         Rotate(step);
-        return step != 0;
+        return true;
     }
 
     /// <summary>The step of the rotate button under <paramref name="at"/>, 0 when there is none to press.</summary>
@@ -218,7 +223,13 @@ public sealed class MapSession
     }
 
     /// <summary>Wheel steps about the screen center, as before the mouse position was known; the window uses <see cref="Wheel(int, Point2)"/>.</summary>
-    public void Wheel(int steps) => Camera = Limited(Camera.Zoom(steps));
+    public void Wheel(int steps)
+    {
+        if (!DeskOpen && !MenuOpen)
+        {
+            Camera = Limited(Camera.Zoom(steps));
+        }
+    }
 
     /// <summary>The smallest window the map is drawn in (US11, D8).</summary>
     public static readonly SceneSize MinimumSize = new(640, 480);
@@ -364,5 +375,8 @@ public sealed class MapSession
     }
 
     /// <summary>The full name under a screen point, for the tooltip.</summary>
-    public string? HoverAt(Point2 screen) => RotateStepAt(screen) != 0 ? null : Hover.At(Scene, View, Camera.ToWorld(screen));
+    public string? HoverAt(Point2 screen) =>
+        IsDragging || DeskOpen || MenuOpen || !Scene.MapArea.Contains(screen) || RotateStepAt(screen) != 0
+            ? null
+            : Hover.At(Scene, View, Camera.ToWorld(screen));
 }

@@ -222,6 +222,54 @@ public sealed class MapSessionTests : IDisposable
     }
 
     [Fact]
+    public void Wheel_without_mouse_is_ignored_while_the_desk_or_menu_is_open()
+    {
+        var session = NewSession();
+        session.Update(TimeSpan.Zero, focused: false);
+        session.DeskOpen = true;
+
+        session.Wheel(2);
+        Assert.Equal(Camera.Default, session.Camera);
+
+        session.DeskOpen = false;
+        session.Menu = new MarsTown.Scene.Menu.MenuState(MarsTown.Scene.Menu.MenuMode.List, [], -1, 0, null, "", null, [], false, false);
+
+        session.Wheel(2);
+        Assert.Equal(Camera.Default, session.Camera);
+    }
+
+    [Fact]
+    public void HoverAt_returns_null_while_dragging_outside_the_map_area_or_with_desk_or_menu_open()
+    {
+        var session = NewSession();
+        session.Update(TimeSpan.Zero, focused: false);
+        var tile = Layout.BuildingTile(0);
+        var world = Layout.Project(tile.X + 1, tile.Y + 1);
+        var over = session.Camera.ToScreen(world);
+
+        Assert.Equal("001 Alpha", session.HoverAt(over));
+
+        session.BeginDrag(MouseButton.Middle, over);
+        Assert.Null(session.HoverAt(over));
+        session.EndDrag();
+
+        session.DeskOpen = true;
+        Assert.Null(session.HoverAt(over));
+        session.DeskOpen = false;
+
+        session.Menu = new MarsTown.Scene.Menu.MenuState(MarsTown.Scene.Menu.MenuMode.List, [], -1, 0, null, "", null, [], false, false);
+        Assert.Null(session.HoverAt(over));
+        session.Menu = null;
+
+        session.BeginDrag(MouseButton.Middle, over);
+        session.DragTo(new Point2(over.X, SceneBuilder.Height - 10));
+        session.EndDrag();
+        var underTicker = session.Camera.ToScreen(world);
+        Assert.False(session.Scene.MapArea.Contains(underTicker));
+        Assert.Null(session.HoverAt(underTicker));
+    }
+
+    [Fact]
     public void Losing_focus_ends_a_drag()
     {
         var session = NewSession();
