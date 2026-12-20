@@ -247,6 +247,15 @@ public sealed partial class ProjectCommandTests : IDisposable
         Assert.Contains("error", output, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void An_invalid_folder_path_exits_2_with_error()
+    {
+        var (exit, output) = RunIn(null, repo.MainPath, null, "project", "provision", "a\0b", "--check");
+
+        Assert.Equal(2, exit);
+        Assert.Contains("the folder is not a valid path", output, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("   ")]
     [InlineData("a\0b")]

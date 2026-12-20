@@ -17,10 +17,12 @@ internal static class OnThisQuery
     public static QueryResult OnFeature(SqliteConnection? connection, IClock clock, string? feature) =>
         Run(connection, clock, "on-feature", "v_latest_per_agent_feature", feature is null ? null : "feature = $key", feature);
 
-    /// <summary>Who is in the worktree at <paramref name="worktreePath"/>; null lists everyone in any worktree.</summary>
+    /// <summary>Who is in the worktree at <paramref name="worktreePath"/>; null or blank lists everyone in any worktree.</summary>
     public static QueryResult InWorktree(SqliteConnection? connection, IClock clock, string? worktreePath) =>
-        Run(connection, clock, "in-worktree", "v_latest_per_agent_worktree", worktreePath is null ? null : "worktree_path = $key COLLATE NOCASE",
-            worktreePath is null ? null : RepositoryLocator.NormalizePath(worktreePath));
+        string.IsNullOrWhiteSpace(worktreePath)
+            ? Run(connection, clock, "in-worktree", "v_latest_per_agent_worktree", null, null)
+            : Run(connection, clock, "in-worktree", "v_latest_per_agent_worktree", "worktree_path = $key COLLATE NOCASE",
+                RepositoryLocator.NormalizePath(worktreePath));
 
     private static QueryResult Run(SqliteConnection? connection, IClock clock, string name, string view, string? match, string? key)
     {

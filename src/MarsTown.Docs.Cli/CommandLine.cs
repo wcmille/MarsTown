@@ -48,6 +48,7 @@ public static class CommandLine
     private static (string Docs, string? Problem) DocsFolderArgument(IReadOnlyList<string> args)
     {
         var docs = "docs";
+        var seenDocs = false;
         for (var i = 1; i < args.Count; i++)
         {
             if (args[i] != "--docs")
@@ -55,6 +56,12 @@ public static class CommandLine
                 return (docs, $"unknown option '{args[i]}'");
             }
 
+            if (seenDocs)
+            {
+                return (docs, "--docs is given twice");
+            }
+
+            seenDocs = true;
             if (++i >= args.Count)
             {
                 return (docs, "--docs needs a folder");

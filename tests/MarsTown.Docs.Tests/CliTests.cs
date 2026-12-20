@@ -70,6 +70,16 @@ public sealed class CliTests
     }
 
     [Fact]
+    public void Duplicate_docs_option_prints_one_line_on_standard_error_and_exits_2()
+    {
+        using var folder = Wiki();
+
+        var (exit, output, error) = Run("check", "--docs", "", "--docs", folder.Root);
+
+        Assert.Equal((2, string.Empty, "docs-mirror: --docs is given twice; usage: docs-mirror generate|check [--docs <folder>]\n"), (exit, output, error));
+    }
+
+    [Fact]
     public void A_missing_docs_folder_prints_one_line_on_standard_error_and_exits_2()
     {
         var missing = Path.Combine(Path.GetTempPath(), "marstown-tests", "no-such-" + Guid.NewGuid().ToString("N"));

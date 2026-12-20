@@ -192,10 +192,26 @@ public static class ProjectCommand
 
         public bool Has(string flag) => flags.Contains(flag);
 
-        public string Folder(string currentDirectory, bool required) => folder is null
-            ? required ? throw new StoreException($"the folder is missing; {Usage}") : RepositoryLocator.NormalizePath(currentDirectory)
-            : string.IsNullOrWhiteSpace(folder)
-                ? throw new StoreException($"the folder is empty; {Usage}")
-                : RepositoryLocator.NormalizePath(Path.Combine(currentDirectory, folder));
+        public string Folder(string currentDirectory, bool required)
+        {
+            if (folder is null)
+            {
+                return required ? throw new StoreException($"the folder is missing; {Usage}") : RepositoryLocator.NormalizePath(currentDirectory);
+            }
+
+            if (string.IsNullOrWhiteSpace(folder))
+            {
+                throw new StoreException($"the folder is empty; {Usage}");
+            }
+
+            try
+            {
+                return RepositoryLocator.NormalizePath(Path.Combine(currentDirectory, folder));
+            }
+            catch (Exception e) when (e is ArgumentException or NotSupportedException)
+            {
+                throw new StoreException($"the folder is not a valid path: {e.Message}; {Usage}", e);
+            }
+        }
     }
 }
