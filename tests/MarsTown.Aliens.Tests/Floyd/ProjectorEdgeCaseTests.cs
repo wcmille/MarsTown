@@ -27,15 +27,15 @@ public sealed class ProjectorEdgeCaseTests
     }
 
     [Fact]
-    public void Alien_closed_from_another_worktree_does_not_close_the_alien()
+    public void Alien_closed_from_another_worktree_closes_the_alien()
     {
         var report = events.Add(Reports.BugFound(new Bug("B1")), W1);
         events.Add(Reports.AlienClosed($"{report}-0"), W2);
 
         var colony = events.Project();
 
-        Assert.Equal(AlienState.Open, Assert.Single(colony.Aliens).State);
-        Assert.Equal(FloydState.AtSite, colony.FloydOf(W1.WorktreePath));
+        Assert.Equal(AlienState.ClosedLost, Assert.Single(colony.Aliens).State);
+        Assert.Equal(FloydState.Home, colony.FloydOf(W1.WorktreePath));
     }
 
     [Fact]

@@ -51,7 +51,7 @@ public static class AlienProjector
                 case "test_result":
                     TestResult(row);
                     break;
-                case "alien_closed" when aliens.FirstOrDefault(a => a.Worktree == new WorktreeKey(row.WorktreePath, row.Branch) && a.Id == Text(row.Detail, "alien") && a.State == AlienState.Open) is { } closed:
+                case "alien_closed" when OpenToClose(new WorktreeKey(row.WorktreePath, row.Branch), Text(row.Detail, "alien")) is { } closed:
                     closed.Enter(AlienState.ClosedLost, row);
                     break;
             }
@@ -159,15 +159,34 @@ public static class AlienProjector
                     case "red":
                         Red(row, key, i, test, Text(result, "bug"));
                         break;
-                    case "green" when Active(key, test) is { State: AlienState.Wounded } wounded:
-                        wounded.FixCommit = Text(result, "commit");
-                        wounded.Enter(AlienState.Dead, row);
-                        break;
-                    case "green" when Text(result, "commit") is { } commit && Latest(key, test) is { State: AlienState.Dead, FixCommit: null } dead:
-                        // A later green names the fix of an alien that died without one (US6); state and history stay.
-                        dead.FixCommit = commit;
+                    case "green":
+                        Green(row, key, test, Text(result, "bug"), Text(result, "commit"));
                         break;
                 }
+            }
+        }
+
+        /// <summary>
+        /// Kills the active wounded alien matched by test in this worktree, or by bug id (same worktree first, then
+        /// cross-worktree) when no test match exists. A later green with a commit fills a missing fix commit on a dead alien.
+        /// </summary>
+        private void Green(EventRow row, WorktreeKey key, string test, string? bug, string? commit)
+        {
+            if ((Active(key, test) ?? ActiveByBug(key, bug)) is { } active)
+            {
+                if (active.State == AlienState.Wounded)
+                {
+                    active.FixCommit = commit;
+                    active.Enter(AlienState.Dead, row);
+                }
+
+                return;
+            }
+
+            if (commit is not null && (Latest(key, test) ?? LatestByBug(key, bug)) is { State: AlienState.Dead, FixCommit: null } dead)
+            {
+                // A later green names the fix of an alien that died without one (US6); state and history stay.
+                dead.FixCommit = commit;
             }
         }
 
@@ -175,13 +194,22 @@ public static class AlienProjector
         private Builder? Latest(WorktreeKey key, string test) =>
             aliens.LastOrDefault(a => a.Worktree == key && string.Equals(a.Test, test, StringComparison.Ordinal));
 
+        /// <summary>The most recent alien of the bug, preferring the same worktree before falling back across worktrees.</summary>
+        private Builder? LatestByBug(WorktreeKey key, string? bug) =>
+            bug is null
+                ? null
+                : aliens.LastOrDefault(a => a.Worktree == key && a.BugId == bug)
+                  ?? aliens.LastOrDefault(a => a.BugId == bug);
+
         /// <summary>
-        /// Wounds the active alien of the test, or the open alien of the named bug that has no test yet (A6); otherwise a
-        /// new wounded alien <c>&lt;event id&gt;-t&lt;index&gt;</c>, linked to the dead alien of the same test if any.
+        /// Wounds the active alien of the test, or adopts an open alien of the named bug (preferring the same worktree,
+        /// then cross-worktree, even if a tentative test name was already set), or keeps an already-active alien of that
+        /// bug wounded without duplicating it; otherwise creates a new wounded alien <c>&lt;event id&gt;-t&lt;index&gt;</c>,
+        /// linked to the dead alien of the same test if any.
         /// </summary>
         private void Red(EventRow row, WorktreeKey key, int index, string test, string? bug)
         {
-            if ((Active(key, test) ?? Adopt(key, bug, test)) is { } alien)
+            if ((Active(key, test) ?? Adopt(key, bug, test) ?? ActiveByBug(key, bug)) is { } alien)
             {
                 if (alien.State == AlienState.Open)
                 {
@@ -214,9 +242,33 @@ public static class AlienProjector
         private Builder? Active(WorktreeKey key, string test) =>
             aliens.FirstOrDefault(a => a.Worktree == key && a.IsActive && string.Equals(a.Test, test, StringComparison.Ordinal));
 
+        private Builder? ActiveByBug(WorktreeKey key, string? bug) =>
+            bug is null
+                ? null
+                : aliens.FirstOrDefault(a => a.Worktree == key && a.IsActive && a.BugId == bug)
+                  ?? aliens.FirstOrDefault(a => a.IsActive && a.BugId == bug);
+
+        private Builder? OpenToClose(WorktreeKey key, string? id) =>
+            id is null
+                ? null
+                : aliens.FirstOrDefault(a => a.Worktree == key && a.State == AlienState.Open && a.Id == id)
+                  ?? aliens.FirstOrDefault(a => a.Worktree == key && a.State == AlienState.Open && a.BugId == id)
+                  ?? aliens.FirstOrDefault(a => a.State == AlienState.Open && a.Id == id)
+                  ?? aliens.FirstOrDefault(a => a.State == AlienState.Open && a.BugId == id);
+
         private Builder? Adopt(WorktreeKey key, string? bug, string test)
         {
-            var alien = bug is null ? null : aliens.FirstOrDefault(a => a.Worktree == key && a.State == AlienState.Open && a.Test is null && a.BugId == bug);
+            if (bug is null)
+            {
+                return null;
+            }
+
+            var alien = aliens.FirstOrDefault(a => a.Worktree == key && a.State == AlienState.Open && a.BugId == bug);
+            if (alien is null && !aliens.Any(a => a.Worktree == key && a.IsActive && a.BugId == bug))
+            {
+                alien = aliens.FirstOrDefault(a => a.State == AlienState.Open && a.BugId == bug);
+            }
+
             alien?.Test = test;
             return alien;
         }

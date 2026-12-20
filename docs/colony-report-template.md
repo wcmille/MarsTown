@@ -59,7 +59,7 @@ New kinds:
 | `decision_request` | `agent`, Picard | `detail.subject_kind` (`merge`) and `detail.subject` (the branch, 1 to 256 characters) |
 | `decision_acted` | `agent`, Picard | `detail.decision_id`: an `approve` or `reject` decision not acted on yet |
 | `test_result` | an agent, or `commander` `MarsTown` | `detail.source` (`agent` or `game`), `detail.outcome` (`ok` or `unreadable`; `unreadable` needs `detail.results` empty), optional `detail.sol` (0 or more), `detail.results`: objects with `detail.results[].test` (1 to 256 characters), `detail.results[].result` (`red` or `green`) an optional `detail.results[].bug` (1 to 64 characters, only on `red`) and an optional `detail.results[].commit` (7 to 64 hex characters, only on `green`: the commit that holds the fix; a later `green` with `commit` gives it to a dead alien of that test that died without one) |
-| `alien_closed` | `commander`, `MarsTown` | `detail.alien` (1 to 128 characters) and `detail.reason` (`lost`) |
+| `alien_closed` | `commander`, `MarsTown` | `detail.alien` (1 to 128 characters: internal alien id or bug id; matches open aliens in the same worktree first, then across worktrees) and `detail.reason` (`lost`) |
 | `suggestion` | `agent`, Xavier | `detail.id` (1 to 64 characters) and `detail.title` (1 to 200 characters) |
 | `finding` | `agent`, Scrooge | `detail.id`, `detail.title` and an optional `detail.needs_decision` (true or false) |
 | `resolved` | any | `detail.ref` (1 to 64 characters): the `detail.id` it ends. One that names nothing open is stored and ignored |
