@@ -146,7 +146,7 @@ public sealed class ActionService(PermissionTable table, string folder, IStoreRe
             ["agent"] = "Watney",
             ["kind"] = "decision",
         };
-        if (feature is not null)
+        if (!string.IsNullOrWhiteSpace(feature))
         {
             report["feature"] = feature;
         }
