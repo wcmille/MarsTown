@@ -53,8 +53,14 @@ public sealed class NewFilesOnlyTests
 
         var results = report.Items.Select(i => (i.Result, i.Id, i.Target, i.Detail)).ToList();
         Assert.Contains(("skipped", "P1", ".claude/agents/picard.md", "exists"), results);
+        Assert.Contains(("skipped", "P16", ".claude/agents/floyd.md", "exists"), results);
+        Assert.Contains(("skipped", "P17", ".claude/agents/carol.md", "exists"), results);
+        Assert.Contains(("skipped", "P18", ".claude/agents/scrooge.md", "exists"), results);
+        Assert.Contains(("skipped", "P19", ".claude/agents/hodor.md", "exists"), results);
+        Assert.Contains(("skipped", "P20", ".claude/agents/xavier.md", "exists"), results);
+        Assert.Contains(("skipped", "P21", ".claude/agents/wright.md", "exists"), results);
         Assert.Contains(("skipped", "P2", "docs/Characters.md", "exists"), results);
-        Assert.All(report.Items.Where(i => i.Id is "P3" or "P4" or "P5" or "P6" or "P11" or "P9"), i => Assert.Equal("created", i.Result));
+        Assert.All(report.Items.Where(i => i.Id is "P3" or "P4" or "P5" or "P6" or "P11" or "P9" or "P22"), i => Assert.Equal("created", i.Result));
         Assert.Equal([("skipped", "P7", ".gitignore", "ignored")], results.Where(r => r.Id == "P7"));
         Assert.DoesNotContain(results, r => r.Result == "needs-manual");
     }

@@ -28,7 +28,7 @@ public sealed class ProjectProvisioner(IClock clock)
     /// <summary>The Gemini project instructions file (P15): created when absent; an existing one is skipped.</summary>
     public const string GeminiInstructionsPath = "GEMINI.md";
 
-    /// <summary>The new files (P1 to P6, P12 to P15) and their templates, in the contract order.</summary>
+    /// <summary>The new files (P1 to P6, P12 to P22) and their templates, in the contract order.</summary>
     private static readonly (string Id, string Target, string Template)[] Files =
     [
         ("P1", ".claude/agents/picard.md", Templates.Picard),
@@ -41,6 +41,13 @@ public sealed class ProjectProvisioner(IClock clock)
         ("P13", HookSettingsPath, Templates.HookSettings),
         ("P14", PicardSkillPath, Templates.PicardSkill),
         ("P15", GeminiInstructionsPath, Templates.GeminiInstructions),
+        ("P16", ".claude/agents/floyd.md", Templates.Floyd),
+        ("P17", ".claude/agents/carol.md", Templates.Carol),
+        ("P18", ".claude/agents/scrooge.md", Templates.Scrooge),
+        ("P19", ".claude/agents/hodor.md", Templates.Hodor),
+        ("P20", ".claude/agents/xavier.md", Templates.Xavier),
+        ("P21", ".claude/agents/wright.md", Templates.Wright),
+        ("P22", "docs/Agent_Workplaces.md", Templates.AgentWorkplaces),
     ];
 
     /// <summary>

@@ -17,27 +17,47 @@ public sealed partial class EmbeddedTemplateTests
 
     [Theory]
     [InlineData(Templates.Picard, ".claude/agents/picard.md")]
+    [InlineData("floyd.md", ".claude/agents/floyd.md")]
+    [InlineData("carol.md", ".claude/agents/carol.md")]
+    [InlineData("scrooge.md", ".claude/agents/scrooge.md")]
+    [InlineData("hodor.md", ".claude/agents/hodor.md")]
+    [InlineData("xavier.md", ".claude/agents/xavier.md")]
+    [InlineData("wright.md", ".claude/agents/wright.md")]
+    [InlineData("Agent_Workplaces.md", "docs/Agent_Workplaces.md")]
     [InlineData(Templates.ReportTemplate, "docs/colony-report-template.md")]
     [InlineData(Templates.LogQuota, "tools/log-quota.ps1")]
     public void The_linked_templates_are_the_repository_files(string template, string source) =>
         Assert.Equal(RepositoryFiles.Bytes(source), Templates.Bytes(template));
 
-    [Fact]
-    public void Every_cell_of_the_Picard_row_of_the_trimmed_characters_is_in_the_full_table()
+    [Theory]
+    [InlineData("Picard", "picard.md")]
+    [InlineData("Floyd", "floyd.md")]
+    [InlineData("Carol", "carol.md")]
+    [InlineData("Scrooge", "scrooge.md")]
+    [InlineData("Hodor", "hodor.md")]
+    [InlineData("Xavier", "xavier.md")]
+    [InlineData("Wright", "wright.md")]
+    public void Every_cell_of_each_standard_character_row_is_in_the_full_table(string character, string file)
     {
-        var row = Encoding.UTF8.GetString(Templates.Bytes(Templates.Characters)).Split('\n').Single(l => l.StartsWith("| Picard |", StringComparison.Ordinal));
+        var row = Encoding.UTF8.GetString(Templates.Bytes(Templates.Characters)).Split('\n').Single(l => l.StartsWith($"| {character} |", StringComparison.Ordinal));
         var full = RepositoryFiles.Text("docs/Characters.md");
 
         Assert.All(row.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries), cell => Assert.Contains(cell, full, StringComparison.Ordinal));
-        Assert.Contains("](../.claude/agents/picard.md)", row, StringComparison.Ordinal);
+        Assert.Contains($"](../.claude/agents/{file})", row, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void The_trimmed_characters_has_only_Picard_and_his_rules()
+    public void The_standard_characters_template_has_the_seven_agents_and_Picards_rules()
     {
         var text = Encoding.UTF8.GetString(Templates.Bytes(Templates.Characters));
+        var rows = text.Split('\n').Where(l => l.StartsWith("| ", StringComparison.Ordinal) && !l.StartsWith("| Character", StringComparison.Ordinal)).ToList();
 
-        Assert.Single(text.Split('\n'), l => l.StartsWith("| ", StringComparison.Ordinal) && !l.StartsWith("| Character", StringComparison.Ordinal));
+        Assert.Equal(7, rows.Count);
+        foreach (var name in new[] { "Picard", "Floyd", "Carol", "Scrooge", "Hodor", "Xavier", "Wright" })
+        {
+            Assert.Contains(rows, r => r.StartsWith($"| {name} |", StringComparison.Ordinal));
+        }
+
         foreach (var heading in new[] { "## Starting an agent", "## While it works", "## Saving quota", "## Merging", "## Stopping" })
         {
             Assert.Contains(heading, text, StringComparison.Ordinal);
@@ -88,6 +108,13 @@ public sealed partial class EmbeddedTemplateTests
 
     [Theory]
     [InlineData(Templates.Picard)]
+    [InlineData("floyd.md")]
+    [InlineData("carol.md")]
+    [InlineData("scrooge.md")]
+    [InlineData("hodor.md")]
+    [InlineData("xavier.md")]
+    [InlineData("wright.md")]
+    [InlineData("Agent_Workplaces.md")]
     [InlineData(Templates.Characters)]
     [InlineData(Templates.AgentProject)]
     [InlineData(Templates.ReportTemplate)]

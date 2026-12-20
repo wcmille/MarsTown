@@ -19,9 +19,12 @@ public sealed class ProvisioningApplyTests
         Assert.Equal(
             [".claude/agents/picard.md", "docs/Characters.md", ".marstown/docs/Agent_Project.md", ".marstown/docs/colony-report-template.md",
              ".marstown/tools/marstown.ps1", ".marstown/tools/log-quota.ps1", ".marstown/tools/marstown-hook.ps1", ".claude/settings.local.json",
-             ".agents/skills/picard-orchestration/SKILL.md", "GEMINI.md", ".marstown/manifest.json"],
+             ".agents/skills/picard-orchestration/SKILL.md", "GEMINI.md",
+             ".claude/agents/floyd.md", ".claude/agents/carol.md", ".claude/agents/scrooge.md",
+             ".claude/agents/hodor.md", ".claude/agents/xavier.md", ".claude/agents/wright.md",
+             "docs/Agent_Workplaces.md", ".marstown/manifest.json"],
             f.Fs.Log.Where(e => e.Op == "move").Select(e => e.Path[(ProjectFixture.Project.Length + 1)..].Replace('\\', '/')));
-        Assert.Equal(11, report.FilesCreated);
+        Assert.Equal(18, report.FilesCreated);
         Assert.Equal(["ensure"], f.Store.Calls);
         Assert.Equal(DatabaseSchema.Current, f.Store.State);
     }
@@ -33,6 +36,53 @@ public sealed class ProvisioningApplyTests
 
         Assert.Equal(RepositoryFiles.Bytes(".claude/agents/picard.md"), f.Fs.ReadAllBytesQuietly(ProjectFixture.P(".claude/agents/picard.md")));
         Assert.Equal(RepositoryFiles.Bytes("docs/colony-report-template.md"), f.Fs.ReadAllBytesQuietly(ProjectFixture.P(".marstown/docs/colony-report-template.md")));
+    }
+
+    [Theory]
+    [InlineData(".claude/agents/floyd.md")]
+    [InlineData(".claude/agents/carol.md")]
+    [InlineData(".claude/agents/scrooge.md")]
+    [InlineData(".claude/agents/hodor.md")]
+    [InlineData(".claude/agents/xavier.md")]
+    [InlineData(".claude/agents/wright.md")]
+    [InlineData("docs/Agent_Workplaces.md")]
+    public void Standard_agents_and_agent_workplaces_are_the_repository_files_byte_for_byte(string relative)
+    {
+        f.Apply();
+
+        Assert.Equal(RepositoryFiles.Bytes(relative), f.Fs.ReadAllBytesQuietly(ProjectFixture.P(relative)));
+    }
+
+    [Fact]
+    public void Existing_standard_agents_and_agent_workplaces_are_skipped_and_never_opened_for_writing()
+    {
+        var files = new[]
+        {
+            ("P16", ".claude/agents/floyd.md"),
+            ("P17", ".claude/agents/carol.md"),
+            ("P18", ".claude/agents/scrooge.md"),
+            ("P19", ".claude/agents/hodor.md"),
+            ("P20", ".claude/agents/xavier.md"),
+            ("P21", ".claude/agents/wright.md"),
+            ("P22", "docs/Agent_Workplaces.md"),
+        };
+        var versions = new Dictionary<string, int>();
+        foreach (var (_, path) in files)
+        {
+            f.Fs.AddFile(ProjectFixture.P(path), $"our own {path}\r\n");
+            versions[path] = f.Fs.VersionOf(ProjectFixture.P(path));
+        }
+
+        var report = f.Apply();
+
+        Assert.True(report.Ok);
+        foreach (var (id, path) in files)
+        {
+            Assert.Equal($"our own {path}\r\n", f.Fs.Text(ProjectFixture.P(path)));
+            Assert.Equal(versions[path], f.Fs.VersionOf(ProjectFixture.P(path)));
+            Assert.DoesNotContain(f.Fs.Changed, p => string.Equals(p, ProjectFixture.P(path), StringComparison.OrdinalIgnoreCase));
+            Assert.Equal("skipped", report.Items.Single(i => i.Id == id && i.Target == path).Result);
+        }
     }
 
     [Fact]

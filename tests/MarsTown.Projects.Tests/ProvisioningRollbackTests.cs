@@ -28,6 +28,13 @@ public sealed class ProvisioningRollbackTests
         { "move", ProjectFixture.P(".marstown/tools/log-quota.ps1") },
         { "move", ProjectFixture.P(".agents/skills/picard-orchestration/SKILL.md") },
         { "move", ProjectFixture.P("GEMINI.md") },
+        { "move", ProjectFixture.P(".claude/agents/floyd.md") },
+        { "move", ProjectFixture.P(".claude/agents/carol.md") },
+        { "move", ProjectFixture.P(".claude/agents/scrooge.md") },
+        { "move", ProjectFixture.P(".claude/agents/hodor.md") },
+        { "move", ProjectFixture.P(".claude/agents/xavier.md") },
+        { "move", ProjectFixture.P(".claude/agents/wright.md") },
+        { "move", ProjectFixture.P("docs/Agent_Workplaces.md") },
         { "move", ProjectFixture.P(".marstown/manifest.json") },
     };
 

@@ -28,7 +28,11 @@ public sealed class ManifestTests
              ("P1", ".claude/agents/picard.md", "Create"), ("P2", "docs/Characters.md", "Create"), ("P3", ".marstown/docs/Agent_Project.md", "Create"),
              ("P4", ".marstown/docs/colony-report-template.md", "Create"), ("P5", ".marstown/tools/marstown.ps1", "Create"),
              ("P6", ".marstown/tools/log-quota.ps1", "Create"), ("P12", ".marstown/tools/marstown-hook.ps1", "Create"), ("P13", ".claude/settings.local.json", "Create"),
-             ("P14", ".agents/skills/picard-orchestration/SKILL.md", "Create"), ("P15", "GEMINI.md", "Create")],
+             ("P14", ".agents/skills/picard-orchestration/SKILL.md", "Create"), ("P15", "GEMINI.md", "Create"),
+             ("P16", ".claude/agents/floyd.md", "Create"), ("P17", ".claude/agents/carol.md", "Create"),
+             ("P18", ".claude/agents/scrooge.md", "Create"), ("P19", ".claude/agents/hodor.md", "Create"),
+             ("P20", ".claude/agents/xavier.md", "Create"), ("P21", ".claude/agents/wright.md", "Create"),
+             ("P22", "docs/Agent_Workplaces.md", "Create")],
             Entries(manifest));
         Assert.All(manifest["items"]!.AsArray().Where(i => i!["mode"]!.GetValue<string>() == "Create"), item =>
         {
@@ -58,6 +62,23 @@ public sealed class ManifestTests
         f.Apply();
 
         Assert.DoesNotContain(Entries(Manifest()), e => e.Path is ".claude/agents/picard.md" or ".claude/agents" or ".claude");
+    }
+
+    [Fact]
+    public void Existing_standard_agent_and_workplaces_are_not_listed_while_missing_ones_are_recorded()
+    {
+        f.Fs.AddFile(ProjectFixture.P(".claude/agents/floyd.md"), "our floyd");
+        f.Fs.AddFile(ProjectFixture.P("docs/Agent_Workplaces.md"), "our workplaces");
+
+        f.Apply();
+
+        var entries = Entries(Manifest()).ToList();
+        Assert.DoesNotContain(entries, e => e.Path is ".claude/agents/floyd.md" or "docs/Agent_Workplaces.md");
+        Assert.Contains(("P17", ".claude/agents/carol.md", "Create"), entries);
+        Assert.Contains(("P18", ".claude/agents/scrooge.md", "Create"), entries);
+        Assert.Contains(("P19", ".claude/agents/hodor.md", "Create"), entries);
+        Assert.Contains(("P20", ".claude/agents/xavier.md", "Create"), entries);
+        Assert.Contains(("P21", ".claude/agents/wright.md", "Create"), entries);
     }
 
     [Fact]

@@ -11,6 +11,13 @@
   <!-- The provisioned files (research R6): repository files linked so they cannot drift, and the created templates. -->
   <ItemGroup>
     <EmbeddedResource Include="..\..\.claude\agents\picard.md" LogicalName="templates/picard.md" />
+    <EmbeddedResource Include="..\..\.claude\agents\floyd.md" LogicalName="templates/floyd.md" />
+    <EmbeddedResource Include="..\..\.claude\agents\carol.md" LogicalName="templates/carol.md" />
+    <EmbeddedResource Include="..\..\.claude\agents\scrooge.md" LogicalName="templates/scrooge.md" />
+    <EmbeddedResource Include="..\..\.claude\agents\hodor.md" LogicalName="templates/hodor.md" />
+    <EmbeddedResource Include="..\..\.claude\agents\xavier.md" LogicalName="templates/xavier.md" />
+    <EmbeddedResource Include="..\..\.claude\agents\wright.md" LogicalName="templates/wright.md" />
+    <EmbeddedResource Include="..\..\docs\Agent_Workplaces.md" LogicalName="templates/Agent_Workplaces.md" />
     <EmbeddedResource Include="..\..\docs\colony-report-template.md" LogicalName="templates/colony-report-template.md" />
     <EmbeddedResource Include="..\..\tools\log-quota.ps1" LogicalName="templates/log-quota.ps1" />
     <EmbeddedResource Include="Templates\Characters.md" LogicalName="templates/Characters.md" />

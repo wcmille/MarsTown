@@ -17,6 +17,9 @@ public sealed class ProvisioningPlanTests
         ("P4", ".marstown/docs/colony-report-template.md"), ("P5", ".marstown/tools/marstown.ps1"), ("P6", ".marstown/tools/log-quota.ps1"),
         ("P12", ".marstown/tools/marstown-hook.ps1"), ("P13", ".claude/settings.local.json"),
         ("P14", ".agents/skills/picard-orchestration/SKILL.md"), ("P15", "GEMINI.md"),
+        ("P16", ".claude/agents/floyd.md"), ("P17", ".claude/agents/carol.md"), ("P18", ".claude/agents/scrooge.md"),
+        ("P19", ".claude/agents/hodor.md"), ("P20", ".claude/agents/xavier.md"), ("P21", ".claude/agents/wright.md"),
+        ("P22", "docs/Agent_Workplaces.md"),
         ("P7", ".gitignore"), ("P11", ".marstown/manifest.json"),
     ];
 

@@ -152,6 +152,7 @@ public sealed class UninstallTests
     {
         f.Apply();
         f.Fs.DeleteFile(ProjectFixture.P("docs/Characters.md"));
+        f.Fs.DeleteFile(ProjectFixture.P("docs/Agent_Workplaces.md"));
         f.Fs.DeleteEmptyDirectory(ProjectFixture.P("docs"));
 
         var report = Uninstall();

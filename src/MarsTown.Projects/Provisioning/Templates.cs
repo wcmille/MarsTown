@@ -6,6 +6,13 @@ namespace MarsTown.Projects.Provisioning;
 public static class Templates
 {
     public const string Picard = "picard.md";
+    public const string Floyd = "floyd.md";
+    public const string Carol = "carol.md";
+    public const string Scrooge = "scrooge.md";
+    public const string Hodor = "hodor.md";
+    public const string Xavier = "xavier.md";
+    public const string Wright = "wright.md";
+    public const string AgentWorkplaces = "Agent_Workplaces.md";
     public const string Characters = "Characters.md";
     public const string AgentProject = "Agent_Project.md";
     public const string ReportTemplate = "colony-report-template.md";
