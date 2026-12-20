@@ -33,7 +33,8 @@ public static class ColonyDeriver
     /// </summary>
     public static ColonyModel Contribute(ColonyModel colony, IStoreReader? store, IReadOnlyList<IColonyContributor> contributors)
     {
-        var extensions = ColonyExtensions.Empty;
+        var extensions = colony.Extensions;
+        var addedObjects = new List<MapObject>();
         var failures = new List<Warning>();
         foreach (var contributor in contributors)
         {
@@ -42,6 +43,7 @@ public static class ColonyDeriver
                 var own = new ColonyExtensions();
                 contributor.Contribute(new ColonyContext(colony, store), own);
                 extensions = extensions.Then(own);
+                addedObjects.AddRange(own.Objects);
             }
             catch (Exception e)
             {
@@ -51,7 +53,7 @@ public static class ColonyDeriver
 
         return (colony with
         {
-            Objects = [.. colony.Objects, .. extensions.Objects],
+            Objects = [.. colony.Objects, .. addedObjects],
             Warnings = [.. colony.Warnings, .. failures],
             Extensions = extensions,
         }).Ordered();
@@ -74,13 +76,14 @@ public static class ColonyDeriver
 
     private static void AddFeatures(Builder colony, IReadOnlyList<SpecFolder> specs, StoreSnapshot store)
     {
+        var specIds = specs.Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
         foreach (var spec in specs)
         {
             var feature = DeriveFeature(spec, colony.Warnings);
             feature = feature with
             {
                 StatusSynced = StatusSynced(feature, store, colony.Warnings),
-                TasksTentativeDone = TentativeDone(feature, store.LiveProgress),
+                TasksTentativeDone = TentativeDone(feature, store.LiveProgress, specIds),
             };
             colony.Features.Add(feature);
             var site = $"{PlaceTypes.ConstructionSite}:{feature.Id}";
@@ -125,7 +128,7 @@ public static class ColonyDeriver
     /// The latest live progress report's <c>detail.tasks_done</c> for the feature (T055), capped at its total, when it
     /// is ahead of the merged markdown; otherwise null. A value that is not a whole number of 0 or more is ignored.
     /// </summary>
-    private static int? TentativeDone(Feature feature, IReadOnlyList<StoreEvent> liveProgress)
+    private static int? TentativeDone(Feature feature, IReadOnlyList<StoreEvent> liveProgress, HashSet<string> specIds)
     {
         var total = feature.TasksDone + feature.TasksRemaining;
         if (total == 0)
@@ -134,7 +137,7 @@ public static class ColonyDeriver
         }
 
         var reported = liveProgress
-            .Where(e => e.Feature is not null && (e.Feature == feature.Id || SpecReader.Names(feature.Id, e.Feature)))
+            .Where(e => e.Feature is not null && (e.Feature == feature.Id || (!specIds.Contains(e.Feature) && SpecReader.Names(feature.Id, e.Feature))))
             .OrderBy(e => e.RecordedAt, StringComparer.Ordinal)
             .Select(e => WholeNumber(e.Detail?["tasks_done"]))
             .LastOrDefault(n => n is not null);
