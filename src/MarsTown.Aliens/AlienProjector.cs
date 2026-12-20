@@ -39,8 +39,8 @@ public static class AlienProjector
         {
             switch (row.Kind)
             {
-                case "started" when row.Agent == StoreEventReader.Floyd:
-                    SetFloyd(row, FloydOf(row.WorktreePath) == FloydState.Home ? FloydState.Hunting : FloydOf(row.WorktreePath));
+                case "started" when row.Agent == StoreEventReader.Floyd && FloydOf(row.WorktreePath) == FloydState.Home:
+                    SetFloyd(row, FloydState.Hunting);
                     break;
                 case "done" when row.Agent == StoreEventReader.Floyd:
                     SetFloyd(row, FloydState.Home);
@@ -51,7 +51,7 @@ public static class AlienProjector
                 case "test_result":
                     TestResult(row);
                     break;
-                case "alien_closed" when aliens.FirstOrDefault(a => a.Id == Text(row.Detail, "alien") && a.State == AlienState.Open) is { } closed:
+                case "alien_closed" when aliens.FirstOrDefault(a => a.Worktree == new WorktreeKey(row.WorktreePath, row.Branch) && a.Id == Text(row.Detail, "alien") && a.State == AlienState.Open) is { } closed:
                     closed.Enter(AlienState.ClosedLost, row);
                     break;
             }
@@ -131,10 +131,16 @@ public static class AlienProjector
         {
             var results = row.Detail?["results"] as JsonArray ?? [];
             var key = new WorktreeKey(row.WorktreePath, row.Branch);
+            var unreadable = Text(row.Detail, "outcome") == "unreadable";
             if (Text(row.Detail, "source") == "game")
             {
                 lastGameRun = row.Id;
-                MarkStale(key, Text(row.Detail, "outcome") == "unreadable");
+                MarkStale(key, unreadable);
+            }
+
+            if (unreadable)
+            {
+                return;
             }
 
             for (var i = 0; i < results.Count; i++)
