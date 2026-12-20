@@ -85,7 +85,11 @@ public sealed class DeskActions(string folder, ColonyStore store, PermissionTabl
             return Confirm(actor, $"move {id} back to Draft? Its status line changes to Draft; Picard commits it.");
         }
 
-        SpecStatusEditor.SetStatus(folder, id, actor.Kind, FeatureStatus.Draft);
+        var edit = SpecStatusEditor.SetStatus(folder, id, actor.Kind, FeatureStatus.Draft);
+        if (edit.RefusedReason is { } refusedReason)
+        {
+            return new DeskResult(DeskResult.Refused, refusedReason, DeskTicker.Watney, DeskTicker.Declined(actor, DeskPermissions.BackToDraft, id, refusedReason));
+        }
         Store(new JsonObject
         {
             ["template_version"] = 1,
