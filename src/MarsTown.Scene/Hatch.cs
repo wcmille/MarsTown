@@ -13,6 +13,11 @@ public static class Hatch
     {
         ArgumentNullException.ThrowIfNull(polygon);
         ArgumentOutOfRangeException.ThrowIfLessThan(spacing, 1);
+        if (polygon.Count < 3)
+        {
+            return [];
+        }
+
         var sums = polygon.Select(p => p.X + p.Y).ToList();
         var lines = new List<(Point2, Point2)>();
         var first = (int)Math.Floor((double)sums.Min() / spacing) + 1;
