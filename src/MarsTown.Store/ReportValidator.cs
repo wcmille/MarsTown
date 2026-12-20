@@ -26,7 +26,7 @@ public sealed record ReportValidation(IReadOnlyList<Reason> Reasons, ValidReport
 /// </summary>
 public static class ReportValidator
 {
-    private static readonly JsonDocumentOptions Options = new() { MaxDepth = 1000 };
+    internal static readonly JsonDocumentOptions JsonOptions = new() { MaxDepth = 1000 };
 
     public static ReportValidation Validate(string reportJson)
     {
@@ -38,7 +38,7 @@ public static class ReportValidator
         JsonDocument document;
         try
         {
-            document = JsonDocument.Parse(reportJson, Options);
+            document = JsonDocument.Parse(reportJson, JsonOptions);
         }
         catch (JsonException)
         {

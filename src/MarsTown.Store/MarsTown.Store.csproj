@@ -12,4 +12,8 @@
     <EmbeddedResource Include="Schema\schema.sql" LogicalName="MarsTown.Store.Schema.schema.sql" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="MarsTown.Store.Tests" />
+  </ItemGroup>
+
 </Project>

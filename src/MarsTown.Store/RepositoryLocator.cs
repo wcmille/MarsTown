@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Text;
 
 namespace MarsTown.Store;
 
@@ -37,14 +38,16 @@ public static class RepositoryLocator
         return full.Length > root?.Length ? full.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) : full;
     }
 
-    /// <summary>Standard output of a read-only git command, or null when it fails.</summary>
-    private static string? RunGit(string directory, params string[] args)
+    /// <summary>Builds the <see cref="ProcessStartInfo"/> for a read-only git command.</summary>
+    internal static ProcessStartInfo CreateGitStartInfo(string directory, params string[] args)
     {
         var start = new ProcessStartInfo("git")
         {
             WorkingDirectory = directory,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8,
             UseShellExecute = false,
             CreateNoWindow = true,
         };
@@ -52,6 +55,14 @@ public static class RepositoryLocator
         {
             start.ArgumentList.Add(arg);
         }
+
+        return start;
+    }
+
+    /// <summary>Standard output of a read-only git command, or null when it fails.</summary>
+    private static string? RunGit(string directory, params string[] args)
+    {
+        var start = CreateGitStartInfo(directory, args);
 
         try
         {

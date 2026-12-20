@@ -58,7 +58,7 @@ internal static class EventRows
         ["feature"] = Text(reader, 8),
         ["place_type"] = Text(reader, 9),
         ["message"] = Text(reader, 10),
-        ["detail"] = reader.IsDBNull(11) ? null : JsonNode.Parse(reader.GetString(11)),
+        ["detail"] = reader.IsDBNull(11) ? null : JsonNode.Parse(reader.GetString(11), documentOptions: ReportValidator.JsonOptions),
     };
 
     private static string? Text(SqliteDataReader reader, int ordinal) => reader.IsDBNull(ordinal) ? null : reader.GetString(ordinal);
