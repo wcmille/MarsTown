@@ -33,10 +33,17 @@ public static class TickerLines
     {
         var before = previous.Rows.ToDictionary(Key);
         var after = next.Rows.ToDictionary(Key);
+        var (skipPrevious, skipNext) = IdleWorktreeSwaps(previous.Rows, next.Rows, before, after);
         var leaving = new List<TickerLine>();
         foreach (var row in previous.Rows)
         {
-            var now = after.GetValueOrDefault(Key(row));
+            var key = Key(row);
+            if (skipPrevious.Contains(key))
+            {
+                continue;
+            }
+
+            var now = after.GetValueOrDefault(key);
             if (At(row) is { } place && At(now) != place)
             {
                 leaving.Add(now?.Walk?.Reason == WalkReason.Expiry
@@ -46,9 +53,42 @@ public static class TickerLines
         }
 
         var arriving = next.Rows
+            .Where(row => !skipNext.Contains(Key(row)))
             .Where(row => At(row) is { } place && At(before.GetValueOrDefault(Key(row))) != place)
             .Select(row => new TickerLine(row.Agent, TickerKind.Arrival, $"{row.Label} arrived at {At(row)}"));
         return [.. leaving, .. arriving];
+    }
+
+    private static (HashSet<(string Agent, string? Worktree)> Previous, HashSet<(string Agent, string? Worktree)> Next) IdleWorktreeSwaps(
+        IReadOnlyList<PresenceRow> previous,
+        IReadOnlyList<PresenceRow> next,
+        Dictionary<(string Agent, string? Worktree), PresenceRow> before,
+        Dictionary<(string Agent, string? Worktree), PresenceRow> after)
+    {
+        var skipPrevious = new HashSet<(string Agent, string? Worktree)>();
+        var skipNext = new HashSet<(string Agent, string? Worktree)>();
+        foreach (var row in previous)
+        {
+            var prevKey = Key(row);
+            if (after.ContainsKey(prevKey) || At(row) is not { } place)
+            {
+                continue;
+            }
+
+            var match = next.FirstOrDefault(candidate =>
+                candidate.Agent == row.Agent
+                && At(candidate) == place
+                && !before.ContainsKey(Key(candidate))
+                && !skipNext.Contains(Key(candidate))
+                && (row.WorktreePath is null) != (candidate.WorktreePath is null));
+            if (match is not null)
+            {
+                skipPrevious.Add(prevKey);
+                skipNext.Add(Key(match));
+            }
+        }
+
+        return (skipPrevious, skipNext);
     }
 
     private static (string Agent, string? Worktree) Key(PresenceRow row) => (row.Agent, row.WorktreePath?.ToUpperInvariant());

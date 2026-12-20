@@ -54,14 +54,15 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
                 .GroupBy(r => r.WorktreePath, StringComparer.OrdinalIgnoreCase)
                 .Select(byWorktree => rules.Row(agent, [.. byWorktree]))
                 .ToList();
-            var awake = agentRows.Where(r => r.State != AgentState.Sleeping).ToList();
+            var isCenterOnly = PresenceRules.IsCenterOnly(agent);
+            var awake = agentRows.Where(r => isCenterOnly ? r.Live : r.State != AgentState.Sleeping).ToList();
             if (awake.Count > 0)
             {
                 rows.AddRange(awake);
             }
             else
             {
-                rows.Add(PresenceRules.IsCenterOnly(agent) ? rules.AtCenter(agent, []) : Asleep(agent, agentRows.Max(r => r.Since)));
+                rows.Add(isCenterOnly ? rules.AtCenter(agent, []) : Asleep(agent, agentRows.Max(r => r.Since)));
             }
         }
 

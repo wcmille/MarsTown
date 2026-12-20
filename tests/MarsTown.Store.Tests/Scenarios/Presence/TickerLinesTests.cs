@@ -113,4 +113,18 @@ public sealed class TickerLinesTests
         var line = Assert.Single(TickerLines.Diff(asleep, s.Calculator().Snapshot()));
         Assert.DoesNotContain("Planned", line.Text, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Center_only_agent_switching_between_idle_and_worktree_at_same_place_gives_no_lines()
+    {
+        using var s = new PresenceScenario("W1");
+        var idle = s.Calculator().Snapshot();
+        s.Report("W1", "Picard", kind: "started");
+        var active = s.Calculator().Snapshot();
+        s.Report("W1", "Picard", kind: "done");
+        var backToIdle = s.Calculator().Snapshot();
+
+        Assert.Empty(TickerLines.Diff(idle, active));
+        Assert.Empty(TickerLines.Diff(active, backToIdle));
+    }
 }

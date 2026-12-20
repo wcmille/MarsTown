@@ -40,4 +40,38 @@ public sealed class PresenceCalculatorTests
         Assert.Equal(secondStart, row.Since);
         Assert.NotEqual(firstStart, row.Since);
     }
+
+    [Fact]
+    public void Snapshot_drops_done_and_expired_worktrees_for_center_only_agent_when_another_is_live()
+    {
+        using var scenario = new PresenceScenario("wt1", "wt2");
+        scenario.Report("wt1", "Picard", "started");
+        scenario.Report("wt1", "Picard", "done");
+        scenario.Report("wt2", "Picard", "started");
+
+        var picardRows = scenario.Calculator().Snapshot().Rows.Where(r => r.Agent == "Picard").ToList();
+
+        var row = Assert.Single(picardRows);
+        Assert.Equal(scenario.PathOf("wt2"), row.WorktreePath);
+        Assert.True(row.Live);
+        Assert.Equal("Picard", row.Label);
+    }
+
+    [Fact]
+    public void Snapshot_collapses_non_live_worktrees_for_center_only_agent_to_idle_center_row()
+    {
+        using var scenario = new PresenceScenario("wt1", "wt2");
+        scenario.Report("wt1", "Picard", "started");
+        scenario.Report("wt1", "Picard", "done");
+        scenario.Report("wt2", "Picard", "started");
+        scenario.Clock.Advance(TimeSpan.FromHours(1));
+
+        var picardRows = scenario.Calculator().Snapshot().Rows.Where(r => r.Agent == "Picard").ToList();
+
+        var row = Assert.Single(picardRows);
+        Assert.Null(row.WorktreePath);
+        Assert.False(row.Live);
+        Assert.Equal("colony-center", row.Place);
+        Assert.Equal("Picard", row.Label);
+    }
 }

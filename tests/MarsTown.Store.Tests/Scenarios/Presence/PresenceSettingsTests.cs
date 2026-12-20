@@ -45,6 +45,8 @@ public sealed class PresenceSettingsTests
     [InlineData("walk_seconds", "soon")]
     [InlineData("walk_seconds", "-1")]
     [InlineData("expiry_minutes", "0")]
+    [InlineData("expiry_minutes", "1e300")]
+    [InlineData("walk_seconds", "1e300")]
     public void A_setting_that_is_not_a_usable_number_is_an_error_naming_it(string key, string value)
     {
         using var s = new PresenceScenario();

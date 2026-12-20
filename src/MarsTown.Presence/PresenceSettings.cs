@@ -42,17 +42,17 @@ public sealed record PresenceSettings(TimeSpan Expiry, TimeSpan Walk)
         }
 
         var expiry = values.TryGetValue("expiry_minutes", out var minutes)
-            ? TimeSpan.FromMinutes(Number("expiry_minutes", minutes, allowZero: false))
+            ? TimeSpan.FromMinutes(Number("expiry_minutes", minutes, allowZero: false, TimeSpan.MaxValue.TotalMinutes))
             : DefaultExpiry;
         var walk = values.TryGetValue("walk_seconds", out var seconds)
-            ? TimeSpan.FromSeconds(Number("walk_seconds", seconds, allowZero: true))
+            ? TimeSpan.FromSeconds(Number("walk_seconds", seconds, allowZero: true, TimeSpan.MaxValue.TotalSeconds))
             : DefaultWalk;
         return new PresenceSettings(expiry, walk);
     }
 
-    private static double Number(string key, string value, bool allowZero) =>
+    private static double Number(string key, string value, bool allowZero, double max) =>
         double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
-        && double.IsFinite(number) && (number > 0 || (allowZero && number == 0))
+        && double.IsFinite(number) && (number > 0 || (allowZero && number == 0)) && number < max
             ? number
             : throw new StoreException($"settings.{key} is not a {(allowZero ? "non-negative" : "positive")} number: '{value}'");
 }
