@@ -18,6 +18,9 @@ public sealed record AlienColony(
     /// <summary>The listed attack sites, one per Floyd (worktree path), in path order (data-model.md AlienSite).</summary>
     public IReadOnlyList<AlienSite> Sites { get; init; } = [];
 
+    /// <summary>Warnings raised while projecting events (for example, an <c>alien_closed</c> event that matched no open alien).</summary>
+    public IReadOnlyList<string> Warnings { get; init; } = [];
+
     /// <summary>The hunt state of the Floyd of <paramref name="worktreePath"/> (compared ignoring case).</summary>
     public FloydState FloydOf(string worktreePath) =>
         Floyds.FirstOrDefault(f => string.Equals(f.Key, worktreePath, StringComparison.OrdinalIgnoreCase)).Value;
@@ -26,13 +29,22 @@ public sealed record AlienColony(
     public int OpenWoundedCount => Aliens.Count(a => a.IsActive);
 
     /// <summary>The whole colony as JSON, every alien with its history; for scenario tests and later features (US4).</summary>
-    public JsonObject ToJson() => new()
+    public JsonObject ToJson()
     {
-        ["floyds"] = new JsonArray([.. Floyds.OrderBy(f => f.Key, StringComparer.Ordinal).Select(f => (JsonNode)new JsonObject { ["worktree"] = f.Key, ["floyd"] = AlienNames.Of(f.Value) })]),
-        ["stale_worktrees"] = new JsonArray([.. StaleWorktrees.Select(k => (JsonNode)new JsonObject { ["worktree"] = k.WorktreePath, ["branch"] = k.Branch })]),
-        ["tracked_tests"] = new JsonArray([.. TrackedTests.Order(StringComparer.Ordinal).Select(t => (JsonNode)JsonValue.Create(t))]),
-        ["aliens"] = new JsonArray([.. Aliens.Select(a => (JsonNode)ToJson(a))]),
-    };
+        var json = new JsonObject
+        {
+            ["floyds"] = new JsonArray([.. Floyds.OrderBy(f => f.Key, StringComparer.Ordinal).Select(f => (JsonNode)new JsonObject { ["worktree"] = f.Key, ["floyd"] = AlienNames.Of(f.Value) })]),
+            ["stale_worktrees"] = new JsonArray([.. StaleWorktrees.Select(k => (JsonNode)new JsonObject { ["worktree"] = k.WorktreePath, ["branch"] = k.Branch })]),
+            ["tracked_tests"] = new JsonArray([.. TrackedTests.Order(StringComparer.Ordinal).Select(t => (JsonNode)JsonValue.Create(t))]),
+            ["aliens"] = new JsonArray([.. Aliens.Select(a => (JsonNode)ToJson(a))]),
+        };
+        if (Warnings.Count > 0)
+        {
+            json["warnings"] = new JsonArray([.. Warnings.Select(w => (JsonNode)JsonValue.Create(w))]);
+        }
+
+        return json;
+    }
 
     private static JsonObject ToJson(Alien alien) => new()
     {

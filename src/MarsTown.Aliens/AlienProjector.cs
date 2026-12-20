@@ -30,6 +30,7 @@ public static class AlienProjector
     {
         private readonly List<Builder> aliens = [];
         private readonly List<WorktreeKey> stale = [];
+        private readonly List<string> warnings = [];
 
         // One Floyd per worktree path, compared ignoring case (FR-017, research R17).
         private readonly Dictionary<string, FloydMark> floyds = new(StringComparer.OrdinalIgnoreCase);
@@ -51,8 +52,17 @@ public static class AlienProjector
                 case "test_result":
                     TestResult(row);
                     break;
-                case "alien_closed" when OpenToClose(new WorktreeKey(row.WorktreePath, row.Branch), Text(row.Detail, "alien")) is { } closed:
-                    closed.Enter(AlienState.ClosedLost, row);
+                case "alien_closed":
+                    var target = Text(row.Detail, "alien");
+                    if (OpenToClose(new WorktreeKey(row.WorktreePath, row.Branch), target) is { } closed)
+                    {
+                        closed.Enter(AlienState.ClosedLost, row);
+                    }
+                    else
+                    {
+                        warnings.Add($"alien_closed event {row.Id} matched no open alien for '{target}' ({row.WorktreePath} @ {row.Branch}).");
+                    }
+
                     break;
             }
 
@@ -90,6 +100,7 @@ public static class AlienProjector
             return new AlienColony(built, states, [.. stale], tracked)
             {
                 Sites = AlienSites.List(built, [.. floyds.Values.Select(f => (f.State, f.LastId, f.Key))], lastGameRun, landed),
+                Warnings = [.. warnings],
             };
         }
 

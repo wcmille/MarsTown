@@ -165,12 +165,31 @@ public sealed class ProjectorBugMatchingTests
     }
 
     [Fact]
-    public void Alien_closed_with_unknown_id_is_ignored()
+    public void Alien_closed_with_unknown_id_records_a_warning_and_leaves_alien_open()
     {
         events.Add(Reports.BugFound(new Bug("floyd-3")), W1);
-        events.Add(Reports.AlienClosed("does-not-exist"), W1);
+        var closeId = events.Add(Reports.AlienClosed("does-not-exist"), W1);
 
-        Assert.Equal(AlienState.Open, Assert.Single(events.Project().Aliens).State);
+        var colony = events.Project();
+
+        Assert.Equal(AlienState.Open, Assert.Single(colony.Aliens).State);
+        var warning = Assert.Single(colony.Warnings);
+        Assert.Contains("does-not-exist", warning, StringComparison.Ordinal);
+        Assert.Contains(closeId.ToString(), warning, StringComparison.Ordinal);
+        Assert.Contains("warnings", colony.ToJson().Select(p => p.Key));
+    }
+
+    [Fact]
+    public void Alien_closed_matching_open_alien_records_no_warning()
+    {
+        events.Add(Reports.BugFound(new Bug("floyd-3")), W1);
+        events.Add(Reports.AlienClosed("floyd-3"), W1);
+
+        var colony = events.Project();
+
+        Assert.Equal(AlienState.ClosedLost, Assert.Single(colony.Aliens).State);
+        Assert.Empty(colony.Warnings);
+        Assert.DoesNotContain("warnings", colony.ToJson().Select(p => p.Key));
     }
 
     [Fact]
@@ -180,7 +199,10 @@ public sealed class ProjectorBugMatchingTests
         events.Add(Reports.AgentResults(new Result("N.C.Fail", "red")), W1);
         events.Add(Reports.AlienClosed("floyd-3"), W1);
 
-        Assert.Equal(AlienState.Wounded, Assert.Single(events.Project().Aliens).State);
+        var colony = events.Project();
+
+        Assert.Equal(AlienState.Wounded, Assert.Single(colony.Aliens).State);
+        Assert.Single(colony.Warnings);
     }
 
     [Fact]
