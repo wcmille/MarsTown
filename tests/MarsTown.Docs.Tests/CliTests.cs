@@ -80,6 +80,19 @@ public sealed class CliTests
         Assert.Equal($"docs-mirror: docs folder not found: {missing}\n", error);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("a\0b")]
+    public void An_invalid_docs_folder_prints_one_line_on_standard_error_and_exits_2(string docs)
+    {
+        var (exit, output, error) = Run("check", "--docs", docs);
+
+        Assert.Equal((2, string.Empty), (exit, output));
+        Assert.StartsWith("docs-mirror: ", error);
+        Assert.Single(error.Split('\n', StringSplitOptions.RemoveEmptyEntries));
+    }
+
     [Fact]
     public void An_io_error_while_generating_prints_one_line_on_standard_error_and_exits_2()
     {

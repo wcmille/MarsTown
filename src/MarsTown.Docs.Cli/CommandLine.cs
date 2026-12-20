@@ -63,7 +63,19 @@ public static class CommandLine
             docs = args[i];
         }
 
-        return (Path.GetFullPath(docs), null);
+        if (string.IsNullOrWhiteSpace(docs))
+        {
+            return (docs, "--docs needs a folder");
+        }
+
+        try
+        {
+            return (Path.GetFullPath(docs), null);
+        }
+        catch (Exception e) when (e is ArgumentException or NotSupportedException)
+        {
+            return (docs, $"invalid docs folder: {e.Message}");
+        }
     }
 
     private static int Generate(string docs, TextWriter output)
