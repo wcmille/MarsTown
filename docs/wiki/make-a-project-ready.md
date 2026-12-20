@@ -27,6 +27,8 @@ Running it twice is safe: the second run finds everything present and writes not
 | The quota log tool | `.marstown/tools/log-quota.ps1` |
 | The hook script that reports when one of the project's agents starts or stops | `.marstown/tools/marstown-hook.ps1` |
 | The hook settings that make Claude Code run it (only if the project has no such file; otherwise the result is `needs-manual` with the JSON to add by hand) | `.claude/settings.local.json` |
+| The Gemini / Antigravity orchestration skill that reuses `.claude/agents/` (only if the project has none) | `.agents/skills/picard-orchestration/SKILL.md` |
+| Gemini / Antigravity project instructions pointing to the skill (only if the project has none) | `GEMINI.md` |
 | A list of everything it added, with a fingerprint of each file | `.marstown/manifest.json` |
 | The colony database | the repository's git folder, `marstown/colony.db` (not in the working tree) |
 

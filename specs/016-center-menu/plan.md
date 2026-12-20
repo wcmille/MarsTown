@@ -50,7 +50,7 @@ src/MarsTown.Projects/                 NEW headless library
   Discovery/ ProjectCandidate.cs, ProjectDiscovery.cs
   Provisioning/ ProjectProvisioner.cs, ProvisioningPlan.cs, ProvisioningReport.cs, IStoreProvisioner.cs
   Provisioning/ ... also Manifest.cs, Uninstall.cs, ProvisioningResult.cs (created, skipped, needs-manual, failed)
-  Templates/ Characters.md, Agent_Project.md, marstown.ps1, marstown-hook.ps1, settings.local.json   (created items; installed under .marstown/ except Characters.md and settings.local.json)
+  Templates/ Characters.md, Agent_Project.md, marstown.ps1, marstown-hook.ps1, settings.local.json, picard-orchestration.md, GEMINI.md   (created items; installed under .marstown/ except Characters.md, settings.local.json, .agents/skills/picard-orchestration/SKILL.md and GEMINI.md)
   (embedded by link: picard.md, colony-report-template.md, log-quota.ps1)
 src/MarsTown.Store/ColonyStore.cs      + EnsureDatabase()
 src/MarsTown.Scene/Menu/ MenuLayout.cs, MenuState.cs, MenuButtonDrawing.cs, MenuDialogDrawing.cs

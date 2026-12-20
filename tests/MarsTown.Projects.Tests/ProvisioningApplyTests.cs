@@ -18,9 +18,10 @@ public sealed class ProvisioningApplyTests
         Assert.All(report.Items.Where(i => i.Id != "P7"), i => Assert.Equal(ItemState.Created, i.State));
         Assert.Equal(
             [".claude/agents/picard.md", "docs/Characters.md", ".marstown/docs/Agent_Project.md", ".marstown/docs/colony-report-template.md",
-             ".marstown/tools/marstown.ps1", ".marstown/tools/log-quota.ps1", ".marstown/tools/marstown-hook.ps1", ".claude/settings.local.json", ".marstown/manifest.json"],
+             ".marstown/tools/marstown.ps1", ".marstown/tools/log-quota.ps1", ".marstown/tools/marstown-hook.ps1", ".claude/settings.local.json",
+             ".agents/skills/picard-orchestration/SKILL.md", "GEMINI.md", ".marstown/manifest.json"],
             f.Fs.Log.Where(e => e.Op == "move").Select(e => e.Path[(ProjectFixture.Project.Length + 1)..].Replace('\\', '/')));
-        Assert.Equal(9, report.FilesCreated);
+        Assert.Equal(11, report.FilesCreated);
         Assert.Equal(["ensure"], f.Store.Calls);
         Assert.Equal(DatabaseSchema.Current, f.Store.State);
     }
@@ -59,6 +60,25 @@ public sealed class ProvisioningApplyTests
         Assert.Equal(picard, f.Fs.VersionOf(ProjectFixture.P(".claude/agents/picard.md")));
         Assert.DoesNotContain(f.Fs.Changed, p => p.EndsWith("picard.md", StringComparison.OrdinalIgnoreCase) || p.EndsWith("Characters.md", StringComparison.OrdinalIgnoreCase));
         Assert.Equal(["skipped", "skipped"], report.Items.Where(i => i.Id is "P1" or "P2").Select(i => i.Result));
+    }
+
+    [Fact]
+    public void The_projects_own_Gemini_skill_and_instructions_are_skipped_and_never_opened_for_writing()
+    {
+        f.Fs.AddFile(ProjectFixture.P(".agents/skills/picard-orchestration/SKILL.md"), "our own skill\r\n");
+        f.Fs.AddFile(ProjectFixture.P("GEMINI.md"), "our own gemini instructions\r\n");
+        var skillVersion = f.Fs.VersionOf(ProjectFixture.P(".agents/skills/picard-orchestration/SKILL.md"));
+        var geminiVersion = f.Fs.VersionOf(ProjectFixture.P("GEMINI.md"));
+
+        var report = f.Apply();
+
+        Assert.True(report.Ok);
+        Assert.Equal("our own skill\r\n", f.Fs.Text(ProjectFixture.P(".agents/skills/picard-orchestration/SKILL.md")));
+        Assert.Equal("our own gemini instructions\r\n", f.Fs.Text(ProjectFixture.P("GEMINI.md")));
+        Assert.Equal(skillVersion, f.Fs.VersionOf(ProjectFixture.P(".agents/skills/picard-orchestration/SKILL.md")));
+        Assert.Equal(geminiVersion, f.Fs.VersionOf(ProjectFixture.P("GEMINI.md")));
+        Assert.DoesNotContain(f.Fs.Changed, p => p.EndsWith("SKILL.md", StringComparison.OrdinalIgnoreCase) || p.EndsWith("GEMINI.md", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(["skipped", "skipped"], report.Items.Where(i => i.Id is "P14" or "P15").Select(i => i.Result));
     }
 
     [Fact]

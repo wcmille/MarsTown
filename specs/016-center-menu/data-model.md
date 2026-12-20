@@ -20,7 +20,7 @@ Location: `%LOCALAPPDATA%\MarsTown\settings.json` (`Environment.SpecialFolder.Lo
 | `version` | integer | yes | `1`. A larger value makes the file "newer": read nothing from it, change nothing in it (FR-013). A missing or non-integer value makes it unreadable. |
 | `root` | string | no | Absolute path of the projects root; default `C:\GitProjects` when missing or empty. Must be an absolute local path (drive letter, no `\\?\`, no device names); otherwise the default is used and the log notes it. |
 | `project` | string | no | Absolute path of the remembered project: must be a direct child of `root` (parent equals `root` after full-path normalization, compared ignoring case), name a single segment without `..`, `:` or a trailing space or dot. Missing means "nothing remembered". |
-| `cli` | string | no (D5) | Absolute path of the running `MarsTown.Cli` entry point, for `.marstown/tools/marstown.ps1`. Written by the game at start only when it differs. Never used by the game itself. |
+| `cli` | string | no (D5) | Absolute path of the running `MarsTown.Cli` entry point, for `.marstown/tools/marstown.ps1`. Written by the game at start and by `marstown project provision` (not `--check`) only when it differs. Never used by the game itself. |
 | other fields | any | no | Preserved on write. |
 
 Limits: file at most 64 KiB; strings at most 1024 characters; otherwise unreadable.
@@ -58,9 +58,9 @@ Rules in order: an argument gives `Argument`, no settings read (D1); else a vali
 
 | Field | Meaning |
 |---|---|
-| `Item` | an id `P1` to `P13` of the contract |
+| `Item` | an id `P1` to `P15` of the contract |
 | `Target` | the path or the store path |
-| `Mode` | `Create` (a new file; `Copy` is a `Create` whose content is a repository file), `Check` (P7, read only), `EnsureStore`, `Sync` |
+| `Mode` | `Folder`, `Create` (a new file; `Copy` is a `Create` whose content is a repository file), `Check` (P7, read only), `Manifest` (P11), `EnsureStore`, `Sync` |
 | `State` | `Present`, `Missing`, `NeedsManual` (plan) then `Created`, `Skipped`, `NeedsManual`, `Failed`, `RolledBack` (report); printed as `created`, `skipped`, `needs-manual`, `failed` (FR-031) |
 | `Detail` | the reason, the failure cause, or the exact text to add for `needs-manual`, one line |
 

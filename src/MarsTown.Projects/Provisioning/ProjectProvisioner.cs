@@ -14,7 +14,7 @@ public sealed class ProjectProvisioner(IClock clock)
     public const string TemporarySuffix = ".marstown-tmp";
 
     /// <summary>The folders (P8), in the order they are created.</summary>
-    private static readonly string[] Folders = [".claude", ".claude/agents", "docs", ".marstown", ".marstown/docs", ".marstown/tools"];
+    private static readonly string[] Folders = [".claude", ".claude/agents", ".agents", ".agents/skills", ".agents/skills/picard-orchestration", "docs", ".marstown", ".marstown/docs", ".marstown/tools"];
 
     /// <summary>The report hook script (P12, D18).</summary>
     public const string HookScriptPath = ".marstown/tools/marstown-hook.ps1";
@@ -22,7 +22,13 @@ public sealed class ProjectProvisioner(IClock clock)
     /// <summary>The hook settings (P13, D18): created when absent; an existing one is never read or merged into.</summary>
     public const string HookSettingsPath = ".claude/settings.local.json";
 
-    /// <summary>The new files (P1 to P6, P12, P13) and their templates, in the contract order.</summary>
+    /// <summary>The Gemini orchestration skill (P14), reusing the shared <c>.claude/agents/</c> definitions.</summary>
+    public const string PicardSkillPath = ".agents/skills/picard-orchestration/SKILL.md";
+
+    /// <summary>The Gemini project instructions file (P15): created when absent; an existing one is skipped.</summary>
+    public const string GeminiInstructionsPath = "GEMINI.md";
+
+    /// <summary>The new files (P1 to P6, P12 to P15) and their templates, in the contract order.</summary>
     private static readonly (string Id, string Target, string Template)[] Files =
     [
         ("P1", ".claude/agents/picard.md", Templates.Picard),
@@ -33,6 +39,8 @@ public sealed class ProjectProvisioner(IClock clock)
         ("P6", ".marstown/tools/log-quota.ps1", Templates.LogQuota),
         ("P12", HookScriptPath, Templates.Hook),
         ("P13", HookSettingsPath, Templates.HookSettings),
+        ("P14", PicardSkillPath, Templates.PicardSkill),
+        ("P15", GeminiInstructionsPath, Templates.GeminiInstructions),
     ];
 
     /// <summary>

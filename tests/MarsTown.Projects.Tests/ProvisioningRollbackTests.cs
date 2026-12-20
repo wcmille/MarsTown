@@ -19,12 +19,15 @@ public sealed class ProvisioningRollbackTests
     public static TheoryData<string, string> Steps() => new()
     {
         { "mkdir", ProjectFixture.P(".claude") },
+        { "mkdir", ProjectFixture.P(".agents/skills/picard-orchestration") },
         { "mkdir", ProjectFixture.P(".marstown/tools") },
         { "move", ProjectFixture.P(".claude/agents/picard.md") },
         { "write", ProjectFixture.P(".marstown/docs/Agent_Project.md.marstown-tmp") },
         { "move", ProjectFixture.P(".marstown/docs/colony-report-template.md") },
         { "move", ProjectFixture.P(".marstown/tools/marstown.ps1") },
         { "move", ProjectFixture.P(".marstown/tools/log-quota.ps1") },
+        { "move", ProjectFixture.P(".agents/skills/picard-orchestration/SKILL.md") },
+        { "move", ProjectFixture.P("GEMINI.md") },
         { "move", ProjectFixture.P(".marstown/manifest.json") },
     };
 

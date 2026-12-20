@@ -18,6 +18,8 @@
     <EmbeddedResource Include="Templates\marstown.ps1" LogicalName="templates/marstown.ps1" />
     <EmbeddedResource Include="Templates\marstown-hook.ps1" LogicalName="templates/marstown-hook.ps1" />
     <EmbeddedResource Include="Templates\settings.local.json" LogicalName="templates/settings.local.json" />
+    <EmbeddedResource Include="Templates\picard-orchestration.md" LogicalName="templates/picard-orchestration.md" />
+    <EmbeddedResource Include="Templates\GEMINI.md" LogicalName="templates/GEMINI.md" />
   </ItemGroup>
 
 </Project>

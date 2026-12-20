@@ -97,3 +97,12 @@ Depends on 004 T093 (the input event queue).
 - [ ] T055 [US1] Red: in `tests/MarsTown.Game.Tests`, a press and release on the menu button between two updates opens the dialog (US1 sc.7). If 004's queue already makes it pass, break the queue path once to see it fail.
 - [ ] T056 [US1] Route the menu button through the queue if it is not already; green; run `tools/check.ps1`.
 - [ ] T057 [US1] STOP, owed to the developer: fast-click the button in the window.
+
+## Amendment 2026-12-20: Gemini / Antigravity provisioning (FR-035)
+
+- [x] T058 [US8] Add embedded templates for `.agents/skills/picard-orchestration/SKILL.md` (P14) and `GEMINI.md` (P15) following the Starcross pattern (reuse `.claude/agents/`, no `.gemini/` folder, explain explicit `.marstown/tools/marstown.ps1 report` reporting and model tier mapping); add parent folders under P8 in `ProjectProvisioner`; update `contracts/provisioning.md`, `docs/wiki/make-a-project-ready.md`, and `MarsTown.Projects.Tests` (`ProvisioningPlanTests`, `ProvisioningApplyTests`, `ManifestTests`, `EmbeddedTemplateTests`, `ProvisioningRollbackTests`). Verify `MarsTown.Projects.Tests` (`Category!=Slow`: 203 passed). *TDD note: implemented before the red test run in this session; no separate red-first step was recorded.*
+
+## Phase 1: Convergence
+
+- [ ] T059 CRITICAL: Verify `P14`/`P15` tests in `tests/MarsTown.Projects.Tests/` fail when the provisioning entry or template content is deliberately broken, then revert and confirm green (record the red/green evidence) per Constitution III (partial)
+- [ ] T060 Add a test in `tests/MarsTown.Game.Tests/` proving a fast left-button press and release between two updates on the menu button opens the project dialog (characterize `MapWindow`/`PointerInput` queue path) per FR-034 (partial)

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="marstown-source-sha256" content="d14a7b239561e2b0aaa6cee5b3b5eae7fdbb51cc3b1de65cdcf312e59823d289">
+<meta name="marstown-source-sha256" content="eaf21720916c4b04cddd87f6a151b34afa2f87b1fbd75dad9e9315e0c04e3935">
 <title>Make a project ready for MarsTown</title>
 <style>
 body { font-family: "Segoe UI", sans-serif; max-width: 48em; margin: 2em auto; padding: 0 1em; line-height: 1.5; color: #222; }
@@ -32,6 +32,8 @@ pre { padding: 0.5em; overflow-x: auto; }
 | The quota log tool | `.marstown/tools/log-quota.ps1` |
 | The hook script that reports when one of the project's agents starts or stops | `.marstown/tools/marstown-hook.ps1` |
 | The hook settings that make Claude Code run it (only if the project has no such file; otherwise the result is `needs-manual` with the JSON to add by hand) | `.claude/settings.local.json` |
+| The Gemini / Antigravity orchestration skill that reuses `.claude/agents/` (only if the project has none) | `.agents/skills/picard-orchestration/SKILL.md` |
+| Gemini / Antigravity project instructions pointing to the skill (only if the project has none) | `GEMINI.md` |
 | A list of everything it added, with a fingerprint of each file | `.marstown/manifest.json` |
 | The colony database | the repository's git folder, `marstown/colony.db` (not in the working tree) |</pre>
 <p>It never stages or commits anything. The new files stay uncommitted until you decide. <code>.marstown/</code> does not have to be git-ignored: you may commit it. Only <code>dev_tools/</code>, where the quota log goes, should be ignored; when it is not, the result says so as <code>needs-manual</code>.</p>

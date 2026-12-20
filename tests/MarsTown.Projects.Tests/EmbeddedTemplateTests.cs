@@ -70,6 +70,22 @@ public sealed partial class EmbeddedTemplateTests
         Assert.DoesNotContain(".root", text, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void The_gemini_skill_and_instructions_reuse_the_shared_agents_and_marstown_reporting()
+    {
+        var skill = Encoding.UTF8.GetString(Templates.Bytes(Templates.PicardSkill));
+        var gemini = Encoding.UTF8.GetString(Templates.Bytes(Templates.GeminiInstructions));
+
+        Assert.Contains("name: picard-orchestration", skill, StringComparison.Ordinal);
+        Assert.Contains(".claude/agents/", skill, StringComparison.Ordinal);
+        Assert.Contains("docs/Characters.md", skill, StringComparison.Ordinal);
+        Assert.Contains(".marstown/docs/Agent_Project.md", skill, StringComparison.Ordinal);
+        Assert.Contains(".marstown/tools/marstown.ps1 report", skill, StringComparison.Ordinal);
+        Assert.Contains(".agents/skills/picard-orchestration/SKILL.md", gemini, StringComparison.Ordinal);
+        Assert.Contains(".claude/agents/", gemini, StringComparison.Ordinal);
+        Assert.Contains(".marstown/docs/Agent_Project.md", gemini, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData(Templates.Picard)]
     [InlineData(Templates.Characters)]
@@ -79,6 +95,8 @@ public sealed partial class EmbeddedTemplateTests
     [InlineData(Templates.LogQuota)]
     [InlineData(Templates.Hook)]
     [InlineData(Templates.HookSettings)]
+    [InlineData(Templates.PicardSkill)]
+    [InlineData(Templates.GeminiInstructions)]
     public void No_template_holds_a_machine_path_or_a_project_name(string template)
     {
         var text = Encoding.UTF8.GetString(Templates.Bytes(template));
