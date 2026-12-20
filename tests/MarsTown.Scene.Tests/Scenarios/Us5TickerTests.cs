@@ -145,4 +145,19 @@ public class Us5TickerTests
             ],
             lines);
     }
+
+    [Fact]
+    public void Self_or_mutual_narration_replacements_are_not_dropped()
+    {
+        var self = new TickerEvent(1, "Watney", "watney", "narration", null, "a", "self note", 1, null, null, null);
+        var mutualA = new TickerEvent(2, "Watney", "watney", "narration", null, "b", "note A", 3, null, null, null);
+        var mutualB = new TickerEvent(3, "Watney", "watney", "narration", null, "c", "note B", 2, null, null, null);
+
+        var lines = Ticker.Lines([self, mutualA, mutualB]);
+
+        Assert.Equal(3, lines.Count);
+        Assert.Contains(lines, l => l.Text == "self note");
+        Assert.Contains(lines, l => l.Text == "note A");
+        Assert.Contains(lines, l => l.Text == "note B");
+    }
 }

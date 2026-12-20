@@ -67,14 +67,19 @@ public static class Ticker
         var ordered = events.OrderBy(e => e.Id).ToList();
         var ids = ordered.Select(e => e.Id).ToHashSet();
         var replacements = ordered
-            .Where(e => e.Kind == "narration" && e.ReplacesEventId is long target && ids.Contains(target))
+            .Where(e => e.Kind == "narration" && e.ReplacesEventId is long target && target != e.Id && ids.Contains(target))
             .GroupBy(e => e.ReplacesEventId!.Value)
             .ToDictionary(g => g.Key, g => g.Last());
+
+        var hidden = replacements.Values
+            .Where(n => !replacements.ContainsKey(n.Id))
+            .Select(n => n.Id)
+            .ToHashSet();
 
         var lines = new List<TickerLine>();
         foreach (var e in ordered)
         {
-            if (replacements.ContainsValue(e))
+            if (hidden.Contains(e.Id))
             {
                 continue;
             }
