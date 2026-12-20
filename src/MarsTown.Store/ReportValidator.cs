@@ -179,6 +179,15 @@ public static class ReportValidator
                 return null;
             }
 
+            var duplicates = value.EnumerateObject()
+                .GroupBy(p => p.Name, StringComparer.Ordinal)
+                .Where(g => g.Count() > 1)
+                .Select(g => g.Key);
+            foreach (var name in duplicates)
+            {
+                Add($"detail.{name}", $"duplicate field 'detail.{name}'");
+            }
+
             return value.GetRawText();
         }
 
