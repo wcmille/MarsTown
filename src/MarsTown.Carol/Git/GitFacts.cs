@@ -49,9 +49,17 @@ public static class GitFacts
     public static IReadOnlyList<string> UnmergedCommits(string folder, string defaultBranch, string head) =>
         ReadOnlyGit.Lines(ReadOnlyGit.Run(folder, "log", $"{defaultBranch}..{head}", "--format=%h %s").Output);
 
-    /// <summary>The paths <c>git status --porcelain</c> lists in <paramref name="worktree"/>.</summary>
-    public static IReadOnlyList<string> DirtyFiles(string worktree) =>
-        [.. ReadOnlyGit.Lines(ReadOnlyGit.Run(worktree, "status", "--porcelain").Output).Select(PathOf)];
+    /// <summary>The paths <c>git status --porcelain</c> lists in <paramref name="worktree"/>, or a diagnostic entry if git fails.</summary>
+    public static IReadOnlyList<string> DirtyFiles(string worktree)
+    {
+        var result = ReadOnlyGit.Run(worktree, "status", "--porcelain");
+        if (result.ExitCode != 0)
+        {
+            return [$"git status failed (exit {result.ExitCode})"];
+        }
+
+        return [.. ReadOnlyGit.Lines(result.Output).Select(PathOf)];
+    }
 
     /// <summary>True when the default branch contains <paramref name="head"/>.</summary>
     public static bool IsInDefault(string folder, string defaultBranch, string head) =>
