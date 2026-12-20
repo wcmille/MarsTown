@@ -19,7 +19,7 @@ public static class ColonyOpener
     /// </summary>
     public static ColonyModel Open(string folder, IStoreReader store, IStoreWriter writer, Store.IClock clock)
     {
-        if (Directory.Exists(Path.Combine(folder, "specs")) && GitReader.Read(folder).IsRepository)
+        if (Directory.Exists(Path.Combine(folder, "specs")) && GitReader.Read(folder).IsRepository && store.State == StoreState.Available)
         {
             new StatusSync(folder, store, writer, clock).Run();
         }

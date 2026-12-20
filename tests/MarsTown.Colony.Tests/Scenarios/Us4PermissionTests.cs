@@ -140,4 +140,19 @@ public sealed class Us4PermissionTests
                 : "known actors: commander, watney, agent",
             error.Message);
     }
+
+    [Theory]
+    [InlineData("Planned\nInjected line")]
+    [InlineData("Planned\rInjected line")]
+    [InlineData("Planned\r\nInjected line")]
+    public void Setting_a_status_containing_a_newline_is_rejected_and_leaves_the_file_unchanged(string statusText)
+    {
+        using var fixture = new ColonyFixture(git: true);
+        fixture.WriteFile("specs/001-a/spec.md", DraftSpec);
+
+        Assert.Throws<ActionInputException>(() =>
+            SpecStatusEditor.SetStatus(fixture.Folder, "001-a", Actor.Commander, statusText));
+
+        Assert.Equal(DraftSpec, File.ReadAllText(Path.Combine(fixture.Folder, "specs", "001-a", "spec.md")));
+    }
 }

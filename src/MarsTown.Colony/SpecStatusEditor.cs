@@ -19,13 +19,18 @@ public static partial class SpecStatusEditor
 {
     public const string RefusalReason = "only the commander may edit a spec's status line";
 
-    /// <exception cref="ActionInputException">No spec folder for the feature, or its spec has no status line.</exception>
+    /// <exception cref="ActionInputException">No spec folder for the feature, its spec has no status line, or the status text contains a newline.</exception>
     public static StatusEdit SetStatus(string folder, string feature, Actor actor, string statusText)
     {
         var id = SpecReader.FindFolder(folder, feature) ?? throw new ActionInputException($"no spec folder for feature '{feature}'");
         if (actor != Actor.Commander)
         {
             return new StatusEdit(id, RefusalReason);
+        }
+
+        if (statusText.AsSpan().IndexOfAny('\r', '\n') >= 0)
+        {
+            throw new ActionInputException("status text must not contain newlines");
         }
 
         var path = Path.Combine(folder, "specs", id, "spec.md");

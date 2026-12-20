@@ -55,7 +55,7 @@ public static partial class AgentFileReader
         {
             if (TypesOf(match.Groups[2].Value) is { } types)
             {
-                entries.TryAdd(match.Groups[1].Value, types);
+                entries.TryAdd(match.Groups[1].Value.ToLowerInvariant(), types);
             }
         }
 
@@ -118,7 +118,7 @@ public static partial class AgentFileReader
         return types.Count == 0 ? null : types;
     }
 
-    [GeneratedRegex(@"^-\s+([a-z0-9][a-z0-9_-]*):\s*(.+)$")]
+    [GeneratedRegex(@"^-\s+([a-z0-9][a-z0-9_-]*):\s*(.+)$", RegexOptions.IgnoreCase)]
     private static partial Regex WorkplaceEntry();
 
     [GeneratedRegex(@",|\band\b", RegexOptions.IgnoreCase)]

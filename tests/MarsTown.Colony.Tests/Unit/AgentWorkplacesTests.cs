@@ -75,4 +75,14 @@ public sealed class AgentWorkplacesTests : IDisposable
         Assert.Null(types["Hodor"]);
         Assert.Equal(["colony-center"], types["Picard"]);
     }
+
+    [Fact]
+    public void An_uppercase_agent_name_in_the_docs_file_matches_the_agent_file()
+    {
+        fixture.WriteFile("docs/Agent_Workplaces.md", "- Hodor: construction-site\n");
+
+        var types = Read();
+
+        Assert.Equal(["construction-site"], types["Hodor"]);
+    }
 }
