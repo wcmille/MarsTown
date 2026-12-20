@@ -30,17 +30,73 @@ public sealed class FixCommitTests
     }
 
     [Fact]
-    public void A_green_on_an_open_alien_changes_nothing_and_a_repeated_green_keeps_the_first_commit()
+    public void A_repeated_green_keeps_the_first_commit()
     {
+        events.Add(Reports.BugFound(new Bug("B1", Test: "N.C.A")));
+        events.Add(Reports.AgentResults(new Result("N.C.A", "red")));
+        events.Add(Reports.AgentResults(new Result("N.C.A", "green", Commit: "aaa1111")));
+        events.Add(Reports.AgentResults(new Result("N.C.A", "green", Commit: "bbb2222")));
+
+        var alien = Assert.Single(events.Project().Aliens);
+
+        Assert.Equal((AlienState.Dead, "aaa1111"), (alien.State, alien.FixCommit));
+    }
+
+    [Fact]
+    public void A_green_with_a_commit_kills_an_open_alien_that_never_had_a_red()
+    {
+        events.Add(Reports.Started());
         events.Add(Reports.BugFound(new Bug("B1", Test: "N.C.A"), new Bug("B2", Test: "N.C.B")));
-        events.Add(Reports.AgentResults(new Result("N.C.A", "green", Commit: "ccc3333")));
-        events.Add(Reports.AgentResults(new Result("N.C.B", "red")));
-        events.Add(Reports.AgentResults(new Result("N.C.B", "green", Commit: "aaa1111")));
-        events.Add(Reports.AgentResults(new Result("N.C.B", "green", Commit: "bbb2222")));
+        events.Add(Reports.AgentResults(new Result("N.C.A", "green", Commit: "aaa1111"), new Result("N.C.B", "green", Commit: "bbb2222")));
 
-        var aliens = events.Project().Aliens;
+        var colony = events.Project();
 
-        Assert.Equal([(AlienState.Open, (string?)null), (AlienState.Dead, "aaa1111")], aliens.Select(a => (a.State, a.FixCommit)));
+        Assert.Equal(
+            [(AlienState.Dead, "aaa1111"), (AlienState.Dead, "bbb2222")],
+            colony.Aliens.Select(a => (a.State, a.FixCommit!)));
+        Assert.All(colony.Aliens, a => Assert.Equal([AlienState.Open, AlienState.Dead], a.History.Select(h => h.State)));
+        Assert.Equal(FloydState.Home, colony.FloydOf(EventScript.W1.WorktreePath));
+    }
+
+    [Fact]
+    public void A_green_with_no_commit_leaves_an_open_alien_open()
+    {
+        events.Add(Reports.BugFound(new Bug("B1", Test: "N.C.A")));
+        events.Add(Reports.AgentResults(new Result("N.C.A", "green")));
+        events.Add(Reports.AgentResults(new Result("N.C.Other", "green", Bug: "B1")));
+
+        var alien = Assert.Single(events.Project().Aliens);
+
+        Assert.Equal((AlienState.Open, (string?)null), (alien.State, alien.FixCommit));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("B2")]
+    public void A_green_of_an_unrelated_test_or_bug_leaves_an_open_alien_open(string? bug)
+    {
+        events.Add(Reports.BugFound(new Bug("B1", Test: "N.C.A")));
+        events.Add(Reports.AgentResults(new Result("N.C.Other", "green", Bug: bug, Commit: "aaa1111")));
+        events.Add(Reports.AgentResults(new Result("N.C.A", "green", Commit: "bbb2222")), EventScript.W2);
+
+        var alien = Assert.Single(events.Project().Aliens);
+
+        Assert.Equal((AlienState.Open, (string?)null), (alien.State, alien.FixCommit));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_green_with_a_commit_kills_an_open_alien_by_bug_id(bool otherWorktree)
+    {
+        events.Add(Reports.BugFound(new Bug("B1", Test: "N.C.Tentative")));
+        events.Add(
+            Reports.AgentResults(new Result("N.C.Actual", "green", Bug: "B1", Commit: "aaa1111")),
+            otherWorktree ? EventScript.W2 : EventScript.W1);
+
+        var alien = Assert.Single(events.Project().Aliens);
+
+        Assert.Equal((AlienState.Dead, "aaa1111"), (alien.State, alien.FixCommit));
     }
 
     [Fact]

@@ -135,8 +135,9 @@ public static class AlienProjector
         }
 
         /// <summary>
-        /// Each red result wounds its alien or makes one; each green kills a wounded alien (data-model.md transitions), or
-        /// gives its commit to the test's latest alien when that one is dead with no fix commit.
+        /// Each red result wounds its alien or makes one; each green kills a wounded alien, or an open one when it names a
+        /// fix commit (data-model.md transitions), or gives its commit to the test's latest alien when that one is dead with
+        /// no fix commit.
         /// </summary>
         private void TestResult(EventRow row)
         {
@@ -178,14 +179,15 @@ public static class AlienProjector
         }
 
         /// <summary>
-        /// Kills the active wounded alien matched by test in this worktree, or by bug id (same worktree first, then
-        /// cross-worktree) when no test match exists. A later green with a commit fills a missing fix commit on a dead alien.
+        /// Kills the active alien matched by test in this worktree, or by bug id (same worktree first, then
+        /// cross-worktree) when no test match exists: a wounded one always, an open one (no red was reported) only when the
+        /// green names a fix commit. A later green with a commit fills a missing fix commit on a dead alien.
         /// </summary>
         private void Green(EventRow row, WorktreeKey key, string test, string? bug, string? commit)
         {
             if ((Active(key, test) ?? ActiveByBug(key, bug)) is { } active)
             {
-                if (active.State == AlienState.Wounded)
+                if (active.State == AlienState.Wounded || commit is not null)
                 {
                     active.FixCommit = commit;
                     active.Enter(AlienState.Dead, row);

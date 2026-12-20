@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amended 2026-12-16 (US6: a dead alien's body leaves when its fix is on main); US6 built (T059-T072), awaiting developer acceptance; amended 2026-12-18 (the first site's tx follows the last building column, FR-018), not built: built under 004 T089 and T090
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; amended 2026-12-16 (US6: a dead alien's body leaves when its fix is on main); US6 built (T059-T072), awaiting developer acceptance; amended 2026-12-18 (the first site's tx follows the last building column, FR-018), not built: built under 004 T089 and T090; amended 2026-12-20 (a green with a commit kills an open alien that had no red), built, awaiting developer acceptance
 
 **Input**: User description: "Feature 9, Floyd and aliens: Floyd leaves his house and wanders the town looking for bugs, reports N bugs, N aliens attack him; an alien is wounded at red and dies at green; failing tests also show as aliens."
 
@@ -38,7 +38,7 @@ Floyd leaves his house and wanders the town looking for bugs. When he reports th
 
 ### User Story 2 - Aliens are wounded at red and die at green (Priority: P1)
 
-An alien is wounded when its test is written and fails (red), and it dies when that test goes green. Then Floyd, with no open aliens left, goes home.
+An alien is wounded when its test is written and fails (red), and it dies when that test goes green. A green that names the fix commit also kills an alien whose red was never reported. Then Floyd, with no open aliens left, goes home.
 
 **Why this priority**: It turns the Red-Green rule into something the developer can watch.
 
@@ -53,6 +53,7 @@ An alien is wounded when its test is written and fails (red), and it dies when t
 3. **Given** an open alien with no test yet, **When** a test result for another bug goes green, **Then** this alien stays open.
 4. **Given** all of Floyd's aliens are dead, **When** the colony is read, **Then** Floyd goes home and sleeps.
 5. **Given** a dead alien, **When** its test fails again, **Then** a new open or wounded alien is shown DECIDED: a new alien is created, linked to the dead one; the dead one stays in history.
+6. **Given** an open alien for bug B with no red reported, **When** its test is reported green with a `commit`, **Then** the alien is dead with that fix commit; a green without a `commit`, or of an unrelated test and bug, leaves it open.
 
 ---
 
@@ -162,7 +163,7 @@ Added 2026-12-16 (developer decision: "bug bodies disappear when those bugs have
 - **FR-001**: Floyd MUST leave his house when a hunt starts and MUST be shown wandering the town until he reports.
 - **FR-002**: When Floyd reports that he found N bugs, exactly N aliens MUST appear at that Floyd's alien attack site (FR-017), each with state open, and he MUST be shown at that site under attack.
 - **FR-003**: An alien MUST become wounded when a test for its bug is written and fails (red).
-- **FR-004**: An alien MUST die when its test goes green.
+- **FR-004**: An alien MUST die when its test goes green. An open alien (no red reported) MUST die only when the green names a fix `commit`, matched as for a wounded one (test in the same worktree and branch, else bug id; the store accepts `bug` only on `red` today, so a reported green matches by its test).
 - **FR-005**: When none of Floyd's aliens is open or wounded, Floyd MUST go home.
 - **FR-006**: Failing tests in the repo MUST also show as aliens, so unfixed bugs persist across sessions.
 - **FR-007**: A failing test and a Floyd-reported bug that refer to the same test MUST be one alien. A Floyd report MUST name the test for each bug once a test exists, and that name is how the two are matched. An open alien that has no matching test for a full sol MUST be closed as "lost" by Start new day.
@@ -202,7 +203,7 @@ Added 2026-12-16 (developer decision: "bug bodies disappear when those bugs have
 ### Measurable Outcomes
 
 - **SC-001**: For any scripted Floyd report of N bugs, the colony has exactly N open aliens.
-- **SC-002**: In scripted scenarios, 100% of aliens go open to wounded on red and wounded to dead on green, and never skip a rule.
+- **SC-002**: In scripted scenarios, 100% of aliens go open to wounded on red and wounded to dead on green, and never skip a rule; the one exception is a green with a fix commit, which takes an open alien straight to dead (FR-004).
 - **SC-003**: After a session ends, 100% of tests that failed at the last Start new day or in the last agent report still show as aliens in the next session.
 - **SC-004**: The open, wounded and dead aliens can be told apart in a grayscale golden image.
 - **SC-005**: The developer can read the number of unfixed bugs from the attack site at a glance, with no report.
@@ -245,3 +246,4 @@ Added 2026-12-16 (developer decision: "bug bodies disappear when those bugs have
 - 2026-12-16: Developer decision ("The feature buildings should move +2 in the ty direction to allow more whitespace between those buildings and the Office Buildings"): the first building row is at ty 8, so the first alien site (level with it) moves from (15, 6) to (15, 8) and site k to (15, 8 + 5k). One constant change owned by 004 T081; owed here: T073 (first numbered T071 by mistake) (re-render the alien candidates, pin check). No other behavior changes.
 - 2026-12-16: US6 built on hodor/009-floyd-and-aliens (T059-T070): 002's test_result takes an optional `commit` on green (D13); `Alien.FixCommit`; `Project(rows, landed)` leaves dead aliens whose fix is on main out of the sites (they stay in the data and the count); `IMainHistory` and the read-only `GitMainHistory` (merge-base --is-ancestor), registered in the game's `FolderSource`; the game's green results carry the clean folder's HEAD (`IGitHead`, `FolderGitHead`, D14; used when 008's Start new day is wired). Squash and rebase merges keep the body until the site retires (D15). No drawing, mockup or golden change. Walked: two fixes on a side branch, only the first merged into main; the game drew the second dead body and not the first, count unchanged. Awaiting the developer's acceptance.
 - 2026-12-16: US6 gap fixed (T071-T072): a green result with a `commit` for a test whose most recent alien in that worktree is dead with no fix commit gives that alien its fix commit (no change of state, history or count; a set commit is never replaced; a green with no commit, an alien that is not dead and a test with no dead alien are unchanged). Found when Floyd's 11 commitless kills, re-reported with commits, kept their bodies. Awaiting developer acceptance.
+- 2026-12-20: A green result with a `commit` kills the matched open alien too (A4 amended, US2 sc.6): in another project 18 aliens got `bug_found` with a test and a later green with a commit, but no red, and stayed open. Greens without a commit are unchanged. Awaiting developer acceptance.

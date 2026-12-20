@@ -125,7 +125,7 @@ tests/
 - **A1**: Floyd is the agent named `Floyd`. A hunt starts with his `started` report and ends with his `done`. His `bug_found` report (template v2) carries N and one entry per bug.
 - **A2**: How the game learns of test results: agents report `test_result` events; the game's own run (008) records the same kind with `source: game`. The latest event for a test wins, so a game run, which is later than the reports before it, wins on disagreement (FR-015). The game's run records every red result and the green results of tracked tests (R13).
 - **A3**: Alien identity: an alien from a Floyd report is `<event id>-<index>`; an alien from a failing test with no alien yet is `<event id>-t<index>`. Aliens are keyed by worktree path and branch.
-- **A4**: A green result on an open alien (no red yet) changes nothing: the alien must go red first, so no rule is skipped (SC-002).
+- **A4**: A green result with no `commit` on an open alien (no red yet) changes nothing. A green with a `commit` kills it: the fix is named, so a red that was never reported must not leave a fixed bug alive (amended 2026-12-20).
 - **A5**: Which tests count for aliens: the fast tests the game's run covers (008 runs `Category!=Slow`). Agents may report any test.
 - **A6**: A bug with no test yet is tied to a later test by the bug's id: a red `test_result` entry that names `bug` adopts that id's open alien and gives it the test name.
 - **A7**: "Lost": at Start new day, after the game's results are recorded, each open alien that came from a Floyd report, has no test and was reported before that moment, is closed as lost (research R6 for the stricter reading).
