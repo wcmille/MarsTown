@@ -92,6 +92,18 @@ public sealed class ProvisioningPlanTests
     }
 
     [Fact]
+    public void A_gitignore_with_a_utf8_bom_still_recognizes_dev_tools()
+    {
+        byte[] content = [0xEF, 0xBB, 0xBF, .. System.Text.Encoding.UTF8.GetBytes("dev_tools/\n")];
+        f.Fs.AddFile(ProjectFixture.P(".gitignore"), content);
+
+        var check = f.Plan().Items.Single(i => i.Id == "P7");
+
+        Assert.Equal(ItemState.Present, check.State);
+        Assert.Equal("ignored", check.Detail);
+    }
+
+    [Fact]
     public void A_database_at_an_older_schema_is_something_to_do()
     {
         f.Apply();

@@ -84,7 +84,13 @@ public sealed class SettingsStore(string folder, IProjectFileSystem fs) : ISetti
                 return (SettingsState.Unreadable, null);
             }
 
-            if (JsonNode.Parse(fs.ReadAllBytes(FilePath)) is not JsonObject json
+            ReadOnlySpan<byte> bytes = fs.ReadAllBytes(FilePath);
+            if (bytes is [0xEF, 0xBB, 0xBF, .. var rest])
+            {
+                bytes = rest;
+            }
+
+            if (JsonNode.Parse(bytes) is not JsonObject json
                 || json["version"] is not JsonValue version
                 || !version.TryGetValue<int>(out var number))
             {

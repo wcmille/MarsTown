@@ -130,8 +130,20 @@ public sealed class ProjectProvisioner(IClock clock)
     private static IReadOnlySet<string> ListedByManifest(string project, IProjectFileSystem fs)
     {
         var path = Full(project, ManifestPath);
-        var manifest = fs.FileExists(path) ? InstallManifest.Read(fs.ReadAllBytes(path)) : null;
-        return manifest is null ? new HashSet<string>() : manifest.Items.Select(i => i.Path).ToHashSet(StringComparer.Ordinal);
+        if (!fs.FileExists(path))
+        {
+            return new HashSet<string>();
+        }
+
+        try
+        {
+            var manifest = InstallManifest.Read(fs.ReadAllBytes(path));
+            return manifest is null ? new HashSet<string>() : manifest.Items.Select(i => i.Path).ToHashSet(StringComparer.Ordinal);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return new HashSet<string>();
+        }
     }
 
     /// <summary>The hook settings template on one line.</summary>
@@ -142,7 +154,7 @@ public sealed class ProjectProvisioner(IClock clock)
     {
         var path = Full(project, ".gitignore");
         var lines = fs.FileExists(path)
-            ? Encoding.UTF8.GetString(fs.ReadAllBytes(path)).Split('\n').Select(l => l.Trim()).ToHashSet(StringComparer.Ordinal)
+            ? Encoding.UTF8.GetString(fs.ReadAllBytes(path)).TrimStart('\uFEFF').Split('\n').Select(l => l.Trim()).ToHashSet(StringComparer.Ordinal)
             : [];
         return IgnoreLines.Select(ignore => ignore.Accepted.Any(lines.Contains)
             ? new ProvisioningItem("P7", ".gitignore", ItemMode.Check, ItemState.Present, "ignored")

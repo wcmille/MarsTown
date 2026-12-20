@@ -35,6 +35,18 @@ public sealed class SettingsStoreTests
     }
 
     [Fact]
+    public void A_valid_file_with_a_utf8_bom_reads_root_project_and_cli()
+    {
+        byte[] content = [0xEF, 0xBB, 0xBF, .. System.Text.Encoding.UTF8.GetBytes("""{ "version": 1, "root": "D:\\Work", "project": "D:\\Work\\Alpha", "cli": "D:\\Tools\\marstown.dll" }""")];
+        fs.AddFile(File, content);
+
+        var read = Store().Read();
+
+        Assert.Equal(SettingsState.Valid, read.State);
+        Assert.Equal(new ProjectSettings(@"D:\Work", @"D:\Work\Alpha", @"D:\Tools\marstown.dll"), read.Settings);
+    }
+
+    [Fact]
     public void An_empty_root_reads_as_the_default_root()
     {
         fs.AddFile(File, """{ "version": 1, "root": "" }""");

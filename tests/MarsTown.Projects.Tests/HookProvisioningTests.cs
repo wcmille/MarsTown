@@ -103,4 +103,16 @@ public sealed class HookProvisioningTests
         Assert.Equal("failed", report.Items.Single(i => i.Id == "P13").Result);
         Assert.Contains("injected failure", report.Items.Single(i => i.Id == "P13").Detail, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void An_unreadable_manifest_does_not_throw_and_treats_existing_settings_as_needs_manual()
+    {
+        f.Fs.AddFile(ProjectFixture.P(SettingsPath), "{ \"permissions\": { \"allow\": [] } }");
+        f.Fs.AddFile(ProjectFixture.P(ProjectProvisioner.ManifestPath), "{}");
+        f.Fs.FailWhen = (op, p) => op == "read" && p.EndsWith("manifest.json", StringComparison.OrdinalIgnoreCase);
+
+        var plan = f.Plan();
+
+        Assert.Equal(ItemState.NeedsManual, plan.Items.Single(i => i.Id == "P13").State);
+    }
 }
