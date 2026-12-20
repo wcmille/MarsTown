@@ -208,8 +208,14 @@ public sealed class MapSession
         }
     }
 
-    /// <summary>An arrow key pans one step, within the pan limit (FR-018).</summary>
-    public void Key(Direction direction) => Camera = Limited(Camera.Pan(direction));
+    /// <summary>An arrow key pans one step, within the pan limit (FR-018); nothing under the dialog or the desk.</summary>
+    public void Key(Direction direction)
+    {
+        if (!DeskOpen && !MenuOpen)
+        {
+            Camera = Limited(Camera.Pan(direction));
+        }
+    }
 
     /// <summary>Wheel steps about the screen center, as before the mouse position was known; the window uses <see cref="Wheel(int, Point2)"/>.</summary>
     public void Wheel(int steps) => Camera = Limited(Camera.Zoom(steps));
