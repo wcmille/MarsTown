@@ -48,6 +48,6 @@ internal static class TrashRules
 
     private static string MergedOrNot(GitState git, string branch) => git.Merged.Contains(branch) ? Merged : Unmerged;
 
-    private static bool IsAntigravity(string path) =>
+    internal static bool IsAntigravity(string path) =>
         path.Replace('\\', '/').Contains("/.gemini/antigravity/", StringComparison.OrdinalIgnoreCase);
 }

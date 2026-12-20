@@ -47,7 +47,7 @@ public static class TrashDeriver
                 // Worktrees of one folder name come in git's order, as the rule lists them: the nth item is the nth worktree.
                 var nth = seen.GetValueOrDefault(item.Name);
                 seen[item.Name] = nth + 1;
-                var worktree = facts.Linked.Where(w => System.IO.Path.GetFileName(w.Path) == item.Name).ElementAt(nth);
+                var worktree = facts.Linked.Where(w => !TrashRules.IsAntigravity(w.Path) && System.IO.Path.GetFileName(w.Path) == item.Name).ElementAt(nth);
                 entries.Add(Worktree(facts, worktree, item.Reason));
             }
             else
