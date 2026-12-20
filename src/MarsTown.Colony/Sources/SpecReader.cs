@@ -16,6 +16,11 @@ public static partial class SpecReader
     public static IReadOnlyList<SpecFolder> ReadAll(string folder)
     {
         var specs = Path.Combine(folder, "specs");
+        if (!Directory.Exists(specs))
+        {
+            return [];
+        }
+
         return
         [
             .. Directory.EnumerateDirectories(specs)
