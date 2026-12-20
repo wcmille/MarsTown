@@ -40,7 +40,7 @@ public sealed class RunnerCommandTests
     public void The_fast_tests_run_without_slow_tests_into_a_trx_file()
     {
         Assert.Equal(
-            ["test", "--filter", "Category!=Slow", "--logger", "trx;LogFileName=" + FastTestRunner.TrxName, "--results-directory", @"C:\Temp\r"],
+            ["test", "--filter", "Category!=Slow", "--logger", "trx", "--results-directory", @"C:\Temp\r"],
             FastTestRunner.Arguments(@"C:\Temp\r"));
     }
 }

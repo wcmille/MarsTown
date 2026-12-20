@@ -7,15 +7,38 @@ namespace MarsTown.Farm.Runners;
 /// </summary>
 public sealed class FastTestRunner(string dotnet = "dotnet", TimeSpan? timeout = null) : IFastTestRunner
 {
-    public const string TrxName = "marstown-game.trx";
-
     public string Dotnet { get; } = dotnet;
 
     public TimeSpan Timeout { get; } = timeout ?? FarmSettings.CodeMetricsTimeout;
 
     /// <summary>The arguments after <c>dotnet</c>.</summary>
     public static IReadOnlyList<string> Arguments(string resultsFolder) =>
-        ["test", "--filter", "Category!=Slow", "--logger", "trx;LogFileName=" + TrxName, "--results-directory", resultsFolder];
+        ["test", "--filter", "Category!=Slow", "--logger", "trx", "--results-directory", resultsFolder];
+
+    /// <summary>Reads and combines every <c>*.trx</c> file in <paramref name="resultsFolder"/>, sorted by test name.</summary>
+    public static async Task<TestRunResult> ReadResultsAsync(string resultsFolder, int? exitCode, CancellationToken ct)
+    {
+        var files = Directory.EnumerateFiles(resultsFolder, "*.trx").OrderBy(f => f, StringComparer.Ordinal).ToList();
+        if (files.Count == 0)
+        {
+            return TestRunResult.Unreadable($"dotnet test wrote no results (exit code {exitCode})");
+        }
+
+        var tests = new List<TestOutcome>();
+        foreach (var file in files)
+        {
+            var parsed = TrxParser.Parse(await File.ReadAllTextAsync(file, ct));
+            if (!parsed.Readable)
+            {
+                return parsed;
+            }
+
+            tests.AddRange(parsed.Tests);
+        }
+
+        tests.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.Ordinal));
+        return TestRunResult.Ran(tests);
+    }
 
     public async Task<TestRunResult> RunAsync(string repoRoot, CancellationToken ct)
     {
@@ -34,10 +57,7 @@ public sealed class FastTestRunner(string dotnet = "dotnet", TimeSpan? timeout =
                 return TestRunResult.Unreadable($"the test run timed out after {Timeout.TotalMinutes:0.#} minutes");
             }
 
-            var trx = Path.Combine(results, TrxName);
-            return File.Exists(trx)
-                ? TrxParser.Parse(await File.ReadAllTextAsync(trx, ct))
-                : TestRunResult.Unreadable($"dotnet test wrote no results (exit code {end.ExitCode})");
+            return await ReadResultsAsync(results, end.ExitCode, ct);
         }
         finally
         {
