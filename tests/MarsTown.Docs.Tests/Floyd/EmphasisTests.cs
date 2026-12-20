@@ -9,4 +9,12 @@ public sealed class EmphasisTests
 
         Assert.Equal("<p><em>a <strong>b</strong> c</em></p>\n", body);
     }
+
+    [Fact]
+    public void Strong_and_emphasis_together_pair_the_inner_emphasis()
+    {
+        var body = new MarkdownConverter().ToBody("***bold and italic***", href => href, src => src);
+
+        Assert.Equal("<p><strong><em>bold and italic</em></strong></p>\n", body);
+    }
 }

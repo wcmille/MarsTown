@@ -9,4 +9,12 @@ public sealed class BracketTextTests
 
         Assert.Equal("<p>[TODO] see <a href=\"spec.md\">spec</a></p>\n", body);
     }
+
+    [Fact]
+    public void Image_inside_a_link_does_not_end_the_link_early()
+    {
+        var body = new MarkdownConverter().ToBody("[![alt](img.png)](page.md)", href => href, src => src);
+
+        Assert.Equal("<p><a href=\"page.md\"><img src=\"img.png\" alt=\"alt\"></a></p>\n", body);
+    }
 }
