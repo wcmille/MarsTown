@@ -17,4 +17,20 @@ public sealed class BracketTextTests
 
         Assert.Equal("<p><a href=\"page.md\"><img src=\"img.png\" alt=\"alt\"></a></p>\n", body);
     }
+
+    [Fact]
+    public void Link_url_with_balanced_parentheses_is_not_truncated()
+    {
+        var body = new MarkdownConverter().ToBody("[Foo](https://example.com/a_(b))", href => href, src => src);
+
+        Assert.Equal("<p><a href=\"https://example.com/a_(b)\">Foo</a></p>\n", body);
+    }
+
+    [Fact]
+    public void Image_path_with_balanced_parentheses_is_not_truncated()
+    {
+        var body = new MarkdownConverter().ToBody("![alt](img_(1).png)", href => href, src => src);
+
+        Assert.Equal("<p><img src=\"img_(1).png\" alt=\"alt\"></p>\n", body);
+    }
 }

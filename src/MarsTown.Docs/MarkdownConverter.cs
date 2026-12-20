@@ -119,7 +119,13 @@ internal sealed class InlineWriter(Func<string, string> rewriteHref, Func<string
 
         while (marker == "*" && at >= 0 && at + 1 < text.Length && text[at + 1] == '*')
         {
-            at = text.IndexOf(marker, at + 2, StringComparison.Ordinal);
+            var next = at + 2;
+            while (next < text.Length && text[next] == '*')
+            {
+                next++;
+            }
+
+            at = text.IndexOf(marker, next, StringComparison.Ordinal);
         }
 
         return at;
@@ -149,10 +155,34 @@ internal sealed class InlineWriter(Func<string, string> rewriteHref, Func<string
         return -1;
     }
 
+    /// <summary>The index of the <c>)</c> that closes the link or image target starting at <paramref name="start"/>, tracking balanced parentheses, or -1.</summary>
+    private static int TargetEnd(string text, int start)
+    {
+        var depth = 0;
+        for (var i = start; i < text.Length; i++)
+        {
+            if (text[i] == '(')
+            {
+                depth++;
+            }
+            else if (text[i] == ')')
+            {
+                if (depth == 0)
+                {
+                    return i;
+                }
+
+                depth--;
+            }
+        }
+
+        return -1;
+    }
+
     private int Link(string text, int i, StringBuilder sb)
     {
         var middle = TextEnd(text, i + 1);
-        var end = middle < 0 ? -1 : text.IndexOf(')', middle);
+        var end = middle < 0 ? -1 : TargetEnd(text, middle + 2);
         if (end < 0)
         {
             return Literal("[", i + 1, sb);
@@ -169,7 +199,7 @@ internal sealed class InlineWriter(Func<string, string> rewriteHref, Func<string
     private int Image(string text, int i, StringBuilder sb)
     {
         var middle = TextEnd(text, i + 2);
-        var end = middle < 0 ? -1 : text.IndexOf(')', middle);
+        var end = middle < 0 ? -1 : TargetEnd(text, middle + 2);
         if (end < 0)
         {
             return Literal("!", i + 1, sb);

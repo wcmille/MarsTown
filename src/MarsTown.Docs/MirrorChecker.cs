@@ -9,7 +9,7 @@ public sealed class MirrorChecker
     public CheckResult Check(string docsRoot)
     {
         var pages = DocsFolder.Pages(docsRoot);
-        var known = pages.ToHashSet();
+        var known = pages.ToHashSet(MirrorGenerator.PageComparer);
         var problems = pages
             .Select(page => Problem(docsRoot, page))
             .OfType<CheckProblem>()

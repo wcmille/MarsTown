@@ -17,4 +17,12 @@ public sealed class EmphasisTests
 
         Assert.Equal("<p><strong><em>bold and italic</em></strong></p>\n", body);
     }
+
+    [Fact]
+    public void Triple_stars_inside_emphasis_do_not_close_the_outer_emphasis()
+    {
+        var body = new MarkdownConverter().ToBody("*italic with ***bold italic*** end*", href => href, src => src);
+
+        Assert.Equal("<p><em>italic with <strong><em>bold italic</em></strong> end</em></p>\n", body);
+    }
 }

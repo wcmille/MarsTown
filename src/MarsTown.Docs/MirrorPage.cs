@@ -29,7 +29,7 @@ public static partial class MirrorPage
     public static string TitleOf(string markdown, string fallback)
     {
         var inFence = false;
-        foreach (var line in markdown.Replace("\r\n", "\n").Split('\n'))
+        foreach (var line in markdown.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n'))
         {
             if (BlockWriter.IsFence(line))
             {
@@ -44,6 +44,6 @@ public static partial class MirrorPage
         return fallback;
     }
 
-    [GeneratedRegex(@"^#[ \t]+(.+)$", RegexOptions.Multiline)]
+    [GeneratedRegex(@"^#[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$", RegexOptions.Multiline)]
     private static partial Regex FirstHeading();
 }

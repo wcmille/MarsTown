@@ -18,7 +18,7 @@ internal sealed partial class BlockWriter(InlineWriter inline)
         Table,
     }
 
-    public static bool IsFence(string line) => line.TrimStart().StartsWith("```", StringComparison.Ordinal);
+    public static bool IsFence(string line) => FenceLength(line) >= 3;
 
     /// <summary>Takes one line that is not a fence.</summary>
     public void Line(string line)
@@ -56,8 +56,9 @@ internal sealed partial class BlockWriter(InlineWriter inline)
     public int Fence(string[] all, int start)
     {
         Close();
+        var openLength = FenceLength(all[start]);
         var end = start + 1;
-        while (end < all.Length && !IsFence(all[end]))
+        while (end < all.Length && !IsClosingFence(all[end], openLength))
         {
             end++;
         }
@@ -65,6 +66,25 @@ internal sealed partial class BlockWriter(InlineWriter inline)
         var code = string.Join("\n", all[(start + 1)..Math.Min(end, all.Length)]);
         blocks.Add($"<pre><code>{Html.Escape(code)}</code></pre>");
         return end;
+    }
+
+    private static int FenceLength(string line)
+    {
+        var trimmed = line.TrimStart();
+        var count = 0;
+        while (count < trimmed.Length && trimmed[count] == '`')
+        {
+            count++;
+        }
+
+        return count;
+    }
+
+    private static bool IsClosingFence(string line, int openLength)
+    {
+        var trimmed = line.TrimStart();
+        var length = FenceLength(trimmed);
+        return length >= openLength && trimmed[length..].Trim().Length == 0;
     }
 
     public string Finish()

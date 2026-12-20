@@ -10,7 +10,7 @@ public sealed class MirrorGenerator(IMarkdownConverter converter)
 {
     private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
 
-    private static readonly IEqualityComparer<PageId> PageComparer =
+    internal static readonly IEqualityComparer<PageId> PageComparer =
         OperatingSystem.IsWindows() ? CaseInsensitivePageIdComparer.Instance : EqualityComparer<PageId>.Default;
 
     public MirrorGenerator()
