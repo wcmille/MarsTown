@@ -324,10 +324,10 @@ public sealed class ProjectMenuControllerTests
             return new MenuListing(new DiscoveryResult(Problem is null ? [.. Projects] : [], Problem), Root, Current);
         }
 
-        public IReadOnlyList<string> SetupLines(string path)
+        public SetupLinesResult SetupLines(string path)
         {
             SetupAsked.Add(path);
-            return Setup.GetValueOrDefault(path) ?? [];
+            return SetupLinesResult.FromLines(Setup.GetValueOrDefault(path) ?? []);
         }
     }
 }

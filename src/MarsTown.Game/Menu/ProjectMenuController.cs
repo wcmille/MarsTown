@@ -218,21 +218,27 @@ public sealed class ProjectMenuController(IProjectMenuSource source)
         }
 
         var path = paths[State.Selected];
-        var lines = source.SetupLines(path);
-        if (row.State == MenuRowState.NeedsSetup || lines.Count > 0)
+        var setup = source.SetupLines(path);
+        if (setup.Error is { } error)
         {
-            State = State with { Mode = MenuMode.Confirm, SetupItems = lines, OkEnabled = true };
+            State = State with { Mode = MenuMode.Confirm, SetupItems = [error], OkEnabled = false };
+            return MenuAction.None;
+        }
+
+        if (row.State == MenuRowState.NeedsSetup || setup.Lines.Count > 0)
+        {
+            State = State with { Mode = MenuMode.Confirm, SetupItems = setup.Lines, OkEnabled = true };
             return MenuAction.None;
         }
 
         return SwitchTo(path, confirmed: false);
     }
 
-    private MenuAction Confirmed() => SwitchTo(paths[State.Selected], confirmed: true);
+    private MenuAction Confirmed() => State.OkEnabled ? SwitchTo(paths[State.Selected], confirmed: true) : MenuAction.None;
 
     private MenuAction BackToList()
     {
-        State = State with { Mode = MenuMode.List, SetupItems = [] };
+        State = State with { Mode = MenuMode.List, SetupItems = [], OkEnabled = Selectable(State.Selected) };
         return MenuAction.None;
     }
 

@@ -107,6 +107,7 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
             if (Pressed(keys, Keys.F2))
             {
                 menu.Do(menu.Controller.Key(MenuKey.F2));
+                return menu.Controller.IsOpen;
             }
 
             return false;

@@ -75,15 +75,15 @@ public sealed class GameMenuSource(MenuSettings settings, IProjectFileSystem fs,
         return new MenuListing(ProjectDiscovery.Discover(root, fs), root, host.Folder);
     }
 
-    public IReadOnlyList<string> SetupLines(string path)
+    public SetupLinesResult SetupLines(string path)
     {
         try
         {
-            return SetupList.Lines(plan(path));
+            return SetupLinesResult.FromLines(SetupList.Lines(plan(path)));
         }
         catch (Exception e) when (e is ProjectNotUsableException or StoreException or IOException or UnauthorizedAccessException)
         {
-            return ["MarsTown cannot set this folder up: " + e.Message];
+            return SetupLinesResult.FromError("MarsTown cannot set this folder up: " + e.Message);
         }
     }
 }
@@ -130,6 +130,12 @@ public sealed class ProjectMenu(ProjectHost host, ProjectMenuController controll
 
     public void Do(MenuAction action)
     {
+        if (Controller.IsOpen && Host.Session.Beacons is { IsOpen: true } beacons)
+        {
+            beacons.Close();
+            Host.Session.Map.DeskOpen = false;
+        }
+
         switch (action)
         {
             case MenuAction.Close { LogLine: { } line }:

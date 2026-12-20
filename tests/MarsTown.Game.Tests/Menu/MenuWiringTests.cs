@@ -75,7 +75,32 @@ public sealed class MenuWiringTests
 
         Assert.Equal(["Alpha"], listing.Discovery.Projects.Select(p => p.Name));
         Assert.Equal((@"C:\GitProjects", @"C:\GitProjects\Alpha"), (listing.Root, listing.Current));
-        Assert.Equal(["MarsTown cannot set this folder up: 'Beta' has no specs folder"], source.SetupLines(Beta));
+        var setup = source.SetupLines(Beta);
+        Assert.Empty(setup.Lines);
+        Assert.Equal("MarsTown cannot set this folder up: 'Beta' has no specs folder", setup.Error);
+    }
+
+    [Fact]
+    public void An_unusable_folder_error_disables_ok_and_does_not_switch()
+    {
+        var fs = new MemoryFileSystem();
+        fs.AddFile(@"C:\GitProjects\Alpha\.git\HEAD", "ref");
+        fs.AddDirectory(@"C:\GitProjects\Alpha\specs");
+        fs.AddFile(Beta + @"\.git\HEAD", "ref");
+        fs.AddDirectory(Beta + @"\specs");
+        var host = new ProjectHost(@"C:\GitProjects\Alpha", new ProjectSession(new MapSession(() => new ColonySnapshot("{}", "{}")), null));
+        var source = new GameMenuSource(new MenuSettings(new CountingSettings(), null), fs, host, _ => throw new ProjectNotUsableException("'Beta' has no specs folder"));
+        var controller = new ProjectMenuController(source);
+
+        controller.Open();
+        controller.Key(MenuKey.Down);
+        var okAction = controller.Key(MenuKey.Enter);
+
+        Assert.Equal(MenuAction.None, okAction);
+        Assert.Equal(MenuMode.Confirm, controller.State.Mode);
+        Assert.False(controller.State.OkEnabled);
+        Assert.Equal(["MarsTown cannot set this folder up: 'Beta' has no specs folder"], controller.State.SetupItems);
+        Assert.Equal(MenuAction.None, controller.Key(MenuKey.Enter));
     }
 
     [Theory]
