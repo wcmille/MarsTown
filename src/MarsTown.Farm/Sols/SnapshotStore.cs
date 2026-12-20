@@ -25,11 +25,18 @@ public static partial class SnapshotStore
             return [];
         }
 
-        return [.. Directory.EnumerateFiles(folder)
-            .Select(f => SolFile().Match(Path.GetFileName(f)))
-            .Where(m => m.Success)
-            .Select(m => int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture))
-            .Order()];
+        var sols = new List<int>();
+        foreach (var file in Directory.EnumerateFiles(folder))
+        {
+            var match = SolFile().Match(Path.GetFileName(file));
+            if (match.Success && int.TryParse(match.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var sol))
+            {
+                sols.Add(sol);
+            }
+        }
+
+        sols.Sort();
+        return sols;
     }
 
     /// <summary>Writes the snapshot through a temp file in the same folder, so a failed write leaves no file; returns the path.</summary>

@@ -147,6 +147,15 @@ public sealed class Us2SolTests : IDisposable
         Assert.Equal(8, SolCounter.Next(worktree));
     }
 
+    [Fact]
+    public void An_overflowing_sol_filename_is_skipped_without_throwing()
+    {
+        Touch(root, 1, 2);
+        File.WriteAllText(Path.Combine(SnapshotStore.Folder(root), "sol-9999999999999.json"), "{}");
+
+        Assert.Equal([1, 2], SnapshotStore.List(SnapshotStore.Folder(root)));
+    }
+
     private static string RepositoryPath(string path) => Path.GetFullPath(path).TrimEnd('\\', '/');
 
     public void Dispose()
