@@ -40,11 +40,42 @@ public sealed class NewDay(string repoRoot, NewDayPorts ports, PlotRect farmArea
     /// <summary>True while a day runs, for the "run in progress" display.</summary>
     public bool IsRunning => Volatile.Read(ref running) == 1;
 
-    /// <summary>The CodeMetrics report folder: the worktree's <c>dev_tools</c>, or the main checkout's when the worktree has none.</summary>
+    /// <summary>
+    /// The CodeMetrics report folder: checks <c>dev_tools</c> then <c>metrics</c> for <c>summary.md</c> in the worktree,
+    /// then the main checkout when the worktree has none.
+    /// </summary>
     public static string ReportFolder(string repoRoot)
     {
+        var found = FindReportFolder(repoRoot);
+        if (found is not null)
+        {
+            return found;
+        }
+
+        var main = MainCheckout.Root(repoRoot);
+        if (!string.Equals(main, repoRoot, StringComparison.OrdinalIgnoreCase))
+        {
+            var mainFound = FindReportFolder(main);
+            if (mainFound is not null)
+            {
+                return mainFound;
+            }
+        }
+
         var own = Path.Combine(repoRoot, FarmSettings.ReportFolder);
-        return Directory.Exists(own) ? own : Path.Combine(MainCheckout.Root(repoRoot), FarmSettings.ReportFolder);
+        return Directory.Exists(own) ? own : Path.Combine(main, FarmSettings.ReportFolder);
+    }
+
+    private static string? FindReportFolder(string root)
+    {
+        var primary = Path.Combine(root, FarmSettings.ReportFolder);
+        if (File.Exists(Path.Combine(primary, "summary.md")))
+        {
+            return primary;
+        }
+
+        var fallback = Path.Combine(root, FarmSettings.FallbackReportFolder);
+        return File.Exists(Path.Combine(fallback, "summary.md")) ? fallback : null;
     }
 
     /// <summary>

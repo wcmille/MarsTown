@@ -24,6 +24,9 @@ public static class FarmSettings
     /// <summary>The folder CodeMetrics writes its Markdown reports to, at the repository root.</summary>
     public const string ReportFolder = "dev_tools";
 
+    /// <summary>The fallback report folder checked when <see cref="ReportFolder"/> has no <c>summary.md</c>.</summary>
+    public const string FallbackReportFolder = "metrics";
+
     /// <summary>The reserved agent name of the game's own work (002 template v2 section 5).</summary>
     public const string GameAgent = "MarsTown";
 
