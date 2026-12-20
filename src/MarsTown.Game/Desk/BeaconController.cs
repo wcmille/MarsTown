@@ -39,6 +39,7 @@ public sealed class BeaconController
     private BeaconPanelState state = new();
     private JsonNode current = new JsonObject();
     private TimeSpan? lastRead;
+    private bool justOpened;
 
     public BeaconController(Func<JsonNode> read, DeskActions? actions)
     {
@@ -159,7 +160,19 @@ public sealed class BeaconController
     /// <summary>Reads the desk again when the panel is open and the last read is older than <see cref="RefreshEvery"/>.</summary>
     public void Update(TimeSpan now)
     {
-        if (!IsOpen || (lastRead is TimeSpan last && now - last < RefreshEvery))
+        if (!IsOpen)
+        {
+            return;
+        }
+
+        if (justOpened)
+        {
+            justOpened = false;
+            lastRead = now;
+            return;
+        }
+
+        if (lastRead is TimeSpan last && now - last < RefreshEvery)
         {
             return;
         }
@@ -171,6 +184,7 @@ public sealed class BeaconController
     private void Open(string? kind)
     {
         IsOpen = true;
+        justOpened = true;
         state = new BeaconPanelState(OpenKind: kind);
         current = read();
     }
@@ -254,6 +268,11 @@ public sealed class BeaconController
     /// <summary>Inside or on the edge of a convex polygon, in either winding.</summary>
     private static bool Contains(IReadOnlyList<Point2> polygon, Point2 p)
     {
+        if (polygon.Count < 3)
+        {
+            return false;
+        }
+
         bool positive = false, negative = false;
         for (var i = 0; i < polygon.Count; i++)
         {

@@ -20,6 +20,7 @@ public sealed class ProjectSwitcherTests
     private readonly ProjectHost host;
     private ProvisioningPlan plan;
     private ProvisioningReport? report;
+    private Exception? planFailure;
     private Exception? openFailure;
     private ProjectSetup betaSetup = ProjectSetup.Ready;
 
@@ -66,6 +67,11 @@ public sealed class ProjectSwitcherTests
         path =>
         {
             trace.Add("plan");
+            if (planFailure is not null)
+            {
+                throw planFailure;
+            }
+
             return path.EndsWith("Broken", StringComparison.Ordinal) ? throw new ProjectNotUsableException("'Broken' is not a git repository") : plan;
         },
         p =>
@@ -182,6 +188,30 @@ public sealed class ProjectSwitcherTests
         Assert.False(result.Switched);
         Assert.Equal(["check", "plan"], trace);
         Assert.Equal("Could not open project Broken: 'Broken' is not a git repository. Still using Alpha.", Assert.Single(result.Lines));
+    }
+
+    [Theory]
+    [InlineData("store")]
+    [InlineData("io")]
+    [InlineData("access")]
+    public void A_plan_that_throws_store_io_or_access_exception_leaves_everything_as_it_was(string kind)
+    {
+        planFailure = kind switch
+        {
+            "store" => new StoreException("store failed"),
+            "io" => new IOException("io failed"),
+            _ => new UnauthorizedAccessException("access denied"),
+        };
+        var old = host.Session;
+
+        var result = Switcher().Switch(Beta, confirmed: true);
+
+        Assert.False(result.Switched);
+        Assert.Same(old, host.Session);
+        Assert.Equal(0, host.Swaps);
+        Assert.Equal(0, settings.Writes);
+        Assert.Equal(["check", "plan"], trace);
+        Assert.Equal($"Could not open project Beta: {planFailure.Message}. Still using Alpha.", Assert.Single(result.Lines));
     }
 
     [Fact]

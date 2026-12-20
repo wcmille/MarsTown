@@ -46,7 +46,7 @@ public sealed class ProjectSwitcher(ProjectHost host, MenuSettings settings, Swi
         {
             plan = steps.Plan(path);
         }
-        catch (ProjectNotUsableException e)
+        catch (Exception e) when (e is ProjectNotUsableException or StoreException or IOException or UnauthorizedAccessException)
         {
             return Failed(name, e.Message);
         }

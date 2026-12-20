@@ -13,9 +13,15 @@ public static class PngWriter
     public static byte[] Encode(RgbaImage image)
     {
         ArgumentNullException.ThrowIfNull(image);
-        if (image.Rgba.Length != image.Width * image.Height * 4)
+        if (image.Width <= 0 || image.Height <= 0)
         {
-            throw new ArgumentException($"expected {image.Width * image.Height * 4} RGBA bytes, got {image.Rgba.Length}", nameof(image));
+            throw new ArgumentException($"image dimensions must be positive, got {image.Width}x{image.Height}", nameof(image));
+        }
+
+        var expected = (long)image.Width * image.Height * 4;
+        if (image.Rgba.Length != expected)
+        {
+            throw new ArgumentException($"expected {expected} RGBA bytes, got {image.Rgba.Length}", nameof(image));
         }
 
         using var output = new MemoryStream();

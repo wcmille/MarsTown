@@ -57,4 +57,25 @@ public class SdlPointerEventsTests
             SDL_QuitSubSystem(Events);
         }
     }
+
+    [Fact]
+    public void Extra_mouse_buttons_are_ignored()
+    {
+        Assert.Equal(0, SDL_InitSubSystem(Events));
+        try
+        {
+            var queue = new InputQueue();
+            using (new SdlPointerEvents(queue))
+            {
+                Push(0x401, 4, 10, 20);
+                Push(0x402, 5, 30, 40);
+            }
+
+            Assert.Empty(queue.Take());
+        }
+        finally
+        {
+            SDL_QuitSubSystem(Events);
+        }
+    }
 }

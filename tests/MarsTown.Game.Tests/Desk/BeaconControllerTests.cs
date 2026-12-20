@@ -237,6 +237,45 @@ public sealed class BeaconControllerTests : IDisposable
     {
         Assert.Null(BeaconController.ForFolder(repo.OutsidePath, clock));
     }
+
+    [Fact]
+    public void The_first_update_after_opening_does_not_read_a_second_time()
+    {
+        var reads = 0;
+        var map = Map();
+        var controller = new BeaconController(() => { reads++; return new JsonObject(); }, actions: null);
+        controller.Click(map.Scene, map.Camera, ColonyCenter(map.Scene), map.Size);
+
+        controller.Update(TimeSpan.FromSeconds(10));
+
+        Assert.Equal(1, reads);
+    }
+
+    [Fact]
+    public void A_degenerate_colony_center_polygon_does_not_match_clicks()
+    {
+        var degenerate = new Scene.Scene(
+            100,
+            100,
+            new EquatableArray<Primitive>(
+            [
+                new PolygonPrimitive(
+                    "colony-center",
+                    "colony-center",
+                    "plaza",
+                    new EquatableArray<Point2>([new Point2(0, 0)]),
+                    Fill.Solid,
+                    new Rgba(0, 0, 0),
+                    new Rgba(0, 0, 0),
+                    Dashed: false),
+            ]),
+            null);
+        var controller = new BeaconController(() => new JsonObject(), actions: null);
+
+        controller.Click(degenerate, Camera.Default, new Point2(50, 50), SceneSize.Default);
+
+        Assert.False(controller.IsOpen);
+    }
 }
 
 /// <summary>006 T042: every T032 pin runs against the beacon controller, opened from the map.</summary>

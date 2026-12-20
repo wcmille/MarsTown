@@ -42,6 +42,14 @@ public sealed class SdlPointerEvents : IDisposable
         }
     }
 
+    internal static MouseButton? MapButton(byte sdlButton) => sdlButton switch
+    {
+        1 => MouseButton.Left,
+        2 => MouseButton.Middle,
+        3 => MouseButton.Right,
+        _ => null,
+    };
+
     private int OnEvent(IntPtr userData, IntPtr sdlEvent)
     {
         var type = Marshal.ReadInt32(sdlEvent);
@@ -51,12 +59,20 @@ public sealed class SdlPointerEvents : IDisposable
         }
 
         var at = new Point2(Marshal.ReadInt32(sdlEvent, XOffset), Marshal.ReadInt32(sdlEvent, YOffset));
-        var button = type == Motion ? MouseButton.Left : Marshal.ReadByte(sdlEvent, ButtonOffset) switch
+        MouseButton button;
+        if (type == Motion)
         {
-            2 => MouseButton.Middle,
-            3 => MouseButton.Right,
-            _ => MouseButton.Left,
-        };
+            button = MouseButton.Left;
+        }
+        else if (MapButton(Marshal.ReadByte(sdlEvent, ButtonOffset)) is MouseButton mapped)
+        {
+            button = mapped;
+        }
+        else
+        {
+            return 1;
+        }
+
         queue.Add(new PointerEvent(type switch { Motion => PointerKind.Move, ButtonDown => PointerKind.Down, _ => PointerKind.Up }, button, at));
         return 1;
     }
