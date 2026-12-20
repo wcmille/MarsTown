@@ -77,7 +77,7 @@ public sealed record Camera(int OffsetX, int OffsetY, double Scale)
         }
 
         var world = ToWorld(mouse);
-        return scene.Primitives.OfType<PolygonPrimitive>().Any(p => p.Kind is not ("background" or "banner" or "ticker" or "tooltip" or "sheet" or RotateButtons.Kind) && Hover.Contains(p.Points, world));
+        return scene.Primitives.OfType<PolygonPrimitive>().Any(p => p.Kind is not ("background" or "banner" or "ticker" or "tooltip" or "sheet" or RotateButtons.Kind or Menu.MenuLayout.Kind) && Hover.Contains(p.Points, world));
     }
 
     /// <summary>The window's map area changed from <paramref name="oldArea"/> to <paramref name="newArea"/>: the world point at its center stays at its center (US11 sc.3).</summary>

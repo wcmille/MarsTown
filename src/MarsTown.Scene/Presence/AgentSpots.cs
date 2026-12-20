@@ -192,7 +192,7 @@ internal sealed class AgentSpots
     private static Dictionary<(int Agent, int Row), int> FarmSlots(ColonyView view) =>
         view.Agents
             .SelectMany((a, i) => a.Presence.Select((row, r) => (Key: (i, r), Row: row, a.Name)))
-            .Where(x => IsAtFarm(x.Row))
+            .Where(x => !MapPlaces.NoHouse.Contains(x.Name) && IsAtFarm(x.Row))
             .OrderBy(x => x.Row.WorktreePath is not null)
             .ThenBy(x => x.Row.WorktreePath, StringComparer.Ordinal)
             .ThenBy(x => x.Name, StringComparer.Ordinal)

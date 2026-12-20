@@ -30,7 +30,7 @@ internal static class FigureLabels
             return parts.ElementAtOrDefault(1) ?? objectId;
         }
 
-        var row = parts.Length > 2 && int.TryParse(parts[2], System.Globalization.CultureInfo.InvariantCulture, out var i) && i < agent.Presence.Count ? agent.Presence[i]
+        var row = parts.Length > 2 && int.TryParse(parts[2], System.Globalization.CultureInfo.InvariantCulture, out var i) && i >= 0 && i < agent.Presence.Count ? agent.Presence[i]
             : agent.Presence.Count > 0 ? agent.Presence[0] : null;
         return row is null || string.IsNullOrEmpty(row.State) ? agent.Name : $"{agent.Name} · {row.State}";
     }
