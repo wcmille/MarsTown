@@ -41,6 +41,17 @@ public sealed class QuestionBeacon : IBeaconKind
     {
         ArgumentNullException.ThrowIfNull(text);
         var line = text.ReplaceLineEndings(" ");
-        return line.Length <= MaxSubject ? line : string.Concat(line.AsSpan(0, MaxSubject - 3), "...");
+        if (line.Length <= MaxSubject)
+        {
+            return line;
+        }
+
+        var cut = MaxSubject - 3;
+        if (char.IsHighSurrogate(line[cut - 1]))
+        {
+            cut--;
+        }
+
+        return string.Concat(line.AsSpan(0, cut), "...");
     }
 }
