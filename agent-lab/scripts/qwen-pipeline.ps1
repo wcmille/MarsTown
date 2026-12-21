@@ -22,6 +22,10 @@
   (default <RepoRoot>\<CheckScript>). -TestProjectMap (regex on the project folder under src => test project) and
   -DefaultTestProject choose the test project when src/<Name> has no tests/<Name>.Tests. -HidePaths are files of the project that
   hold earlier verdicts, left out of what the model sees.
+  -FindAndTest -Files <repository-relative files, in order> runs a shorter loop with no calibration: for each part of those files,
+  find, then one failing test for every report (one retry, none after a test that passes), and nothing else - no double check
+  and no fix. report.md then lists the verified tests for review, the reports without one, and a loop table. Records also
+  carry end, check_start and gpu_wait_minutes, so that a GPU utilization sample file can be joined to the stages.
 #>
 param(
     [Parameter(Mandatory = $true)][ValidateSet('claude', 'gemini')][string]$Harness,
@@ -29,6 +33,8 @@ param(
     [string]$Out,
     [double]$Hours = 8,
     [double]$CalibrationHours = 2,
+    [switch]$FindAndTest,
+    [string[]]$Files,
     [string]$Calibration,
     [int]$Context = 131072,
     [double]$TimeLimitMinutes = 15,
@@ -116,11 +122,14 @@ function Test-GpuBusy {
     @($trees | Where-Object { $GpuLock -and (Test-Path (Join-Path $_ $GpuLock)) }).Count -gt 0
 }
 
+# Returns the minutes spent waiting.
 function Wait-Gpu([string]$Phase) {
+    $waited = [Diagnostics.Stopwatch]::StartNew()
     while ((Test-Continue $Phase) -and (Test-GpuBusy)) {
         Write-Host 'qwen-pipeline: waiting, GPU tests are running'
         Start-Sleep -Seconds $WaitSeconds
     }
+    [Math]::Round($waited.Elapsed.TotalMinutes, 2)
 }
 
 # A commit on no branch: -Parent with -Patch applied, or without the files that hold earlier verdicts.
@@ -307,7 +316,7 @@ function Invoke-Stage($Item, [string]$Stage, [int]$Attempt, [string]$Prompt, [st
     [string]$CleanBase, [string[]]$Tests) {
     $key = "$($Item.phase)|$($Item.candidate)|$Stage|$Attempt"
     if ($records.Contains($key) -and $records[$key].outcome -ne 'error') { return $records[$key] }
-    Wait-Gpu $Item.phase
+    $gpuWait = Wait-Gpu $Item.phase
     if (-not (Test-Continue $Item.phase)) { return $null }
 
     Write-Host "qwen-pipeline: $($Item.phase) $($Item.candidate) $Stage $Attempt"
@@ -315,7 +324,7 @@ function Invoke-Stage($Item, [string]$Stage, [int]$Attempt, [string]$Prompt, [st
     $name = ("$($Item.candidate)-$Stage-$Attempt" -replace '[^A-Za-z0-9._-]+', '_')
     $record = [ordered]@{ candidate = $Item.candidate; phase = $Item.phase; stage = $Stage; attempt = $Attempt
         file = $Item.file; base = $Item.base; model = $Model; context = $Context; start = (Get-Date -Format 's')
-        minutes = 0; verify_minutes = 0; outcome = 'error'; detail = ''; timed_out = $false; refused_calls = 0 }
+        end = ''; gpu_wait_minutes = $gpuWait; minutes = 0; verify_minutes = 0; outcome = 'error'; detail = ''; timed_out = $false; refused_calls = 0 }
     foreach ($field in $Item.extra.Keys) { $record[$field] = $Item.extra[$field] }
     $none = Measure-Log ''
     foreach ($field in $none.Keys) { $record[$field] = $none[$field] }
@@ -334,6 +343,7 @@ function Invoke-Stage($Item, [string]$Stage, [int]$Attempt, [string]$Prompt, [st
             $run = & $Runner @arguments
         }
         $record.minutes = [Math]::Round($timer.Elapsed.TotalMinutes, 2)
+        $record.end = Get-Date -Format 's'
         $record.timed_out = [bool]$run.TimedOut
         $record.refused_calls = [int]$run.Refused
         $measures = Measure-Log $run.Log
@@ -395,6 +405,7 @@ function Invoke-Stage($Item, [string]$Stage, [int]$Attempt, [string]$Prompt, [st
             if ($changed) { $record.detail = "it changed files in a read-only stage: $($changed -join ', ')" }
             if ($Item.expected) { $record.correct = $record.outcome -eq $Item.expected }
         } else {
+            $record.check_start = Get-Date -Format 's'
             $timer.Restart()
             $v = if ($Stage -eq 'test') { Test-NewTest $run.Worktree $RunBase $Project $changed $record.patch }
             else { Test-Fix $run.Worktree $CleanBase $Project $changed $Tests }
@@ -411,6 +422,7 @@ function Invoke-Stage($Item, [string]$Stage, [int]$Attempt, [string]$Prompt, [st
         }
     } catch {
         if (-not $record.minutes) { $record.minutes = [Math]::Round($timer.Elapsed.TotalMinutes, 2) }
+        if (-not $record.end) { $record.end = Get-Date -Format 's' }
         $record.outcome = 'error'
         $record.detail = "$_"
         Write-Host "qwen-pipeline: $_"
@@ -501,8 +513,12 @@ CALLER: the file and method that pass the input in, or none
     Invoke-Stage $Item 'verify' 1 $prompt $SanBase ''
 }
 
-# Stages 3 and 4, each with one retry. False when the run is to end.
-function Invoke-TestAndFix($Item, [string]$SanBase, [string]$Notes) {
+# What -FindAndTest tries again after: the test was not judged on its merits. After 'test-passes' there is no retry:
+# without the double check, a passing test is the best sign that the report was false.
+$retryOutcomes = 'build-failed', 'format-failed', 'not-assertion', 'no-new-test', 'src-changed', 'other-tests-failed', 'no-change', 'timeout'
+
+# Stage 3, with one retry. Returns the last test record, or $null when the run is to end.
+function Invoke-TestStage($Item, [string]$SanBase, [string]$Notes) {
     $project = Get-Project $Item.file $Item.base
     $command = "powershell -NoProfile -File $CheckScript -Only $project"
     $prompt = @"
@@ -516,11 +532,21 @@ Run this to see it fail: $command
 Then answer with the name of the test and the failure message.
 "@
     $record = Invoke-Stage $Item 'test' 1 $prompt $SanBase $project
-    if (-not $record) { return $false }
-    if ($record.outcome -notin 'verified', 'error') {
+    if (-not $record) { return $null }
+    $again = if ($FindAndTest) { $record.outcome -in $retryOutcomes } else { $record.outcome -notin 'verified', 'error' }
+    if ($again) {
         $record = Invoke-Stage $Item 'test' 2 ($prompt + (Get-Feedback $record)) $SanBase $project
-        if (-not $record) { return $false }
+        if (-not $record) { return $null }
     }
+    $record
+}
+
+# Stages 3 and 4, each with one retry. False when the run is to end.
+function Invoke-TestAndFix($Item, [string]$SanBase, [string]$Notes) {
+    $project = Get-Project $Item.file $Item.base
+    $command = "powershell -NoProfile -File $CheckScript -Only $project"
+    $record = Invoke-TestStage $Item $SanBase $Notes
+    if (-not $record) { return $false }
     if ($record.outcome -ne 'verified') { return $true }
 
     $withTest = New-TempCommit $SanBase $record.patch "$($Item.candidate) test"
@@ -569,8 +595,24 @@ function Invoke-CalibrationPhase {
 
 $lengths = @{}
 
+# -FindAndTest: the parts of -Files, in the order given. What was checked on an earlier day does not move a part.
+function Get-FilePartsInOrder([string]$Commit) {
+    foreach ($file in @($Files | ForEach-Object { ($_ -replace '\\', '/').Trim() } | Where-Object { $_ })) {
+        $line = Invoke-Git -C $RepoRoot ls-tree $Commit '--' $file
+        if (-not $line) { continue }   # not in the commit
+        $blob = (($line -split "`t", 2)[0] -split ' ')[2]
+        if (-not $lengths.ContainsKey($blob)) { $lengths[$blob] = @(Invoke-Git -C $RepoRoot cat-file blob $blob).Count }
+        $length = $lengths[$blob]
+        $names = if ($length -le $PartLines) { @($file) } else {
+            for ($first = 1; $first -le $length; $first += $PartLines) { "$file lines $first-$([Math]::Min($first + $PartLines - 1, $length))" }
+        }
+        foreach ($name in $names) { [pscustomobject]@{ Name = $name; File = $file } }
+    }
+}
+
 # Parts as qwen-hunt.ps1 cuts them: those its findings have never checked first, then the rest, each by churn.
 function Get-Parts([string]$Commit) {
+    if ($FindAndTest -and $Files) { return @(Get-FilePartsInOrder $Commit) }
     $counts = @{}
     Invoke-Git -C $RepoRoot log "--since=$Since" --format= --name-only $Commit '--' 'src/*.cs' |
         Where-Object { $_ } | ForEach-Object { $counts[$_] = 1 + $counts[$_] }
@@ -628,6 +670,10 @@ function Invoke-LivePhase {
                     extra = @{ part = $name } }
                 try {
                     $san = New-TempCommit $find.base '' $item.candidate
+                    if ($FindAndTest) {
+                        if (-not (Invoke-TestStage $item $san '')) { return }
+                        continue
+                    }
                     $verdict = Invoke-Verify $item $san
                     if (-not $verdict) { return }
                     $wanted = $verdict.outcome -eq 'REAL'
@@ -677,6 +723,7 @@ function Get-ReviewLines([string]$Phase) {
     foreach ($test in @($all | Where-Object { $_.phase -eq $Phase -and $_.stage -eq 'test' -and $_.outcome -eq 'verified' })) {
         $verdict = $all | Where-Object { $_.candidate -eq $test.candidate -and $_.stage -eq 'verify' } | Select-Object -Last 1
         $fix = $all | Where-Object { $_.candidate -eq $test.candidate -and $_.stage -eq 'fix' } | Select-Object -Last 1
+        if ($FindAndTest) { $verdict = $null }
         $summary = Get-Summary $test.candidate
         "- $($test.candidate)$(if ($summary) { ": $summary" })"
         $line = "  - $($test.file), base $($test.base.Substring(0, 8))"
@@ -684,10 +731,59 @@ function Get-ReviewLines([string]$Phase) {
         if ($test.fix_commit) { $line += ", compare with fix commit $($test.fix_commit)" }
         $line
         "  - test: $(Split-Path -Leaf $test.patch)"
+        if ($FindAndTest) { '  - Floyd:'; continue }
         if (-not $fix) { '  - fix: not tried yet' }
         elseif ($fix.outcome -eq 'verified') { "  - fix (verified): $(Split-Path -Leaf $fix.patch)" }
         else { "  - fix: not verified ($($fix.outcome))$(if ($fix.patch) { " $(Split-Path -Leaf $fix.patch)" })" }
     }
+}
+
+# -FindAndTest: every live report, with the last test record it has (or $null).
+function Get-ReportRows {
+    $all = @($records.Values)
+    foreach ($find in @($all | Where-Object { $_.phase -eq 'live' -and $_.stage -eq 'find' -and $_.ids })) {
+        foreach ($id in @($find.ids)) {
+            [pscustomobject]@{ Id = $id; File = $find.file
+                Test = @($all | Where-Object { $_.candidate -eq $id -and $_.stage -eq 'test' -and $_.outcome -ne 'error' } | Select-Object -Last 1)[0] }
+        }
+    }
+}
+
+function Get-FindAndTestLines {
+    $rows = @(Get-ReportRows)
+    $verified = @($rows | Where-Object { $_.Test -and $_.Test.outcome -eq 'verified' })
+    foreach ($group in @($rows | Where-Object { $_.Test } | Group-Object { $_.Test.outcome })) { "- test stage, final outcome $($group.Name): $($group.Count)" }
+    "- reports with a verified test: $($verified.Count) of $($rows.Count)"
+}
+
+function Get-UnverifiedLines {
+    foreach ($row in @(Get-ReportRows | Where-Object { -not $_.Test -or $_.Test.outcome -ne 'verified' })) {
+        $why = if (-not $row.Test) { 'not tested' }
+        elseif ($row.Test.outcome -eq 'test-passes') { 'test-passes (likely not real)' }
+        else { $row.Test.outcome }
+        "- $($row.Id): $(Get-Summary $row.Id) ($($row.File); $why)"
+    }
+}
+
+# One round of the loop in numbers; what Floyd does with the reports is filled in by whoever runs the round.
+function Get-LoopTable {
+    $all = @($records.Values | Where-Object { $_.phase -eq 'live' })
+    $finds = @($all | Where-Object { $_.stage -eq 'find' -and $_.outcome -ne 'error' })
+    $tests = @($all | Where-Object { $_.stage -eq 'test' -and $_.outcome -ne 'error' })
+    $rows = @(Get-ReportRows)
+    $verified = @($rows | Where-Object { $_.Test -and $_.Test.outcome -eq 'verified' }).Count
+    $passing = @($rows | Where-Object { $_.Test -and $_.Test.outcome -eq 'test-passes' }).Count
+    '', '## Loop table', '', '| Number | Value |', '|---|---|',
+    "| Parts hunted | $($finds.Count) |",
+    "| Reports found | $($rows.Count) |",
+    "| Verified failing tests | $verified |",
+    "| Reports whose test passes (likely not real) | $passing |",
+    "| Reports with no verified test | $($rows.Count - $verified) |",
+    ('| Model minutes, find | {0:0.0} |' -f ($finds | Measure-Object minutes -Sum).Sum),
+    ('| Model minutes, test | {0:0.0} |' -f ($tests | Measure-Object minutes -Sum).Sum),
+    ('| Check minutes | {0:0.0} |' -f ($tests | Measure-Object verify_minutes -Sum).Sum),
+    ('| Minutes waiting for the GPU | {0:0.0} |' -f ($all | Measure-Object gpu_wait_minutes -Sum).Sum),
+    '| Floyd: real / checked, fixes committed, tokens per fix | filled in by hand |'
 }
 
 function Write-Report([string]$Status) {
@@ -721,23 +817,24 @@ function Write-Report([string]$Status) {
     $lines += $behavior
 
     $lines += '', '## Pass rates', ''
-    foreach ($stage in 'test', 'fix') {
+    foreach ($stage in $(if ($FindAndTest) { @('test') } else { @('test', 'fix') })) {
         $set = @($all | Where-Object { $_.stage -eq $stage -and $_.outcome -ne 'error' })
         $tried = @($set | Where-Object { $_.attempt -eq 1 }).Count
         $first = @($set | Where-Object { $_.attempt -eq 1 -and $_.outcome -eq 'verified' }).Count
         $second = @($set | Where-Object { $_.attempt -eq 2 -and $_.outcome -eq 'verified' }).Count
         $lines += "- $stage verified: $($first + $second) of $tried ($first at once, $second on the retry)"
     }
+    if ($FindAndTest) { $lines += Get-FindAndTestLines }
     $checked = @($all | Where-Object { $_.phase -eq 'live' -and $_.stage -eq 'verify' })
-    $lines += "- live reports: $($checked.Count) double-checked, $(@($checked | Where-Object { $_.outcome -eq 'REAL' }).Count) called REAL"
+    if (-not $FindAndTest) { $lines += "- live reports: $($checked.Count) double-checked, $(@($checked | Where-Object { $_.outcome -eq 'REAL' }).Count) called REAL" }
     $known = @($all | Where-Object { $_.phase -eq 'calibration' -and $_.stage -eq 'verify' -and $_.outcome -ne 'error' })
-    foreach ($pair in @(@('REAL', 'real bugs called REAL'), @('NOT REAL', 'false reports called NOT REAL'))) {
+    if (-not $FindAndTest) { foreach ($pair in @(@('REAL', 'real bugs called REAL'), @('NOT REAL', 'false reports called NOT REAL'))) {
         $set = @($known | Where-Object { $_.expected -eq $pair[0] })
         $lines += "- calibration, $($pair[1]): $(@($set | Where-Object { $_.correct }).Count) of $($set.Count)"
-    }
+    } }
     $rejected = @($all | Where-Object { $_.phase -eq 'live' -and $_.stage -eq 'verify' -and $_.outcome -eq 'NOT REAL' } | ForEach-Object { $_.candidate })
     $anyway = @($all | Where-Object { $_.stage -eq 'test' -and $rejected -contains $_.candidate })
-    $lines += "- rejected reports tested anyway: $(@($anyway | Where-Object { $_.attempt -eq 1 }).Count), of which got a verified test: $(@($anyway | Where-Object { $_.outcome -eq 'verified' }).Count)"
+    if (-not $FindAndTest) { $lines += "- rejected reports tested anyway: $(@($anyway | Where-Object { $_.attempt -eq 1 }).Count), of which got a verified test: $(@($anyway | Where-Object { $_.outcome -eq 'verified' }).Count)" }
 
     $missed = @($known | Where-Object { $_.expected -and -not $_.correct } |
             ForEach-Object { "$($_.candidate) (said $($_.outcome), known $($_.expected))" })
@@ -746,12 +843,18 @@ function Write-Report([string]$Status) {
     $lines += '', '## Ready for review', '',
     "New bugs only. Patches are in $(Join-Path $Out 'patches'), against the base commit; the fix patch goes on top of the test patch (git apply). Only the named test project was checked, not the whole solution.", ''
     $lines += @(Get-ReviewLines 'live')
-    $lines += '', '## Practice patches (known bugs, not for commit)', ''
-    $lines += @(Get-ReviewLines 'calibration')
-    $lines += '', '## Called REAL, without a verified test', ''
-    foreach ($verdict in @($all | Where-Object { $_.phase -eq 'live' -and $_.stage -eq 'verify' -and $_.outcome -eq 'REAL' })) {
-        if ($all | Where-Object { $_.candidate -eq $verdict.candidate -and $_.stage -eq 'test' -and $_.outcome -eq 'verified' }) { continue }
-        $lines += "- $($verdict.candidate): $(Get-Summary $verdict.candidate) ($($verdict.file); $(Split-Path -Leaf $verdict.answer) in answers)"
+    if ($FindAndTest) {
+        $lines += '', '## Reports without a verified test', ''
+        $lines += @(Get-UnverifiedLines)
+        $lines += Get-LoopTable
+    } else {
+        $lines += '', '## Practice patches (known bugs, not for commit)', ''
+        $lines += @(Get-ReviewLines 'calibration')
+        $lines += '', '## Called REAL, without a verified test', ''
+        foreach ($verdict in @($all | Where-Object { $_.phase -eq 'live' -and $_.stage -eq 'verify' -and $_.outcome -eq 'REAL' })) {
+            if ($all | Where-Object { $_.candidate -eq $verdict.candidate -and $_.stage -eq 'test' -and $_.outcome -eq 'verified' }) { continue }
+            $lines += "- $($verdict.candidate): $(Get-Summary $verdict.candidate) ($($verdict.file); $(Split-Path -Leaf $verdict.answer) in answers)"
+        }
     }
     $errors = @($all | Where-Object { $_.outcome -eq 'error' })
     if ($errors) {
@@ -766,7 +869,7 @@ function Write-Report([string]$Status) {
 Write-Host "qwen-pipeline: output in $Out"
 Write-Host "qwen-pipeline: to stop after the current stage, make the file $stopFile"
 try {
-    Invoke-CalibrationPhase
+    if (-not $FindAndTest) { Invoke-CalibrationPhase }
     Invoke-LivePhase
 } finally {
     Remove-Runs

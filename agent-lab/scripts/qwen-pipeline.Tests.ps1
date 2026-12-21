@@ -388,4 +388,117 @@ Describe 'qwen-pipeline' {
         Invoke-Pipeline -More @{ Harness = 'gemini' }
         @(Get-Calls) | ForEach-Object { $_ | Should Match '\|gemini$' }
     }
+
+    Context '-FindAndTest' {
+        $busy = 'src/Starcross.Core/Busy.cs'
+        $quiet = 'src/Starcross.Core/Quiet.cs'
+
+        It 'never runs the verify or fix stages' {
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy) }
+            Get-Stages | Should Be 'src/Starcross.Core/Busy.cs:find1=reported; L1:test1=verified'
+            @(Get-Calls | Where-Object { $_ -like 'verify|*' -or $_ -like 'fix|*' }).Count | Should Be 0
+        }
+
+        It 'does not run calibration even when the calibration file has entries' {
+            $json = Join-Path $dir 'calibration.json'
+            @(@{ id = 'C1'; kind = 'verify'; file = $busy; base = 'HEAD'; report = 'METHOD: One'; expected = 'REAL' }) | ConvertTo-Json | Set-Content $json
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy); Calibration = $json }
+            (Get-Stages) | Should Not Match 'C1'
+            @(Get-Records | Where-Object { $_.phase -eq 'calibration' }).Count | Should Be 0
+            (Get-Content (Join-Path $out 'report.md') -Raw) | Should Not Match 'Practice items'
+        }
+
+        It 'tests every finding, and a double check verdict has no effect' {
+            $env:FAKE_VERDICT = 'NOT REAL'
+            $env:FAKE_FINDINGS = '3'
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy) }
+            @(Get-Records | Where-Object { $_.stage -eq 'test' } | ForEach-Object { $_.candidate }) -join ',' | Should Be 'L1,L2,L3'
+        }
+
+        It 'follows the order of -Files, and finds again a part that an earlier run logged' {
+            $blob = git -C $repo rev-parse 'HEAD:src/Starcross.Core/Busy.cs'
+            New-Item -ItemType Directory -Path $data -Force | Out-Null
+            Set-Content (Join-Path $data 'Qwen_Findings_2000-01-01.md') "Checked: src/Starcross.Core/Busy.cs @ $blob"
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($quiet, $busy) }
+            Get-Stages | Should Be 'src/Starcross.Core/Quiet.cs:find1=no-bug; src/Starcross.Core/Busy.cs:find1=reported; L1:test1=verified'
+        }
+
+        It 'tries again once after a test that does not build, with the reason' {
+            $env:FAKE_CHECK = 'compile'
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy) }
+            Get-Stages | Should Be 'src/Starcross.Core/Busy.cs:find1=reported; L1:test1=build-failed; L1:test2=build-failed'
+            (Get-Content (Join-Path $dir 'test-2.txt') -Raw) | Should Match 'build: exit 1'
+        }
+
+        It 'does not try again after a test that passes' {
+            $env:FAKE_CHECK = 'passes'
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy) }
+            Get-Stages | Should Be 'src/Starcross.Core/Busy.cs:find1=reported; L1:test1=test-passes'
+            @(Get-Calls | Where-Object { $_ -like 'test|*' }).Count | Should Be 1
+        }
+
+        It 'reports verified tests without fix lines, and unverified reports apart' {
+            $env:FAKE_FINDINGS = '2'
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy) }
+            $report = Get-Content (Join-Path $out 'report.md') -Raw
+            $ready = [regex]::Match($report, '(?s)## Ready for review.*?(?=\n## )').Value
+            $ready | Should Match '- L1: thing 1'
+            $ready | Should Match '- L2: thing 2'
+            $ready | Should Not Match 'fix:'
+            $ready | Should Match 'Floyd:'
+            $report | Should Not Match 'fix verified'
+            $report | Should Not Match 'calibration'
+            $report | Should Match 'Reports without a verified test'
+            $report | Should Match 'reports with a verified test: 2 of 2'
+        }
+
+        It 'lists a report whose test passes as likely not real' {
+            $env:FAKE_CHECK = 'passes'
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy) }
+            $report = Get-Content (Join-Path $out 'report.md') -Raw
+            $without = [regex]::Match($report, '(?s)## Reports without a verified test.*?(?=\n## |\z)').Value
+            $without | Should Match '- L1: thing 1.*test-passes.*likely not real'
+            $report | Should Match 'reports with a verified test: 0 of 1'
+        }
+
+        It 'records when the model run ended, when the check began and how long the GPU wait was' {
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy) }
+            foreach ($r in Get-Records) {
+                [datetime]$r.end | Should BeGreaterThan ([datetime]$r.start).AddSeconds(-1)
+                $r.gpu_wait_minutes | Should Be 0
+            }
+            $test = @(Get-Records | Where-Object { $_.stage -eq 'test' })[0]
+            [datetime]$test.check_start | Should BeGreaterThan ([datetime]$test.start).AddSeconds(-1)
+            [datetime]$test.check_start | Should BeGreaterThan ([datetime]$test.end).AddSeconds(-1)
+            @(Get-Records | Where-Object { $_.stage -eq 'find' })[0].check_start | Should BeNullOrEmpty
+        }
+
+        It 'counts the time spent waiting for a GPU lock' {
+            New-Item -ItemType Directory -Path (Join-Path $repo 'dev_tools') -Force | Out-Null
+            $lock = Join-Path $repo 'dev_tools\.gpu.lock'
+            Set-Content $lock x
+            $job = Start-Job -ScriptBlock { param($l) Start-Sleep -Seconds 4; Remove-Item $l -ErrorAction SilentlyContinue } -ArgumentList $lock
+            try { Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy) } } finally { Remove-Job $job -Force }
+            @(Get-Records)[0].gpu_wait_minutes | Should BeGreaterThan 0
+            @(Get-Records | Where-Object { $_.stage -eq 'test' })[0].gpu_wait_minutes | Should Be 0
+        }
+
+        It 'ends after the current stage when the stop file appears, and resumes from there' {
+            $env:FAKE_STOP = Join-Path $out 'stop'
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy) }
+            Get-Stages | Should Be 'src/Starcross.Core/Busy.cs:find1=reported'
+            $env:FAKE_STOP = ''
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy) }
+            Get-Stages | Should Be 'src/Starcross.Core/Busy.cs:find1=reported; L1:test1=verified'
+        }
+
+        It 'starts nothing once the hours are used up, and skips finished work when resumed' {
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy); Hours = 0 }
+            @(Get-Calls).Count | Should Be 0
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy) }
+            $calls = @(Get-Calls).Count
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy) }
+            @(Get-Calls).Count | Should Be $calls
+        }
+    }
 }
