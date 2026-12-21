@@ -89,8 +89,8 @@ public static class ColonyJson
         w.WriteEndObject();
     }
 
-    /// <summary>Contributor output (research R17): after the core properties, in the order written.</summary>
-    private static void WriteExtra(Utf8JsonWriter w, IEnumerable<KeyValuePair<string, JsonNode?>> fields)
+    /// <summary>Contributor output (research R17): after the core properties, in the order written. The desk writes its beacons' fields the same way.</summary>
+    internal static void WriteExtra(Utf8JsonWriter w, IEnumerable<KeyValuePair<string, JsonNode?>> fields)
     {
         foreach (var (name, value) in fields)
         {

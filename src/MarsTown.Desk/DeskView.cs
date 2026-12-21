@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using MarsTown.Colony;
 using MarsTown.Colony.Sources;
 using MarsTown.Desk.Beacons;
 
@@ -101,19 +102,7 @@ public static class DeskView
         }
 
         w.WriteEndArray();
-        foreach (var (name, value) in fields)
-        {
-            w.WritePropertyName(name);
-            if (value is null)
-            {
-                w.WriteNullValue();
-            }
-            else
-            {
-                value.WriteTo(w);
-            }
-        }
-
+        ColonyJson.WriteExtra(w, fields);
         w.WriteEndObject();
     }
 }
