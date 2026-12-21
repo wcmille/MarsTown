@@ -159,9 +159,8 @@ internal sealed class Shapes(string objectId, string kind)
         var (width, height) = BitmapFont.Measure(text, 1);
         var left = centerX - (width / 2) - LabelPadX;
         var top = bottomY - height - (2 * LabelPadY);
-        var right = left + width + (2 * LabelPadX);
         var hover = HoverOnly;
-        hover.Polygon("label_box", [new(left, top), new(right, top), new(right, bottomY), new(left, bottomY)], Fill.Solid, Palette.LabelBox, border);
+        hover.Polygon("label_box", Rect(left, top, width + (2 * LabelPadX), bottomY - top), Fill.Solid, Palette.LabelBox, border);
         hover.Text("label", text, new Point2(left + LabelPadX, top + LabelPadY), 1, textColor);
     }
 }
