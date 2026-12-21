@@ -30,10 +30,16 @@ public static class RepositoryLocator
             string.IsNullOrEmpty(branch) ? RepositoryInfo.DetachedBranch : branch);
     }
 
-    /// <summary>An absolute path with the platform's separators and no trailing separator.</summary>
-    public static string NormalizePath(string path)
+    /// <summary>An absolute path with the platform's separators and no trailing separator; surrounding whitespace is trimmed first.</summary>
+    public static string NormalizePath(string path) => FullPath(path.Trim());
+
+    /// <summary>
+    /// <paramref name="path"/> made full, with the platform's separators and no trailing separator; a drive or
+    /// filesystem root keeps its own. Nothing is trimmed.
+    /// </summary>
+    internal static string FullPath(string path)
     {
-        var full = Path.GetFullPath(path.Trim());
+        var full = Path.GetFullPath(path);
         var root = Path.GetPathRoot(full);
         return full.Length > root?.Length ? full.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) : full;
     }
