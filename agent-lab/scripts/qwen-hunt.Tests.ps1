@@ -1,4 +1,4 @@
-# Run: powershell -NoProfile -Command "Invoke-Pester tools/qwen-hunt.Tests.ps1"  (Pester 3)
+﻿# Run: powershell -NoProfile -Command "Invoke-Pester agent-lab/scripts/qwen-hunt.Tests.ps1"  (Pester 3)
 # A stand-in takes the place of local-agent.ps1, so no model is loaded.
 $script = Join-Path $PSScriptRoot 'qwen-hunt.ps1'
 
@@ -19,6 +19,7 @@ Describe 'qwen-hunt' {
         Save-Change 'Busy.cs'
         $log = Join-Path $dir 'findings.md'
         $stop = Join-Path $dir 'stop'
+        $data = Join-Path $dir 'data'
         $calls = Join-Path $dir 'calls.txt'
         $runner = Join-Path $dir 'fake-runner.ps1'
         function Set-Runner([string]$Body) {
@@ -177,15 +178,22 @@ $Body
         $asked | Should Match '- Files:[^\r\n]*hand-edited'
     }
 
-    It 'works from its own repository when run with powershell -File' {
-        New-Item -ItemType Directory -Path (Join-Path $repo 'tools') -Force | Out-Null
-        Copy-Item $script (Join-Path $repo 'tools\qwen-hunt.ps1')
-        Copy-Item $runner (Join-Path $repo 'tools\local-agent.ps1')
-        powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo 'tools\qwen-hunt.ps1') -Model some:7b -Harness claude *> (Join-Path $dir 'out.txt')
-        (Join-Path $repo "docs\Qwen_Findings_$(Get-Date -Format yyyy-MM-dd).md") | Should Exist
-        @(Get-Calls).Count | Should Be 2
+    It 'has no default repository: -RepoRoot is required' {
+        (Get-Command $script).Parameters['RepoRoot'].Attributes.Mandatory -contains $true | Should Be $true
     }
 
+    It 'writes findings and the stop file under data/<repository name in lower case> of the lab by default' {
+        $lab = Join-Path $dir 'lab'
+        New-Item -ItemType Directory -Path (Join-Path $lab 'scripts') -Force | Out-Null
+        Copy-Item $script (Join-Path $lab 'scripts\qwen-hunt.ps1')
+        Copy-Item (Join-Path $PSScriptRoot 'lab-paths.ps1') (Join-Path $lab 'scripts\lab-paths.ps1')
+        $named = Join-Path $dir 'MyProject'
+        Move-Item $repo $named
+        powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $lab 'scripts\qwen-hunt.ps1') -Model some:7b -Harness claude -RepoRoot $named -Runner $runner *> (Join-Path $dir 'out.txt')
+        (Join-Path $lab "data\myproject\Qwen_Findings_$(Get-Date -Format yyyy-MM-dd).md") | Should Exist
+        @(Get-Calls).Count | Should Be 2
+        (Join-Path $named 'docs') | Should Not Exist
+    }
     It 'checks the files of a list in the order given, however little they changed' {
         Save-Change 'Old.cs'
         Invoke-Hunt -More @{ Files = 'src/Quiet.cs', 'src/Missing.cs', 'src/Busy.cs' }
@@ -193,13 +201,13 @@ $Body
     }
 
     It 'starts a file for each day, without repeating what an earlier day checked or its numbers' {
-        Invoke-Hunt -More @{ LogPath = '' }
-        $today = Join-Path $repo "docs\Qwen_Findings_$(Get-Date -Format yyyy-MM-dd).md"
-        $earlier = Join-Path $repo 'docs\Qwen_Findings_2000-01-01.md'
+        Invoke-Hunt -More @{ LogPath = ''; DataRoot = $data }
+        $today = Join-Path $data "Qwen_Findings_$(Get-Date -Format yyyy-MM-dd).md"
+        $earlier = Join-Path $data 'Qwen_Findings_2000-01-01.md'
         Move-Item $today $earlier
         Save-Change 'Quiet.cs'
         Remove-Item $calls
-        Invoke-Hunt -More @{ LogPath = '' }
+        Invoke-Hunt -More @{ LogPath = ''; DataRoot = $data }
         @(Get-Calls).Count | Should Be 1
         $text = Get-Content $today -Raw
         $text | Should Match '# Qwen findings'
@@ -214,4 +222,20 @@ $Body
         Invoke-Hunt -More @{ Harness = 'gemini' }
         @(Get-Calls)[0] | Should Be 'src/Busy.cs 131072 gemini'
     }
+
+    It 'describes the project to the model with -ProjectDescription, not with a fixed one' {
+        $task = Join-Path $dir 'task.txt'
+        Set-Runner "Set-Content '$task' `$Task`n$finding"
+        Invoke-Hunt -More @{ ProjectDescription = 'a tiny compiler' }
+        $asked = Get-Content $task -Raw
+        $asked | Should Match 'It is part of a tiny compiler\.'
+        $asked | Should Not Match 'astrophotography'
+    }
+
+    It 'waits for the GPU lock file named with -GpuLock' {
+        Set-Content (Join-Path $repo 'my.lock') x
+        Invoke-Hunt -Hours (2 / 3600) -More @{ GpuLock = 'my.lock' }
+        @(Get-Calls).Count | Should Be 0
+    }
 }
+

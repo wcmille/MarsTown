@@ -2,16 +2,17 @@
 .SYNOPSIS
   Have a local model look for bugs in the most changed source files, one file at a time, and log what it reports.
 .DESCRIPTION
-  qwen-hunt.ps1 -Model <ollama model> [-Hours 8] [-Since '2 weeks ago']
+  qwen-hunt.ps1 -RepoRoot <project repository> -Model <ollama model> -Harness <claude|gemini> [-DataRoot <folder>] [-Hours 8] [-Since '2 weeks ago']
   Takes the src/*.cs files of -Base by the number of commits that touched them since -Since, and runs local-agent.ps1
   on each, a file longer than -PartLines in parts of that many lines, so that one run stays inside the context. The
   log is written after every run, so it can be read while the hunt runs. A file or part is skipped until the file
   changes again; a failed run is tried again next time.
   -Files takes these files, in this order, in place of the most changed ones.
-  Without -LogPath the log is docs/Qwen_Findings_<yyyy-mm-dd>.md, one for each day, and the files of earlier days
-  still count for what is checked and for the report numbers.
+  Without -LogPath the log is <DataRoot>\Qwen_Findings_<yyyy-mm-dd>.md, one for each day, and the files of earlier days
+  still count for what is checked and for the report numbers. -DataRoot defaults to <agent-lab>\data\<leaf name of -RepoRoot,
+  lower case>. Expects of the project: a git repository (-Base, default main) whose sources are src/*.cs.
   To stop: make the stop file (the current run is finished first), or press Ctrl+C (the current run is lost, and
-  its worktree and branch local-agent/<time> stay). No file is started while GPU tests hold dev_tools/.gpu.lock.
+  its worktree and branch local-agent/<time> stay). No file is started while GPU tests hold the lock file -GpuLock (default dev_tools/.gpu.lock, relative to each worktree).
   -Only takes files, or parts as "file lines 301-600", and checks only the parts that overlap them. Rules in
   -RulesPath under "## <file>" tell the model what that file is meant to do.
   Nothing is committed. Every report is unchecked until someone reproduces it.
@@ -25,7 +26,10 @@ param(
     [int]$Context = 131072,
     [double]$TimeLimitMinutes = 15,
     [int]$PartLines = 300,
-    [string]$RepoRoot,
+    [Parameter(Mandatory = $true)][string]$RepoRoot,
+    [string]$DataRoot,
+    [string]$GpuLock = 'dev_tools\.gpu.lock',
+    [string]$ProjectDescription = 'a software program',
     [string]$LogPath,
     [string]$StopFile,
     [string]$Runner,
@@ -37,8 +41,9 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 # Not defaults of the parameters: with powershell -File, Windows PowerShell has no $PSScriptRoot there.
-if (-not $RepoRoot) { $RepoRoot = Split-Path -Parent $PSScriptRoot }
-if (-not $StopFile) { $StopFile = Join-Path $RepoRoot 'dev_tools\qwen-hunt.stop' }
+. (Join-Path $PSScriptRoot 'lab-paths.ps1')
+$DataRoot = Resolve-DataRoot -RepoRoot $RepoRoot -DataRoot $DataRoot -LabRoot (Split-Path -Parent $PSScriptRoot)
+if (-not $StopFile) { $StopFile = Join-Path $DataRoot 'qwen-hunt.stop' }
 # No rules unless named: with them and tighter wording the model found fewer known bugs (Qwen notes 2026-12-19).
 if (-not $Runner) { $Runner = Join-Path $PSScriptRoot 'local-agent.ps1' }
 $clock = [Diagnostics.Stopwatch]::StartNew()
@@ -56,21 +61,21 @@ if (-not $ClaudePath) {
 
 function Get-LogPath {
     if ($LogPath) { return $LogPath }
-    Join-Path $RepoRoot "docs\Qwen_Findings_$(Get-Date -Format yyyy-MM-dd).md"
+    Join-Path $DataRoot "Qwen_Findings_$(Get-Date -Format yyyy-MM-dd).md"
 }
 
 # Every log this hunt's findings could be in.
 function Get-Logs {
     if ($LogPath) { return @($LogPath | Where-Object { Test-Path $_ }) }
-    @(Get-ChildItem (Join-Path $RepoRoot 'docs\Qwen_Findings*.md') -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+    @(Get-ChildItem (Join-Path $DataRoot 'Qwen_Findings*.md') -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
 }
 
 function Add-Log([string]$Text) {
     $path = Get-LogPath
     if (-not (Test-Path $path)) {
         New-Item -ItemType Directory -Path (Split-Path -Parent $path) -Force | Out-Null
-        [IO.File]::AppendAllText($path, "# Qwen findings`n`nReports from a local model (tools/qwen-hunt.ps1). None is true until reproduced. " +
-            "Each report's status is in docs/Qwen_Triage.md.`n", $utf8)
+        [IO.File]::AppendAllText($path, "# Qwen findings`n`nReports from a local model (agent-lab qwen-hunt.ps1). None is true until reproduced. " +
+            "Each report's status is in Qwen_Triage.md.`n", $utf8)
     }
     [IO.File]::AppendAllText($path, $Text + "`n", $utf8)
 }
@@ -97,7 +102,7 @@ function Test-TimeLeft { $clock.Elapsed.TotalHours -lt $Hours -and -not (Test-Pa
 # A test run in any worktree takes the card.
 function Test-GpuBusy {
     $trees = @(git -C $RepoRoot worktree list --porcelain | Where-Object { $_ -like 'worktree *' } | ForEach-Object { $_.Substring(9) })
-    @($trees | Where-Object { Test-Path (Join-Path $_ 'dev_tools\.gpu.lock') }).Count -gt 0
+    @($trees | Where-Object { $GpuLock -and (Test-Path (Join-Path $_ $GpuLock)) }).Count -gt 0
 }
 
 Remove-Item $StopFile -ErrorAction SilentlyContinue
@@ -143,7 +148,7 @@ foreach ($part in $parts) {
     $commit = git -C $RepoRoot rev-parse --short $Base
     Write-Host "qwen-hunt: $($part.Name) ($([int]$counts[$file]) commits)"
     $task = @"
-$($part.Scope) It is part of an astrophotography stacking program. Do not change any file.
+$($part.Scope) It is part of $ProjectDescription. Do not change any file.
 $(Get-Rules $file)
 1. $($part.Read)
 2. Where the code calls something whose behavior matters, find it with Grep and read only the lines you need, in at most 4 other files. Do not guess what it does.
@@ -211,3 +216,4 @@ If you find no bug you can show, answer only: NO BUG
     }
 }
 Write-Host "qwen-hunt: finished, $done runs. Log: $(Get-LogPath)"
+

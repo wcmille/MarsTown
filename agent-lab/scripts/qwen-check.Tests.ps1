@@ -1,4 +1,4 @@
-# Run: powershell -NoProfile -Command "Invoke-Pester tools/qwen-check.Tests.ps1"  (Pester 3)
+# Run: powershell -NoProfile -Command "Invoke-Pester agent-lab/scripts/qwen-check.Tests.ps1"  (Pester 3)
 # A stand-in takes the place of local-agent.ps1, so no model is loaded.
 $script = Join-Path $PSScriptRoot 'qwen-check.ps1'
 
@@ -106,5 +106,33 @@ Describe 'qwen-check' {
     It 'records a timed-out run as timeout' {
         Invoke-Check @(4)
         Get-Block 4 | Should Match 'VERDICT: timeout'
+    }
+
+    It 'has no default repository: -RepoRoot is required' {
+        (Get-Command $script).Parameters['RepoRoot'].Attributes.Mandatory -contains $true | Should Be $true
+    }
+
+    It 'reads the newest findings file of -DataRoot and writes to its Qwen_Check folder when -Findings and -Out are left out' {
+        $data = Join-Path $dir 'data'
+        New-Item -ItemType Directory -Path $data | Out-Null
+        Copy-Item $findings (Join-Path $data 'Qwen_Findings_2026-01-01.md')
+        Copy-Item $findings (Join-Path $data 'Qwen_Findings_2026-01-02.md')
+        & $script -Harness claude -DataRoot $data -Base $base -RepoRoot $dir -Runner $runner -Numbers 1 | Out-Null
+        (Join-Path $data 'Qwen_Check\qwen_2026-01-02.md') | Should Exist
+        [IO.File]::ReadAllText((Join-Path $data 'Qwen_Check\qwen_2026-01-02.md')) | Should Match '## Q-1'
+    }
+
+    It 'hides the paths named with -HidePaths from the model''s base' {
+        & $script -Harness claude -Findings $findings -Out $out -Base $base -RepoRoot $dir -Runner $runner -Numbers 1 -HidePaths 'src/*' | Out-Null
+        @(Get-Content (Join-Path $dir 'calls.txt'))[0].Split('|')[3] | Should Be 'docs/Qwen_Findings_2026-01-01.md'
+    }
+
+    It 'describes the project to the model with -ProjectDescription' {
+        $task = Join-Path $dir 'task.txt'
+        Set-Content $runner ($fakeRunner + "`n[IO.File]::WriteAllText('$task', `$Task)") -Encoding utf8
+        & $script -Harness claude -Findings $findings -Out $out -Base $base -RepoRoot $dir -Runner $runner -Numbers 1 -ProjectDescription 'a tiny compiler' | Out-Null
+        $said = Get-Content $task -Raw
+        $said | Should Match 'part of a tiny compiler\.'
+        $said | Should Not Match 'astrophotography'
     }
 }
