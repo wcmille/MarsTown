@@ -253,7 +253,7 @@ public sealed class MapSession
         var size = new SceneSize(Math.Max(width, MinimumSize.Width), Math.Max(height, MinimumSize.Height));
         if (size != Size)
         {
-            Camera = Camera.Resize(MapArea(Size), MapArea(size));
+            Camera = Camera.Resize(Size.MapArea, size.MapArea);
             Size = size;
             lastBuilt = null;
         }
@@ -281,8 +281,6 @@ public sealed class MapSession
         Resize(old.Size.Width, old.Size.Height);
         (FullScreen, windowed) = (old.FullScreen, old.windowed);
     }
-
-    private static Bounds MapArea(SceneSize size) => new(0, 0, size.Width, size.Height - SceneBuilder.TickerStripHeight);
 
     /// <summary>True while the colony center desk is open: the map ignores drags, the wheel and hover (D3).</summary>
     public bool DeskOpen { get; set; }
