@@ -117,6 +117,8 @@ BEGIN
 
     SELECT RAISE(ABORT, 'detail: ''detail'' must be an object')
      WHERE json_type(NEW.report, '$.detail') <> 'object';
+    SELECT RAISE(ABORT, 'detail.' || key || ': duplicate field ''detail.' || key || '''')
+      FROM (SELECT key FROM json_each(NEW.report, '$.detail') GROUP BY key HAVING count(*) > 1 ORDER BY min(id) LIMIT 1);
 
     -- Kind spec_status (FR-020).
     SELECT RAISE(ABORT, 'feature: required field ''feature'' is missing for kind ''spec_status''')
