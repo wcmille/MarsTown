@@ -171,33 +171,21 @@ internal sealed class ApplyRun(ProvisioningPlan plan, IProjectFileSystem fs, ISt
 
         if (replacedManifest is var (manifest, old))
         {
-            Attempt(manifest, leftBehind, () => Replace(manifest, old));
+            LeftBehind.Attempt(leftBehind, manifest, () => Replace(manifest, old));
         }
 
         foreach (var (path, folder) in Enumerable.Reverse(made))
         {
             if (folder)
             {
-                Attempt(path, leftBehind, () => fs.DeleteEmptyDirectory(path));
+                LeftBehind.Attempt(leftBehind, path, () => fs.DeleteEmptyDirectory(path));
             }
             else if (fs.FileExists(path))
             {
-                Attempt(path, leftBehind, () => fs.DeleteFile(path));
+                LeftBehind.Attempt(leftBehind, path, () => fs.DeleteFile(path));
             }
         }
 
         return leftBehind;
-    }
-
-    private static void Attempt(string path, List<string> leftBehind, Action action)
-    {
-        try
-        {
-            action();
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            leftBehind.Add(path);
-        }
     }
 }
