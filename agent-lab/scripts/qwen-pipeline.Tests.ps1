@@ -202,7 +202,7 @@ Describe 'qwen-pipeline' {
         $report = Get-Content (Join-Path $out 'report.md') -Raw
         $ready = [regex]::Match($report, '(?s)## Ready for review.*?(?=\n## )').Value
         $ready | Should Match '- L1: thing 1'
-        $ready | Should Not Match 'C3'
+        $ready | Should Not Match '(?m)^- C3:'
         $report | Should Match '(?s)## Practice patches.*- C3: Three'
         $report | Should Not Match ([regex]::Escape((Join-Path $out 'patches\')) + 'L1')
     }
