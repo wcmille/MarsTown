@@ -56,6 +56,6 @@ public sealed partial class PermissionTable
     /// <summary>The row for <paramref name="name"/>, or null when the game has no such action.</summary>
     public GameAction? Find(string name) => actions.FirstOrDefault(a => a.Name == name);
 
-    [GeneratedRegex("^[a-z][a-z0-9]*(-[a-z0-9]+)*$")]
+    [GeneratedRegex(@"^[a-z][a-z0-9]*(-[a-z0-9]+)*\z")]
     private static partial Regex KebabCase();
 }
