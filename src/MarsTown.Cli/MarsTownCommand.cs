@@ -50,7 +50,7 @@ public static class MarsTownCommand
         }
         catch (Exception e) when (e is StoreException or Colony.NoSpecsException or Colony.Permissions.ActionInputException)
         {
-            Write(stdout, new JsonObject { ["status"] = "error", ["message"] = e.Message });
+            stdout.WriteLine(ErrorJson(e.Message));
             return Error;
         }
     }
@@ -156,6 +156,9 @@ public static class MarsTownCommand
             ? time
             : throw new StoreException($"'{name}' is not a valid time: '{text}'");
     }
+
+    /// <summary>The error document, compact: <c>{"status":"error","message":...}</c>.</summary>
+    internal static string ErrorJson(string message) => new JsonObject { ["status"] = "error", ["message"] = message }.ToJsonString();
 
     private static void Write(TextWriter stdout, JsonNode json) => stdout.WriteLine(json.ToJsonString());
 }
