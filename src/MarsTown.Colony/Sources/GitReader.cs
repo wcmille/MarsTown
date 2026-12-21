@@ -154,6 +154,7 @@ public static class GitReader
         }
     }
 
-    private static List<string> Lines(string output) =>
+    /// <summary>The non-empty lines of git's output, each without a trailing carriage return. Carol's read-only git uses it too.</summary>
+    internal static List<string> Lines(string output) =>
         [.. output.Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Length > 0)];
 }
