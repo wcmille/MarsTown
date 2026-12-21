@@ -1,4 +1,4 @@
-# Run: powershell -NoProfile -Command "Invoke-Pester tools/local-agent.Tests.ps1"  (Pester 3)
+﻿# Run: powershell -NoProfile -Command "Invoke-Pester agent-lab/scripts/local-agent.Tests.ps1"  (Pester 3)
 # A stand-in takes the place of claude, so no model is loaded.
 $script = Join-Path $PSScriptRoot 'local-agent.ps1'
 
@@ -188,4 +188,21 @@ Set-Content made.txt x
             $env:PATH = $oldPath
         }
     }
+
+    It 'has no default repository: the target project is always named with -RepoRoot' {
+        $p = (Get-Command $script).Parameters['RepoRoot']
+        $p.Attributes.Mandatory -contains $true | Should Be $true
+    }
+
+    It 'names the target project''s own check script with -CheckScript, defaulting to tools/check.ps1' {
+        $p = (Get-Command $script).Parameters['CheckScript']
+        $p | Should Not BeNullOrEmpty
+        Invoke-Agent -Test 'Proj.Tests' | Out-Null
+        $a = (Get-Content $seen -Raw | ConvertFrom-Json).args
+        $a -contains 'Bash(powershell -NoProfile -File tools/check.ps1 -Only Proj.Tests)' | Should Be $true
+        & $script -Task 'Fix' -Model 'some:7b' -Harness 'claude' -RepoRoot $repo -ClaudePath $fake -Test 'Proj.Tests' -SkipModelSetup -LogFolder (Join-Path $dir 'logs') -CheckScript 'ci/run-checks.ps1' | Out-Null
+        $a = (Get-Content $seen -Raw | ConvertFrom-Json).args
+        $a -contains 'Bash(powershell -NoProfile -File ci/run-checks.ps1 -Only Proj.Tests)' | Should Be $true
+    }
 }
+

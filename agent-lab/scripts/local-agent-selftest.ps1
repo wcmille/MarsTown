@@ -1,22 +1,22 @@
-<#
+﻿<#
 .SYNOPSIS
   Harness-agnostic preflight and optional live round-trip check for Ollama + local models.
 .DESCRIPTION
-  local-agent-selftest.ps1 -Model <ollama model> [-Live]
-  By default, runs a zero-VRAM preflight check: verifies claude.exe is resolvable, dev_tools\.gpu.lock
-  is not held in any git worktree, Ollama responds, and the requested model is installed locally.
+  local-agent-selftest.ps1 -RepoRoot <project repository> -Model <ollama model> [-GpuLock <file>] [-Live]
+  By default, runs a zero-VRAM preflight check: verifies claude.exe is resolvable, the GPU lock file (-GpuLock, default dev_tools\.gpu.lock
+  of the project, relative to each of its git worktrees) is not held, Ollama responds, and the requested model is installed locally.
   With -Live (uses VRAM), sends "What is the capital of France? Reply with one word." to the model
   via Ollama's Anthropic-compatible endpoint and checks that the reply contains "Paris".
 #>
 param(
     [Parameter(Mandatory = $true)][string]$Model,
-    [string]$RepoRoot = '',
+    [Parameter(Mandatory = $true)][string]$RepoRoot,
     [string]$OllamaPath = (Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe'),
     [string]$ClaudePath = '',
+    [string]$GpuLock = 'dev_tools\.gpu.lock',
     [switch]$Live
 )
 $ErrorActionPreference = 'Stop'
-if (-not $RepoRoot) { $RepoRoot = Split-Path -Parent $PSScriptRoot }
 
 if (-not $ClaudePath) {
     if (Get-Command 'claude' -ErrorAction SilentlyContinue) {
@@ -30,8 +30,8 @@ if (-not $ClaudePath) {
 }
 
 $trees = @(git -C $RepoRoot worktree list --porcelain | Where-Object { $_ -like 'worktree *' } | ForEach-Object { $_.Substring(9) })
-if (@($trees | Where-Object { Test-Path (Join-Path $_ 'dev_tools\.gpu.lock') }).Count -gt 0) {
-    throw 'local-agent-selftest: GPU tests are running (dev_tools\.gpu.lock is held).'
+if (@($trees | Where-Object { $GpuLock -and (Test-Path (Join-Path $_ $GpuLock)) }).Count -gt 0) {
+    throw "local-agent-selftest: GPU tests are running ($GpuLock is held)."
 }
 
 $installed = @(& $OllamaPath list | ForEach-Object { ($_ -split '\s+')[0] })
@@ -70,3 +70,4 @@ if ($Live) {
     Model = $Model
     Reply = $reply
 }
+

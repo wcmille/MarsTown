@@ -1,4 +1,4 @@
-# Run: powershell -NoProfile -Command "Invoke-Pester tools/local-agent-selftest.Tests.ps1"  (Pester 3)
+﻿# Run: powershell -NoProfile -Command "Invoke-Pester agent-lab/scripts/local-agent-selftest.Tests.ps1"  (Pester 3)
 # Uses fake Ollama/Claude stand-ins so no model is loaded and the GPU is never touched.
 $script = Join-Path $PSScriptRoot 'local-agent-selftest.ps1'
 
@@ -55,11 +55,18 @@ Describe 'local-agent-selftest' {
         { & $script -Model 'qwen3.8:27b' -RepoRoot $repo -OllamaPath $fakeOllama -ClaudePath $fakeClaude -Live } | Should Throw 'Paris'
     }
 
-    It 'works when invoked with powershell -File without -RepoRoot' {
-        New-Item -ItemType Directory -Path (Join-Path $repo 'tools') -Force | Out-Null
-        Copy-Item $script (Join-Path $repo 'tools\local-agent-selftest.ps1')
-        $out = powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo 'tools\local-agent-selftest.ps1') -Model 'qwen3.8:27b' -OllamaPath $fakeOllama -ClaudePath $fakeClaude
+    It 'has no default repository: -RepoRoot is required' {
+        (Get-Command $script).Parameters['RepoRoot'].Attributes.Mandatory -contains $true | Should Be $true
+    }
+
+    It 'works when invoked with powershell -File from its own folder and -RepoRoot naming another repository' {
+        $out = powershell -NoProfile -ExecutionPolicy Bypass -File $script -Model 'qwen3.8:27b' -RepoRoot $repo -OllamaPath $fakeOllama -ClaudePath $fakeClaude
         $LASTEXITCODE | Should Be 0
         ($out -join ' ') | Should Match 'True'
+    }
+
+    It 'checks the GPU lock file named with -GpuLock, relative to each worktree' {
+        Set-Content (Join-Path $repo 'locks.busy') 'busy' -Encoding utf8
+        { & $script -Model 'qwen3.8:27b' -RepoRoot $repo -OllamaPath $fakeOllama -ClaudePath $fakeClaude -GpuLock 'locks.busy' } | Should Throw 'GPU'
     }
 }

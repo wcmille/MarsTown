@@ -1,12 +1,13 @@
-<#
+﻿<#
 .SYNOPSIS
   Run one coding task with a local model: Claude Code in its own worktree, pointed at Ollama.
 .DESCRIPTION
-  local-agent.ps1 -Task <text> -Model <ollama model> -Harness <claude|gemini> [-Test <test project>...] [-Base <commit>] [-TimeLimitMinutes <n>]
+  local-agent.ps1 -RepoRoot <project repository> -Task <text> -Model <ollama model> -Harness <claude|gemini> [-CheckScript <path>] [-Test <test project>...] [-Base <commit>] [-TimeLimitMinutes <n>]
   Makes a worktree and a branch local-agent/<time> from -Base, runs claude there against the local model, and returns
   what it said, what changed, whether the checks pass afterwards, how many tool calls were refused and where the log is. It commits nothing: whoever called it reviews and commits.
-  The model may read and edit files and run only `tools/check.ps1 -Only <test project>` for the projects named, which
-  leaves GPU tests out. A run past the time limit is stopped, with what it started, and comes back as TimedOut.
+  The model may read and edit files and run only `<CheckScript> -Only <test project>` for the projects named, which
+  leaves GPU tests out. Expects of the project: a git repository with CLAUDE.md or GEMINI.md, and a check script at -CheckScript
+  (default tools/check.ps1, relative to the repository) that takes -Only <test project> and leaves GPU tests out. A run past the time limit is stopped, with what it started, and comes back as TimedOut.
   Any model already in Ollama will do (`ollama list`); one that is not there is refused, never downloaded. It can take
   most of the video memory, so run it apart from GPU work.
 #>
@@ -18,9 +19,10 @@ param(
     [Parameter(Mandatory = $true)][ValidateSet('claude', 'gemini')][string]$Harness,
     [int]$Context = 65536,
     [double]$TimeLimitMinutes = 15,
-    [string]$RepoRoot = (Split-Path -Parent $PSScriptRoot),
+    [Parameter(Mandatory = $true)][string]$RepoRoot,
     [string]$ClaudePath = '',
-    [string]$LogFolder = (Join-Path ([IO.Path]::GetTempPath()) 'starcross-local-agent'),
+    [string]$CheckScript = 'tools/check.ps1',
+    [string]$LogFolder = (Join-Path ([IO.Path]::GetTempPath()) 'agent-lab-local-agent'),
     [string]$OllamaPath = (Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe'),
     [switch]$SkipModelSetup
 )
@@ -73,9 +75,9 @@ if ($LASTEXITCODE -ne 0) { throw "local-agent: could not make a worktree from $B
 New-Item -ItemType Directory -Path $LogFolder -Force | Out-Null
 $log = Join-Path $LogFolder "$stamp.jsonl"
 
-$commands = @($Test | ForEach-Object { "powershell -NoProfile -File tools/check.ps1 -Only $_" })
+$commands = @($Test | ForEach-Object { "powershell -NoProfile -File $CheckScript -Only $_" })
 $instructionsFile = if ($Harness -eq 'gemini') { 'GEMINI.md' } else { 'CLAUDE.md' }
-$rules = "You work on a C# project on Windows. Follow $instructionsFile in this folder. Write a failing test first, then the fix. " +
+$rules = "You work on a project on Windows. Follow $instructionsFile in this folder. Write a failing test first, then the fix. " +
     'Do not run or write tests that use the GPU. You cannot commit: leave your changes in the files. ' +
     'Use paths relative to your current folder, with forward slashes, and the Read, Glob and Grep tools to look around. '
 $rules += if ($commands) { 'The only commands you may run, typed exactly: ' + ($commands -join ' ; ') } else { 'You cannot run commands.' }
@@ -130,7 +132,7 @@ if ($changed) {
     try {
         $ErrorActionPreference = 'Continue'
         foreach ($name in $Test) {
-            & powershell -NoProfile -File tools/check.ps1 -Only $name | Out-File "$log.$name.check.txt" -Encoding utf8
+            & powershell -NoProfile -File $CheckScript -Only $name | Out-File "$log.$name.check.txt" -Encoding utf8
             $checks += "${name}: " + $(if ($LASTEXITCODE -eq 0) { 'passed' } else { 'FAILED' })
         }
     } finally { Pop-Location; $ErrorActionPreference = 'Stop' }
@@ -152,3 +154,4 @@ $result = if ($last) { $last | ConvertFrom-Json } else { $null }
     Model    = $Model
     Harness  = $Harness
 }
+
