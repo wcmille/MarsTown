@@ -68,9 +68,9 @@ public sealed record CarolBeacon(string State, int RemoveCount, IReadOnlyList<st
         new("place", PlaceTypes.ColonyCenter),
         new("state", State),
         new("remove_count", RemoveCount),
-        new("waiting_for", new JsonArray([.. WaitingFor.Select(n => (JsonNode)JsonValue.Create(n))])),
+        new("waiting_for", CarolEvents.NamesJson(WaitingFor)),
         new("approvable", Approvable),
-        new("rest_rule_overrides", new JsonArray([.. RestRuleOverrides.Select(n => (JsonNode)JsonValue.Create(n))])),
+        new("rest_rule_overrides", CarolEvents.NamesJson(RestRuleOverrides)),
     ];
 }
 

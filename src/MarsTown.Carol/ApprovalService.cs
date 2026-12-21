@@ -75,7 +75,7 @@ public static class ApprovalService
                 ["type"] = CarolEvents.ApprovalType,
                 ["list_id"] = listId,
                 ["remove_count"] = beacon.RemoveCount,
-                ["overrides_rest_rule"] = new JsonArray([.. beacon.RestRuleOverrides.Select(n => (JsonNode)JsonValue.Create(n))]),
+                ["overrides_rest_rule"] = CarolEvents.NamesJson(beacon.RestRuleOverrides),
             },
         };
         return store.Report(report.ToJsonString()) is ReportStored
