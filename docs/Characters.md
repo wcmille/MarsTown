@@ -60,7 +60,12 @@ No agent changes work from Draft to Planned. Scrooge is the one exception: only 
 ## Running more than one
 
 - Agents that write code in the same worktree can commit each other's files. Give each its own worktree and branch.
-- When two agents of one type run at once, they do not edit the notes file. Each puts its lessons in its report or in `docs/lessons/`.
+- When two agents of one type run at once, they do not edit the notes file. Each writes its lessons to `docs/lessons/<name>/<date>-<topic>.md` (format in `docs/lessons/README.md`); Picard or Xavier folds the files into the notes and deletes them.
+
+## Qwen and the GPU
+
+- Qwen (`agent-lab/`) takes 25 to 30 GB of video memory. Run only one instance at a time, and nothing else on the GPU while it runs.
+- The developer (2026-12-20): "As long as I can stop at any time, you can run as much through Qwen as you want, but the GPU only has enough headroom to run one Qwen instance at a time." Every run must be stoppable by a stop file.
 
 ## Merging
 
@@ -78,3 +83,13 @@ No agent changes work from Draft to Planned. Scrooge is the one exception: only 
 - `docs/Quality_CSharp.md`: agents never edit it.
 - Each agent's notes: that agent only. Picard's open items file: Picard only.
 - Notes are per project. Start them empty; general lessons go into the definitions.
+
+### Running Qwen (Picard)
+
+The scripts are in `agent-lab/scripts/`; `agent-lab/README.md` has their parameters. For this project pass `-RepoRoot` the main checkout, so the data goes to `agent-lab/data/marstown/`.
+
+- Always pass `-Harness claude`; there is no default.
+- Begin the description of every command that runs Qwen with `Qwen:` (for example `Qwen: find bug 1 of 10`), and tell the developer when it is running.
+- Give it small, self-contained work that a test can prove. Its report is not evidence: reproduce each bug, read every changed file and go by the checks before committing, with `Model: <its model name>` beside your own.
+- Put the time estimate for each task in `Qwen_Timing.md` in the data folder before it starts, and the actual time when it ends.
+- Log each run in `Qwen_Notes_<yyyy-mm-dd>.md` there: task, time, refused calls, outcome and lessons. Read the latest one before giving it work.
