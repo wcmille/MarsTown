@@ -60,6 +60,5 @@ public sealed class ColonyPlaceDirectory(ColonyModel colony) : IPlaceDirectory
     }
 
     /// <summary>The feature with a spec named by folder name or number, as 003 finds it; null when none.</summary>
-    private Feature? Building(string feature) =>
-        colony.Features.FirstOrDefault(f => f.Id == feature) ?? colony.Features.FirstOrDefault(f => SpecReader.Names(f.Id, feature));
+    private Feature? Building(string feature) => SpecReader.FindNamed(colony.Features, f => f.Id, feature);
 }
