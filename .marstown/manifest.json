@@ -1,7 +1,7 @@
 {
   "version": 1,
   "installedBy": "MarsTown",
-  "installedAt": "2026-12-17T01:07:51.834Z",
+  "installedAt": "2026-12-20T08:11:12.267Z",
   "items": [
     {
       "id": "P8",
@@ -49,6 +49,43 @@
       "sha256": "79dea4bfbb8f8673f6e5b972a708a3da8d2385e54249f88f7c01d2c5e91f483f",
       "size": 2819,
       "template": "log-quota.ps1@3430bb0e3f6d3bdcdde728aca2f24f601d90ba730734bb22435acac3509cadf4"
+    },
+    {
+      "id": "P12",
+      "path": ".marstown/tools/marstown-hook.ps1",
+      "mode": "Create",
+      "sha256": "78e9c2945740ea9f2f15c08cf2d498b8d563b90312ade75006485229a9af09a6",
+      "size": 2319,
+      "template": "marstown-hook.ps1@78e9c2945740ea9f2f15c08cf2d498b8d563b90312ade75006485229a9af09a6"
+    },
+    {
+      "id": "P13",
+      "path": ".claude/settings.local.json",
+      "mode": "Create",
+      "sha256": "b98d833d0f1faf79291221eee755af4ca5d82539901de6becab9562977204918",
+      "size": 1443,
+      "template": "settings.local.json@b98d833d0f1faf79291221eee755af4ca5d82539901de6becab9562977204918"
+    },
+    {
+      "id": "P8",
+      "path": ".agents/skills/picard-orchestration",
+      "mode": "Folder"
+    },
+    {
+      "id": "P14",
+      "path": ".agents/skills/picard-orchestration/SKILL.md",
+      "mode": "Create",
+      "sha256": "bf1621803e94e05d537a19507b0d1c82f6b244cbe05a696af371e18bafa7e2e0",
+      "size": 2498,
+      "template": "picard-orchestration.md@bf1621803e94e05d537a19507b0d1c82f6b244cbe05a696af371e18bafa7e2e0"
+    },
+    {
+      "id": "P15",
+      "path": "GEMINI.md",
+      "mode": "Create",
+      "sha256": "7155e7e724215e24fb28576f5b5cc3e05340e5f17815f0f598971902553bfcb2",
+      "size": 577,
+      "template": "GEMINI.md@7155e7e724215e24fb28576f5b5cc3e05340e5f17815f0f598971902553bfcb2"
     }
   ]
 }
