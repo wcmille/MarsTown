@@ -115,7 +115,8 @@ internal static class AlienDrawing
     private static void More(MapObject o, AlienSitesView alien)
     {
         var sites = alien.HiddenSites == 1 ? "site" : "sites";
-        var text = string.Create(CultureInfo.InvariantCulture, $"+{alien.HiddenSites} more {sites} ({alien.HiddenOpenWounded} aliens)");
+        var aliens = alien.HiddenOpenWounded == 1 ? "alien" : "aliens";
+        var text = string.Create(CultureInfo.InvariantCulture, $"+{alien.HiddenSites} more {sites} ({alien.HiddenOpenWounded} {aliens})");
         var bottom = MapFrame.Base(o.Ground);
         var (width, height) = BitmapFont.Measure(text, 1);
         o.Overlay.Polygon("alien_more_box", Shapes.Rect(bottom.X - (width / 2) - 6, bottom.Y + 8, width + 12, height + 8), Fill.Solid, Palette.LabelBox, Palette.Cutaway);
