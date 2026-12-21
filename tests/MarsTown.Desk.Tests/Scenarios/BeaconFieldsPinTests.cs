@@ -41,6 +41,33 @@ public sealed class BeaconFieldsPinTests : IDisposable
     }
 
     [Fact]
+    public void The_document_is_compact_with_text_written_as_is_items_in_order_and_one_final_line_feed()
+    {
+        var registry = new BeaconRegistry();
+        registry.Register(new ItemsKind(
+            new BeaconItem("2", "café <b> & 'x'", "Hodor", "2026-01-02T00:00:00Z", false, "second"),
+            new BeaconItem("1", "first", "Hodor", "2026-01-01T00:00:00Z", true, "first", "a note")));
+
+        var json = DeskView.Write(registry, DeskContext.Open(fixture.Folder, fixture.Store));
+
+        Assert.EndsWith(
+            "\"items\":[{\"ref\":\"1\",\"subject\":\"first\",\"raised_by\":\"Hodor\",\"raised_at\":\"2026-01-01T00:00:00Z\",\"deferred\":true,\"text\":\"first\",\"note\":\"a note\"},"
+            + "{\"ref\":\"2\",\"subject\":\"café <b> & 'x'\",\"raised_by\":\"Hodor\",\"raised_at\":\"2026-01-02T00:00:00Z\",\"deferred\":false,\"text\":\"second\",\"note\":null}]}]}}\n",
+            json);
+        Assert.Equal(json.Length - 1, json.IndexOf('\n', StringComparison.Ordinal));
+        Assert.DoesNotContain('\r', json);
+    }
+
+    private sealed class ItemsKind(params BeaconItem[] items) : IBeaconKind
+    {
+        public string Name => "items";
+
+        public string Label => "Items";
+
+        public IReadOnlyList<BeaconItem> List(DeskContext context) => items;
+    }
+
+    [Fact]
     public void A_kind_with_no_fields_ends_its_beacon_after_the_items()
     {
         var json = Write();

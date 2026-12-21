@@ -42,6 +42,26 @@ public sealed class ContributorFieldsPinTests : IDisposable
     }
 
     [Fact]
+    public void The_document_is_compact_with_text_written_as_is_and_one_final_line_feed()
+    {
+        var json = Derive(x => x.SetTopLevel("text", "café <b> & 'x'"));
+
+        Assert.EndsWith(",\"text\":\"café <b> & 'x'\"}\n", json);
+        Assert.Equal(json.Length - 1, json.IndexOf('\n', StringComparison.Ordinal));
+        Assert.DoesNotContain('\r', json);
+    }
+
+    [Fact]
+    public void The_pretty_document_is_indented_with_line_feeds_only_and_one_final_line_feed()
+    {
+        var json = ColonyJson.Write(ColonyOpener.Open(fixture.Folder, store: null, [new Contributor(x => x.SetTopLevel("text", "café <b>"))]), pretty: true);
+
+        Assert.StartsWith("{\n  \"model_version\": ", json);
+        Assert.EndsWith(",\n  \"text\": \"café <b>\"\n}\n", json);
+        Assert.DoesNotContain('\r', json);
+    }
+
+    [Fact]
     public void Agent_place_and_trash_fields_are_written_with_null_written_as_null()
     {
         var json = Derive(x =>
