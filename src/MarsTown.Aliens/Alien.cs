@@ -20,9 +20,12 @@ public enum AlienSource
 public sealed record WorktreeKey(string WorktreePath, string Branch)
 {
     public bool Equals(WorktreeKey? other) =>
-        other is not null && string.Equals(WorktreePath, other.WorktreePath, StringComparison.OrdinalIgnoreCase) && string.Equals(Branch, other.Branch, StringComparison.Ordinal);
+        other is not null && SamePath(WorktreePath, other.WorktreePath) && string.Equals(Branch, other.Branch, StringComparison.Ordinal);
 
     public override int GetHashCode() => HashCode.Combine(StringComparer.OrdinalIgnoreCase.GetHashCode(WorktreePath), Branch);
+
+    /// <summary>True when two worktree paths are the same path: compared ignoring case (FR-017).</summary>
+    internal static bool SamePath(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 }
 
 /// <summary>One step of an alien's history: the state it entered, the event that moved it and when.</summary>

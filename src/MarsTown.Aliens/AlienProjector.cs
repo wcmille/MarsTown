@@ -82,14 +82,12 @@ public static class AlienProjector
         {
             foreach (var (path, mark) in floyds.Where(f => f.Value.State == FloydState.AtSite).ToList())
             {
-                if (!aliens.Any(a => a.BugId is not null && a.IsActive && SamePath(a.Worktree.WorktreePath, path)))
+                if (!aliens.Any(a => a.BugId is not null && a.IsActive && WorktreeKey.SamePath(a.Worktree.WorktreePath, path)))
                 {
                     floyds[path] = mark with { State = FloydState.Home };
                 }
             }
         }
-
-        private static bool SamePath(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
         /// <summary>The colony; a failing-test alien is stale while its worktree's latest game run is unreadable (FR-014).</summary>
         public AlienColony Result(IReadOnlySet<string>? landed)
