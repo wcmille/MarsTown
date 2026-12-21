@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Appends one row to dev_tools/quota.csv: timestamp, hourly (5-hour) quota used, weekly quota used, context size, comments.
+  Appends one row to <DataRoot>\quota.csv: timestamp, hourly (5-hour) quota used, weekly quota used, context size, comments.
 
 .DESCRIPTION
   A script cannot read the plan limits itself: they come from the session's get_usage tool. Whoever reads them
@@ -8,17 +8,19 @@
   Columns: timestamp (ISO 8601 with offset), hourly_quota_percent, weekly_quota_percent, context_tokens, comments.
   The comment says what was measured (for example 'before Wright survey'). It is quoted when it holds a comma or a quote,
   and a line break in it becomes a space. A file written before the comments column existed is upgraded in place.
-  Numbers are written with the invariant culture. The default file is dev_tools/quota.csv in the main checkout
-  (dev_tools is git-ignored, so a worktree writes to the parent checkout's copy).
+  Numbers are written with the invariant culture. The default file is <DataRoot>\quota.csv; -DataRoot defaults to
+  <agent-lab>\data\<leaf name of -RepoRoot, lower case>. -Path names the file directly.
 
 .EXAMPLE
-  powershell -NoProfile -File tools/log-quota.ps1 -FiveHourPercent 6 -WeeklyPercent 27 -ContextTokens 151177
+  powershell -NoProfile -File agent-lab/scripts/log-quota.ps1 -RepoRoot C:\GitProjects\Starcross -FiveHourPercent 6 -WeeklyPercent 27 -ContextTokens 151177
 #>
 param(
     [Parameter(Mandatory)][double]$FiveHourPercent,
     [Parameter(Mandatory)][double]$WeeklyPercent,
     [Parameter(Mandatory)][long]$ContextTokens,
     [string]$Path,
+    [string]$RepoRoot,
+    [string]$DataRoot,
     [datetimeoffset]$Now = [datetimeoffset]::Now,
     [string]$Comment = '',
     [switch]$ShowPath
@@ -27,9 +29,8 @@ param(
 $ErrorActionPreference = 'Stop'
 
 if (-not $Path) {
-    $common = (& git -C $PSScriptRoot rev-parse --path-format=absolute --git-common-dir).Trim()
-    $mainCheckout = Split-Path $common -Parent
-    $Path = Join-Path $mainCheckout 'dev_tools/quota.csv'
+    . (Join-Path $PSScriptRoot 'lab-paths.ps1')
+    $Path = Join-Path (Resolve-DataRoot -RepoRoot $RepoRoot -DataRoot $DataRoot -LabRoot (Split-Path -Parent $PSScriptRoot)) 'quota.csv'
 }
 
 if ($ShowPath) {

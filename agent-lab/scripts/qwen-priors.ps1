@@ -2,17 +2,23 @@
 .SYNOPSIS
   How often Qwen's reports turned out real, by source area and by triage priority.
 .DESCRIPTION
-  Reads docs/Qwen_Triage.md. A row with status fixed counts as real, false as not real;
+  Reads -Triage (default <DataRoot>\Qwen_Triage.md; -DataRoot defaults to <agent-lab>\data\<leaf name of -RepoRoot, lower case>). A row with status fixed counts as real, false as not real;
   duplicate, parked and unchecked rows are left out. Only rows from -From on are used, so the
   count can be limited to a batch that one checker labeled under one set of rules.
 #>
 param(
-    [string]$Triage = 'docs/Qwen_Triage.md',
+    [string]$Triage,
+    [string]$RepoRoot,
+    [string]$DataRoot,
     [int]$From = 1,
     [Parameter(Mandatory)][string]$Out
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'lab-paths.ps1')
+if (-not $Triage) {
+    $Triage = Join-Path (Resolve-DataRoot -RepoRoot $RepoRoot -DataRoot $DataRoot -LabRoot (Split-Path -Parent $PSScriptRoot)) 'Qwen_Triage.md'
+}
 
 $rows = foreach ($line in Get-Content $Triage -Encoding UTF8) {
     if ($line -notmatch '^\| (\d+) \|') { continue }

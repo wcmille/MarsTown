@@ -1,4 +1,4 @@
-# Run: powershell -NoProfile -Command "Invoke-Pester tools/qwen-triage.Tests.ps1"  (Pester 3)
+# Run: powershell -NoProfile -Command "Invoke-Pester agent-lab/scripts/qwen-triage.Tests.ps1"  (Pester 3)
 $script = Join-Path $PSScriptRoot 'qwen-triage.ps1'
 
 Describe 'qwen-triage' {
@@ -27,14 +27,20 @@ Describe 'qwen-triage' {
         Get-Row 2 | Should Match '\| 15-23 \|'
     }
 
-    It 'puts the pipeline first, then catalog and projects, then screens' {
+    It 'puts the files first that match neither pattern, then -Priority2Pattern, then -Priority3Pattern' {
         Add-Report 1 'src/Starcross.App.Core/Labels.cs' 'a'
         Add-Report 2 'src/Starcross.App.Core/Catalog/CatalogSyncService.cs' 'b'
         Add-Report 3 'src/Starcross.App.Core/Projects/ProjectSessionController.cs' 'c'
         Add-Report 4 'src/Starcross.Pipeline/PipelineRunner.cs' 'd'
         Add-Report 5 'src/Starcross.App/Views/MainWindow.xaml.cs' 'e'
-        Invoke-Triage
+        & $script -ReportPath $report -IndexPath $index -Priority2Pattern '/Catalog/|^src/Starcross\.App\.Core/Projects/' -Priority3Pattern '^src/Starcross\.App(\.Core)?/' | Out-Null
         (1..5 | ForEach-Object { (Get-Row $_).Split('|')[2].Trim() }) -join '' | Should Be '32213'
+    }
+
+    It 'gives every report priority 1 when no pattern is given' {
+        Add-Report 1 'src/Starcross.App/Views/MainWindow.xaml.cs' 'e'
+        Invoke-Triage
+        (Get-Row 1).Split('|')[2].Trim() | Should Be '1'
     }
 
     It 'keeps what was written in a row and only adds the new reports' {
@@ -57,13 +63,12 @@ Describe 'qwen-triage' {
     }
 
     It 'reads the findings of every day when no report is named' {
-        New-Item -ItemType Directory -Path (Join-Path $dir 'tools'), (Join-Path $dir 'docs') -Force | Out-Null
-        Copy-Item $script (Join-Path $dir 'tools\qwen-triage.ps1')
+        New-Item -ItemType Directory -Path (Join-Path $dir 'data') -Force | Out-Null
         foreach ($day in @(@('2026-01-01', 1), @('2026-01-02', 2))) {
-            $report = Join-Path $dir "docs\Qwen_Findings_$($day[0]).md"
+            $report = Join-Path $dir "data\Qwen_Findings_$($day[0]).md"
             Add-Report $day[1] 'src/Starcross.Stack/Stacker.cs' 'a'
         }
-        & (Join-Path $dir 'tools\qwen-triage.ps1') -IndexPath $index | Out-Null
+        & $script -DataRoot (Join-Path $dir 'data') -IndexPath $index | Out-Null
         Get-Row 1 | Should Match '\| 2026-01-01:3-11 \|'
         Get-Row 2 | Should Match '\| 2026-01-02:3-11 \|'
     }
@@ -74,5 +79,20 @@ Describe 'qwen-triage' {
         $cells = (Get-Row 1) -split '(?<!\\)\|'
         $cells.Count | Should Be 11
         ($cells[5].Trim().Length -le 110) | Should Be $true
+    }
+
+    It 'keeps the index in <DataRoot>\Qwen_Triage.md by default, with the data folder taken from the repository name' {
+        $lab = Join-Path $dir 'lab'
+        New-Item -ItemType Directory -Path (Join-Path $lab 'scripts'), (Join-Path $lab 'data\myproject') -Force | Out-Null
+        Copy-Item $script (Join-Path $lab 'scripts\qwen-triage.ps1')
+        Copy-Item (Join-Path $PSScriptRoot 'lab-paths.ps1') (Join-Path $lab 'scripts\lab-paths.ps1')
+        $report = Join-Path $lab 'data\myproject\Qwen_Findings_2026-01-01.md'
+        Add-Report 1 'src/A.cs' 'a'
+        & (Join-Path $lab 'scripts\qwen-triage.ps1') -RepoRoot 'C:\Work\MyProject' | Out-Null
+        (Join-Path $lab 'data\myproject\Qwen_Triage.md') | Should Exist
+    }
+
+    It 'asks for -DataRoot or -RepoRoot when a default location is needed and neither is given' {
+        { & $script -ReportPath $report } | Should Throw 'DataRoot'
     }
 }

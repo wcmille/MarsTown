@@ -2,26 +2,35 @@
 .SYNOPSIS
   Keeps the index of the local model's bug reports: one row each, with its status.
 .DESCRIPTION
-  qwen-triage.ps1 reads the docs/Qwen_Findings*.md files (or -ReportPath), which only qwen-hunt.ps1 writes, and adds a row to
-  docs/Qwen_Triage.md for each report that has none. Rows already there are kept as written, so
-  Status, Commit and Note are edited by hand (Picard only). Priority: 1 processing, files and data;
-  2 catalog and projects; 3 screens and labels. Report lines in a dated file are written date:first-last. Gist is the report's SUMMARY line, else the start of its ACTUAL line.
+  qwen-triage.ps1 [-RepoRoot <project repository> | -DataRoot <folder>] reads the <DataRoot>\Qwen_Findings*.md files (or -ReportPath),
+  which only qwen-hunt.ps1 writes, and adds a row to <DataRoot>\Qwen_Triage.md (or -IndexPath) for each report that has none.
+  -DataRoot defaults to <agent-lab>\data\<leaf name of -RepoRoot, lower case>; it is needed only for a default location.
+  Rows already there are kept as written, so Status, Commit and Note are edited by hand (Picard only).
+  Priority is 1 unless the source file matches -Priority2Pattern (then 2) or -Priority3Pattern (then 3), regexes on the path.
+  Starcross used 2 for catalog and projects and 3 for screens and labels (see README.md). Report lines in a dated file are written date:first-last. Gist is the report's SUMMARY line, else the start of its ACTUAL line.
 #>
 param(
     [string]$ReportPath,
-    [string]$IndexPath
+    [string]$IndexPath,
+    [string]$RepoRoot,
+    [string]$DataRoot,
+    [string]$Priority2Pattern = '',
+    [string]$Priority3Pattern = ''
 )
 $ErrorActionPreference = 'Stop'
-# Not defaults of the parameters: with powershell -File, Windows PowerShell has no $PSScriptRoot there.
-$reports = if ($ReportPath) { @($ReportPath) } else {
-    @(Get-ChildItem (Join-Path (Split-Path -Parent $PSScriptRoot) 'docs\Qwen_Findings*.md') | Sort-Object Name | ForEach-Object { $_.FullName })
+. (Join-Path $PSScriptRoot 'lab-paths.ps1')
+if (-not ($ReportPath -and $IndexPath)) {
+    $DataRoot = Resolve-DataRoot -RepoRoot $RepoRoot -DataRoot $DataRoot -LabRoot (Split-Path -Parent $PSScriptRoot)
 }
-if (-not $IndexPath) { $IndexPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'docs\Qwen_Triage.md' }
+$reports = if ($ReportPath) { @($ReportPath) } else {
+    @(Get-ChildItem (Join-Path $DataRoot 'Qwen_Findings*.md') | Sort-Object Name | ForEach-Object { $_.FullName })
+}
+if (-not $IndexPath) { $IndexPath = Join-Path $DataRoot 'Qwen_Triage.md' }
 $utf8 = New-Object Text.UTF8Encoding $false
 
 function Get-Priority([string]$File) {
-    if ($File -match '/Catalog/|^src/Starcross\.App\.Core/Projects/') { return 2 }
-    if ($File -match '^src/Starcross\.App(\.Core)?/') { return 3 }
+    if ($Priority2Pattern -and $File -match $Priority2Pattern) { return 2 }
+    if ($Priority3Pattern -and $File -match $Priority3Pattern) { return 3 }
     1
 }
 
@@ -64,7 +73,7 @@ foreach ($report in $reports) {
 
 $header = @(
     '# Qwen triage', '',
-    'Index of docs/Qwen_Findings*.md (tools/qwen-triage.ps1). Only Picard writes here.',
+    'Index of Qwen_Findings*.md (agent-lab qwen-triage.ps1). Only Picard writes here.',
     'Status: unchecked, with Floyd, fixed, false, duplicate or parked.', '',
     '| Q | Pri | Source file | Method | Gist | Report lines | Status | Commit | Note |',
     '|---|---|---|---|---|---|---|---|---|')

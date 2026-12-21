@@ -1,4 +1,4 @@
-# Run: powershell -NoProfile -Command "Invoke-Pester tools/log-quota.Tests.ps1"  (Pester 3)
+# Run: powershell -NoProfile -Command "Invoke-Pester agent-lab/scripts/log-quota.Tests.ps1"  (Pester 3)
 $script = Join-Path $PSScriptRoot 'log-quota.ps1'
 
 Describe 'log-quota' {
@@ -42,14 +42,20 @@ Describe 'log-quota' {
 }
 
 Describe 'log-quota default path' {
-    It 'points at dev_tools/quota.csv in the main checkout, not in a worktree folder' {
-        $shown = & $script -FiveHourPercent 1 -WeeklyPercent 2 -ContextTokens 3 -ShowPath
-        $shown | Should Match 'dev_tools[\\/]quota\.csv$'
-        $shown | Should Not Match 'worktrees'
-        (Split-Path (Split-Path $shown -Parent) -Parent) | Should Exist
+    It 'is quota.csv in -DataRoot' {
+        $shown = & $script -FiveHourPercent 1 -WeeklyPercent 2 -ContextTokens 3 -DataRoot 'E:\mine' -ShowPath
+        $shown | Should Be 'E:\mine\quota.csv'
+    }
+
+    It 'is quota.csv in data/<repository name in lower case> of the lab when only -RepoRoot is given' {
+        $shown = & $script -FiveHourPercent 1 -WeeklyPercent 2 -ContextTokens 3 -RepoRoot 'C:\Work\Starcross' -ShowPath
+        $shown | Should Be (Join-Path (Split-Path -Parent $PSScriptRoot) 'data\starcross\quota.csv')
+    }
+
+    It 'asks for -Path, -DataRoot or -RepoRoot rather than guessing' {
+        { & $script -FiveHourPercent 1 -WeeklyPercent 2 -ContextTokens 3 -ShowPath } | Should Throw 'DataRoot'
     }
 }
-
 Describe 'log-quota comments' {
     BeforeEach {
         $dir = Join-Path ([IO.Path]::GetTempPath()) ("quota-test-" + [guid]::NewGuid())
