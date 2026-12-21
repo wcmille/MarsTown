@@ -43,7 +43,7 @@ MarsTown shows the agents at work from reports in the colony store. Every named 
 
 Scripts in `tools/`. Run `.ps1` as `powershell -NoProfile -File tools/<name>.ps1`; they use only Windows PowerShell 5.1 features.
 
-- `tools/check.ps1`: restore from the local cache, build `-warnaserror`, format check, fast suite at 4. Prints exit codes, one line per project and each failing test with its first message line; full logs go to `%TEMP%\marstown-check`. `-Only Core` builds and tests one test project. Without a solution it reports that and passes.
+- `tools/check.ps1`: restore from the local cache, build `-warnaserror`, format check, fast suite at 4. Prints exit codes, one line per project and the errors of a failed restore, build or format check, and each failing test with its first message line; full logs go to `%TEMP%\marstown-check`. `-Only Core` builds and tests one test project. Without a solution it reports that and passes.
 - `tools/tdd_check.ps1`: checks the commits on your branch show test-first work. A commit that changes `src/` needs a test changed in it or an earlier commit of the branch (`tests/` or `*.Tests.ps1`). A `fix:` or `feat:` commit needs a message line `Red: <test that failed first and why it failed>` (a missing member is not a reason). A `refactor:` commit needs `Pinned: <tests and the deliberate break that made one fail>`. Only commits after `tools/tdd_check.since` are judged, on the first-parent line. `-Since <ref> -Head <ref>` checks another branch.
 - `tools/new-worktree.ps1 <orchestrator branch>`: merge it, restore from the cache, build.
 - `tools/clean-merged.ps1 [-Apply]`: lists merged `worktree-agent-*` worktrees to remove (dry run by default; skips unmerged, dirty and current ones; never `-D`).

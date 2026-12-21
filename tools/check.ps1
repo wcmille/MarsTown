@@ -9,7 +9,8 @@
   -Filter       override the test filter of the default run (used by the self-test).
   -SelfTest     check the log parser on a canned log and exit.
   Full logs go to the system temp folder; the screen gets exit codes, one line per project and
-  each failing test with its first message line. Exit code 0 only if every step passed.
+  the errors of a failed restore, build or format check, and each failing
+  test with its first message line. Exit code 0 only if every step passed.
 #>
 [CmdletBinding()]
 param(
@@ -81,6 +82,14 @@ function Invoke-Step([string]$Label, [string]$ArgString) {
     return [pscustomobject]@{ Exit = $p.ExitCode; Log = $log }
 }
 
+# The errors go to the screen too: a local model may not read the log, which lies outside its folder.
+function Show-Errors($r) {
+    if ($r.Exit -eq 0) { return }
+    Get-Content $r.Log | Where-Object { $_ -match '\berror\b' } |
+        ForEach-Object { ($_ -replace '\s*\[[^\]]*proj\]\s*$', '').Replace("$root\", '').Trim() } |
+        Select-Object -Unique -First 10 | ForEach-Object { Write-Host "    $_" }
+}
+
 function Show-Tests($r, [string]$Label) {
     $s = Get-TestSummary (Get-Content $r.Log)
     $ok = @($s.Projects | Where-Object { $_.Result -eq 'Passed' })
@@ -114,13 +123,13 @@ if ($Only) {
 }
 
 $cache = Join-Path $env:USERPROFILE '.nuget\packages'
-$null = Invoke-Step 'restore' "restore `"$target`" --source `"$cache`" --nologo -v q"
+Show-Errors (Invoke-Step 'restore' "restore `"$target`" --source `"$cache`" --nologo -v q")
 if ($script:worst) { Write-Output 'check: restore from the local cache failed; a download needs the developer''s approval.'; exit 1 }
-$null = Invoke-Step 'build' "build `"$target`" --no-restore -warnaserror --nologo -v q"
+Show-Errors (Invoke-Step 'build' "build `"$target`" --no-restore -warnaserror --nologo -v q")
 if ($script:worst) { exit 1 }
 foreach ($f in $formatTargets) {
     $label = if ($Only) { "format $([IO.Path]::GetFileNameWithoutExtension($f))" } else { 'format' }
-    $null = Invoke-Step $label "format `"$f`" --verify-no-changes --no-restore -v q"
+    Show-Errors (Invoke-Step $label "format `"$f`" --verify-no-changes --no-restore -v q")
 }
 
 function Invoke-Tests([string]$Label, [string]$FilterText, [int]$Threads) {
