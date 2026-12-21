@@ -80,7 +80,7 @@ $log = Join-Path $LogFolder "$stamp.jsonl"
 $commands = @($Test | ForEach-Object { "powershell -NoProfile -File $CheckScript -Only $_" })
 $instructionsFile = if ($Harness -eq 'gemini') { 'GEMINI.md' } else { 'CLAUDE.md' }
 $rules = "You work on a project on Windows. Follow $instructionsFile in this folder. Write a failing test first, then the fix. " +
-    'Do not run or write tests that use the GPU. You cannot commit: leave your changes in the files. ' +
+    'Do not run or write tests that use the GPU. You cannot commit: leave your changes in the files. git is not available: do not try it. ' +
     'Use paths relative to your current folder, with forward slashes, and the Read, Glob and Grep tools to look around. '
 $rules += if ($commands) { 'The only commands you may run, typed exactly: ' + ($commands -join ' ; ') } else { 'You cannot run commands.' }
 

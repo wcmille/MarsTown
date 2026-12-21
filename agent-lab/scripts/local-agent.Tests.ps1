@@ -64,6 +64,12 @@ Set-Content made.txt x
         } finally { Remove-Item env:BASH_DEFAULT_TIMEOUT_MS }
     }
 
+    It 'tells the model that git is not available, so it does not spend a turn asking' {
+        Invoke-Agent | Out-Null
+        $a = (Get-Content $seen -Raw | ConvertFrom-Json).args
+        $a[[array]::IndexOf($a, '--append-system-prompt') + 1] | Should Match 'git is not available'
+    }
+
     It 'allows only the exact fast check commands, so no run can ask for the GPU' {
         Invoke-Agent -Test 'Starcross.Core.Tests' | Out-Null
         $a = (Get-Content $seen -Raw | ConvertFrom-Json).args
