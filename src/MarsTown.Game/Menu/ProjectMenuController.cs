@@ -28,7 +28,7 @@ public sealed class ProjectMenuController(IProjectMenuSource source)
         var listing = source.List();
         var projects = listing.Discovery.Projects.Where(p => !p.IsWorktree).ToList();
         paths = [.. projects.Select(p => p.Path)];
-        var rows = projects.Select(p => new MenuRow(p.Name, RowState(p.Setup), p.IsWorktree, listing.Current is { } c && SamePath(c, p.Path))).ToList();
+        var rows = projects.Select(p => new MenuRow(p.Name, RowState(p.Setup), p.IsWorktree, MenuSettings.SamePath(listing.Current, p.Path))).ToList();
         var selected = rows.FindIndex(r => r.IsCurrent && r.State != MenuRowState.NoSpecs);
         if (selected < 0)
         {
@@ -123,9 +123,6 @@ public sealed class ProjectMenuController(IProjectMenuSource source)
         ProjectSetup.NoSpecs => MenuRowState.NoSpecs,
         _ => MenuRowState.Ready,
     };
-
-    private static bool SamePath(string a, string b) =>
-        string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(a)), Path.TrimEndingDirectorySeparator(Path.GetFullPath(b)), StringComparison.OrdinalIgnoreCase);
 
     private int MaxScroll => Math.Max(0, State.Rows.Count - MenuLayout.VisibleRows);
 
