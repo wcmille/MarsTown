@@ -65,7 +65,7 @@ public static class CarolEvents
             .OfType<JsonObject>()
             .Select(i => new ListedEntry(Text(i["kind"]), Text(i["name"]), KnownClass(Text(i["class"])), Text(i["reason"])))
             .ToList();
-        return new CarolList(row["event_id"]!.GetValue<long>(), RecordedAt(row), Text(detail["fingerprint"]), items);
+        return new CarolList(Id(row), RecordedAt(row), Text(detail["fingerprint"]), items);
     }
 
     private static CarolSweep Sweep(JsonObject row, bool done)
