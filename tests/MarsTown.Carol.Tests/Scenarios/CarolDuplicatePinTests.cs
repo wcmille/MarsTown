@@ -75,6 +75,28 @@ public sealed class CarolDuplicatePinTests : IDisposable
     }
 
     [Fact]
+    public void A_recorded_approval_says_the_developer_approved_the_list()
+    {
+        var listId = carol.MakeList();
+
+        var result = ApprovalService.Approve(repo.MainPath, carol.Store, "commander", listId, false);
+
+        Assert.Equal((ApprovalOutcome.Recorded, "The developer approved Carol's list"), (result.Outcome, result.Message));
+    }
+
+    [Fact]
+    public void A_stale_list_has_exactly_the_out_of_date_ticker_line_and_its_approval_says_the_same()
+    {
+        var listId = carol.MakeList();
+        FixtureRepo.Git(repo.MainPath, "branch", "new-z");
+
+        var result = ApprovalService.Approve(repo.MainPath, carol.Store, "commander", listId, false);
+
+        Assert.Equal(["Carol's list is out of date: a fresh list is needed"], View().Ticker);
+        Assert.Equal((ApprovalOutcome.Stale, "Carol's list is out of date: a fresh list is needed"), (result.Outcome, result.Message));
+    }
+
+    [Fact]
     public void Each_list_approval_and_sweep_has_the_event_id_of_its_report()
     {
         var first = carol.MakeList();
