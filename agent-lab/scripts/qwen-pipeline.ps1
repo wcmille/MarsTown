@@ -559,7 +559,9 @@ param(`$Task, `$Model, `$Harness, `$Context, `$TimeLimitMinutes, `$RepoRoot, `$B
 `$run | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath '$($capture -replace "'", "''")' -Encoding UTF8
 `$run
 "@
-    & $hunt -Model $Model -Harness $Harness -RepoRoot $RepoRoot -Base $RunBase -Context $Context -TimeLimitMinutes $TimeLimitMinutes `
+    # A file named with -Files is hunted however long ago it changed; left to itself, the hunt takes only those of -Since.
+    $named = if ($FindAndTest -and $Files) { @{ Files = @($Item.file) } } else { @{} }
+    & $hunt @named -Model $Model -Harness $Harness -RepoRoot $RepoRoot -Base $RunBase -Context $Context -TimeLimitMinutes $TimeLimitMinutes `
         -Since $Since -PartLines $PartLines -Only $Item.candidate -Runner $wrapper -LogPath $huntLog `
         -GpuLock $GpuLock -ProjectDescription $ProjectDescription -StopFile (Join-Path $Out 'work\hunt.stop') -ClaudePath $ClaudePath -WaitSeconds $WaitSeconds -Hours ([Math]::Max($Hours, 1)) | Out-Null
     if (Test-Path $capture) { return Get-Content $capture -Raw -Encoding UTF8 | ConvertFrom-Json }

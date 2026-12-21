@@ -449,6 +449,17 @@ Describe 'qwen-pipeline' {
             Get-Stages | Should Be 'src/Starcross.Core/Quiet.cs:find1=no-bug; src/Starcross.Core/Busy.cs:find1=reported; L1:test1=verified'
         }
 
+        It 'hunts a named file even when nothing has changed it lately' {
+            $env:GIT_AUTHOR_DATE = $env:GIT_COMMITTER_DATE = '2000-01-01T00:00:00'
+            try {
+                Set-Content (Join-Path $repo 'src\Starcross.Core\OldBusy.cs') '// old'
+                git -C $repo add -A
+                git -C $repo commit -q -m old
+            } finally { Remove-Item env:GIT_AUTHOR_DATE, env:GIT_COMMITTER_DATE }
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @('src/Starcross.Core/OldBusy.cs') }
+            Get-Stages | Should Be 'src/Starcross.Core/OldBusy.cs:find1=reported; L1:test1=verified'
+        }
+
         It 'tries again once after a test that does not build, with the reason' {
             $env:FAKE_CHECK = 'compile'
             Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy) }
