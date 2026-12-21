@@ -15,6 +15,9 @@ public sealed record InstallManifest(int Version, IReadOnlyList<ManifestEntry> I
 
     private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
 
+    /// <summary>A key given twice makes the file one this version cannot trust.</summary>
+    private static readonly JsonDocumentOptions StrictJson = new() { AllowDuplicateProperties = false };
+
     public static InstallManifest Empty { get; } = new(CurrentVersion, []);
 
     /// <summary>The manifest, or null when it is not one this version can trust (not JSON, wrong shape, an unsafe path).</summary>
@@ -22,7 +25,7 @@ public sealed record InstallManifest(int Version, IReadOnlyList<ManifestEntry> I
     {
         try
         {
-            if (JsonNode.Parse(bytes) is not JsonObject json || json["version"] is not JsonValue version || !version.TryGetValue<int>(out var number))
+            if (JsonNode.Parse(bytes, documentOptions: StrictJson) is not JsonObject json || json["version"] is not JsonValue version || !version.TryGetValue<int>(out var number))
             {
                 return null;
             }
