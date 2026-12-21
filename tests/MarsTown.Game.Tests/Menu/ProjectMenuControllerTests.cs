@@ -304,6 +304,21 @@ public sealed class ProjectMenuControllerTests
         Assert.Equal(2, source.Lists);
     }
 
+    [Fact]
+    public void Linked_worktrees_are_hidden_from_the_projects_list()
+    {
+        var menu = Controller(
+            Project("CodeMetrics"),
+            new ProjectCandidate("CodeMetrics-wt-floyd", Path.Combine(Root, "CodeMetrics-wt-floyd"), IsWorktree: true, ProjectSetup.Ready),
+            new ProjectCandidate("CodeMetrics-wt-other", Path.Combine(Root, "CodeMetrics-wt-other"), IsWorktree: true, ProjectSetup.NeedsSetup),
+            Project("MarsTown"));
+
+        menu.Open();
+
+        Assert.Equal(["CodeMetrics", "MarsTown"], menu.State.Rows.Select(r => r.Name));
+        Assert.All(menu.State.Rows, r => Assert.False(r.IsWorktree));
+    }
+
     private sealed class FakeSource : IProjectMenuSource
     {
         public List<ProjectCandidate> Projects { get; set; } = [];
