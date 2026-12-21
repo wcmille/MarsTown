@@ -190,11 +190,11 @@ public sealed class BeaconController
     }
 
     private static bool OnColonyCenter(Scene.Scene map, Point2 world) =>
-        map.Primitives.OfType<PolygonPrimitive>().Any(p => p.Kind == "colony-center" && Contains(p.Points, world));
+        map.Primitives.OfType<PolygonPrimitive>().Any(p => p.Kind == "colony-center" && Hover.Contains(p.Points, world));
 
     private void ClickPanel(Point2 screen, SceneSize size)
     {
-        var hit = Panel(size).Primitives.Reverse().OfType<PolygonPrimitive>().FirstOrDefault(p => Targets.Contains(p.Part) && Contains(p.Points, screen));
+        var hit = Panel(size).Primitives.Reverse().OfType<PolygonPrimitive>().FirstOrDefault(p => Targets.Contains(p.Part) && Hover.Contains(p.Points, screen));
         if (session.Pending is not null)
         {
             if (hit?.ObjectId == "dialog:confirm")
@@ -264,25 +264,4 @@ public sealed class BeaconController
     }
 
     private static long Id(string itemRef) => long.Parse(itemRef, CultureInfo.InvariantCulture);
-
-    /// <summary>Inside or on the edge of a convex polygon, in either winding.</summary>
-    private static bool Contains(IReadOnlyList<Point2> polygon, Point2 p)
-    {
-        if (polygon.Count < 3)
-        {
-            return false;
-        }
-
-        bool positive = false, negative = false;
-        for (var i = 0; i < polygon.Count; i++)
-        {
-            var a = polygon[i];
-            var b = polygon[(i + 1) % polygon.Count];
-            var cross = ((long)(b.X - a.X) * (p.Y - a.Y)) - ((long)(b.Y - a.Y) * (p.X - a.X));
-            positive |= cross > 0;
-            negative |= cross < 0;
-        }
-
-        return !(positive && negative);
-    }
 }

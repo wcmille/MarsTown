@@ -128,8 +128,9 @@ public static class Hover
             : agent.Name;
 
     /// <summary>Inside or on the edge of a convex polygon, in either winding.</summary>
-    internal static bool Contains(IReadOnlyList<Point2> polygon, Point2 p)
+    public static bool Contains(IReadOnlyList<Point2> polygon, Point2 p)
     {
+        ArgumentNullException.ThrowIfNull(polygon);
         if (polygon.Count < 3)
         {
             return false;
