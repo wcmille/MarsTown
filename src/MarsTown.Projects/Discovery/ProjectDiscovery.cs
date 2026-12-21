@@ -10,7 +10,6 @@ namespace MarsTown.Projects.Discovery;
 public static class ProjectDiscovery
 {
     private const int GitFileBytes = 512;
-    private const string ManifestPath = ".marstown/manifest.json";
 
     public static DiscoveryResult Discover(string root, IProjectFileSystem fs)
     {
@@ -123,7 +122,7 @@ public static class ProjectDiscovery
             return ProjectSetup.NoSpecs;
         }
 
-        var manifest = fs.FileExists(Path.Combine(folder, ManifestPath.Replace('/', Path.DirectorySeparatorChar)));
+        var manifest = fs.FileExists(Provisioning.ProjectProvisioner.Full(folder, Provisioning.ProjectProvisioner.ManifestPath));
         var database = fs.FileExists(Path.Combine(commonDir, "marstown", "colony.db"));
         return manifest && database ? ProjectSetup.Ready : ProjectSetup.NeedsSetup;
     }
