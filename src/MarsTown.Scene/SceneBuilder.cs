@@ -146,7 +146,7 @@ public static class SceneBuilder
         return o;
     }
 
-    /// <summary>A line of text across the top of the map for an empty or refused colony.</summary>
+    /// <summary>A line of text across the top of the map for an empty or refused colony; at scale 1 when scale 2 would not fit the window.</summary>
     private static IEnumerable<Primitive> Banner(string? text, int sceneWidth)
     {
         if (text is null)
@@ -155,10 +155,11 @@ public static class SceneBuilder
         }
 
         var s = new Shapes("banner", "banner");
-        var (width, height) = BitmapFont.Measure(text, 2);
+        var scale = BitmapFont.Measure(text, 2).Width + 20 > sceneWidth ? 1 : 2;
+        var (width, height) = BitmapFont.Measure(text, scale);
         var left = (sceneWidth - width) / 2;
         s.Polygon("banner_box", Shapes.Rect(left - 10, 16, width + 20, height + 12), Fill.Solid, Palette.LabelBox, Palette.LabelBorder);
-        s.Text("banner", text, new Point2(left, 22), 2, Palette.LabelText);
+        s.Text("banner", text, new Point2(left, 22), scale, Palette.LabelText);
         return s.Items;
     }
 
