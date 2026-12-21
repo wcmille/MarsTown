@@ -49,16 +49,38 @@ public static class GitFacts
     public static IReadOnlyList<string> UnmergedCommits(string folder, string defaultBranch, string head) =>
         ReadOnlyGit.Lines(ReadOnlyGit.Run(folder, "log", $"{defaultBranch}..{head}", "--format=%h %s").Output);
 
-    /// <summary>The paths <c>git status --porcelain</c> lists in <paramref name="worktree"/>, or a diagnostic entry if git fails.</summary>
+    /// <summary>
+    /// The paths <c>git status --porcelain</c> lists in <paramref name="worktree"/>, or a diagnostic entry if git fails.
+    /// Read with <c>-z</c>, so a path with spaces or other characters git would quote comes back as itself; a rename
+    /// or copy is named by its new path.
+    /// </summary>
     public static IReadOnlyList<string> DirtyFiles(string worktree)
     {
-        var result = ReadOnlyGit.Run(worktree, "status", "--porcelain");
+        var result = ReadOnlyGit.Run(worktree, "status", "--porcelain", "-z");
         if (result.ExitCode != 0)
         {
             return [$"git status failed (exit {result.ExitCode})"];
         }
 
-        return [.. ReadOnlyGit.Lines(result.Output).Select(PathOf)];
+        var paths = new List<string>();
+        var entries = result.Output.Split('\0', StringSplitOptions.RemoveEmptyEntries);
+        for (var i = 0; i < entries.Length; i++)
+        {
+            var entry = entries[i];
+            if (entry.Length < 4)
+            {
+                continue;
+            }
+
+            paths.Add(entry[3..]);
+            if (entry[0] is 'R' or 'C' || entry[1] is 'R' or 'C')
+            {
+                // With -z a rename or copy is followed by its original path as an entry of its own.
+                i++;
+            }
+        }
+
+        return paths;
     }
 
     /// <summary>True when the default branch contains <paramref name="head"/>.</summary>
@@ -70,13 +92,5 @@ public static class GitFacts
     {
         var lines = items.Select(i => $"{i.Kind}|{i.Name}|{i.Head}").Order(StringComparer.Ordinal);
         return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', lines))));
-    }
-
-    /// <summary>The path of a status line: what follows the one- or two-letter status.</summary>
-    private static string PathOf(string statusLine)
-    {
-        var line = statusLine.TrimStart();
-        var space = line.IndexOf(' ', StringComparison.Ordinal);
-        return space < 0 ? line : line[(space + 1)..].TrimStart();
     }
 }
