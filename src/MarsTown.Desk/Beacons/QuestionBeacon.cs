@@ -1,5 +1,3 @@
-using MarsTown.Colony.Sources;
-
 namespace MarsTown.Desk.Beacons;
 
 /// <summary>Open agent questions, from the store's <c>v_open_questions</c>. The text is data, shown as text (FR-012).</summary>
@@ -12,29 +10,14 @@ public sealed class QuestionBeacon : IBeaconKind
 
     public string Label => "Questions from agents";
 
-    public IReadOnlyList<BeaconItem> List(DeskContext context)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        if (context.StoreState != StoreState.Available)
+    public IReadOnlyList<BeaconItem> List(DeskContext context) =>
+    [
+        .. StoreRows.Of(context, store => store.OpenQuestions()).Select(r =>
         {
-            return [];
-        }
-
-        return
-        [
-            .. context.Store!.OpenQuestions().Rows.Select(r =>
-            {
-                var text = (string?)r["message"] ?? string.Empty;
-                return new BeaconItem(
-                    r["event_id"]!.GetValue<long>().ToString(System.Globalization.CultureInfo.InvariantCulture),
-                    Shorten(text),
-                    (string)r["agent"]!,
-                    (string)r["recorded_at"]!,
-                    false,
-                    text);
-            }),
-        ];
-    }
+            var text = (string?)r["message"] ?? string.Empty;
+            return new BeaconItem(StoreRows.Ref(r), Shorten(text), (string)r["agent"]!, (string)r["recorded_at"]!, false, text);
+        }),
+    ];
 
     /// <summary>One line of at most <see cref="MaxSubject"/> characters.</summary>
     public static string Shorten(string text)
