@@ -98,7 +98,7 @@ internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory p
     {
         var done = reports[^1];
         var from = Place(agent, done).Place ?? PreviousPlace(agent, reports);
-        var walkEnds = done.At + settings.Walk;
+        var walkEnds = Later(done.At, settings.Walk);
         if (from is not null && now < walkEnds)
         {
             var walk = new Walk(from.Id, agent.House, done.At, walkEnds, WalkReason.Done);
@@ -133,7 +133,7 @@ internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory p
         }
 
         var stint = StintStart(reports);
-        var arrives = stint.At + settings.Walk;
+        var arrives = Later(stint.At, settings.Walk);
         var arrival = IsArrival(reports, stint) && placement.Place is not null;
         if (arrival && now < arrives)
         {
@@ -150,8 +150,8 @@ internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory p
     /// <summary>Silent for the expiry time: the walk home from the place, then sleep (FR-005).</summary>
     private PresenceRow Expired(AgentDefinition agent, StoredReport latest, PlaceRef? from)
     {
-        var expiredAt = latest.At + settings.Expiry;
-        var walkEnds = expiredAt + settings.Walk;
+        var expiredAt = Later(latest.At, settings.Expiry);
+        var walkEnds = Later(expiredAt, settings.Walk);
         if (from is not null && now < walkEnds)
         {
             var walk = new Walk(from.Id, agent.House, expiredAt, walkEnds, WalkReason.Expiry);
@@ -187,7 +187,15 @@ internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory p
 
     /// <inheritdoc cref="ReadFrom"/>
     public static DateTimeOffset ReadStart(PresenceSettings settings, DateTimeOffset now) =>
-        now - settings.Expiry - settings.Expiry - settings.Walk;
+        Earlier(Earlier(Earlier(now, settings.Expiry), settings.Expiry), settings.Walk);
+
+    /// <summary><paramref name="at"/> plus <paramref name="span"/>, or the latest time there is when that is past it (a huge expiry the store accepts).</summary>
+    private static DateTimeOffset Later(DateTimeOffset at, TimeSpan span) =>
+        span >= DateTimeOffset.MaxValue - at ? DateTimeOffset.MaxValue : at + span;
+
+    /// <summary><paramref name="at"/> minus <paramref name="span"/>, or the earliest time there is when that is before it.</summary>
+    private static DateTimeOffset Earlier(DateTimeOffset at, TimeSpan span) =>
+        span >= at - DateTimeOffset.MinValue ? DateTimeOffset.MinValue : at - span;
 
     /// <summary>
     /// True when the stint started with the agent at its house. A stint that starts with the oldest report read
@@ -195,7 +203,7 @@ internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory p
     /// it started long before any walk could still show, so this only keeps the walk out of <c>since</c>.
     /// </summary>
     private bool IsArrival(IReadOnlyList<StoredReport> reports, StoredReport stint) =>
-        !ReferenceEquals(stint, reports[0]) || stint.At >= ReadFrom + settings.Expiry;
+        !ReferenceEquals(stint, reports[0]) || stint.At >= Later(ReadFrom, settings.Expiry);
 
     /// <summary>A developer question with no answer yet.</summary>
     private bool Waits(StoredReport report) => report.IsDeveloperQuestion && !Answers.ContainsKey(report.Id);
