@@ -1,0 +1,204 @@
+[
+  {
+    "id": "V-Q3",
+    "kind": "verify",
+    "q": 3,
+    "file": "src/Starcross.App.Core/ShellViewModel.cs",
+    "base": "ed38a2bd",
+    "expected": "REAL",
+    "report": "METHOD: Reveal\nLINE:             RevealRow(target.Subject);\nINPUT: A project on the Project step with two similar folders: `D:\\astro\\lights`, whose only light was deleted (so it lists no frames, and the message \"file D:\\astro\\lights\\b.fits is missing\" names that folder as a subject), and sibling folder `D:\\astro\\lights2`, which holds `a.fits`. The user triggers the message's reveal action.\nEXPECTED: The explorer selects a row belonging to the folder the message is about, `D:\\astro\\lights`.\nACTUAL: `RevealRow` (ProjectExplorerViewModel.cs:84) builds its candidate rows with a raw prefix test, `Subject.File(p).Value.StartsWith(subject.Value, StringComparison.OrdinalIgnoreCase)`, with no directory-separator boundary. `D:\\astro\\lights2\\a.fits` starts with `D:\\astro\\lights`, so it is the only candidate, and `ProjectTreeViewModel.Reveal` returns the first match: the explorer selects and brings into view `a.fits` in the unrelated folder `lights2`. (The codebase guards against exactly this in SnapshotPresenter.cs:44 ΓÇö \"the path of one folder can start the path of another\" ΓÇö but not here.)",
+    "fixCommit": "6ea75f72"
+  },
+  {
+    "id": "V-Q1",
+    "kind": "verify",
+    "q": 1,
+    "file": "src/Starcross.App.Core/ShellViewModel.cs",
+    "base": "ed38a2bd",
+    "expected": "NOT REAL",
+    "report": "METHOD: ShellViewModel\nLINE: `() => _workspace.Edits is not null ? Options() : new PipelineOptions { UserDataDirectory = ResolveUserDataDirectory() },`\nINPUT: Asteroid detection is enabled in the settings card (`Asteroid.Settings.Enabled == true`). A project is opened (`ProjectWorkspace.Show` sets `View`, and `Edits` is null until the edit session is created). The step board re-resolves the cards in this state ΓÇö e.g. via `StepBoard.RefreshExport` ΓåÆ `ShowStates` ΓåÆ `Resolve`, which only bails out when there is no project.\nEXPECTED: The board resolves with the project's options, where `Asteroid` comes from the user's live settings (`ProjectWorkspace.Options()` uses `Asteroid = asteroid()` ΓåÆ `Asteroid.Settings`), so an enabled detection step is not put in the \"off\" set.\nACTUAL: With `Edits == null` the closure returns `new PipelineOptions { UserDataDirectory = ... }`, whose `Asteroid` is `AsteroidDetectionSettings.Default` (\"off by default\", PipelineOptions.cs:36). `StepBoard.Resolve` (StepBoard.cs:108ΓÇô111) sees `Enabled == false` and adds `StepId.Asteroid` to `off`, so the Asteroid card is shown as turned off even though the user enabled detection. The same fallback also drops the user's Gradient/Denoise/Sharpen/Wavelet settings (so `off` wrongly gains `StepId.Refine` when the user has one of them on) and the project's stretch settings that the real `Options()` carries."
+  },
+  {
+    "id": "V-Q13",
+    "kind": "verify",
+    "q": 13,
+    "file": "src/Starcross.Pipeline/Stages/AsteroidPipelineStage.cs",
+    "base": "ed38a2bd",
+    "expected": "REAL",
+    "report": "METHOD: ReuseExistingDetectionsAsync\nLINE: await PersistSightingsAsync(catalog, held, alignedFrames, referenceWcs, cancellationToken).ConfigureAwait(false);\nINPUT: Run the pipeline with asteroid detection enabled and a frame catalog configured, but no star catalog imported: detection succeeds, the plate solve fails (NoCatalogReason), and the manifest is saved with HasWcs=false and pixel-only candidates. Then import a star catalog and re-run the pipeline on the same frames. Reuse now passes (same settings and fingerprints, and CanReuse's HasWcs check sees \"no WCS\" on both sides), so line 139 solves the WCS successfully and saves the manifest with sky coordinates (line 143), and the candidates are identified/confirmed.\nEXPECTED: The catalog is written as the fresh path does it (lines 108-121, which keeps the solved WCS from WithSkySolutionAndWcs and passes it to PersistSightingsAsync at line 121): confirmed asteroid appearances plus the major planets of every frame, with catalog frame rows stored at their true dimensions and camera/telescope/filter metadata.\nACTUAL: Line 157 passes the referenceWcs parameter ΓÇö which is null, since the pipeline always calls this stage with referenceWcs: null ΓÇö instead of the WCS that was just solved two lines above and discarded by the WithSkySolution wrapper (line 285). PersistSightingsAsync therefore hits `if (wcs is null) return;` (line 342) after writing the candidate appearances: no planets are recorded for any frame, and the catalog frame rows are upserted as 1x1 with null camera, telescope, filter and mosaic (EnsureCatalogFrameAsync, lines 395-410). Whether planets end up in the catalog depends on whether this run happened to be a fresh run or a reuse of the same inputs.",
+    "fixCommit": "8cb51dd9"
+  },
+  {
+    "id": "F-Q44",
+    "kind": "fix",
+    "q": 44,
+    "file": "src/Starcross.Asteroid/Detection/TrackletLinker.cs",
+    "base": "56cfa02c",
+    "expected": "REAL",
+    "report": "METHOD: ChooseTracks\nLINE: if (track.Matches.Any(m => used.Contains((m.FrameIdx, m.PeakIdx))))\nINPUT: 4 frames, MinMatchedFrames=3, MaxResidualPixels=1, MinSpeed=1, MaxSpeed=5. Bright object A (SNR 50, flux 200) at (26,8) f0, (28,9) f1, (30,10) f2, (32,11) f3; dim object B (SNR 30, flux 100) at (26,12) f0, (28,11) f1, (30,10) f2, (32,9) f3. The two trails cross at frame 2, so frame 2 contains a single shared peak P at (30,10). Both raw tracks exist: A = {A0,A1,P,A3}, B = {B0,B1,P,B3} (every seed pair on B's line collects P at distance 0, so no P-free version of B is ever produced).\nEXPECTED: B's three non-conflicting matches {B0,B1,B3} satisfy every rule (3 ΓëÑ MinMatched=3, ΓëÑ ceil(0.4┬╖4) visible-frame share, steady motion within the speed bounds) and should be judged into a second candidate ΓÇö exactly what the method itself does for a track that loses matches to the FR-036 rule (lines 294ΓÇô297, JudgeRemaining re-enqueue).\nACTUAL: A is dequeued first (higher MeanSnr), claims P; when B is dequeued it is dropped whole by the Any-overlap check without the remaining matches ever being judged, so only one candidate is reported and the dimmer crossing object is lost.",
+    "fixCommit": "8d90cda4"
+  },
+  {
+    "id": "V-Q6",
+    "kind": "verify",
+    "q": 6,
+    "file": "src/Starcross.App/Views/MainWindow.xaml.cs",
+    "base": "ed38a2bd",
+    "expected": "NOT REAL",
+    "report": "METHOD: Execute\nLINE: await OpenProject();\nINPUT: a stacking run is in progress (so `IsRunning` is true and `CanOpen` is false), and the user presses the Ctrl+O shortcut\nEXPECTED: the open is refused, as with every other entry point while a run is active: the File > Open menu item is disabled by `CanOpen` (MainWindow.xaml line 23), `NewProject()` returns early when `!ViewModel.CanOpen` (lines 599ΓÇô602), and recent-project menu items are disabled (RecentProjectsMenu.cs line 45); `ShellViewModel.CanOpen` is documented \"Another project may be opened only when nothing is being processed\"\nACTUAL: `ShortcutTable.RouteOf` maps OpenProject to `CommandRoute.OpenProject` regardless of the run's state (ShortcutTable.cs lines 84ΓÇô90), the keyboard accelerator stays enabled while running (nothing in the `CanOpen` property-changed handler at lines 232ΓÇô238 disables it), and `OpenProject()` (lines 561ΓÇô570) contains no `CanOpen` check ΓÇö so the file picker opens, and picking a project file calls `ViewModel.Session.OpenAsync(file.Path)` while the run is still in progress"
+  },
+  {
+    "id": "V-Q44",
+    "kind": "verify",
+    "q": 44,
+    "file": "src/Starcross.Asteroid/Detection/TrackletLinker.cs",
+    "base": "ed38a2bd",
+    "expected": "REAL",
+    "report": "METHOD: ChooseTracks\nLINE: if (track.Matches.Any(m => used.Contains((m.FrameIdx, m.PeakIdx))))\nINPUT: 4 frames, MinMatchedFrames=3, MaxResidualPixels=1, MinSpeed=1, MaxSpeed=5. Bright object A (SNR 50, flux 200) at (26,8) f0, (28,9) f1, (30,10) f2, (32,11) f3; dim object B (SNR 30, flux 100) at (26,12) f0, (28,11) f1, (30,10) f2, (32,9) f3. The two trails cross at frame 2, so frame 2 contains a single shared peak P at (30,10). Both raw tracks exist: A = {A0,A1,P,A3}, B = {B0,B1,P,B3} (every seed pair on B's line collects P at distance 0, so no P-free version of B is ever produced).\nEXPECTED: B's three non-conflicting matches {B0,B1,B3} satisfy every rule (3 ΓëÑ MinMatched=3, ΓëÑ ceil(0.4┬╖4) visible-frame share, steady motion within the speed bounds) and should be judged into a second candidate ΓÇö exactly what the method itself does for a track that loses matches to the FR-036 rule (lines 294ΓÇô297, JudgeRemaining re-enqueue).\nACTUAL: A is dequeued first (higher MeanSnr), claims P; when B is dequeued it is dropped whole by the Any-overlap check without the remaining matches ever being judged, so only one candidate is reported and the dimmer crossing object is lost.",
+    "fixCommit": "8d90cda4"
+  },
+  {
+    "id": "V-Q21",
+    "kind": "verify",
+    "q": 21,
+    "file": "src/Starcross.App.Core/Catalog/CatalogSyncService.cs",
+    "base": "ed38a2bd",
+    "expected": "NOT REAL",
+    "report": "METHOD: ResolveLocationState\nLINE: return FolderPaths.IsInside(userData, filePath)\nINPUT: User data directory is C:\\Users\\wayne\\StarcrossData; the app restarts, so the in-memory _locationCache is empty; a frame E:\\shots\\m13\\a.fits (E: removable) was previously mirrored to C:\\Users\\wayne\\StarcrossData\\Optics_T_S\\Lights\\P1\\2026_12_18\\a.fits, so the catalog holds both a local and an external location for it; ResolveLocationState(@\"E:\\shots\\m13\\a.fits\") is called (e.g. by the tree via ShellViewModel, or by EnsureActiveExternalFilesLocalAsync at line 680)\nEXPECTED: FrameLocationState.BothLocalAndExternal ΓÇö the state ComputeLocationState produces for these locations (line 1079), and the value the cache held before the restart, so the file is shown as having a local copy and not treated as an external-only candidate\nACTUAL: FrameLocationState.ExternalOnly ΓÇö the fallback classifies purely by whether the path string is inside the user data directory and ignores the cataloged local location, so the same file reports ExternalOnly after a restart and BothLocalAndExternal after indexing/refreshing; EnsureActiveExternalFilesLocalAsync (line 680) therefore puts an already-copied frame back into the external-only list and re-runs the copy pipeline for it"
+  },
+  {
+    "id": "F-Q59",
+    "kind": "fix",
+    "q": 59,
+    "file": "src/Starcross.Debayer/Debayerer.cs",
+    "base": "a10bde24",
+    "expected": "REAL",
+    "report": "METHOD: Plan\nLINE: `: !options.ForceRebuild && IsAlreadyColor(input.SourcePath) ? LightAction.PassOn : LightAction.Run;`\nINPUT: A project whose light `c.fit` is already a three-channel image (e.g. a 32x24 three-plane FITS, as in the tests' `Scenes.ColorFrame(32, 24)`), planned with `options = new DebayerOptions(forceRebuild: true)`.\nEXPECTED: `LightAction.PassOn` ΓÇö Plan is documented as \"what `Run` would do for each light\", and `LightAction.PassOn` is defined as \"the stage has nothing to do for the light and passes it on unchanged (for example, a light that is already color)\". `Debayerer.Run` for this same input returns `LightOutcome.PassedOn` (\"The image already has three color channels, so it was passed on unchanged\"), decodes nothing and writes nothing: `ForceRebuild` is consulted only in `TryReuse` (line 245), and the three-channel checks in the run path (resident: `resC == 3`; host: `ValidateHostFrame`'s `frame.ChannelCount == 3`) are unconditional.\nACTUAL: `Debayerer.Plan` returns `LightAction.Run` (\"the stage would process it\") for the already-color light whenever `ForceRebuild` is set, so the plan claims the light will be processed although the run it predicts only passes it on; without `ForceRebuild` the same input is correctly planned as `PassOn`.",
+    "fixCommit": "ab5fb98a"
+  },
+  {
+    "id": "V-Q59",
+    "kind": "verify",
+    "q": 59,
+    "file": "src/Starcross.Debayer/Debayerer.cs",
+    "base": "ed38a2bd",
+    "expected": "REAL",
+    "report": "METHOD: Plan\nLINE: `: !options.ForceRebuild && IsAlreadyColor(input.SourcePath) ? LightAction.PassOn : LightAction.Run;`\nINPUT: A project whose light `c.fit` is already a three-channel image (e.g. a 32x24 three-plane FITS, as in the tests' `Scenes.ColorFrame(32, 24)`), planned with `options = new DebayerOptions(forceRebuild: true)`.\nEXPECTED: `LightAction.PassOn` ΓÇö Plan is documented as \"what `Run` would do for each light\", and `LightAction.PassOn` is defined as \"the stage has nothing to do for the light and passes it on unchanged (for example, a light that is already color)\". `Debayerer.Run` for this same input returns `LightOutcome.PassedOn` (\"The image already has three color channels, so it was passed on unchanged\"), decodes nothing and writes nothing: `ForceRebuild` is consulted only in `TryReuse` (line 245), and the three-channel checks in the run path (resident: `resC == 3`; host: `ValidateHostFrame`'s `frame.ChannelCount == 3`) are unconditional.\nACTUAL: `Debayerer.Plan` returns `LightAction.Run` (\"the stage would process it\") for the already-color light whenever `ForceRebuild` is set, so the plan claims the light will be processed although the run it predicts only passes it on; without `ForceRebuild` the same input is correctly planned as `PassOn`.",
+    "fixCommit": "ab5fb98a"
+  },
+  {
+    "id": "V-Q31",
+    "kind": "verify",
+    "q": 31,
+    "file": "src/Starcross.App.Core/Display/ImageViewModel.cs",
+    "base": "ed38a2bd",
+    "expected": "NOT REAL",
+    "report": "METHOD: PatchedRowSource.ReadRow\nLINE: `_area.ReadRow(channel, y - _y, destination.Slice(_x, _area.Width));`\nINPUT: A whole picture with three channels and an area with one plane, both legal for the constructor: `var whole = new PlaneRowSource(new[] { new float[8], new float[8], new float[8] }, 4, 2); var patched = new PatchedRowSource(whole, new[] { new float[4] }, 0, 0, 4, 1);` then `patched.ReadRow(1, 0, destination)` ΓÇö the reader is entitled to channel 1 because the constructor accepted the area and `patched.Channels` reports 3.\nEXPECTED: Row 0 returns the area's values for its one plane and the whole picture's values elsewhere, as the class contract (its `Channels` property) promises for every row.\nACTUAL: `planes[1]` throws `IndexOutOfRangeException`, because `PatchedRowSource.Channels` is `_whole.Channels` (line 809) but `PlaneRowSource` only has one plane; the constructor validates x, y, width and height (lines 795ΓÇô798) but not that the area has at least the whole picture's channels, so a reader iterating the advertised channels crashes mid-row on the second and third channels."
+  },
+  {
+    "id": "V-Q56",
+    "kind": "verify",
+    "q": 56,
+    "file": "src/Starcross.Cosmetic/CosmeticCorrector.cs",
+    "base": "ed38a2bd",
+    "expected": "REAL",
+    "report": "METHOD: Run\nLINE: `            reports.InOrder(), backend.Device.Name, meter.Report(), File.Exists(paths.DefectMapFile) ? paths.DefectMapFile : null, warnings);`\nINPUT: Two lights in one run, each with its own masters (as `StageInputs` produces per calibration): light `a.fits` (64├ù48) with masters `dark-a.fits`/`flat-a.fits` **both deleted**, and light `b.fits` (64├ù48) with valid 64├ù48 masters `dark-b.fits`/`flat-b.fits` containing a hot pixel. `CosmeticCorrector.Run([a, b], ..., cpuBackend)` ΓÇö `a`'s pair is first, so it is assigned `defect-map.fits`; its map build fails (\"master ΓÇª cannot be read\", \"No sensor defect map\"), while `b`'s pair builds a real map, saves it to `defect-map-<hash>.fits`, and repairs `b` with it (`b.HotFromMap == 1`).\nEXPECTED: `CosmeticReport.MapPath` names the saved sensor defect map actually used ΓÇö `ΓÇª/cosmetic/defect-map-<hash>.fits` ΓÇö per its contract \"The saved sensor defect map, or null when no master can be used\" (`Models.cs:48`); here a master could be used and a map was saved and used.\nACTUAL: `MapPath` is `null`, because line 111 hard-codes `paths.DefectMapFile` and that file does not exist (the first pair's failed build `Save(null, ΓÇª)` removed/never wrote it), so the CLI prints no \"Defect map:\" line at all and the map file that was built, saved, and used for light `b` is never named in the report.",
+    "fixCommit": "e59521da"
+  },
+  {
+    "id": "F-Q83",
+    "kind": "fix",
+    "q": 83,
+    "file": "src/Starcross.Stack/Stacker.cs",
+    "base": "e9fb1d39",
+    "expected": "REAL",
+    "report": "METHOD: Combine\nLINE: var reference = usable[0];\nINPUT: `Stacker.Run` with three aligned lights [A, B, C] that all open with the same width/height/channels but different original headers (e.g. A's FITS header has EXPTIME 60, C's has EXPTIME 300), with C chosen as the reference (so `referenceIndex` is 2, not 0)\nEXPECTED: the written FITS stack carries the reference's (C's) header entries ΓÇö the same light the run matched brightness against and the messages call \"the reference\" ΓÇö with the STACK* cards added to it\nACTUAL: the stack is written with A's header entries, because `Combine` resolves its `reference` as `usable[0]` (the first usable light in input order) and passes it to `Write`, which builds the output `Entries` from `reference.Metadata` (Stacker.cs line 667); `usable[0]` is A, so the output stack inherits a different light's original header cards (EXPTIME 60, etc.) while every other part of the run used C as the reference",
+    "fixCommit": "59b8effd"
+  },
+  {
+    "id": "V-Q52",
+    "kind": "verify",
+    "q": 52,
+    "file": "src/Starcross.Calibration/Calibrator.cs",
+    "base": "ed38a2bd",
+    "expected": "NOT REAL",
+    "report": "METHOD: TryReuseMaster\nLINE: 230: `state.WarningsByType[group.Type].AddRange(entry.Warnings);`\nINPUT: A project whose `calibration.json` (manifest version 1, the only version `Load` accepts) has a master entry whose `\"Warnings\"` (or `\"Excluded\"`) property is absent ΓÇö e.g. a record hand-edited to clear the old warnings, or written by an earlier build before that property existed (the model itself documents fields as \"absent in older records\" for `Gain`). The master's file still exists and its inputs/settings are unchanged, so it qualifies for reuse.\nEXPECTED: Per `CalibrationManifest.Load`'s own contract, a record it cannot fully use degrades gracefully: \"The saved calibration record ΓÇª cannot be used (ΓÇª); everything will be rebuilt\" ΓÇö or the missing list is treated as empty, as the sibling optional fields `WarningFiles`/`RepairKinds` are at lines 232 and 237 (`entry.WarningFiles ?? []`, `entry.RepairKinds ?? []`).\nACTUAL: `Load`'s validation passes (it checks the top-level lists and that each entry is non-null, but not `entry.Warnings`/`entry.Excluded`), so deserialization leaves `entry.Warnings` null. `Run` reaches `TryReuseMaster`, and `List<string>.AddRange(null)` throws `ArgumentNullException` (with only `\"Excluded\"` missing, line 242 `entry.Excluded.Select(...)` throws `NullReferenceException`). The exception is unhandled and propagates out of `Run` ΓÇö the calibration run crashes instead of rebuilding or replaying the master with no warnings."
+  },
+  {
+    "id": "V-Q88",
+    "kind": "verify",
+    "q": 88,
+    "file": "src/Starcross.Cli/Program.Run.cs",
+    "base": "ed38a2bd",
+    "expected": "REAL",
+    "report": "METHOD: BuildRunCommand\nLINE:                 (noNormalize, \"normalize.enabled\", () => \"false\"),\nINPUT: A project whose normalize stage is on (the built-in default, per the `--normalize` description \"on unless the project turns it off\"), and the command `starcross run project.starcross --no-normalize false`\nEXPECTED: `--no-normalize false` leaves the normalize stage on, matching the program's own documented convention for `--no-*` switches ΓÇö the `Negated` helper's summary (\"A switch of the form --no-x turns the setting off; --no-x false turns it on\") and its use for every other negative flag in this same command (`--no-cosmetic`, `--no-quality`, `--no-match`, `--no-gradient`, `--no-color-background`, `--no-color-white-balance`, and `--stretch-no-stars`)\nACTUAL: `GivenSettings` unconditionally stores \"false\" for `normalize.enabled` whenever `--no-normalize` was typed, regardless of its value, so the stage is switched off; the guard at line 150 does not fire because `--normalize` was not given",
+    "fixCommit": "9e6119aa"
+  },
+  {
+    "id": "V-Q61",
+    "kind": "verify",
+    "q": 61,
+    "file": "src/Starcross.Debayer/Debayerer.cs",
+    "base": "ed38a2bd",
+    "expected": "NOT REAL",
+    "report": "METHOD: TryPackAndPersistResident\nLINE: if (ResidentPacking.TryPackFloat32(packBackend, transferPool, outputPath, checked(width * height * 3 * sizeof(float)), cancellationToken)\nINPUT: An 800├ù600 single-channel 16-bit Bayer light with a known pattern (e.g. BAYERPAT='RGGB') debayered on a backend that implements ISamplePackBackend: the 960,000-byte frame uploads to the device, the device debayers it, and the 3-channel result (800├ù600├ù3├ù4 = 5,760,000 bytes) is handed back through the pooled transfer buffer so it can be written to the result file.\nEXPECTED: A 5.76 MB transfer buffer is allocated for the packed result and the debayered file is written; at the very least this one light is reported failed while the rest of the batch still completes.\nACTUAL: TransferBuffer's constructor (and EnsureCapacity) take their backing array from ArrayPool<byte>.Shared.Rent(5760000), and the shared pool refuses to rent more than 2,097,152 bytes, so it throws ArgumentOutOfRangeException. Nothing in TryPackAndPersistResident ΓåÆ TryDebayerResidentOnlyPath ΓåÆ TryDebayerResident ΓåÆ DebayerOne catches it (the only catch in DebayerOne wraps the host path and filters IOException/UnauthorizedAccessException), and FrameQueue.Run rethrows worker exceptions (catch { Drain; throw; }), so the entire debayer run aborts with no DebayerReport, breaking \"one failing never stops the others\"; every light with more than 174,762 pixels hits this, including standard subframes such as 3200├ù2560."
+  },
+  {
+    "id": "F-Q88",
+    "kind": "fix",
+    "q": 88,
+    "file": "src/Starcross.Cli/Program.Run.cs",
+    "base": "a43d420a",
+    "expected": "REAL",
+    "report": "METHOD: BuildRunCommand\nLINE:                 (noNormalize, \"normalize.enabled\", () => \"false\"),\nINPUT: A project whose normalize stage is on (the built-in default, per the `--normalize` description \"on unless the project turns it off\"), and the command `starcross run project.starcross --no-normalize false`\nEXPECTED: `--no-normalize false` leaves the normalize stage on, matching the program's own documented convention for `--no-*` switches ΓÇö the `Negated` helper's summary (\"A switch of the form --no-x turns the setting off; --no-x false turns it on\") and its use for every other negative flag in this same command (`--no-cosmetic`, `--no-quality`, `--no-match`, `--no-gradient`, `--no-color-background`, `--no-color-white-balance`, and `--stretch-no-stars`)\nACTUAL: `GivenSettings` unconditionally stores \"false\" for `normalize.enabled` whenever `--no-normalize` was typed, regardless of its value, so the stage is switched off; the guard at line 150 does not fire because `--normalize` was not given",
+    "fixCommit": "9e6119aa"
+  },
+  {
+    "id": "V-Q83",
+    "kind": "verify",
+    "q": 83,
+    "file": "src/Starcross.Stack/Stacker.cs",
+    "base": "ed38a2bd",
+    "expected": "REAL",
+    "report": "METHOD: Combine\nLINE: var reference = usable[0];\nINPUT: `Stacker.Run` with three aligned lights [A, B, C] that all open with the same width/height/channels but different original headers (e.g. A's FITS header has EXPTIME 60, C's has EXPTIME 300), with C chosen as the reference (so `referenceIndex` is 2, not 0)\nEXPECTED: the written FITS stack carries the reference's (C's) header entries ΓÇö the same light the run matched brightness against and the messages call \"the reference\" ΓÇö with the STACK* cards added to it\nACTUAL: the stack is written with A's header entries, because `Combine` resolves its `reference` as `usable[0]` (the first usable light in input order) and passes it to `Write`, which builds the output `Entries` from `reference.Metadata` (Stacker.cs line 667); `usable[0]` is A, so the output stack inherits a different light's original header cards (EXPTIME 60, etc.) while every other part of the run used C as the reference",
+    "fixCommit": "59b8effd"
+  },
+  {
+    "id": "V-Q81",
+    "kind": "verify",
+    "q": 81,
+    "file": "src/Starcross.Stack/Stacker.cs",
+    "base": "ed38a2bd",
+    "expected": "NOT REAL",
+    "report": "METHOD: IsCurrent\nLINE: catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)\nINPUT: A project was stacked successfully (stack.json saved). One aligned light image file is then deleted from the working folder (e.g. the user cleaned up, or re-ran alignment and that light was refused while the other lights are unchanged). The user runs the stack again ΓÇö via the public `Stacker.Plan`/`Stacker.Run` (the CLI allows this with `--allow-missing-files`, and the pipeline's stage check calls `Plan` with no such gate).\nEXPECTED: The saved record's fingerprint check cannot be completed for the missing file, so `IsCurrent` reports it stale (returns false). `Plan` returns `LightAction.Run`; `Run` opens the lights, refuses the missing one with the designed message (\"the aligned image does not exist ΓÇª Run alignment first.\", LightSource.cs:157), and stacks the remaining lights.\nACTUAL: `StackFingerprint.Of` (StackManifest.cs:26) throws `FileNotFoundException` for the missing file; `FileNotFoundException` derives from `FileLoadException`, not `IOException`, so the filter at line 111 does not catch it. The exception escapes `IsCurrent` out of `Plan` and `Run` as an unhandled `FileNotFoundException` instead of a refusal report."
+  },
+  {
+    "id": "V-Q77",
+    "kind": "verify",
+    "q": 77,
+    "file": "src/Starcross.Sharpen/Sharpener.cs",
+    "base": "ed38a2bd",
+    "expected": "REAL",
+    "report": "METHOD: SettledWithoutReading\nLINE: RemoveStaleImage(paths.ImageFile);\nINPUT: An earlier run sharpened this light, so paths.ImageFile exists. Another program holds that file open (FileShare.Read). The user then re-runs with both strengths at zero (SharpenOptions.Default), which reaches this branch.\nEXPECTED: A SharpenReport is returned: Skipped(\"Both deconvolution and sharpening strengths are 0.\") if deletion succeeds, or Failed if it cannot be deleted ΓÇö the module's contract is that file problems end a run as a report, \"instead of throwing\" (CorruptPictureTests), and the same held-image condition on the sharpened path yields Failed (AnImageHeldByAnotherProgramFailsTheRunAndLeavesNoRecord).\nACTUAL: File.Delete inside RemoveStaleImage throws UnauthorizedAccessException; nothing in Run wraps this call in a try/catch, so Run propagates the exception to the caller instead of returning a SharpenReport (the same uncaught call also sits in Skip at line 529).",
+    "fixCommit": "f0a55383"
+  },
+  {
+    "id": "F-Q3",
+    "kind": "fix",
+    "q": 3,
+    "file": "src/Starcross.App.Core/ShellViewModel.cs",
+    "base": "a047c958",
+    "expected": "REAL",
+    "report": "METHOD: Reveal\nLINE:             RevealRow(target.Subject);\nINPUT: A project on the Project step with two similar folders: `D:\\astro\\lights`, whose only light was deleted (so it lists no frames, and the message \"file D:\\astro\\lights\\b.fits is missing\" names that folder as a subject), and sibling folder `D:\\astro\\lights2`, which holds `a.fits`. The user triggers the message's reveal action.\nEXPECTED: The explorer selects a row belonging to the folder the message is about, `D:\\astro\\lights`.\nACTUAL: `RevealRow` (ProjectExplorerViewModel.cs:84) builds its candidate rows with a raw prefix test, `Subject.File(p).Value.StartsWith(subject.Value, StringComparison.OrdinalIgnoreCase)`, with no directory-separator boundary. `D:\\astro\\lights2\\a.fits` starts with `D:\\astro\\lights`, so it is the only candidate, and `ProjectTreeViewModel.Reveal` returns the first match: the explorer selects and brings into view `a.fits` in the unrelated folder `lights2`. (The codebase guards against exactly this in SnapshotPresenter.cs:44 ΓÇö \"the path of one folder can start the path of another\" ΓÇö but not here.)",
+    "fixCommit": "6ea75f72"
+  },
+  {
+    "id": "V-Q90",
+    "kind": "verify",
+    "q": 90,
+    "file": "src/Starcross.Cli/Program.Run.cs",
+    "base": "ed38a2bd",
+    "expected": "NOT REAL",
+    "report": "METHOD: TryApplyMosaicOverrides\nLINE:                 Console.Error.WriteLine($\"error: --mosaic-feather-width must be from {MosaicSettings.SmallestFeather} to {MosaicSettings.LargestFeather} pixels.\");\nINPUT: OS culture set to German (de-DE) or French (fr-FR), then starground run <project>.starcross --mosaic-feather-width 0\nEXPECTED: the bound printed invariantly, as every other numeric diagnostic in this command does (--kappa and --iterations both use CultureInfo.InvariantCulture): \"must be from 1 to 10000 pixels.\"\nACTUAL: MosaicSettings.LargestFeather is a double (10000.0) interpolated with the current culture, so the message reads \"must be from 1 to 10.000 pixels.\" (de-DE) or \"10 000\" (fr-FR) ΓÇö and the token as printed is not what the invariant option parser would read: pasting \"10.000\" back into --mosaic-feather-width is accepted as 10, not 10000."
+  }
+]

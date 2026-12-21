@@ -1,0 +1,345 @@
+# Run: powershell -NoProfile -Command "Invoke-Pester tools/qwen-pipeline.Tests.ps1"  (Pester 3)
+# Stand-ins take the place of local-agent.ps1 and check.ps1, so no model is loaded and nothing is built.
+$script = Join-Path $PSScriptRoot 'qwen-pipeline.ps1'
+
+$fakeRunner = @'
+param($Task, $Model, $Harness, $Context, $TimeLimitMinutes, $RepoRoot, $Base, $ClaudePath, $Test)
+$dir = Split-Path -Parent $PSCommandPath
+$stage = if ($Task -match 'Find bugs in') { 'find' } elseif ($Task -match 'try to refute') { 'verify' }
+    elseif ($Task -match 'Write one failing test') { 'test' } else { 'fix' }
+$name = [guid]::NewGuid().ToString('N')
+$wt = Join-Path $dir "wt\$name"
+git -C $RepoRoot worktree add -q -b "local-agent/$name" $wt $Base 2>$null
+$seen = @('Qwen_Findings', 'Qwen_Triage', 'Quality_CSharp_Notes_Floyd') | Where-Object { Test-Path (Join-Path $wt "docs\$_.md") }
+Add-Content (Join-Path $dir 'calls.txt') "$stage|$($seen -join ',')|$Test|$Harness"
+if (Test-Path (Join-Path $wt 'tools\check.ps1')) { Add-Content (Join-Path $dir 'checkers.txt') (Get-Content (Join-Path $wt 'tools\check.ps1') -TotalCount 1) }
+$n = @(Get-Content (Join-Path $dir 'calls.txt') | Where-Object { $_ -like "$stage|*" }).Count
+[IO.File]::WriteAllText((Join-Path $dir "$stage-$n.txt"), $Task)
+if ($env:FAKE_PEEK -and (Test-Path $env:FAKE_PEEK)) { Copy-Item $env:FAKE_PEEK (Join-Path $dir "peek-$stage.md") }
+if ($env:FAKE_THROW -eq "$stage$n") { throw 'fake runner broke' }
+if ($env:FAKE_STOP -and $stage -eq 'find') { Set-Content $env:FAKE_STOP x }
+$answer = 'done'
+if ($stage -eq 'find') {
+    $count = if ($env:FAKE_FINDINGS) { [int]$env:FAKE_FINDINGS } else { 1 }
+    $answer = if ($Task -match 'Busy') { (1..$count | ForEach-Object { "FINDING`nSUMMARY: thing $_`nMETHOD: M$_" }) -join "`n`n" } else { 'NO BUG' }
+}
+if ($stage -eq 'verify') {
+    $verdict = if ($env:FAKE_VERDICT) { $env:FAKE_VERDICT } else { 'REAL' }
+    $answer = "VERDICT: $verdict`nREASON: because`nCALLER: src/x.cs Y"
+}
+if ($stage -eq 'test') {
+    Set-Content (Join-Path $wt 'tests\Starcross.Core.Tests\NewTests.cs') "[Fact]`npublic void Shows_the_bug() { }"
+    if ($env:FAKE_TEST_TOUCHES_SRC -and $n -eq 1) { Add-Content (Join-Path $wt 'src\Starcross.Core\Busy.cs') '// touched' }
+}
+if ($stage -eq 'fix') {
+    Add-Content (Join-Path $wt 'src\Starcross.Core\Busy.cs') $(if ($env:FAKE_FIX_USELESS) { '// no help' } else { '// fixed' })
+    if ($env:FAKE_FIX_TOUCHES_TESTS) { Add-Content (Join-Path $wt 'tests\Starcross.Core.Tests\NewTests.cs') '// weakened' }
+}
+$log = Join-Path $dir "$name.jsonl"
+Set-Content $log @(
+    '{"type":"assistant","message":{"id":"a","content":[{"type":"tool_use","id":"t1","name":"Read","input":{"file_path":"x"}}],"usage":{"input_tokens":100,"cache_read_input_tokens":50,"output_tokens":5}}}'
+    '{"type":"assistant","message":{"id":"b","content":[{"type":"tool_use","id":"t2","name":"Read","input":{"file_path":"x"}}],"usage":{"input_tokens":900,"cache_creation_input_tokens":10,"output_tokens":20}}}'
+    '{"type":"result","num_turns":3,"usage":{"input_tokens":1000,"cache_read_input_tokens":50,"output_tokens":25}}')
+$failed = $env:FAKE_FAIL -eq "$stage$n"
+if ($failed) { $answer = $env:FAKE_FAIL_SAYS }
+[pscustomobject]@{ Result = $answer; Failed = $failed; TimedOut = $false; Refused = 2; Minutes = 1.5
+    Branch = "local-agent/$name"; Worktree = $wt; Log = $log }
+'@
+
+$fakeCheck = @'
+param($Worktree, $Project)
+$test = Test-Path (Join-Path $Worktree 'tests\Starcross.Core.Tests\NewTests.cs')
+$fixed = (Get-Content (Join-Path $Worktree 'src\Starcross.Core\Busy.cs') -Raw) -match '// fixed'
+if ($test -and $env:FAKE_CHECK -eq 'compile') { 'build: exit 1  (log x)'; exit 1 }
+'build: exit 0  (log x)'
+if ($test -and -not $fixed -and $env:FAKE_CHECK -ne 'passes') {
+    $message = if ($env:FAKE_CHECK -eq 'throws') { 'System.InvalidOperationException : boom' } else { 'Assert.Equal() Failure: Values differ' }
+    "  FAILING Starcross.Core.Tests.NewTests.Shows_the_bug: $message"
+    'tests: exit 1  (log x)'
+    exit 1
+}
+'check: ok'
+exit 0
+'@
+
+Describe 'qwen-pipeline' {
+    BeforeEach {
+        $dir = Join-Path ([IO.Path]::GetTempPath()) ("qwen-pipeline-test-" + [guid]::NewGuid())
+        $repo = Join-Path $dir 'repo'
+        foreach ($folder in 'src\Starcross.Core', 'tests\Starcross.Core.Tests', 'docs') {
+            New-Item -ItemType Directory -Path (Join-Path $repo $folder) -Force | Out-Null
+        }
+        git -C $repo init -q
+        git -C $repo checkout -q -b main
+        git -C $repo config core.autocrlf false
+        git -C $repo config user.name t
+        git -C $repo config user.email t@t
+        Set-Content (Join-Path $repo 'tests\Starcross.Core.Tests\Starcross.Core.Tests.csproj') '<Project />'
+        Set-Content (Join-Path $repo 'docs\Qwen_Triage.md') 'SECRET-VERDICT'
+        Set-Content (Join-Path $repo 'docs\Quality_CSharp_Notes_Floyd.md') 'SECRET-VERDICT'
+        Set-Content (Join-Path $repo '.gitignore') 'dev_tools/'
+        function Save-Change([string]$Name) {
+            Add-Content (Join-Path $repo "src\Starcross.Core\$Name") "// $([guid]::NewGuid())"
+            git -C $repo add -A
+            git -C $repo commit -q -m $Name
+        }
+        Save-Change 'Quiet.cs'
+        Save-Change 'Busy.cs'
+        Save-Change 'Busy.cs'
+        $runner = Join-Path $dir 'fake-runner.ps1'
+        $check = Join-Path $dir 'fake-check.ps1'
+        Set-Content $runner $fakeRunner -Encoding utf8
+        Set-Content $check $fakeCheck -Encoding utf8
+        $out = Join-Path $dir 'out'
+        function Invoke-Pipeline([hashtable]$More = @{}) {
+            $all = @{ Model = 'some:7b'; Harness = 'claude'; RepoRoot = $repo; Runner = $runner; CheckCommand = $check; Out = $out
+                WaitSeconds = 1; Calibration = (Join-Path $dir 'none.json'); ClaudePath = 'claude' }
+            foreach ($key in $More.Keys) { $all[$key] = $More[$key] }
+            & $script @all | Out-Null
+        }
+        function Get-Records {
+            $file = Join-Path $out 'results.jsonl'
+            if (Test-Path $file) { @(Get-Content $file -Encoding UTF8 | ForEach-Object { $_ | ConvertFrom-Json }) } else { @() }
+        }
+        function Get-Stages { @(Get-Records | ForEach-Object { "$($_.candidate):$($_.stage)$($_.attempt)=$($_.outcome)" }) -join '; ' }
+        function Get-Calls { $f = Join-Path $dir 'calls.txt'; if (Test-Path $f) { @(Get-Content $f) } else { @() } }
+    }
+    AfterEach {
+        Get-ChildItem env:FAKE_* | ForEach-Object { Remove-Item "env:$($_.Name)" }
+        Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+
+    It 'takes a finding through all four stages and keeps the patches' {
+        Invoke-Pipeline
+        Get-Stages | Should Be 'src/Starcross.Core/Busy.cs:find1=reported; L1:verify1=REAL; L1:test1=verified; L1:fix1=verified; src/Starcross.Core/Quiet.cs:find1=no-bug'
+        $records = Get-Records
+        $testRecord = $records | Where-Object { $_.stage -eq 'test' }
+        $fixRecord = $records | Where-Object { $_.stage -eq 'fix' }
+        (Get-Content $testRecord.patch -Raw) | Should Match 'NewTests\.cs'
+        (Get-Content $testRecord.patch -Raw) | Should Not Match 'Qwen_Triage'
+        (Get-Content $fixRecord.patch -Raw) | Should Match '\+// fixed'
+        (Get-Content $fixRecord.patch -Raw) | Should Not Match 'NewTests'
+        (Get-Content (Join-Path $out 'report.md') -Raw) | Should Match "(?s)Ready for review.*L1.*$([regex]::Escape((Split-Path -Leaf $fixRecord.patch)))"
+    }
+
+    It 'records what the run cost, from its log' {
+        Invoke-Pipeline
+        $r = @(Get-Records)[1]
+        $r.input_tokens | Should Be 1050
+        $r.output_tokens | Should Be 25
+        $r.peak_context | Should Be 930
+        $r.tool_calls | Should Be 2
+        $r.repeated_calls | Should Be 1
+        $r.refused_calls | Should Be 2
+        $r.base | Should Be (git -C $repo rev-parse HEAD)
+        $r.log | Should Exist
+    }
+
+    It 'hides the earlier verdicts from the model and removes its worktrees and branches' {
+        Invoke-Pipeline
+        @(Get-Calls | Where-Object { ($_ -split '\|')[1] }).Count | Should Be 0
+        @(git -C $repo branch --list 'local-agent/*').Count | Should Be 0
+        @(git -C $repo worktree list).Count | Should Be 1
+        @(git -C $repo status --porcelain).Count | Should Be 0
+    }
+
+    It 'calibrates first, never tells the model the known answer, and reports the accuracy' {
+        $head = git -C $repo rev-parse HEAD
+        $json = Join-Path $dir 'calibration.json'
+        @(
+            @{ id = 'C1'; kind = 'verify'; file = 'src/Starcross.Core/Busy.cs'; base = $head; report = 'METHOD: One'; expected = 'REAL' }
+            @{ id = 'C2'; kind = 'verify'; file = 'src/Starcross.Core/Busy.cs'; base = $head; report = 'METHOD: Two'; expected = 'NOT REAL' }
+            @{ id = 'C3'; kind = 'fix'; file = 'src/Starcross.Core/Busy.cs'; base = $head; report = 'METHOD: Three'; expected = 'REAL'; fixCommit = 'abc1234feed' }
+        ) | ConvertTo-Json | Set-Content $json
+        Invoke-Pipeline @{ Calibration = $json }
+        (Get-Stages) | Should Match '^C1:verify1=REAL; C2:verify1=REAL; C3:test1=verified; C3:fix1=verified; src/'
+        $prompts = (Get-ChildItem $dir -Filter '*-*.txt' | ForEach-Object { Get-Content $_.FullName -Raw }) -join "`n"
+        $prompts | Should Not Match 'abc1234feed|NOT REAL[^\r\n]*expected|SECRET-VERDICT'
+        @(Get-Records)[0].correct | Should Be $true
+        @(Get-Records)[1].correct | Should Be $false
+        $report = Get-Content (Join-Path $out 'report.md') -Raw
+        $report | Should Match 'real bugs called REAL: 1 of 1'
+        $report | Should Match 'false reports called NOT REAL: 0 of 1'
+        $report | Should Match 'abc1234feed'
+    }
+
+    It 'says in the report where the run stands, while a stage runs and at the end' {
+        $env:FAKE_PEEK = Join-Path $out 'report.md'
+        Invoke-Pipeline
+        (Get-Content (Join-Path $dir 'peek-test.md') -Raw) | Should Match '(?m)^Status: running live L1 test, try 1, since \d\d:\d\d\. Time used \d+\.\d of 8 h'
+        (Get-Content (Join-Path $out 'report.md') -Raw) | Should Match '(?m)^Status: finished\. Time used'
+    }
+
+    It 'lists live patches for review with what each bug is, apart from the practice patches' {
+        $json = Join-Path $dir 'calibration.json'
+        @(@{ id = 'C3'; kind = 'fix'; file = 'src/Starcross.Core/Busy.cs'; base = 'HEAD'; report = 'METHOD: Three'; expected = 'REAL' }) |
+            ConvertTo-Json | Set-Content $json
+        Invoke-Pipeline @{ Calibration = $json }
+        $report = Get-Content (Join-Path $out 'report.md') -Raw
+        $ready = [regex]::Match($report, '(?s)## Ready for review.*?(?=\n## )').Value
+        $ready | Should Match '- L1: thing 1'
+        $ready | Should Not Match 'C3'
+        $report | Should Match '(?s)## Practice patches.*- C3: Three'
+        $report | Should Not Match ([regex]::Escape((Join-Path $out 'patches\')) + 'L1')
+    }
+
+    It 'names the practice double checks that disagreed with the known answer' {
+        $json = Join-Path $dir 'calibration.json'
+        @(@{ id = 'C2'; kind = 'verify'; file = 'src/Starcross.Core/Busy.cs'; base = 'HEAD'; report = 'METHOD: Two'; expected = 'NOT REAL' }) |
+            ConvertTo-Json | Set-Content $json
+        Invoke-Pipeline @{ Calibration = $json }
+        (Get-Content (Join-Path $out 'report.md') -Raw) | Should Match 'disagreed: C2 \(said REAL, known NOT REAL\)'
+    }
+
+    It 'stops calibrating at its own limit and goes on with the live phase' {
+        $json = Join-Path $dir 'calibration.json'
+        @(@{ id = 'C1'; kind = 'verify'; file = 'src/Starcross.Core/Busy.cs'; base = 'HEAD'; report = 'x'; expected = 'REAL' }) |
+            ConvertTo-Json | Set-Content $json
+        Invoke-Pipeline @{ Calibration = $json; CalibrationHours = 0 }
+        (Get-Stages) | Should Match '^src/'
+    }
+
+    It 'rejects a test stage that changes src, and retries once with the reason' {
+        $env:FAKE_TEST_TOUCHES_SRC = '1'
+        Invoke-Pipeline
+        (Get-Stages) | Should Match 'L1:test1=src-changed; L1:test2=verified; L1:fix1=verified'
+        (Get-Content (Join-Path $dir 'test-2.txt') -Raw) | Should Match 'src/Starcross\.Core/Busy\.cs'
+    }
+
+    It 'tells a compile error from a failing assertion, and stops after two attempts' {
+        $env:FAKE_CHECK = 'compile'
+        Invoke-Pipeline
+        (Get-Stages) | Should Match 'L1:test1=build-failed; L1:test2=build-failed; src/'
+        (Get-Content (Join-Path $dir 'test-2.txt') -Raw) | Should Match 'build: exit 1'
+    }
+
+    It 'does not take an unhandled exception for a failing assertion' {
+        $env:FAKE_CHECK = 'throws'
+        Invoke-Pipeline
+        (Get-Stages) | Should Match 'L1:test1=not-assertion'
+    }
+
+    It 'does not take a passing test for a failing one' {
+        $env:FAKE_CHECK = 'passes'
+        Invoke-Pipeline
+        (Get-Stages) | Should Match 'L1:test1=test-passes'
+    }
+
+    It 'does not take a fix that leaves the new test failing for a good one' {
+        $env:FAKE_FIX_USELESS = '1'
+        Invoke-Pipeline
+        (Get-Stages) | Should Match 'L1:fix1=tests-failed; L1:fix2=tests-failed'
+    }
+
+    It 'rejects a fix that changes the test' {
+        $env:FAKE_FIX_TOUCHES_TESTS = '1'
+        Invoke-Pipeline
+        (Get-Stages) | Should Match 'L1:fix1=tests-changed; L1:fix2=tests-changed'
+    }
+
+    It 'tests every fourth report the double check rejected' {
+        $env:FAKE_VERDICT = 'NOT REAL'
+        $env:FAKE_FINDINGS = '5'
+        Invoke-Pipeline
+        @(Get-Records | Where-Object { $_.stage -eq 'test' } | ForEach-Object { $_.candidate }) -join ',' | Should Be 'L4'
+        (Get-Content (Join-Path $out 'report.md') -Raw) | Should Match 'rejected reports tested anyway: 1, of which got a verified test: 1'
+    }
+
+    It 'skips finished work when resumed' {
+        Invoke-Pipeline
+        $calls = @(Get-Calls).Count
+        Invoke-Pipeline
+        @(Get-Calls).Count | Should Be $calls
+        @(Get-Records).Count | Should Be 5
+    }
+
+    It 'ends after the current stage when the stop file appears, and resumes from there' {
+        $env:FAKE_STOP = Join-Path $out 'stop'
+        Invoke-Pipeline
+        Get-Stages | Should Be 'src/Starcross.Core/Busy.cs:find1=reported'
+        $env:FAKE_STOP = ''
+        Invoke-Pipeline
+        @(Get-Records).Count | Should Be 5
+    }
+
+    It 'goes on after one candidate fails, and tries it again on resume' {
+        $env:FAKE_FINDINGS = '2'
+        $env:FAKE_THROW = 'verify1'
+        Invoke-Pipeline
+        (Get-Stages) | Should Match 'L1:verify1=error; L2:verify1=REAL; L2:test1=verified'
+        @(git -C $repo worktree list).Count | Should Be 1
+        (Join-Path $out 'errors.txt') | Should Not Exist
+        $env:FAKE_THROW = ''
+        Invoke-Pipeline
+        (Get-Stages) | Should Match 'L1:fix1=verified'
+        (Get-Content (Join-Path $out 'report.md') -Raw) | Should Not Match 'fake runner broke'
+    }
+
+    It 'starts nothing while GPU tests hold their lock, and nothing once the hours are used up' {
+        New-Item -ItemType Directory -Path (Join-Path $repo 'dev_tools') -Force | Out-Null
+        Set-Content (Join-Path $repo 'dev_tools\.gpu.lock') x
+        Invoke-Pipeline @{ Hours = (3 / 3600) }
+        Remove-Item (Join-Path $repo 'dev_tools\.gpu.lock')
+        Invoke-Pipeline @{ Hours = 0 }
+        @(Get-Calls).Count | Should Be 0
+    }
+
+    It 'counts a model that fills its context as a result of the model, not as an error to retry' {
+        $env:FAKE_FAIL = 'find1'; $env:FAKE_FAIL_SAYS = 'API Error: 500 no user query found in messages.'
+        Invoke-Pipeline
+        (Get-Stages) | Should Match ':find1=context-full'
+    }
+
+    It 'still judges the test a model left behind when its answer ran away' {
+        $env:FAKE_FAIL = 'test1'; $env:FAKE_FAIL_SAYS = "API Error: Claude's response exceeded the 128000 output token maximum."
+        Invoke-Pipeline
+        (Get-Stages) | Should Match 'L1:test1=verified'
+        @(Get-Records | Where-Object { $_.stage -eq 'test' })[0].model_error | Should Be 'runaway'
+    }
+
+    It 'gives the model the current check script, even at an older base' {
+        New-Item -ItemType Directory -Path (Join-Path $repo 'tools') -Force | Out-Null
+        Set-Content (Join-Path $repo 'tools\check.ps1') '# old checker'
+        git -C $repo add -A
+        git -C $repo commit -q -m checker
+        Invoke-Pipeline
+        $first = Get-Content (Join-Path (Split-Path -Parent $script) 'check.ps1') -TotalCount 1
+        @(Get-Content (Join-Path $dir 'checkers.txt') | Where-Object { $_ -ne $first }).Count | Should Be 0
+        @(Get-Content (Join-Path $dir 'checkers.txt')).Count | Should BeGreaterThan 0
+    }
+
+    It 'takes parts not yet checked before the most changed ones' {
+        $blob = git -C $repo rev-parse 'HEAD:src/Starcross.Core/Busy.cs'
+        Set-Content (Join-Path $repo 'docs\Qwen_Findings_2000-01-01.md') "Checked: src/Starcross.Core/Busy.cs @ $blob"
+        Invoke-Pipeline
+        @(Get-Records)[0].candidate | Should Be 'src/Starcross.Core/Quiet.cs'
+    }
+
+    It 'writes under dev_tools, which git ignores, when no folder is given' {
+        Invoke-Pipeline @{ Out = '' }
+        @(Get-ChildItem (Join-Path $repo 'dev_tools\qwen-pipeline\*\results.jsonl')).Count | Should Be 1
+        @(git -C $repo status --porcelain).Count | Should Be 0
+    }
+
+    It 'ships a calibration file whose entries are complete and whose commits exist' {
+        $items = Get-Content (Join-Path $PSScriptRoot 'qwen-calibration.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+        $items = @($items | ForEach-Object { $_ })
+        $verify = @($items | Where-Object { $_.kind -eq 'verify' })
+        @($verify | Where-Object { $_.expected -eq 'REAL' }).Count | Should Be 8
+        @($verify | Where-Object { $_.expected -eq 'NOT REAL' }).Count | Should Be 8
+        @($items | Where-Object { $_.kind -eq 'fix' }).Count | Should Be 5
+        @($items | Where-Object { -not ($_.id -and $_.file -and $_.report -and $_.base) }).Count | Should Be 0
+        foreach ($item in $items) {
+            git -C (Split-Path -Parent $PSScriptRoot) cat-file -e "$($item.base):$($item.file)"
+            $LASTEXITCODE | Should Be 0
+        }
+    }
+
+    It 'requires an explicit harness and forwards it to find and fix stages' {
+        $param = (Get-Command $script).Parameters['Harness']
+        $param | Should Not BeNullOrEmpty
+        $param.Attributes.Mandatory -contains $true | Should Be $true
+        Invoke-Pipeline -More @{ Harness = 'gemini' }
+        @(Get-Calls) | ForEach-Object { $_ | Should Match '\|gemini$' }
+    }
+}

@@ -1,0 +1,5 @@
+data/*/pipeline-runs/*/work/
+data/*/pipeline-runs/*/patches/
+data/*/pipeline-runs/*/logs/
+data/*/pipeline-runs/*/answers/
+*.db

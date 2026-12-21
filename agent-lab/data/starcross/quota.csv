@@ -1,0 +1,63 @@
+timestamp,hourly_quota_percent,weekly_quota_percent,context_tokens,comments
+2026-12-15T20:56:17-06:00,6,27,151177,
+2026-12-15T21:22:21-06:00,15,28,219665,"5 Wrights running (A, B, D, E, C# cohesion matrix); 4 Floyd and Wright survey jobs done since the 6%/27% row"
+2026-12-15T21:48:30-06:00,25,29,241904,"hourly log; 5 agents running or just reported (coverage Floyds, CodeMetrics cycles Wright); main merged into orchestrator branch"
+2026-12-15T21:55:05-06:00,26,29,262237,"BEFORE compact (auto-compact at 267000); Wright B resolving main conflicts, 2 coverage Floyds running"
+2026-12-15T21:56:50-06:00,26,29,122107,"AFTER compact; shader-deletion merge check finished; Wright B, 2 coverage Floyds running"
+2026-12-15T22:22:02-06:00,31,30,229179,"BEFORE compact 2; ComputeSharp Wright running; MarsTown repo set up, flaky tests tagged"
+2026-12-15T22:23:27-06:00,31,30,100842,AFTER compact 2; Wright ComputeSharp merged
+2026-12-15T22:50:09-06:00,43,32,218987,"hourly; Wright sets 1 running, Belle pedestal running; Wright sets 2 and 3, Braun, Xavier, Scrooge, Belle merged"
+2026-12-16T01:04:21-06:00,53,34,200000,hourly 01:xx; GPU 393 passed; fast coverage baseline 63.8 pct; Floyd coverage merged; slow coverage run going
+2026-12-16T01:04:26-06:00,60,34,234054,"hourly 01:xx measured; the row just above (53/34/200000) was estimated by mistake, use this one; slow coverage run going"
+2026-12-16T01:43:14-06:00,13,39,116168,"Measured. 5-hour window reset; three Wrights started (UI controls, Compute.Gpu, MainWindow) for the branch coverage goal."
+2026-12-18T00:11:15-06:00,3,69,182446,"Picard F055 session: storyboard, pedestal research, spec 020 change; first log of the session"
+2026-12-18T00:34:11-06:00,4,69,193815,"late row: after Braun redraw of 055L (agent 108k tokens), values read then; Sonnet Belle cycle still running"
+2026-12-18T00:34:46-06:00,5,69,204614,after Sonnet Belle cycle plus wiki markdown (agent 166k tokens)
+2026-12-18T00:37:45-06:00,5,69,216452,after Xavier full review (agent 102k tokens)
+2026-12-18T00:43:36-06:00,6,69,251450,after Xavier applied items (agent 119k tokens) and Picard rule edits plus storyboard checker
+2026-12-18T00:59:04-06:00,7,69,143447,before Hodor on F055
+2026-12-18T01:14:21-06:00,10,70,193415,after Warhol storage sort (agent 172k tokens); Hodor still running
+2026-12-18T01:42:18-06:00,14,70,118000,"Hodor 055 stopped at D1; merged, checking"
+2026-12-18T01:44:19-06:00,15,71,141000,Started Belle; moderating with Hodor
+2026-12-18T02:12:34-06:00,19,71,157000,"Hodor progressing: US4 done, testing connected areas"
+2026-12-18T02:47:54-06:00,22,71,181000,Hodor round 2 merged into F055 branch; asked Belle
+2026-12-18T03:25:26-06:00,25,72,197000,"US3 not recommended; Hodor on warnings, Gate 3, docs"
+2026-12-18T04:01:01-06:00,30,72,204000,"F055 build done pending D2, D3; merged into F055 branch"
+2026-12-18T13:17:26-06:00,5,73,220184,F055 merged; per-project tuning experiment and Belle's page merged into main
+2026-12-18T14:08:59-06:00,6,73,120205,after Braun mocked up 055 US6 cell overlay
+2026-12-18T14:45:33-06:00,7,73,136243,"after Braun revised the 055 overlay mockup (paint, hatching)"
+2026-12-18T14:51:45-06:00,7,73,165000,after Braun removed left-out-cell warnings from the 055 mockup
+2026-12-18T14:59:58-06:00,0,74,198471,logged late (file was locked)
+2026-12-18T15:04:36-06:00,2,74,146478,"after Scrooge, Hodor started (logged late)"
+2026-12-18T15:25:08-06:00,8,74,189556,before Floyd 1 (logged late)
+2026-12-18T15:48:23-06:00,14,75,110339,"before converging 034, 017, 037, 011, 007 (logged late)"
+2026-12-18T15:52:30-06:00,16,76,118009,"after converging 034, 017, 037, 011, 007 (logged late)"
+2026-12-18T17:58:29-06:00,43,79,171070,"after 020 T036, 037 fixes, two Floyds (developer asked)"
+2026-12-18T20:03:51-06:00,0,80,133349,goal start: Floyd waves to 82% weekly
+2026-12-18T20:16:49-06:00,3,81,150402,after goal wave 1: two Floyds
+2026-12-18T20:39:21-06:00,4,81,162265,after goal wave 2: one Floyd
+2026-12-18T20:49:00-06:00,5,81,168220,after goal wave 3: one Floyd (pipeline)
+2026-12-18T20:55:54-06:00,6,81,175448,after goal wave 4: one Floyd (batched reports)
+2026-12-18T21:15:24-06:00,8,81,190329,"after goal wave 5: two Floyds (storage, calibration)"
+2026-12-18T21:30:27-06:00,10,81,212547,"after goal wave 6: two Floyds (data safety, batched names)"
+2026-12-18T21:42:51-06:00,11,82,230111,goal reached: 82% weekly after wave 7
+2026-12-19T06:04:33-06:00,14,84,102599,before the unattended Qwen bug hunt
+2026-12-19T10:39:22-06:00,1,84,150135,"before Sonnet Floyd on Qwen reports Q7-10, Q44-47"
+2026-12-19T10:48:39-06:00,2,84,161393,"after Sonnet Floyd on 8 Qwen reports: 3 fixed, 160724 subagent tokens"
+2026-12-19T11:14:18-06:00,2,84,163000,before Sonnet Floyd on Qwen reports Q13-19
+2026-12-19T11:24:18-06:00,2,84,173272,"after Sonnet Floyd on Qwen reports Q13-19: 2 fixed, 191338 subagent tokens"
+2026-12-19T11:40:37-06:00,2,84,177000,before Sonnet Floyd on Qwen reports Q52-58 and the sighting metadata bug
+2026-12-19T11:49:26-06:00,3,84,190000,"after Sonnet Floyd on Qwen reports Q52-58 and metadata bug: 3 fixed, 157768 subagent tokens"
+2026-12-19T12:12:57-06:00,3,84,191000,before Sonnet Floyd on Qwen reports Q59-66
+2026-12-19T12:19:32-06:00,3,84,205000,"after Sonnet Floyd on Qwen reports Q59-66: 1 fixed, 120050 subagent tokens"
+2026-12-19T12:29:28-06:00,4,84,215000,"after Sonnet Floyd on Qwen reports Q20-27, Q67-70: 2 fixed, 163982 subagent tokens"
+2026-12-19T12:38:18-06:00,5,85,232000,"after Sonnet Floyd on Qwen reports Q1-6, Q11-12, Q48-51: 4 fixed, 169153 subagent tokens"
+2026-12-19T12:38:27-06:00,5,84,221000,"correction: the row above should read 84 weekly, not 85"
+2026-12-19T12:48:59-06:00,6,85,232098,"caught up with Qwen: 71 reports judged, after Sonnet Floyd on Q28-43 and Q71, 182545 subagent tokens"
+2026-12-20T04:01:29-06:00,20,90,96412,after Q-96 fix; Qwen hunt and Hodor (spec 051) running
+2026-12-20T15:31:33-06:00,2,91,209127,"before Floyd wave 1 (24 Qwen reports, 3 Floyds); Qwen double check started"
+2026-12-20T15:49:41-06:00,4,91,106947,"after Floyd wave 1 (24 reports, 3 Floyds, 10 fixes); Qwen at 14 of 116"
+2026-12-20T16:14:49-06:00,8,91,153644,after Floyd waves 1 and 2 (59 reports checked)
+2026-12-20T16:38:29-06:00,11,92,174140,after Floyd wave 3 (101 of 116 checked)
+2026-12-20T17:05:20-06:00,14,92,213576,Floyd finished all 116 reports (wave 4); Qwen still running
+2026-12-20T17:45:10-06:00,15,92,126707,Qwen check report snapshot at 77 of 116 committed; Qwen still running

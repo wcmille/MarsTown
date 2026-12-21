@@ -1,0 +1,88 @@
+# Run: powershell -NoProfile -Command "Invoke-Pester tools/log-quota.Tests.ps1"  (Pester 3)
+$script = Join-Path $PSScriptRoot 'log-quota.ps1'
+
+Describe 'log-quota' {
+    BeforeEach {
+        $dir = Join-Path ([IO.Path]::GetTempPath()) ("quota-test-" + [guid]::NewGuid())
+        $csv = Join-Path $dir 'nested\quota.csv'
+    }
+    AfterEach { Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue }
+
+    It 'creates the file and folder with a header and one row' {
+        & $script -FiveHourPercent 6 -WeeklyPercent 27 -ContextTokens 151177 -Path $csv -Now ([datetimeoffset]'2026-12-15T21:05:00-06:00')
+        $lines = Get-Content $csv
+        $lines.Count | Should Be 2
+        $lines[0] | Should Be 'timestamp,hourly_quota_percent,weekly_quota_percent,context_tokens,comments'
+        $lines[1] | Should Be '2026-12-15T21:05:00-06:00,6,27,151177,'
+    }
+
+    It 'appends a row without repeating the header' {
+        & $script -FiveHourPercent 6 -WeeklyPercent 27 -ContextTokens 100 -Path $csv -Now ([datetimeoffset]'2026-12-15T21:05:00-06:00')
+        & $script -FiveHourPercent 9 -WeeklyPercent 28 -ContextTokens 200 -Path $csv -Now ([datetimeoffset]'2026-12-16T02:05:00-06:00')
+        $lines = Get-Content $csv
+        $lines.Count | Should Be 3
+        $lines[2] | Should Be '2026-12-16T02:05:00-06:00,9,28,200,'
+    }
+
+    It 'writes numbers the same way in any culture' {
+        $old = [Threading.Thread]::CurrentThread.CurrentCulture
+        try {
+            [Threading.Thread]::CurrentThread.CurrentCulture = [Globalization.CultureInfo]'fr-FR'
+            & $script -FiveHourPercent 6.5 -WeeklyPercent 27.25 -ContextTokens 151177 -Path $csv -Now ([datetimeoffset]'2026-12-15T21:05:00-06:00')
+        } finally { [Threading.Thread]::CurrentThread.CurrentCulture = $old }
+        (Get-Content $csv)[1] | Should Be '2026-12-15T21:05:00-06:00,6.5,27.25,151177,'
+    }
+
+    It 'adds the header to an existing empty file' {
+        New-Item -ItemType Directory -Path (Split-Path $csv) -Force | Out-Null
+        New-Item -ItemType File -Path $csv | Out-Null
+        & $script -FiveHourPercent 1 -WeeklyPercent 2 -ContextTokens 3 -Path $csv -Now ([datetimeoffset]'2026-12-15T21:05:00-06:00')
+        (Get-Content $csv)[0] | Should Be 'timestamp,hourly_quota_percent,weekly_quota_percent,context_tokens,comments'
+    }
+}
+
+Describe 'log-quota default path' {
+    It 'points at dev_tools/quota.csv in the main checkout, not in a worktree folder' {
+        $shown = & $script -FiveHourPercent 1 -WeeklyPercent 2 -ContextTokens 3 -ShowPath
+        $shown | Should Match 'dev_tools[\\/]quota\.csv$'
+        $shown | Should Not Match 'worktrees'
+        (Split-Path (Split-Path $shown -Parent) -Parent) | Should Exist
+    }
+}
+
+Describe 'log-quota comments' {
+    BeforeEach {
+        $dir = Join-Path ([IO.Path]::GetTempPath()) ("quota-test-" + [guid]::NewGuid())
+        $csv = Join-Path $dir 'quota.csv'
+        $now = [datetimeoffset]'2026-12-15T21:05:00-06:00'
+    }
+    AfterEach { Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue }
+
+    It 'writes the comment as the last column' {
+        & $script -FiveHourPercent 6 -WeeklyPercent 27 -ContextTokens 100 -Comment 'before Wright survey' -Path $csv -Now $now
+        (Get-Content $csv)[1] | Should Be '2026-12-15T21:05:00-06:00,6,27,100,before Wright survey'
+    }
+
+    It 'quotes a comment that holds commas or quotes' {
+        & $script -FiveHourPercent 6 -WeeklyPercent 27 -ContextTokens 100 -Comment 'A, B and "C"' -Path $csv -Now $now
+        (Get-Content $csv)[1] | Should Be '2026-12-15T21:05:00-06:00,6,27,100,"A, B and ""C"""'
+        ((Import-Csv $csv)[0]).comments | Should Be 'A, B and "C"'
+    }
+
+    It 'keeps a comment with a line break on one line' {
+        & $script -FiveHourPercent 6 -WeeklyPercent 27 -ContextTokens 100 -Comment "one`r`ntwo" -Path $csv -Now $now
+        (Get-Content $csv).Count | Should Be 2
+        ((Import-Csv $csv)[0]).comments | Should Be 'one two'
+    }
+
+    It 'upgrades an older file that has no comments column' {
+        New-Item -ItemType Directory -Path $dir -Force | Out-Null
+        Set-Content $csv -Value @('timestamp,hourly_quota_percent,weekly_quota_percent,context_tokens', '2026-12-15T20:56:17-06:00,6,27,151177') -Encoding ASCII
+        & $script -FiveHourPercent 9 -WeeklyPercent 28 -ContextTokens 200 -Comment 'after' -Path $csv -Now $now
+        $lines = Get-Content $csv
+        $lines.Count | Should Be 3
+        $lines[0] | Should Be 'timestamp,hourly_quota_percent,weekly_quota_percent,context_tokens,comments'
+        $lines[1] | Should Be '2026-12-15T20:56:17-06:00,6,27,151177,'
+        $lines[2] | Should Be '2026-12-15T21:05:00-06:00,9,28,200,after'
+    }
+}
