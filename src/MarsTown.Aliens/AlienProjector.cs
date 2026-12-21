@@ -159,8 +159,8 @@ public static class AlienProjector
         {
             var results = row.Detail?["results"] as JsonArray ?? [];
             var key = new WorktreeKey(row.WorktreePath, row.Branch);
-            var unreadable = Text(row.Detail, "outcome") == "unreadable";
-            if (Text(row.Detail, "source") == "game")
+            var unreadable = row.IsUnreadable;
+            if (row.IsGameRun)
             {
                 MarkStale(key, unreadable);
                 if (!unreadable)
@@ -317,8 +317,7 @@ public static class AlienProjector
 
         private static string Id(EventRow row, string suffix) => $"{row.Id.ToString(CultureInfo.InvariantCulture)}-{suffix}";
 
-        private static string? Text(JsonObject? node, string name) =>
-            node?[name] is JsonValue value && value.TryGetValue(out string? text) ? text : null;
+        private static string? Text(JsonObject? node, string name) => EventRow.Text(node, name);
     }
 
     /// <summary>One alien while the fold runs.</summary>
