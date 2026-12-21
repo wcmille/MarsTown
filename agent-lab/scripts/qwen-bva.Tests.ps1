@@ -1,9 +1,9 @@
-# Run: powershell -NoProfile -Command "Invoke-Pester tools/qwen-bva.Tests.ps1"  (Pester 3)
+# Run: powershell -NoProfile -Command "Invoke-Pester agent-lab/scripts/qwen-bva.Tests.ps1"  (Pester 3)
 # Stand-ins take the place of local-agent.ps1 and check.ps1, so no model is loaded and nothing is built.
 $script = Join-Path $PSScriptRoot 'qwen-bva.ps1'
 
 $fakeRunner = @'
-param($Task, $Model, $Context, $TimeLimitMinutes, $RepoRoot, $Base, $ClaudePath, $Test, $Harness)
+param($Task, $Model, $Context, $TimeLimitMinutes, $RepoRoot, $Base, $ClaudePath, $Test, $Harness, $CheckScript)
 $dir = Split-Path -Parent $PSCommandPath
 $stage = if ($Task -match 'Boundary value analysis') { 'write' } elseif ($Task -match 'try to refute') { 'verify' } else { 'fix' }
 $name = [guid]::NewGuid().ToString('N')
@@ -109,8 +109,10 @@ Describe 'qwen-bva' {
         Set-Content $check $fakeCheck -Encoding utf8
         $out = Join-Path $dir 'out'
         function Invoke-Bva([hashtable]$More = @{}) {
-            $all = @{ Model = 'some:7b'; Harness = 'claude'; RepoRoot = $repo; Runner = $runner; CheckCommand = $check; Out = $out
-                WaitSeconds = 1; Count = 1; ClaudePath = 'claude' }
+            $all = @{ Model = 'some:7b'; Harness = 'claude'; RepoRoot = $repo; DataRoot = (Join-Path $dir 'data'); Runner = $runner; CheckCommand = $check; Out = $out
+                WaitSeconds = 1; Count = 1; ClaudePath = 'claude'
+                ExcludeSource = 'src/Starcross.App/*', 'src/Starcross.Compute.Gpu/*'; ExcludeTestProject = 'Starcross.App.Tests'
+                ChildEnvironment = @{ STARCROSS_NO_GPU = '1'; STARCROSS_TEST_HANG_TIMEOUT = '2m' } }
             foreach ($key in $More.Keys) { $all[$key] = $More[$key] }
             & $script @all | Out-Null
         }
@@ -261,5 +263,33 @@ Describe 'qwen-bva' {
     It 'starts nothing once the hours are used up' {
         Invoke-Bva @{ Hours = 0 }
         @(Get-Calls).Count | Should Be 0
+    }
+
+    It 'has no default repository: -RepoRoot is required' {
+        (Get-Command $script).Parameters['RepoRoot'].Attributes.Mandatory -contains $true | Should Be $true
+    }
+
+    It 'takes every project''s tests when nothing is excluded' {
+        Invoke-Bva @{ Count = 100; SelectOnly = $true; ExcludeSource = @(); ExcludeTestProject = @() }
+        (Get-Seeds | ForEach-Object { $_.method }) -join ',' | Should Match 'In_the_app'
+    }
+
+    It 'keeps the seeds, report and records under <DataRoot>\bva-runs when no folder is given' {
+        Invoke-Bva @{ Out = ''; SelectOnly = $true; Count = 100 }
+        @(Get-ChildItem (Join-Path $dir 'data\bva-runs\*\seeds.json')).Count | Should Be 1
+    }
+
+    It 'sets only the child environment it is given, and puts it back afterwards' {
+        Invoke-Bva @{ ChildEnvironment = @{ LAB_TEST_VAR = 'on' } }
+        (Get-Calls)[0] | Should Be 'write||'
+        $env:LAB_TEST_VAR | Should BeNullOrEmpty
+    }
+
+    It 'describes the project to the model with -ProjectDescription' {
+        Invoke-Bva @{ ProjectDescription = 'a tiny compiler' }
+        $all = (Get-ChildItem $dir -Filter '*-*.txt' | ForEach-Object { Get-Content $_.FullName -Raw }) -join "`n"
+        $all | Should Match 'one test of a tiny compiler'
+        $all | Should Match 'part of a tiny compiler'
+        $all | Should Not Match 'astrophotography'
     }
 }

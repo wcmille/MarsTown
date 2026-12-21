@@ -2,4 +2,8 @@ data/*/pipeline-runs/*/work/
 data/*/pipeline-runs/*/patches/
 data/*/pipeline-runs/*/logs/
 data/*/pipeline-runs/*/answers/
+data/*/bva-runs/*/work/
+data/*/bva-runs/*/patches/
+data/*/bva-runs/*/logs/
+data/*/bva-runs/*/answers/
 *.db

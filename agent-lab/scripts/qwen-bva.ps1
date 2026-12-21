@@ -2,13 +2,19 @@
 .SYNOPSIS
   Boundary value analysis by a local model: from a fast seed test, one [Theory] of the boundary rows nobody tests.
 .DESCRIPTION
-  qwen-bva.ps1 -Harness <claude|gemini> [-Count 100] [-Out <folder>] [-Hours 12] [-SelectOnly]
+  qwen-bva.ps1 -RepoRoot <project repository> -Harness <claude|gemini> [-DataRoot <folder>] [-Count 100] [-Out <folder>] [-Hours 12] [-SelectOnly]
   The script, without a model, picks -Count fast tests (no GPU project, no App.Tests, no Slow, Flaky or GPU test, at
   most 3 from one file) and keeps the list in <Out>\seeds.json. Each seed is one batch: a local-agent.ps1 run writes one
   [Theory] in a new test file; the script builds and runs it and keeps only the failing rows; a fresh run double-checks
   them; if REAL, another fixes the bug. Records, patches, stop file, resume and the GPU-lock wait are those of
   qwen-pipeline.ps1, whose functions this script reads from it. Results are in <Out>\report.md. Nothing is committed to
   any branch. A later run with a larger -Count and the same -Out goes on with new seeds.
+  -Out defaults to <DataRoot>\bva-runs\<time>; -DataRoot defaults to <agent-lab>\data\<leaf name of -RepoRoot, lower case>.
+  Expects of the project what qwen-pipeline.ps1 does (a C# and xUnit layout: src/*.cs, tests/<Project>.Tests, a check script that
+  takes -Only; -CheckScript, -CheckScriptSource, -CheckCommand, -GpuLock, -HidePaths are those of qwen-pipeline.ps1), and that
+  its tests are in tests/*/*.cs with [Fact] and [Theory]. -ExcludeSource (like patterns on src paths) and -ExcludeTestProject
+  (like patterns on test project names) keep seeds out, for example GPU or UI projects. -ChildEnvironment (name = value) is set
+  for the run and restored afterwards, for example variables that keep the GPU shut or end a hung test.
 #>
 param(
     [Parameter(Mandatory = $true)][ValidateSet('claude', 'gemini')][string]$Harness,
@@ -19,17 +25,28 @@ param(
     [int]$Context = 131072,
     [double]$TimeLimitMinutes = 15,
     [string]$Since = '8 weeks ago',
-    [string]$RepoRoot,
+    [Parameter(Mandatory = $true)][string]$RepoRoot,
+    [string]$DataRoot,
     [string]$Runner,
     [string]$CheckCommand,
+    [string]$CheckScript = 'tools/check.ps1',
+    [string]$CheckScriptSource,
+    [string]$GpuLock = 'dev_tools\.gpu.lock',
+    [string]$ProjectDescription = 'a software program',
+    [string[]]$HidePaths = @('docs/Qwen_*', 'docs/Orchestration_*', 'docs/*_Notes_*', 'tools/qwen-calibration.json'),
+    [string[]]$ExcludeSource = @(),
+    [string[]]$ExcludeTestProject = @(),
+    [System.Collections.IDictionary]$ChildEnvironment = @{},
     [string]$ClaudePath = '',
     [int]$WaitSeconds = 60,
     [switch]$SelectOnly
 )
 $ErrorActionPreference = 'Stop'
-if (-not $RepoRoot) { $RepoRoot = Split-Path -Parent $PSScriptRoot }
+. (Join-Path $PSScriptRoot 'lab-paths.ps1')
+$DataRoot = Resolve-DataRoot -RepoRoot $RepoRoot -DataRoot $DataRoot -LabRoot (Split-Path -Parent $PSScriptRoot)
+if (-not $CheckScriptSource) { $CheckScriptSource = Join-Path $RepoRoot ($CheckScript -replace '/', '\') }
 if (-not $Runner) { $Runner = Join-Path $PSScriptRoot 'local-agent.ps1' }
-if (-not $Out) { $Out = Join-Path $RepoRoot "dev_tools\qwen-bva\$(Get-Date -Format 'yyyyMMdd-HHmmss')" }
+if (-not $Out) { $Out = Join-Path $DataRoot "bva-runs\$(Get-Date -Format 'yyyyMMdd-HHmmss')" }
 $Out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)
 $toolsRoot = $PSScriptRoot
 $utf8 = New-Object Text.UTF8Encoding $false
@@ -108,7 +125,7 @@ function Get-Candidates {
         Where-Object { $_ } | ForEach-Object { $churn[$_] = 1 + $churn[$_] }
     $sources = @{}
     foreach ($path in @(Invoke-Git -C $RepoRoot ls-files 'src/*.cs')) {
-        if ($path -like 'src/Starcross.App/*' -or $path -like 'src/Starcross.Compute.Gpu/*') { continue }
+        if (@($ExcludeSource | Where-Object { $path -like $_ }).Count) { continue }
         $type = ($path -split '/')[-1] -replace '\..*$', ''
         if (-not $sources.ContainsKey($type)) { $sources[$type] = New-Object Collections.ArrayList }
         [void]$sources[$type].Add($path)
@@ -116,7 +133,7 @@ function Get-Candidates {
     $texts = @{}; $scores = @{}
     foreach ($file in @(Invoke-Git -C $RepoRoot ls-files 'tests/*.cs')) {
         $project = ($file -split '/')[1]
-        if ($project -notlike '*.Tests' -or $project -eq 'Starcross.App.Tests' -or $project -match 'Gpu') { continue }
+        if ($project -notlike '*.Tests' -or $ExcludeTestProject -contains $project -or $project -match 'Gpu') { continue }
         $path = Join-Path $RepoRoot $file
         if (-not (Test-Path $path)) { continue }
         $lines = [IO.File]::ReadAllLines($path)
@@ -288,7 +305,7 @@ function Invoke-Batch($Seed) {
     if ($new -notmatch 'Tests$') { $new += 'Tests' }
     $new += '.cs'
     $prompt = @"
-Boundary value analysis on one test of Starcross, an astrophotography stacking program.
+Boundary value analysis on one test of $ProjectDescription.
 Seed test: $($Seed.method) in $($Seed.file) (line $($Seed.line)). The code it tests is mainly in $($Seed.source).
 
 Keep this small: you have little room, and a run that reads or thinks too long ends with nothing.
@@ -317,7 +334,7 @@ You cannot run commands: your file is built and run for you. If every variant is
     $withTest = New-TempCommit $san $write.patch "$($Seed.id) test"
     $report = "These rows of a new theory $($write.tests -join ', ') fail, each followed by the failure:`n$($write.detail)`n`nThe patch that adds it:`n$(Get-Content $write.patch -Raw -Encoding UTF8)"
     $prompt = @"
-New boundary tests of $($Seed.source), part of an astrophotography stacking program, fail. Such tests are often wrong: try to refute them. Do not change any file.
+New boundary tests of $($Seed.source), part of $ProjectDescription, fail. Such tests are often wrong: try to refute them. Do not change any file.
 
 $report
 
@@ -335,11 +352,11 @@ CALLER: the file and method that pass the input in, or none
 
     $second = if ($verdict.answer -and (Test-Path $verdict.answer)) { "`nA second look said:`n$(Get-Content $verdict.answer -Raw -Encoding UTF8)" } else { '' }
     $prompt = @"
-Boundary tests in tests/$($Seed.project)/ fail because of a bug in this astrophotography stacking program. Fix the bug in src/. Do not change anything under tests/.
+Boundary tests in tests/$($Seed.project)/ fail because of a bug in this program. Fix the bug in src/. Do not change anything under tests/.
 
 $report
 $second
-Fix the cause, not only the values the rows try. Change as little as you can. Run this until it passes: powershell -NoProfile -File tools/check.ps1 -Only $($Seed.project)
+Fix the cause, not only the values the rows try. Change as little as you can. Run this until it passes: powershell -NoProfile -File $CheckScript -Only $($Seed.project)
 Then answer with one sentence saying what you changed.
 "@
     $tests = @($write.tests)
@@ -420,12 +437,12 @@ $baselines = @{}
 $errorsInARow = 0
 
 Write-Host "qwen-bva: to stop after the current stage, make the file $stopFile"
-# A new test must never open the graphics card, whatever it calls.
-$noGpu = $env:STARCROSS_NO_GPU
-$env:STARCROSS_NO_GPU = '1'
-# A boundary row may loop without end, and nobody is watching: check.ps1 ends a test that takes this long.
-$hangLimit = $env:STARCROSS_TEST_HANG_TIMEOUT
-$env:STARCROSS_TEST_HANG_TIMEOUT = '2m'
+# The project's own variables for the run (for example one that keeps the GPU shut, one that ends a hung test), put back afterwards.
+$savedEnvironment = @{}
+foreach ($name in $ChildEnvironment.Keys) {
+    $savedEnvironment[$name] = [Environment]::GetEnvironmentVariable($name)
+    [Environment]::SetEnvironmentVariable($name, "$($ChildEnvironment[$name])")
+}
 try {
     foreach ($seed in $seeds) {
         if (-not (Test-Continue 'bva')) { break }
@@ -437,8 +454,7 @@ try {
         }
     }
 } finally {
-    $env:STARCROSS_NO_GPU = $noGpu
-    $env:STARCROSS_TEST_HANG_TIMEOUT = $hangLimit
+    foreach ($name in $savedEnvironment.Keys) { [Environment]::SetEnvironmentVariable($name, $savedEnvironment[$name]) }
     Remove-Runs
     Write-Report 'finished'
 }

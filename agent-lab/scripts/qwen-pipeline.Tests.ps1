@@ -1,10 +1,11 @@
-# Run: powershell -NoProfile -Command "Invoke-Pester tools/qwen-pipeline.Tests.ps1"  (Pester 3)
+# Run: powershell -NoProfile -Command "Invoke-Pester agent-lab/scripts/qwen-pipeline.Tests.ps1"  (Pester 3)
 # Stand-ins take the place of local-agent.ps1 and check.ps1, so no model is loaded and nothing is built.
 $script = Join-Path $PSScriptRoot 'qwen-pipeline.ps1'
 
 $fakeRunner = @'
-param($Task, $Model, $Harness, $Context, $TimeLimitMinutes, $RepoRoot, $Base, $ClaudePath, $Test)
+param($Task, $Model, $Harness, $Context, $TimeLimitMinutes, $RepoRoot, $Base, $ClaudePath, $Test, $CheckScript)
 $dir = Split-Path -Parent $PSCommandPath
+Add-Content (Join-Path $dir 'checkscripts.txt') "$CheckScript"
 $stage = if ($Task -match 'Find bugs in') { 'find' } elseif ($Task -match 'try to refute') { 'verify' }
     elseif ($Task -match 'Write one failing test') { 'test' } else { 'fix' }
 $name = [guid]::NewGuid().ToString('N')
@@ -12,7 +13,8 @@ $wt = Join-Path $dir "wt\$name"
 git -C $RepoRoot worktree add -q -b "local-agent/$name" $wt $Base 2>$null
 $seen = @('Qwen_Findings', 'Qwen_Triage', 'Quality_CSharp_Notes_Floyd') | Where-Object { Test-Path (Join-Path $wt "docs\$_.md") }
 Add-Content (Join-Path $dir 'calls.txt') "$stage|$($seen -join ',')|$Test|$Harness"
-if (Test-Path (Join-Path $wt 'tools\check.ps1')) { Add-Content (Join-Path $dir 'checkers.txt') (Get-Content (Join-Path $wt 'tools\check.ps1') -TotalCount 1) }
+$checker = Join-Path $wt $(if ($CheckScript) { $CheckScript } else { 'tools/check.ps1' })
+if (Test-Path $checker) { Add-Content (Join-Path $dir 'checkers.txt') (Get-Content $checker -TotalCount 1) }
 $n = @(Get-Content (Join-Path $dir 'calls.txt') | Where-Object { $_ -like "$stage|*" }).Count
 [IO.File]::WriteAllText((Join-Path $dir "$stage-$n.txt"), $Task)
 if ($env:FAKE_PEEK -and (Test-Path $env:FAKE_PEEK)) { Copy-Item $env:FAKE_PEEK (Join-Path $dir "peek-$stage.md") }
@@ -91,8 +93,9 @@ Describe 'qwen-pipeline' {
         Set-Content $runner $fakeRunner -Encoding utf8
         Set-Content $check $fakeCheck -Encoding utf8
         $out = Join-Path $dir 'out'
+        $data = Join-Path $dir 'data'
         function Invoke-Pipeline([hashtable]$More = @{}) {
-            $all = @{ Model = 'some:7b'; Harness = 'claude'; RepoRoot = $repo; Runner = $runner; CheckCommand = $check; Out = $out
+            $all = @{ Model = 'some:7b'; Harness = 'claude'; RepoRoot = $repo; DataRoot = $data; Runner = $runner; CheckCommand = $check; Out = $out
                 WaitSeconds = 1; Calibration = (Join-Path $dir 'none.json'); ClaudePath = 'claude' }
             foreach ($key in $More.Keys) { $all[$key] = $More[$key] }
             & $script @all | Out-Null
@@ -297,31 +300,71 @@ Describe 'qwen-pipeline' {
         @(Get-Records | Where-Object { $_.stage -eq 'test' })[0].model_error | Should Be 'runaway'
     }
 
-    It 'gives the model the current check script, even at an older base' {
+    It 'gives the model the project''s current check script, even at an older base' {
         New-Item -ItemType Directory -Path (Join-Path $repo 'tools') -Force | Out-Null
         Set-Content (Join-Path $repo 'tools\check.ps1') '# old checker'
         git -C $repo add -A
         git -C $repo commit -q -m checker
+        Set-Content (Join-Path $repo 'tools\check.ps1') '# today checker'
         Invoke-Pipeline
-        $first = Get-Content (Join-Path (Split-Path -Parent $script) 'check.ps1') -TotalCount 1
-        @(Get-Content (Join-Path $dir 'checkers.txt') | Where-Object { $_ -ne $first }).Count | Should Be 0
+        @(Get-Content (Join-Path $dir 'checkers.txt') | Where-Object { $_ -ne '# today checker' }).Count | Should Be 0
         @(Get-Content (Join-Path $dir 'checkers.txt')).Count | Should BeGreaterThan 0
     }
 
+    It 'takes the current check script from -CheckScriptSource, and names the check script to the runner with -CheckScript' {
+        New-Item -ItemType Directory -Path (Join-Path $repo 'ci') -Force | Out-Null
+        Set-Content (Join-Path $repo 'ci\run.ps1') '# old runner'
+        git -C $repo add -A
+        git -C $repo commit -q -m ci
+        Set-Content (Join-Path $dir 'new-run.ps1') '# new runner'
+        Invoke-Pipeline @{ CheckScript = 'ci/run.ps1'; CheckScriptSource = (Join-Path $dir 'new-run.ps1') }
+        $got = @(Get-Content (Join-Path $dir 'checkscripts.txt') | Where-Object { $_ } | Select-Object -Unique)
+        $got -join ',' | Should Be 'ci/run.ps1'
+        @(Get-Content (Join-Path $dir 'checkers.txt') | Select-Object -Unique) -join ',' | Should Be '# new runner'
+    }
+
+    It 'has no default repository: -RepoRoot is required' {
+        (Get-Command $script).Parameters['RepoRoot'].Attributes.Mandatory -contains $true | Should Be $true
+    }
+
+    It 'describes the project to the model with -ProjectDescription, not with a fixed one' {
+        Invoke-Pipeline @{ ProjectDescription = 'a tiny compiler' }
+        $all = (Get-ChildItem $dir -Filter '*-*.txt' | ForEach-Object { Get-Content $_.FullName -Raw }) -join "`n"
+        $all | Should Match 'part of a tiny compiler'
+        $all | Should Not Match 'astrophotography'
+    }
+
+    It 'names the test project from -TestProjectMap, then -DefaultTestProject, when the file''s own project has no tests' {
+        New-Item -ItemType Directory -Path (Join-Path $repo 'src\Lonely'), (Join-Path $repo 'tests\Mapped.Tests') -Force | Out-Null
+        Set-Content (Join-Path $repo 'tests\Mapped.Tests\Mapped.Tests.csproj') '<Project />'
+        foreach ($i in 1..4) { Add-Content (Join-Path $repo 'src\Lonely\Busy.cs') "// $i"; git -C $repo add -A; git -C $repo commit -q -m "lonely $i" }
+        Invoke-Pipeline @{ TestProjectMap = [ordered]@{ '^Lonely$' = 'Mapped.Tests' }; DefaultTestProject = 'Custom.Tests' }
+        (@(Get-Calls | Where-Object { $_ -like 'test|*' })[0]) | Should Be 'test||Mapped.Tests|claude'
+        Remove-Item $out -Recurse -Force
+        Remove-Item (Join-Path $dir 'calls.txt')
+        Invoke-Pipeline @{ DefaultTestProject = 'Custom.Tests' }
+        (@(Get-Calls | Where-Object { $_ -like 'test|*' })[0]) | Should Be 'test||Custom.Tests|claude'
+    }
+
+    It 'waits for the GPU lock file named with -GpuLock' {
+        Set-Content (Join-Path $repo 'my.lock') x
+        Invoke-Pipeline @{ Hours = (3 / 3600); GpuLock = 'my.lock' }
+        @(Get-Calls).Count | Should Be 0
+    }
     It 'takes parts not yet checked before the most changed ones' {
         $blob = git -C $repo rev-parse 'HEAD:src/Starcross.Core/Busy.cs'
-        Set-Content (Join-Path $repo 'docs\Qwen_Findings_2000-01-01.md') "Checked: src/Starcross.Core/Busy.cs @ $blob"
+        New-Item -ItemType Directory -Path $data -Force | Out-Null
+        Set-Content (Join-Path $data 'Qwen_Findings_2000-01-01.md') "Checked: src/Starcross.Core/Busy.cs @ $blob"
         Invoke-Pipeline
         @(Get-Records)[0].candidate | Should Be 'src/Starcross.Core/Quiet.cs'
     }
 
-    It 'writes under dev_tools, which git ignores, when no folder is given' {
+    It 'writes under <DataRoot>\pipeline-runs, outside the repository, when no folder is given' {
         Invoke-Pipeline @{ Out = '' }
-        @(Get-ChildItem (Join-Path $repo 'dev_tools\qwen-pipeline\*\results.jsonl')).Count | Should Be 1
+        @(Get-ChildItem (Join-Path $data 'pipeline-runs\*\results.jsonl')).Count | Should Be 1
         @(git -C $repo status --porcelain).Count | Should Be 0
     }
-
-    It 'ships a calibration file whose entries are complete and whose commits exist' {
+    It 'ships a calibration file whose entries are complete (and whose commits exist, when AGENT_LAB_CALIBRATION_REPO names the repository)' {
         $items = Get-Content (Join-Path $PSScriptRoot 'qwen-calibration.json') -Raw -Encoding UTF8 | ConvertFrom-Json
         $items = @($items | ForEach-Object { $_ })
         $verify = @($items | Where-Object { $_.kind -eq 'verify' })
@@ -329,9 +372,12 @@ Describe 'qwen-pipeline' {
         @($verify | Where-Object { $_.expected -eq 'NOT REAL' }).Count | Should Be 8
         @($items | Where-Object { $_.kind -eq 'fix' }).Count | Should Be 5
         @($items | Where-Object { -not ($_.id -and $_.file -and $_.report -and $_.base) }).Count | Should Be 0
-        foreach ($item in $items) {
-            git -C (Split-Path -Parent $PSScriptRoot) cat-file -e "$($item.base):$($item.file)"
-            $LASTEXITCODE | Should Be 0
+        # The commits are the target project's: check them only where that repository is named.
+        if ($env:AGENT_LAB_CALIBRATION_REPO) {
+            foreach ($item in $items) {
+                git -C $env:AGENT_LAB_CALIBRATION_REPO cat-file -e "$($item.base):$($item.file)"
+                $LASTEXITCODE | Should Be 0
+            }
         }
     }
 

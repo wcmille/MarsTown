@@ -2,8 +2,8 @@
 .SYNOPSIS
   Measure how well a local model finds a bug, double-checks it, writes a failing test and fixes it.
 .DESCRIPTION
-  qwen-pipeline.ps1 [-Out <folder>] [-Hours 8] [-CalibrationHours 2]
-  Every stage is a fresh local-agent.ps1 run. The calibration phase (tools/qwen-calibration.json) comes first, with
+  qwen-pipeline.ps1 -RepoRoot <project repository> -Harness <claude|gemini> [-DataRoot <folder>] [-Out <folder>] [-Hours 8] [-CalibrationHours 2]
+  Every stage is a fresh local-agent.ps1 run. The calibration phase (qwen-calibration.json next to this script, whose commits are Starcross's; -Calibration names another) comes first, with
   answers already known and never shown to the model. The live phase then takes one part of a source file at a time
   (qwen-hunt.ps1) and carries each report through: double check, failing test (only if REAL, and for every 4th
   NOT REAL), fix. The script, not the model, decides whether a test or a fix is good.
@@ -12,7 +12,16 @@
   To stop: make the file <Out>\stop (the current stage is finished first), or press Ctrl+C (the current stage is
   lost). To resume: the same command with the same -Out; finished stages are not run again, and -Hours counts the
   stage time already recorded there.
-  No stage starts while GPU tests hold dev_tools/.gpu.lock in any worktree; that waiting is not in the stage times.
+  No stage starts while GPU tests hold the lock file -GpuLock (default dev_tools/.gpu.lock) in any worktree; that waiting is not in the stage times.
+  -Out defaults to <DataRoot>\pipeline-runs\<time>; -DataRoot defaults to <agent-lab>\data\<leaf name of -RepoRoot, lower case>,
+  and also holds Qwen_Findings*.md (parts already checked) and Qwen_Rules.md (what each file is meant to do).
+  Expects of the project (a C# and xUnit layout): a git repository with sources in src/ and tests in tests/<Project>/<Project>.csproj,
+  and a check script (-CheckScript, default tools/check.ps1, relative to the repository) that takes -Only <test project> and prints
+  "FAILING <test>: <message>" lines and "build:/restore:/format: exit N" lines like the Starcross one. -CheckCommand names a script
+  taking -Worktree and -Project in its place. -CheckScriptSource is the current copy of the check script put into every old base
+  (default <RepoRoot>\<CheckScript>). -TestProjectMap (regex on the project folder under src => test project) and
+  -DefaultTestProject choose the test project when src/<Name> has no tests/<Name>.Tests. -HidePaths are files of the project that
+  hold earlier verdicts, left out of what the model sees.
 #>
 param(
     [Parameter(Mandatory = $true)][ValidateSet('claude', 'gemini')][string]$Harness,
@@ -25,17 +34,27 @@ param(
     [double]$TimeLimitMinutes = 15,
     [string]$Since = '2 weeks ago',
     [int]$PartLines = 300,
-    [string]$RepoRoot,
+    [Parameter(Mandatory = $true)][string]$RepoRoot,
+    [string]$DataRoot,
     [string]$Runner,
     [string]$CheckCommand,
+    [string]$CheckScript = 'tools/check.ps1',
+    [string]$CheckScriptSource,
+    [string]$GpuLock = 'dev_tools\.gpu.lock',
+    [string]$ProjectDescription = 'a software program',
+    [System.Collections.IDictionary]$TestProjectMap = @{},
+    [string]$DefaultTestProject,
+    [string[]]$HidePaths = @('docs/Qwen_*', 'docs/Orchestration_*', 'docs/*_Notes_*', 'tools/qwen-calibration.json'),
     [string]$ClaudePath = '',
     [int]$WaitSeconds = 60
 )
 $ErrorActionPreference = 'Stop'
-if (-not $RepoRoot) { $RepoRoot = Split-Path -Parent $PSScriptRoot }
+. (Join-Path $PSScriptRoot 'lab-paths.ps1')
+$DataRoot = Resolve-DataRoot -RepoRoot $RepoRoot -DataRoot $DataRoot -LabRoot (Split-Path -Parent $PSScriptRoot)
+if (-not $CheckScriptSource) { $CheckScriptSource = Join-Path $RepoRoot ($CheckScript -replace '/', '\') }
 if (-not $Runner) { $Runner = Join-Path $PSScriptRoot 'local-agent.ps1' }
 if (-not $Calibration) { $Calibration = Join-Path $PSScriptRoot 'qwen-calibration.json' }
-if (-not $Out) { $Out = Join-Path $RepoRoot "dev_tools\qwen-pipeline\$(Get-Date -Format 'yyyyMMdd-HHmmss')" }
+if (-not $Out) { $Out = Join-Path $DataRoot "pipeline-runs\$(Get-Date -Format 'yyyyMMdd-HHmmss')" }
 $Out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)
 $hunt = Join-Path $PSScriptRoot 'qwen-hunt.ps1'
 $utf8 = New-Object Text.UTF8Encoding $false
@@ -94,7 +113,7 @@ function Test-Continue([string]$Phase) {
 # A test run in any worktree takes the card.
 function Test-GpuBusy {
     $trees = @(Invoke-Git -C $RepoRoot worktree list --porcelain | Where-Object { $_ -like 'worktree *' } | ForEach-Object { $_.Substring(9) })
-    @($trees | Where-Object { Test-Path (Join-Path $_ 'dev_tools\.gpu.lock') }).Count -gt 0
+    @($trees | Where-Object { $GpuLock -and (Test-Path (Join-Path $_ $GpuLock)) }).Count -gt 0
 }
 
 function Wait-Gpu([string]$Phase) {
@@ -115,12 +134,12 @@ function New-TempCommit([string]$Parent, [string]$Patch, [string]$Note) {
             Invoke-Git -C $RepoRoot apply --cached --whitespace=nowarn $Patch
             if ($LASTEXITCODE -ne 0) { throw "qwen-pipeline: $Patch does not apply to $Parent." }
         } else {
-            $hidden = @(Invoke-Git -C $RepoRoot ls-files 'docs/Qwen_*' 'docs/Orchestration_*' 'docs/*_Notes_*' 'tools/qwen-calibration.json')
+            $hidden = @(Invoke-Git -C $RepoRoot ls-files @HidePaths)
             if ($hidden) { Invoke-Git -C $RepoRoot update-index --force-remove @hidden }
             # An old commit has an old check script; the model and the verdict both use today's.
-            if (Invoke-Git -C $RepoRoot ls-files 'tools/check.ps1') {
-                $blob = Invoke-Git -C $RepoRoot hash-object -w --path=tools/check.ps1 (Join-Path $PSScriptRoot 'check.ps1')
-                Invoke-Git -C $RepoRoot update-index --cacheinfo "100644,$blob,tools/check.ps1"
+            if ((Invoke-Git -C $RepoRoot ls-files $CheckScript) -and (Test-Path $CheckScriptSource)) {
+                $blob = Invoke-Git -C $RepoRoot hash-object -w --path=$CheckScript $CheckScriptSource
+                Invoke-Git -C $RepoRoot update-index --cacheinfo "100644,$blob,$CheckScript"
             }
         }
         $tree = Invoke-Git -C $RepoRoot write-tree
@@ -174,7 +193,7 @@ function Measure-Log([string]$Path) {
             if ($inputs.ContainsKey($key)) { $m.repeated_calls++ }
             $inputs[$key] = $true
             if ($block.name -eq 'Read') { $reads["$($block.input.file_path)"] = $true }
-            if ($block.name -eq 'Bash' -and "$($block.input.command)" -match 'check\.ps1') { $m.check_runs++ }
+            if ($block.name -eq 'Bash' -and "$($block.input.command)" -like "*$(Split-Path -Leaf $CheckScript)*") { $m.check_runs++ }
         }
     }
     $m.tool_calls = $calls.Count
@@ -200,7 +219,7 @@ function Invoke-Check([string]$Worktree, [string]$Project) {
         $lines = @(& $CheckCommand -Worktree $Worktree -Project $Project)
     } else {
         Push-Location $Worktree
-        try { $lines = @(& powershell -NoProfile -ExecutionPolicy Bypass -File tools/check.ps1 -Only $Project) }
+        try { $lines = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $CheckScript -Only $Project) }
         finally { Pop-Location }
     }
     $exit = $LASTEXITCODE
@@ -310,7 +329,7 @@ function Invoke-Stage($Item, [string]$Stage, [int]$Attempt, [string]$Prompt, [st
             $run = Invoke-Find $Item $RunBase
         } else {
             $arguments = @{ Task = $Prompt; Model = $Model; Harness = $Harness; Context = $Context; TimeLimitMinutes = $TimeLimitMinutes
-                RepoRoot = $RepoRoot; Base = $RunBase; ClaudePath = $ClaudePath }
+                RepoRoot = $RepoRoot; Base = $RunBase; ClaudePath = $ClaudePath; CheckScript = $CheckScript }
             if ($Project) { $arguments.Test = @($Project) }
             $run = & $Runner @arguments
         }
@@ -423,7 +442,7 @@ param(`$Task, `$Model, `$Harness, `$Context, `$TimeLimitMinutes, `$RepoRoot, `$B
 "@
     & $hunt -Model $Model -Harness $Harness -RepoRoot $RepoRoot -Base $RunBase -Context $Context -TimeLimitMinutes $TimeLimitMinutes `
         -Since $Since -PartLines $PartLines -Only $Item.candidate -Runner $wrapper -LogPath $huntLog `
-        -StopFile (Join-Path $Out 'work\hunt.stop') -ClaudePath $ClaudePath -WaitSeconds $WaitSeconds -Hours ([Math]::Max($Hours, 1)) | Out-Null
+        -GpuLock $GpuLock -ProjectDescription $ProjectDescription -StopFile (Join-Path $Out 'work\hunt.stop') -ClaudePath $ClaudePath -WaitSeconds $WaitSeconds -Hours ([Math]::Max($Hours, 1)) | Out-Null
     if (Test-Path $capture) { return Get-Content $capture -Raw -Encoding UTF8 | ConvertFrom-Json }
     $said = if (Test-Path $huntLog) { Get-Content $huntLog -Raw -Encoding UTF8 } else { 'qwen-hunt ran nothing' }
     [pscustomobject]@{ Result = $said; Failed = $true }
@@ -431,16 +450,17 @@ param(`$Task, `$Model, `$Harness, `$Context, `$TimeLimitMinutes, `$RepoRoot, `$B
 
 function Get-Project([string]$File, [string]$Commit) {
     $name = ($File -split '/')[1]
-    foreach ($candidate in "$name.Tests", 'Starcross.App.Core.Tests', 'Starcross.Core.Tests') {
-        if ($candidate -eq 'Starcross.App.Core.Tests' -and $name -notlike 'Starcross.App*') { continue }
+    $candidates = @("$name.Tests")
+    foreach ($pattern in $TestProjectMap.Keys) { if ($name -match $pattern) { $candidates += $TestProjectMap[$pattern] } }
+    foreach ($candidate in $candidates) {
         Invoke-Git -C $RepoRoot cat-file -e "${Commit}:tests/$candidate/$candidate.csproj"
         if ($LASTEXITCODE -eq 0) { return $candidate }
     }
-    'Starcross.Core.Tests'
+    if ($DefaultTestProject) { $DefaultTestProject } else { "$name.Tests" }
 }
 
 function Get-Rules([string]$File) {
-    $path = Join-Path $RepoRoot 'docs\Qwen_Rules.md'
+    $path = Join-Path $DataRoot 'Qwen_Rules.md'
     if (-not (Test-Path $path)) { return '' }
     $section = [regex]::Match([IO.File]::ReadAllText($path), '(?ms)^## ' + [regex]::Escape($File) + '[ \t]*\r?$(.*?)(?=^## |\z)')
     $rules = $section.Groups[1].Value.Trim()
@@ -466,7 +486,7 @@ function Get-Feedback($Previous) {
 function Invoke-Verify($Item, [string]$SanBase) {
     $rules = if ($Item.phase -eq 'live') { Get-Rules $Item.file } else { '' }
     $prompt = @"
-A bug has been reported in $($Item.file), part of an astrophotography stacking program. Such reports are often wrong: try to refute it. Do not change any file.
+A bug has been reported in $($Item.file), part of $ProjectDescription. Such reports are often wrong: try to refute it. Do not change any file.
 $rules
 The report:
 $($Item.report)
@@ -484,9 +504,9 @@ CALLER: the file and method that pass the input in, or none
 # Stages 3 and 4, each with one retry. False when the run is to end.
 function Invoke-TestAndFix($Item, [string]$SanBase, [string]$Notes) {
     $project = Get-Project $Item.file $Item.base
-    $command = "powershell -NoProfile -File tools/check.ps1 -Only $project"
+    $command = "powershell -NoProfile -File $CheckScript -Only $project"
     $prompt = @"
-A bug has been reported in $($Item.file), part of an astrophotography stacking program. Write one failing test that shows it, under tests/$project/. Change nothing outside tests/ - do not fix the bug.
+A bug has been reported in $($Item.file), part of $ProjectDescription. Write one failing test that shows it, under tests/$project/. Change nothing outside tests/ - do not fix the bug.
 
 The report:
 $($Item.report)
@@ -505,7 +525,7 @@ Then answer with the name of the test and the failure message.
 
     $withTest = New-TempCommit $SanBase $record.patch "$($Item.candidate) test"
     $prompt = @"
-The test $($record.tests -join ', ') in tests/$project/ fails because of a bug in this astrophotography stacking program. Fix the bug in src/. Do not change anything under tests/.
+The test $($record.tests -join ', ') in tests/$project/ fails because of a bug in this program. Fix the bug in src/. Do not change anything under tests/.
 
 The report that led to the test, about $($Item.file):
 $($Item.report)
@@ -554,7 +574,7 @@ function Get-Parts([string]$Commit) {
     $counts = @{}
     Invoke-Git -C $RepoRoot log "--since=$Since" --format= --name-only $Commit '--' 'src/*.cs' |
         Where-Object { $_ } | ForEach-Object { $counts[$_] = 1 + $counts[$_] }
-    $checked = @(Get-ChildItem (Join-Path $RepoRoot 'docs\Qwen_Findings*.md') -ErrorAction SilentlyContinue |
+    $checked = @(Get-ChildItem (Join-Path $DataRoot 'Qwen_Findings*.md') -ErrorAction SilentlyContinue |
             ForEach-Object { [IO.File]::ReadAllText($_.FullName) }) -join "`n"
     $blobs = @{}
     foreach ($line in Invoke-Git -C $RepoRoot ls-tree -r $Commit '--' src) {
