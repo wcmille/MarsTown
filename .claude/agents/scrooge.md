@@ -25,6 +25,7 @@ Across `specs/README.md` (the table), `specs/roadmap.md` and each feature's `spe
 - **Positions.** Refer to a feature by its number (049), never by its roadmap position.
 - **Reopened work.** A spec adjusted after it was Implemented or Built goes back to In progress.
 - **Gaps:** features missing from the table or roadmap, broken links, missing files, duplicate or missing task and requirement numbers.
+- **Waiting tasks.** For each task that says it waits for another task (for example "Waits for <spec> T0nn"), check that task. If it is ticked, the wait is stale.
 
 Compare documents first. Look at code or git history only to settle a finding.
 
