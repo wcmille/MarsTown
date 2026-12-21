@@ -35,16 +35,7 @@ public sealed class StoreGameEvents(ColonyStore store, IGitHead? head = null) : 
     /// <summary>Writes a template v2 report by the commander as the game's agent at the farm; throws when the store rejects it.</summary>
     private void Write(string kind, string message, JsonObject detail)
     {
-        var report = new JsonObject
-        {
-            ["template_version"] = 2,
-            ["actor"] = "commander",
-            ["agent"] = FarmSettings.GameAgent,
-            ["kind"] = kind,
-            ["place_type"] = PlaceType,
-            ["message"] = message,
-            ["detail"] = detail,
-        };
+        var report = GameReport.Envelope(kind, PlaceType, message, detail);
         if (Store.Report(report.ToJsonString()) is ReportRejected rejected)
         {
             throw new InvalidOperationException("the store rejected a game event: " + string.Join("; ", rejected.Reasons.Select(r => r.Message)));

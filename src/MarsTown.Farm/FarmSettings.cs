@@ -28,7 +28,7 @@ public static class FarmSettings
     public const string FallbackReportFolder = "metrics";
 
     /// <summary>The reserved agent name of the game's own work (002 template v2 section 5).</summary>
-    public const string GameAgent = "MarsTown";
+    public const string GameAgent = Store.GameReport.Agent;
 
     /// <summary>The permission table's action id for Start new day (003 data-model).</summary>
     public const string StartNewDayAction = "start-new-day";

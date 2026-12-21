@@ -12,7 +12,7 @@ namespace MarsTown.Aliens;
 /// </summary>
 public sealed class LostAlienCloser(ColonyStore store, IClock clock)
 {
-    public const string GameAgent = "MarsTown";
+    public const string GameAgent = GameReport.Agent;
 
     public ColonyStore Store { get; } = store;
 
@@ -46,16 +46,11 @@ public sealed class LostAlienCloser(ColonyStore store, IClock clock)
 
     private void Write(string alien)
     {
-        var report = new JsonObject
-        {
-            ["template_version"] = 2,
-            ["actor"] = "commander",
-            ["agent"] = GameAgent,
-            ["kind"] = "alien_closed",
-            ["place_type"] = Colony.Registry.PlaceTypes.AlienAttackSite,
-            ["message"] = $"Alien {alien} closed as lost: no test named it by Start new day.",
-            ["detail"] = new JsonObject { ["alien"] = alien, ["reason"] = "lost" },
-        };
+        var report = GameReport.Envelope(
+            "alien_closed",
+            Colony.Registry.PlaceTypes.AlienAttackSite,
+            $"Alien {alien} closed as lost: no test named it by Start new day.",
+            new JsonObject { ["alien"] = alien, ["reason"] = "lost" });
         if (Store.Report(report.ToJsonString()) is ReportRejected rejected)
         {
             throw new InvalidOperationException("the store rejected an alien close: " + string.Join("; ", rejected.Reasons.Select(r => r.Message)));
