@@ -20,12 +20,7 @@ public static class MenuLayout
     public static Bounds Button(SceneSize size) => new(0, size.Height - ButtonSide, ButtonSide, size.Height);
 
     /// <summary>The dialog box, centered in the window.</summary>
-    public static Bounds Dialog(SceneSize size)
-    {
-        var left = (size.Width - DialogWidth) / 2;
-        var top = (size.Height - DialogHeight) / 2;
-        return new Bounds(left, top, left + DialogWidth, top + DialogHeight);
-    }
+    public static Bounds Dialog(SceneSize size) => size.Centered(DialogWidth, DialogHeight);
 
     /// <summary>The list area: ten rows under the title bar.</summary>
     public static Bounds List(SceneSize size)
