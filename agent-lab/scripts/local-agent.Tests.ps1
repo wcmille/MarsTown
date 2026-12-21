@@ -14,7 +14,7 @@ Describe 'local-agent' {
         @"
 `$task = @(`$input) -join [Environment]::NewLine
 `$vars = @{}
-Get-ChildItem env: | Where-Object { `$_.Name -match '^(ANTHROPIC|CLAUDE)' } | ForEach-Object { `$vars[`$_.Name] = `$_.Value }
+Get-ChildItem env: | Where-Object { `$_.Name -match '^(ANTHROPIC|CLAUDE|BASH_)' } | ForEach-Object { `$vars[`$_.Name] = `$_.Value }
 @{ args = `$args; env = `$vars; task = `$task; cwd = (Get-Location).Path } | ConvertTo-Json -Depth 4 | Set-Content '$seen' -Encoding utf8
 Set-Content made.txt x
 '{"type":"result","result":"done","is_error":false,"permission_denials":[{"tool_name":"Read"},{"tool_name":"Bash"}]}'
@@ -50,6 +50,18 @@ Set-Content made.txt x
         $s.task | Should Be 'Fix the thing'
         $env:ANTHROPIC_BASE_URL | Should Be 'https://example.invalid'
         $env:CLAUDE_TEST_SECRET | Should Be 'do-not-pass-on'
+    }
+
+    It 'keeps the model from running a command in the background, and gives a build time to finish' {
+        $env:BASH_DEFAULT_TIMEOUT_MS = '5'
+        try {
+            Invoke-Agent | Out-Null
+            $s = Get-Content $seen -Raw | ConvertFrom-Json
+            $s.env.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS | Should Be '1'
+            $s.env.BASH_DEFAULT_TIMEOUT_MS | Should Be '600000'
+            $env:BASH_DEFAULT_TIMEOUT_MS | Should Be '5'
+            $env:CLAUDE_CODE_DISABLE_BACKGROUND_TASKS | Should BeNullOrEmpty
+        } finally { Remove-Item env:BASH_DEFAULT_TIMEOUT_MS }
     }
 
     It 'allows only the exact fast check commands, so no run can ask for the GPU' {

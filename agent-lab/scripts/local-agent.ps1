@@ -92,6 +92,7 @@ if ($commands) { $arguments += '--allowedTools'; $arguments += @($commands | For
 # The child gets no Anthropic or Claude variable of the caller's: no key or account of theirs goes to the local server.
 $saved = @{}
 Get-ChildItem env: | Where-Object { $_.Name -match '^(ANTHROPIC|CLAUDE)' } | ForEach-Object { $saved[$_.Name] = $_.Value }
+$timeout = $env:BASH_DEFAULT_TIMEOUT_MS
 $clock = [Diagnostics.Stopwatch]::StartNew()
 try {
     $saved.Keys | ForEach-Object { Remove-Item "env:$_" -ErrorAction SilentlyContinue }
@@ -101,6 +102,9 @@ try {
     $env:CLAUDE_CONFIG_DIR = Join-Path $LogFolder "config-$Harness"
     # A cd in one command would otherwise move where the model's next relative path lands.
     $env:CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR = '1'
+    # A build left in the background is waited for with guessed sleeps. In the foreground, the command returns when it ends.
+    $env:CLAUDE_CODE_DISABLE_BACKGROUND_TASKS = '1'
+    $env:BASH_DEFAULT_TIMEOUT_MS = '600000'
     Push-Location $worktree
     try {
         $ErrorActionPreference = 'Continue'
@@ -124,6 +128,7 @@ try {
 } finally {
     Get-ChildItem env: | Where-Object { $_.Name -match '^(ANTHROPIC|CLAUDE)' } | ForEach-Object { Remove-Item "env:$($_.Name)" -ErrorAction SilentlyContinue }
     $saved.Keys | ForEach-Object { Set-Item "env:$_" $saved[$_] }
+    $env:BASH_DEFAULT_TIMEOUT_MS = $timeout
 }
 
 # The model's word on the outcome is not evidence, so the checks are run again here.
