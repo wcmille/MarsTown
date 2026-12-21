@@ -34,8 +34,8 @@ internal static class SpecStatusQuery
                     {
                         ["feature"] = reader.GetString(2),
                         ["status"] = reader.GetString(3),
-                        ["changed_by"] = reader.IsDBNull(4) ? null : reader.GetString(4),
-                        ["changed_at"] = reader.IsDBNull(5) ? null : reader.GetString(5),
+                        ["changed_by"] = EventRows.Text(reader, 4),
+                        ["changed_at"] = EventRows.Text(reader, 5),
                         ["worktree_path"] = reader.GetString(6),
                         ["branch"] = reader.GetString(7),
                         ["agent"] = reader.GetString(8),

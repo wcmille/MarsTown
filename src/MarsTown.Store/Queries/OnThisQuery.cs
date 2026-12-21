@@ -53,7 +53,7 @@ internal static class OnThisQuery
                         ["agent"] = reader.GetString(2),
                         ["worktree_path"] = reader.GetString(3),
                         ["branch"] = reader.GetString(4),
-                        ["feature"] = reader.IsDBNull(5) ? null : reader.GetString(5),
+                        ["feature"] = EventRows.Text(reader, 5),
                         ["last_report_at"] = reader.GetString(6),
                     });
                 }

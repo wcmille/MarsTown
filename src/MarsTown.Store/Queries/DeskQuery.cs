@@ -20,7 +20,7 @@ internal static class DeskQuery
         Run(connection, "subject-state", "v_subject_state", ["subject", "subject_agent", "state"], (r, row) =>
         {
             row["subject"] = r.GetString(12);
-            row["subject_agent"] = r.IsDBNull(13) ? null : r.GetString(13);
+            row["subject_agent"] = EventRows.Text(r, 13);
             row["state"] = r.GetString(14);
         });
 
