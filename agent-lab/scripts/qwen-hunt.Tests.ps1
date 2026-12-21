@@ -121,6 +121,39 @@ $Body
         @(Get-Calls).Count | Should Be 0
     }
 
+    function Get-PartsOfFile([int]$Lines) {
+        Set-Content (Join-Path $repo 'src\Long.cs') (1..$Lines | ForEach-Object { "// $_" })
+        git -C $repo -c core.autocrlf=false add -A
+        git -C $repo -c user.name=t -c user.email=t@t commit -q -m Long
+        $parts = Join-Path $dir 'parts.txt'
+        Set-Runner "if (`$file -eq 'src/Long.cs') { Add-Content '$parts' ([regex]::Match(`$Task, 'lines \d+ to \d+|Find bugs in one file').Value) }`n$finding"
+        Invoke-Hunt
+        (@(Get-Content $parts) -join '; ')
+    }
+
+    It 'joins a tail of 50 lines or fewer to the part before it' {
+        Get-PartsOfFile 650 | Should Be 'lines 1 to 300; lines 301 to 650'
+    }
+
+    It 'leaves a longer tail as its own part' {
+        Get-PartsOfFile 651 | Should Be 'lines 1 to 300; lines 301 to 600; lines 601 to 651'
+    }
+
+    It 'takes a file of up to 350 lines whole' {
+        Get-PartsOfFile 340 | Should Be 'Find bugs in one file'
+    }
+
+    It 'says when a failed part was longer than the usual part size' {
+        Set-Content (Join-Path $repo 'src\Long.cs') (1..340 | ForEach-Object { "// $_" })
+        git -C $repo -c core.autocrlf=false add -A
+        git -C $repo -c user.name=t -c user.email=t@t commit -q -m Long
+        Set-Runner "[pscustomobject]@{ Result = 'API Error: 500'; Failed = `$true; Minutes = 1 }"
+        Invoke-Hunt
+        $text = Get-Content $log -Raw
+        $text | Should Match '## src/Long\.cs\r?\n\r?\nNot checked[^\r\n]*340 lines, over the usual 300'
+        $text | Should Not Match '## src/Busy\.cs\r?\n\r?\nNot checked[^\r\n]*over the usual'
+    }
+
     It 'limits how much of other files the model reads' {
         $task = Join-Path $dir 'task.txt'
         Set-Runner "Set-Content '$task' `$Task`n$finding"
@@ -186,7 +219,7 @@ $Body
         $lab = Join-Path $dir 'lab'
         New-Item -ItemType Directory -Path (Join-Path $lab 'scripts') -Force | Out-Null
         Copy-Item $script (Join-Path $lab 'scripts\qwen-hunt.ps1')
-        Copy-Item (Join-Path $PSScriptRoot 'lab-paths.ps1') (Join-Path $lab 'scripts\lab-paths.ps1')
+        foreach ($needed in 'lab-paths.ps1', 'qwen-parts.ps1') { Copy-Item (Join-Path $PSScriptRoot $needed) (Join-Path $lab "scripts\$needed") }
         $named = Join-Path $dir 'MyProject'
         Move-Item $repo $named
         powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $lab 'scripts\qwen-hunt.ps1') -Model some:7b -Harness claude -RepoRoot $named -Runner $runner *> (Join-Path $dir 'out.txt')

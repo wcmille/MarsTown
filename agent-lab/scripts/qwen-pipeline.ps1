@@ -47,6 +47,7 @@ param(
     [double]$TimeLimitMinutes = 15,
     [string]$Since = '2 weeks ago',
     [int]$PartLines = 300,
+    [int]$TailLines = 50,
     [Parameter(Mandatory = $true)][string]$RepoRoot,
     [string]$DataRoot,
     [string]$Runner,
@@ -63,6 +64,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lab-paths.ps1')
+. (Join-Path $PSScriptRoot 'qwen-parts.ps1')
 $DataRoot = Resolve-DataRoot -RepoRoot $RepoRoot -DataRoot $DataRoot -LabRoot (Split-Path -Parent $PSScriptRoot)
 if (-not $CheckScriptSource) { $CheckScriptSource = Join-Path $RepoRoot ($CheckScript -replace '/', '\') }
 if (-not $Runner) { $Runner = Join-Path $PSScriptRoot 'local-agent.ps1' }
@@ -434,6 +436,7 @@ function Invoke-Stage($Item, [string]$Stage, [int]$Attempt, [string]$Prompt, [st
         file = $Item.file; base = $Item.base; model = $Model; context = $Context; start = (Get-Date -Format 's')
         end = ''; gpu_wait_minutes = $gpuWait; minutes = 0; verify_minutes = 0; outcome = 'error'; detail = ''; timed_out = $false; refused_calls = 0 }
     foreach ($field in $Item.extra.Keys) { $record[$field] = $Item.extra[$field] }
+    if ($Stage -eq 'find') { $record.part_lines = Get-PartLength $Item $RunBase }
     $none = Measure-Log ''
     foreach ($field in $none.Keys) { $record[$field] = $none[$field] }
     $run = $null
@@ -547,6 +550,17 @@ function Invoke-Stage($Item, [string]$Stage, [int]$Attempt, [string]$Prompt, [st
     Save-Record $record $key
 }
 
+function Get-PartLength($Item, [string]$Commit) {
+    if ($Item.candidate -match ' lines (\d+)-(\d+)$') { return [int]$Matches[2] - [int]$Matches[1] + 1 }
+    @(Invoke-Git -C $RepoRoot cat-file blob "${Commit}:$($Item.file)").Count
+}
+
+function Get-LongPartFailureLines {
+    $failed = @($records.Values | Where-Object { $_.stage -eq 'find' -and $_.part_lines -gt $PartLines -and $_.outcome -notin 'reported', 'no-bug' })
+    if (-not $failed) { return 'None.' }
+    $failed | ForEach-Object { "- $($_.candidate): $($_.part_lines) lines, $($_.outcome), peak context $([int]$_.peak_context)" }
+}
+
 # The find stage is qwen-hunt.ps1 on one part, with a runner in between that keeps what local-agent returned.
 function Invoke-Find($Item, [string]$RunBase) {
     $capture = Join-Path $Out 'work\find.json'
@@ -562,7 +576,7 @@ param(`$Task, `$Model, `$Harness, `$Context, `$TimeLimitMinutes, `$RepoRoot, `$B
     # A file named with -Files is hunted however long ago it changed; left to itself, the hunt takes only those of -Since.
     $named = if ($FindAndTest -and $Files) { @{ Files = @($Item.file) } } else { @{} }
     & $hunt @named -Model $Model -Harness $Harness -RepoRoot $RepoRoot -Base $RunBase -Context $Context -TimeLimitMinutes $TimeLimitMinutes `
-        -Since $Since -PartLines $PartLines -Only $Item.candidate -Runner $wrapper -LogPath $huntLog `
+        -Since $Since -PartLines $PartLines -TailLines $TailLines -Only $Item.candidate -Runner $wrapper -LogPath $huntLog `
         -GpuLock $GpuLock -ProjectDescription $ProjectDescription -StopFile (Join-Path $Out 'work\hunt.stop') -ClaudePath $ClaudePath -WaitSeconds $WaitSeconds -Hours ([Math]::Max($Hours, 1)) | Out-Null
     if (Test-Path $capture) { return Get-Content $capture -Raw -Encoding UTF8 | ConvertFrom-Json }
     $said = if (Test-Path $huntLog) { Get-Content $huntLog -Raw -Encoding UTF8 } else { 'qwen-hunt ran nothing' }
@@ -763,10 +777,7 @@ function Get-FilePartsInOrder([string]$Commit) {
         $blob = (($line -split "`t", 2)[0] -split ' ')[2]
         if (-not $lengths.ContainsKey($blob)) { $lengths[$blob] = @(Invoke-Git -C $RepoRoot cat-file blob $blob).Count }
         $length = $lengths[$blob]
-        $names = if ($length -le $PartLines) { @($file) } else {
-            for ($first = 1; $first -le $length; $first += $PartLines) { "$file lines $first-$([Math]::Min($first + $PartLines - 1, $length))" }
-        }
-        foreach ($name in $names) { [pscustomobject]@{ Name = $name; File = $file } }
+        foreach ($name in Get-PartNames $file $length $PartLines $TailLines) { [pscustomobject]@{ Name = $name; File = $file } }
     }
 }
 
@@ -790,10 +801,7 @@ function Get-Parts([string]$Commit) {
         # Kept: this runs before every part, and there are hundreds of files.
         if (-not $lengths.ContainsKey($blob)) { $lengths[$blob] = @(Invoke-Git -C $RepoRoot cat-file blob $blob).Count }
         $length = $lengths[$blob]
-        $names = if ($length -le $PartLines) { @($file) } else {
-            for ($first = 1; $first -le $length; $first += $PartLines) { "$file lines $first-$([Math]::Min($first + $PartLines - 1, $length))" }
-        }
-        foreach ($name in $names) {
+        foreach ($name in Get-PartNames $file $length $PartLines $TailLines) {
             $part = [pscustomobject]@{ Name = $name; File = $file }
             if ($checked.Contains("Checked: $name @ $blob")) { $rest += $part } else { $part }
         }
@@ -1018,6 +1026,8 @@ function Write-Report([string]$Status) {
             $lines += "- $($verdict.candidate): $(Get-Summary $verdict.candidate) ($($verdict.file); $(Split-Path -Leaf $verdict.answer) in answers)"
         }
     }
+    $lines += '', "## Failed hunts on parts over $PartLines lines", ''
+    $lines += @(Get-LongPartFailureLines)
     $errors = @($all | Where-Object { $_.outcome -eq 'error' })
     if ($errors) {
         $lines += '', '## Errors (tried again on resume)', ''

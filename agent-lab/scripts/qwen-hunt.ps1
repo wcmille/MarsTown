@@ -4,7 +4,7 @@
 .DESCRIPTION
   qwen-hunt.ps1 -RepoRoot <project repository> -Model <ollama model> -Harness <claude|gemini> [-DataRoot <folder>] [-Hours 8] [-Since '2 weeks ago']
   Takes the src/*.cs files of -Base by the number of commits that touched them since -Since, and runs local-agent.ps1
-  on each, a file longer than -PartLines in parts of that many lines, so that one run stays inside the context. The
+  on each, a file longer than -PartLines in parts of that many lines, so that one run stays inside the context (a last part of -TailLines or fewer joins the one before it; a failed longer part is marked as such). The
   log is written after every run, so it can be read while the hunt runs. A file or part is skipped until the file
   changes again; a failed run is tried again next time.
   -Files takes these files, in this order, in place of the most changed ones.
@@ -26,6 +26,7 @@ param(
     [int]$Context = 131072,
     [double]$TimeLimitMinutes = 15,
     [int]$PartLines = 300,
+    [int]$TailLines = 50,
     [Parameter(Mandatory = $true)][string]$RepoRoot,
     [string]$DataRoot,
     [string]$GpuLock = 'dev_tools\.gpu.lock',
@@ -80,6 +81,8 @@ function Add-Log([string]$Text) {
     [IO.File]::AppendAllText($path, $Text + "`n", $utf8)
 }
 
+. (Join-Path $PSScriptRoot 'qwen-parts.ps1')
+
 function Test-Wanted([string]$File, [int]$First, [int]$Last) {
     if (-not $Only) { return $true }
     foreach ($name in $Only) {
@@ -119,16 +122,18 @@ $parts = foreach ($file in $order) {
     $ErrorActionPreference = 'Stop'
     if (-not $blob) { continue }   # deleted since
     $length = @(git -C $RepoRoot cat-file blob $blob).Count
-    if ($length -le $PartLines) {
+    $ranges = @(Get-PartRanges $length $PartLines $TailLines)
+    if ($ranges.Count -eq 1) {
         if (-not (Test-Wanted $file 1 $length)) { continue }
-        [pscustomobject]@{ File = $file; Blob = $blob; Name = $file; Scope = "Find bugs in one file: $file."
+        [pscustomobject]@{ File = $file; Blob = $blob; Name = $file; Lines = $length; Scope = "Find bugs in one file: $file."
             Read = 'Read the whole file with the Read tool.' }
         continue
     }
-    for ($first = 1; $first -le $length; $first += $PartLines) {
-        $last = [Math]::Min($first + $PartLines - 1, $length)
+    foreach ($range in $ranges) {
+        $first = $range.First
+        $last = $range.Last
         if (-not (Test-Wanted $file $first $last)) { continue }
-        [pscustomobject]@{ File = $file; Blob = $blob; Name = "$file lines $first-$last"
+        [pscustomobject]@{ File = $file; Blob = $blob; Name = "$file lines $first-$last"; Lines = $last - $first + 1
             Scope = "Find bugs in part of one file: $file, lines $first to $last."
             Read = "Read those lines with the Read tool (offset $first), and on to the end of a method that starts in them. Judge only the methods that start in those lines; other runs cover the rest." }
     }
@@ -202,7 +207,8 @@ If you find no bug you can show, answer only: NO BUG
             $text += "`n`n### Q-$number`n`n" + '```text' + "`n$finding`n" + '```'
         }
     } else {
-        $text = "`n## $($part.Name)`n`nNot checked, to be tried again: $when`n`n" + '```text' + "`n$answer`n" + '```'
+        $long = if ($part.Lines -gt $PartLines) { ", $($part.Lines) lines, over the usual $PartLines" }
+        $text = "`n## $($part.Name)`n`nNot checked, to be tried again: $when$long`n`n" + '```text' + "`n$answer`n" + '```'
     }
     Add-Log $text
     $done++

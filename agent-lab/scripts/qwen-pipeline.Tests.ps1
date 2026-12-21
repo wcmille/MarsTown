@@ -441,6 +441,32 @@ Describe 'qwen-pipeline' {
             @(Get-Records | Where-Object { $_.stage -eq 'test' } | ForEach-Object { $_.candidate }) -join ',' | Should Be 'L1,L2,L3'
         }
 
+        function Add-Lines([string]$Name, [int]$Lines) {
+            Set-Content (Join-Path $repo "src\Starcross.Core\$Name") (1..$Lines | ForEach-Object { "// $_" })
+            git -C $repo add -A
+            git -C $repo commit -q -m $Name
+            "src/Starcross.Core/$Name"
+        }
+
+        It 'joins a short tail to the part before it' {
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @((Add-Lines 'Long.cs' 650)) }
+            @(Get-Records | ForEach-Object { $_.candidate }) -join '; ' |
+                Should Be 'src/Starcross.Core/Long.cs lines 1-300; src/Starcross.Core/Long.cs lines 301-650'
+        }
+
+        It 'reports each failed hunt on a part longer than 300 lines' {
+            $env:FAKE_FAIL = 'find1'; $env:FAKE_FAIL_SAYS = 'API Error: 500 no user query found in messages.'
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @((Add-Lines 'Long.cs' 340)) }
+            (Get-Content (Join-Path $out 'report.md') -Raw) |
+                Should Match '## Failed hunts on parts over 300 lines\s+- src/Starcross\.Core/Long\.cs: 340 lines, context-full, peak context \d+'
+        }
+
+        It 'lists no failed hunt for a part of 300 lines or fewer, or for a long one that worked' {
+            $env:FAKE_FAIL = 'find1'; $env:FAKE_FAIL_SAYS = 'API Error: 500 no user query found in messages.'
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @((Add-Lines 'Short.cs' 300), (Add-Lines 'Long.cs' 340)) }
+            (Get-Content (Join-Path $out 'report.md') -Raw) | Should Match '## Failed hunts on parts over 300 lines\s+None\.'
+        }
+
         It 'follows the order of -Files, and finds again a part that an earlier run logged' {
             $blob = git -C $repo rev-parse 'HEAD:src/Starcross.Core/Busy.cs'
             New-Item -ItemType Directory -Path $data -Force | Out-Null
