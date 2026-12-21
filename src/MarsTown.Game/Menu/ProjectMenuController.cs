@@ -26,7 +26,7 @@ public sealed class ProjectMenuController(IProjectMenuSource source)
     public MenuAction Open()
     {
         var listing = source.List();
-        var projects = listing.Discovery.Projects;
+        var projects = listing.Discovery.Projects.Where(p => !p.IsWorktree).ToList();
         paths = [.. projects.Select(p => p.Path)];
         var rows = projects.Select(p => new MenuRow(p.Name, RowState(p.Setup), p.IsWorktree, listing.Current is { } c && SamePath(c, p.Path))).ToList();
         var selected = rows.FindIndex(r => r.IsCurrent && r.State != MenuRowState.NoSpecs);
