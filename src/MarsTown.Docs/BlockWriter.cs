@@ -68,7 +68,8 @@ internal sealed partial class BlockWriter(InlineWriter inline)
         return end;
     }
 
-    private static int FenceLength(string line)
+    /// <summary>The number of backticks that open <paramref name="line"/>.</summary>
+    public static int FenceLength(string line)
     {
         var trimmed = line.TrimStart();
         var count = 0;
@@ -80,7 +81,8 @@ internal sealed partial class BlockWriter(InlineWriter inline)
         return count;
     }
 
-    private static bool IsClosingFence(string line, int openLength)
+    /// <summary>True when <paramref name="line"/> closes a fence opened by <paramref name="openLength"/> backticks.</summary>
+    public static bool IsClosingFence(string line, int openLength)
     {
         var trimmed = line.TrimStart();
         var length = FenceLength(trimmed);
