@@ -226,7 +226,8 @@ public static class ColonyDeriver
                 colony.Warnings.Add(new Warning("workplace-unknown-type", definition.RelativePath, $"workplace type '{unknown}' is not in the place registry"));
             }
 
-            var report = latest.FirstOrDefault(e => string.Equals(e.Agent, name, StringComparison.OrdinalIgnoreCase));
+            // The store keeps one latest event per exact name; under several cases of the name the newest one wins.
+            var report = latest.Where(e => string.Equals(e.Agent, name, StringComparison.OrdinalIgnoreCase)).MaxBy(e => e.RecordedAt, StringComparer.Ordinal);
             var place = resolver.Resolve(name, house, [.. types.Where(PlaceTypes.IsKnown)], report);
             if (destroyed.Contains(name))
             {
