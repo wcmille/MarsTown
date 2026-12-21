@@ -2,9 +2,9 @@
 .SYNOPSIS
   Run one coding task with a local model: Claude Code in its own worktree, pointed at Ollama.
 .DESCRIPTION
-  local-agent.ps1 -RepoRoot <project repository> -Task <text> -Model <ollama model> -Harness <claude|gemini> [-CheckScript <path>] [-Test <test project>...] [-Base <commit>] [-TimeLimitMinutes <n>]
+  local-agent.ps1 -RepoRoot <project repository> -Task <text> -Model <ollama model> -Harness <claude|gemini> [-CheckScript <path>] [-Test <test project>...] [-Base <commit>] [-TimeLimitMinutes <n>] [-SkipCheck]
   Makes a worktree and a branch local-agent/<time> from -Base, runs claude there against the local model, and returns
-  what it said, what changed, whether the checks pass afterwards, how many tool calls were refused and where the log is. It commits nothing: whoever called it reviews and commits.
+  what it said, what changed, whether the checks pass afterwards, how many tool calls were refused and where the log is. It commits nothing: whoever called it reviews and commits. -SkipCheck leaves the checks afterwards to the caller.
   The model may read and edit files and run only `<CheckScript> -Only <test project>` for the projects named, which
   leaves GPU tests out. Expects of the project: a git repository with CLAUDE.md or GEMINI.md, and a check script at -CheckScript
   (default tools/check.ps1, relative to the repository) that takes -Only <test project> and leaves GPU tests out. A run past the time limit is stopped, with what it started, and comes back as TimedOut.
@@ -24,7 +24,9 @@ param(
     [string]$CheckScript = 'tools/check.ps1',
     [string]$LogFolder = (Join-Path ([IO.Path]::GetTempPath()) 'agent-lab-local-agent'),
     [string]$OllamaPath = (Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe'),
-    [switch]$SkipModelSetup
+    [switch]$SkipModelSetup,
+    # For a caller that runs the checks itself (qwen-pipeline.ps1 -FindAndTest): Check comes back empty.
+    [switch]$SkipCheck
 )
 $ErrorActionPreference = 'Stop'
 
@@ -127,7 +129,7 @@ try {
 # The model's word on the outcome is not evidence, so the checks are run again here.
 $changed = @(git -C $worktree status --porcelain)
 $checks = @()
-if ($changed) {
+if ($changed -and -not $SkipCheck) {
     Push-Location $worktree
     try {
         $ErrorActionPreference = 'Continue'

@@ -26,6 +26,13 @@
   find, then one failing test for every report (one retry, none after a test that passes), and nothing else - no double check
   and no fix. report.md then lists the verified tests for review, the reports without one, and a loop table. Records also
   carry end, check_start and gpu_wait_minutes, so that a GPU utilization sample file can be joined to the stages.
+  In that mode the check of a finished test runs in the background (on the CPU) while the next model run goes on: still
+  one model run at a time, and at most one such check. A test's record is written when its check has ended, so
+  results.jsonl is not in stage order; a retry it earns is the next model run. The stop file and -Hours start no new
+  model run, and a running check is finished and recorded. Ctrl+C stops the check too; its test is made again on resume.
+  Times in a record: start to end is the model run (minutes, its length); check_start to check_end is its check
+  (verify_minutes, its length, plus the baseline check if one was needed); overlapped_minutes is the part of the check
+  that ran beside a model run, so a record cost minutes + verify_minutes - overlapped_minutes of the run's time.
 #>
 param(
     [Parameter(Mandatory = $true)][ValidateSet('claude', 'gemini')][string]$Harness,
@@ -63,6 +70,7 @@ if (-not $Calibration) { $Calibration = Join-Path $PSScriptRoot 'qwen-calibratio
 if (-not $Out) { $Out = Join-Path $DataRoot "pipeline-runs\$(Get-Date -Format 'yyyyMMdd-HHmmss')" }
 $Out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)
 $hunt = Join-Path $PSScriptRoot 'qwen-hunt.ps1'
+$checkRun = Join-Path $PSScriptRoot 'qwen-pipeline-check.ps1'
 $utf8 = New-Object Text.UTF8Encoding $false
 $clock = [Diagnostics.Stopwatch]::StartNew()
 
@@ -94,7 +102,7 @@ if (Test-Path $results) {
 }
 function Get-SpentMinutes([string]$Phase) {
     $sum = 0.0
-    foreach ($r in $records.Values) { if (-not $Phase -or $r.phase -eq $Phase) { $sum += $r.minutes + $r.verify_minutes } }
+    foreach ($r in $records.Values) { if (-not $Phase -or $r.phase -eq $Phase) { $sum += $r.minutes + $r.verify_minutes - $r.overlapped_minutes } }
     $sum
 }
 $earlier = Get-SpentMinutes
@@ -105,6 +113,10 @@ if (Test-Path $Calibration) {
 }
 $tempCommits = @{}
 $errorsInARow = 0
+# -FindAndTest: the one check running in the background, the retries its results earned, and when models ran.
+$pending = $null
+$retries = New-Object Collections.Generic.Queue[object]
+$modelRuns = New-Object Collections.Generic.List[object]
 
 # Quiet git: its warnings on stderr would otherwise end the script.
 function Invoke-Git { $ErrorActionPreference = 'Continue'; & git @args 2>$null }
@@ -167,7 +179,8 @@ function Remove-Runs {
     foreach ($line in @(Invoke-Git -C $RepoRoot worktree list --porcelain)) {
         if ($line -like 'worktree *') { $path = $line.Substring(9) }
         elseif ($line -like 'HEAD *') { $head = $line.Substring(5) }
-        elseif ($line -like 'branch refs/heads/local-agent/*' -and $tempCommits.ContainsKey($head)) {
+        elseif ($line -like 'branch refs/heads/local-agent/*' -and $tempCommits.ContainsKey($head) -and
+            -not ($script:pending -and $line.Substring(18) -eq $script:pending.branch)) {
             Invoke-Git -C $RepoRoot worktree remove --force $path
             Invoke-Git -C $RepoRoot branch -q -D $line.Substring(18)
         }
@@ -221,25 +234,21 @@ function Measure-Log([string]$Path) {
     $m
 }
 
-function Invoke-Check([string]$Worktree, [string]$Project) {
-    $global:LASTEXITCODE = 0
-    $ErrorActionPreference = 'Continue'
-    if ($CheckCommand) {
-        $lines = @(& $CheckCommand -Worktree $Worktree -Project $Project)
-    } else {
-        Push-Location $Worktree
-        try { $lines = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $CheckScript -Only $Project) }
-        finally { Pop-Location }
-    }
-    $exit = $LASTEXITCODE
+function ConvertTo-Check($Lines, [int]$Exit) {
+    $lines = @($Lines)
     $failures = @(foreach ($line in $lines) {
             if ("$line" -match '^\s*FAILING (?<name>[\w.+`]+)(?<args>\(.*?\))?: (?<message>.*)$') {
                 [pscustomobject]@{ Name = $Matches['name']; Method = ($Matches['name'] -split '\.')[-1]; Message = $Matches['message'] }
             }
         })
-    [pscustomobject]@{ Exit = $exit; Lines = $lines; Failures = $failures
+    [pscustomobject]@{ Exit = $Exit; Lines = $lines; Failures = $failures
         BuildFailed = [bool]($lines -match '^(build|restore)[^:]*: exit [1-9]')
         FormatFailed = [bool]($lines -match '^format[^:]*: exit [1-9]') }
+}
+
+function Invoke-Check([string]$Worktree, [string]$Project) {
+    $run = & $checkRun -Worktree $Worktree -Project $Project -CheckScript $CheckScript -CheckCommand $CheckCommand
+    ConvertTo-Check $run.lines $run.exit
 }
 
 # What already fails at the base, so that it is not held against the model.
@@ -256,7 +265,8 @@ function Get-Baseline([string]$Commit, [string]$Project) {
 }
 
 # Stage 3: only tests/ changed, it builds and formats, and the new test fails on an assertion.
-function Test-NewTest([string]$Worktree, [string]$SanBase, [string]$Project, [string[]]$Changed, [string]$Patch) {
+# What needs no check: returns a verdict, or the new test methods to check.
+function Get-TestScreen([string[]]$Changed, [string]$Patch) {
     if (-not $Changed) { return @{ outcome = 'no-change'; detail = 'no file was changed' } }
     $outside = @($Changed | Where-Object { $_ -notlike 'tests/*' })
     if ($outside) { return @{ outcome = 'src-changed'; detail = "changed outside tests/: $($outside -join ', ')" } }
@@ -265,7 +275,10 @@ function Test-NewTest([string]$Worktree, [string]$SanBase, [string]$Project, [st
     if ($added -match 'Category",\s*"Gpu|Cuda|OpenCL') { return @{ outcome = 'gpu-test'; detail = 'the added test names the GPU; not run' } }
     $methods = @($added | ForEach-Object { if ($_ -match '^\+\s*public\s+(?:async\s+)?(?:void|Task|ValueTask)\s+(\w+)\s*[(<]') { $Matches[1] } })
     if (-not $methods) { return @{ outcome = 'no-new-test'; detail = 'no new test method' } }
-    $check = Invoke-Check $Worktree $Project
+    @{ tests = $methods }
+}
+
+function Get-TestVerdict($check, [string[]]$methods, [string]$SanBase, [string]$Project) {
     $v = @{ check = $check; tests = $methods }
     $new = @($check.Failures | Where-Object { $methods -contains $_.Method })
     $others = @($check.Failures | Where-Object { $methods -notcontains $_.Method })
@@ -283,6 +296,101 @@ function Test-NewTest([string]$Worktree, [string]$SanBase, [string]$Project, [st
         elseif ($others) { 'other-tests-failed', "other tests fail too: $(@($others | ForEach-Object { $_.Name }) -join ', ')" }
         else { 'verified', "fails on an assertion: $($new[0].Name): $($new[0].Message)" }
     $v
+}
+
+function Test-NewTest([string]$Worktree, [string]$SanBase, [string]$Project, [string[]]$Changed, [string]$Patch) {
+    $screen = Get-TestScreen $Changed $Patch
+    if ($screen.outcome) { return $screen }
+    Get-TestVerdict (Invoke-Check $Worktree $Project) $screen.tests $SanBase $Project
+}
+
+function Set-Verdict($record, $v, [string]$Project, [string]$Name) {
+    $record.outcome = $v.outcome
+    $record.detail = $v.detail
+    $record.project = $Project
+    if ($v.tests) { $record.tests = $v.tests }
+    if ($v.baseline_failures) { $record.baseline_failures = $v.baseline_failures }
+    if ($v.check) {
+        $record.check_output = Join-Path $Out "answers\$Name.check.txt"
+        [IO.File]::WriteAllText($record.check_output, (@($v.check.Lines) -join "`n"), $utf8)
+    }
+}
+
+function Save-Record($record, [string]$key) {
+    $script:errorsInARow = if ($record.outcome -eq 'error') { $script:errorsInARow + 1 } else { 0 }
+    $json = [pscustomobject]$record | ConvertTo-Json -Compress -Depth 5
+    [IO.File]::AppendAllText($results, $json + "`n", $utf8)
+    # Read back, so that a new record and a resumed one look the same.
+    $records[$key] = $json | ConvertFrom-Json
+    Write-Report "between stages; last was $($record.candidate) $($record.stage)"
+    Write-Host "qwen-pipeline: $(if ($FindAndTest) { "$($record.candidate) $($record.stage): " })$($record.outcome) in $($record.minutes) min"
+    $records[$key]
+}
+
+# The check runs in a process of its own, started before the next model run: local-agent's time limit stops only what
+# was started after it, so the check is out of its reach.
+function Start-Check($Job) {
+    $Job.result = Join-Path $Out 'work\check.json'
+    Remove-Item $Job.result -ErrorAction SilentlyContinue
+    $arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$checkRun`" -Worktree `"$($Job.worktree)`" -Project `"$($Job.project)`"" +
+        " -CheckScript `"$CheckScript`" -Result `"$($Job.result)`""
+    if ($CheckCommand) { $arguments += " -CheckCommand `"$CheckCommand`"" }
+    $info = New-Object Diagnostics.ProcessStartInfo -Property @{ FileName = 'powershell.exe'; Arguments = $arguments
+        UseShellExecute = $false; CreateNoWindow = $true; WorkingDirectory = (Get-Location).ProviderPath }
+    $Job.started = Get-Date
+    $Job.record.check_start = $Job.started.ToString('s')
+    $Job.process = [Diagnostics.Process]::Start($info)
+    $script:pending = $Job
+}
+
+# Waits for the background check, if there is one, and records its test.
+function Complete-Check {
+    $job = $script:pending
+    if (-not $job) { return }
+    # In short steps, so that Ctrl+C gets through.
+    while (-not $job.process.WaitForExit(500)) { }
+    $record = $job.record
+    $minutes = 0.0; $overlapped = 0.0
+    try {
+        if (-not (Test-Path $job.result)) { throw "qwen-pipeline: the check ended without a result (exit $($job.process.ExitCode))." }
+        $run = Get-Content $job.result -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($run.error) { throw "qwen-pipeline: the check failed: $($run.error)" }
+        $ended = [datetime]$run.ended
+        $record.check_end = $ended.ToString('s')
+        $minutes = ($ended - $job.started).TotalMinutes
+        foreach ($model in $modelRuns) {
+            $from = if ($model.start -gt $job.started) { $model.start } else { $job.started }
+            $to = if ($model.end -lt $ended) { $model.end } else { $ended }
+            if ($to -gt $from) { $overlapped += ($to - $from).TotalMinutes }
+        }
+        $timer = [Diagnostics.Stopwatch]::StartNew()
+        $v = Get-TestVerdict (ConvertTo-Check $run.lines $run.exit) $job.tests $job.sanBase $job.project
+        $minutes += $timer.Elapsed.TotalMinutes
+        Set-Verdict $record $v $job.project $job.name
+    } catch {
+        $record.outcome = 'error'
+        $record.detail = "$_"
+        Write-Host "qwen-pipeline: $_"
+    }
+    $record.verify_minutes = [Math]::Round($minutes, 2)
+    $record.overlapped_minutes = [Math]::Min([Math]::Round($overlapped, 2), $record.verify_minutes)
+    $script:pending = $null
+    Add-Retry $job.item $job.sanBase (Save-Record $record $job.key)
+    # Only its own worktree: this can run while the next run is waiting to be checked.
+    Invoke-Git -C $RepoRoot worktree remove --force $job.worktree
+    Invoke-Git -C $RepoRoot branch -q -D $job.branch
+}
+
+# When the run is broken off: the check is stopped and its test not recorded, so that a resume makes it again.
+function Stop-Check {
+    $job = $script:pending
+    if (-not $job) { return }
+    $ErrorActionPreference = 'Continue'
+    if (-not $job.process.HasExited) {
+        & taskkill.exe /T /F /PID $job.process.Id 2>$null | Out-Null
+        $job.process.WaitForExit(10000) | Out-Null
+    }
+    $script:pending = $null
 }
 
 # Stage 4: the test files are as they were and the check passes.
@@ -329,19 +437,25 @@ function Invoke-Stage($Item, [string]$Stage, [int]$Attempt, [string]$Prompt, [st
     $none = Measure-Log ''
     foreach ($field in $none.Keys) { $record[$field] = $none[$field] }
     $run = $null
+    $job = $null
     $timer = [Diagnostics.Stopwatch]::StartNew()
+    $began = Get-Date
     # The model's words come through a pipe, which Windows PowerShell reads in the console's own code page.
     $encoding = [Console]::OutputEncoding
     try {
         [Console]::OutputEncoding = $utf8
-        if ($Stage -eq 'find') {
-            $run = Invoke-Find $Item $RunBase
-        } else {
-            $arguments = @{ Task = $Prompt; Model = $Model; Harness = $Harness; Context = $Context; TimeLimitMinutes = $TimeLimitMinutes
-                RepoRoot = $RepoRoot; Base = $RunBase; ClaudePath = $ClaudePath; CheckScript = $CheckScript }
-            if ($Project) { $arguments.Test = @($Project) }
-            $run = & $Runner @arguments
-        }
+        try {
+            if ($Stage -eq 'find') {
+                $run = Invoke-Find $Item $RunBase
+            } else {
+                $arguments = @{ Task = $Prompt; Model = $Model; Harness = $Harness; Context = $Context; TimeLimitMinutes = $TimeLimitMinutes
+                    RepoRoot = $RepoRoot; Base = $RunBase; ClaudePath = $ClaudePath; CheckScript = $CheckScript }
+                if ($Project) { $arguments.Test = @($Project) }
+                # The check below is the one that counts; the runner's own would leave the GPU idle.
+                if ($FindAndTest) { $arguments.SkipCheck = $true }
+                $run = & $Runner @arguments
+            }
+        } finally { $modelRuns.Add(@{ start = $began; end = (Get-Date) }) }
         $record.minutes = [Math]::Round($timer.Elapsed.TotalMinutes, 2)
         $record.end = Get-Date -Format 's'
         $record.timed_out = [bool]$run.TimedOut
@@ -404,21 +518,19 @@ function Invoke-Stage($Item, [string]$Stage, [int]$Attempt, [string]$Prompt, [st
             $record.outcome = if ($verdicts.Count) { $verdicts[$verdicts.Count - 1].Groups[1].Value.ToUpperInvariant() -replace '_', ' ' } else { 'unparsed' }
             if ($changed) { $record.detail = "it changed files in a read-only stage: $($changed -join ', ')" }
             if ($Item.expected) { $record.correct = $record.outcome -eq $Item.expected }
+        } elseif ($FindAndTest -and $Stage -eq 'test' -and -not ($screen = Get-TestScreen $changed $record.patch).outcome) {
+            Complete-Check   # one at a time
+            $job = @{ record = $record; key = $key; name = $name; item = $Item; sanBase = $RunBase; project = $Project
+                tests = $screen.tests; worktree = $run.Worktree; branch = $run.Branch }
+            Start-Check $job
         } else {
             $record.check_start = Get-Date -Format 's'
             $timer.Restart()
-            $v = if ($Stage -eq 'test') { Test-NewTest $run.Worktree $RunBase $Project $changed $record.patch }
+            $v = if ($FindAndTest) { $screen }
+            elseif ($Stage -eq 'test') { Test-NewTest $run.Worktree $RunBase $Project $changed $record.patch }
             else { Test-Fix $run.Worktree $CleanBase $Project $changed $Tests }
             $record.verify_minutes = [Math]::Round($timer.Elapsed.TotalMinutes, 2)
-            $record.outcome = $v.outcome
-            $record.detail = $v.detail
-            $record.project = $Project
-            if ($v.tests) { $record.tests = $v.tests }
-            if ($v.baseline_failures) { $record.baseline_failures = $v.baseline_failures }
-            if ($v.check) {
-                $record.check_output = Join-Path $Out "answers\$name.check.txt"
-                [IO.File]::WriteAllText($record.check_output, (@($v.check.Lines) -join "`n"), $utf8)
-            }
+            Set-Verdict $record $v $Project $name
         }
     } catch {
         if (-not $record.minutes) { $record.minutes = [Math]::Round($timer.Elapsed.TotalMinutes, 2) }
@@ -430,14 +542,9 @@ function Invoke-Stage($Item, [string]$Stage, [int]$Attempt, [string]$Prompt, [st
         [Console]::OutputEncoding = $encoding
         Remove-Runs
     }
-    $script:errorsInARow = if ($record.outcome -eq 'error') { $script:errorsInARow + 1 } else { 0 }
-    $json = [pscustomobject]$record | ConvertTo-Json -Compress -Depth 5
-    [IO.File]::AppendAllText($results, $json + "`n", $utf8)
-    # Read back, so that a new record and a resumed one look the same.
-    $records[$key] = $json | ConvertFrom-Json
-    Write-Report "between stages; last was $($Item.candidate) $Stage"
-    Write-Host "qwen-pipeline: $($record.outcome) in $($record.minutes) min"
-    $records[$key]
+    # Its record follows when the check has ended.
+    if ($job -and $script:pending -eq $job) { return [pscustomobject]@{ outcome = 'checking' } }
+    Save-Record $record $key
 }
 
 # The find stage is qwen-hunt.ps1 on one part, with a runner in between that keeps what local-agent returned.
@@ -518,11 +625,10 @@ CALLER: the file and method that pass the input in, or none
 $retryOutcomes = 'build-failed', 'format-failed', 'not-assertion', 'no-new-test', 'src-changed', 'other-tests-failed', 'no-change', 'timeout'
 
 # Stage 3, with one retry. Returns the last test record, or $null when the run is to end.
-function Invoke-TestStage($Item, [string]$SanBase, [string]$Notes) {
-    $project = Get-Project $Item.file $Item.base
-    $command = "powershell -NoProfile -File $CheckScript -Only $project"
-    $prompt = @"
-A bug has been reported in $($Item.file), part of $ProjectDescription. Write one failing test that shows it, under tests/$project/. Change nothing outside tests/ - do not fix the bug.
+function Get-TestPrompt($Item, [string]$Project, [string]$Notes) {
+    $command = "powershell -NoProfile -File $CheckScript -Only $Project"
+    @"
+A bug has been reported in $($Item.file), part of $ProjectDescription. Write one failing test that shows it, under tests/$Project/. Change nothing outside tests/ - do not fix the bug.
 
 The report:
 $($Item.report)
@@ -531,14 +637,66 @@ The test must be one new [Fact] or [Theory] method that compiles, and fails on a
 Run this to see it fail: $command
 Then answer with the name of the test and the failure message.
 "@
+}
+
+function Invoke-TestStage($Item, [string]$SanBase, [string]$Notes) {
+    $project = Get-Project $Item.file $Item.base
+    $prompt = Get-TestPrompt $Item $project $Notes
     $record = Invoke-Stage $Item 'test' 1 $prompt $SanBase $project
     if (-not $record) { return $null }
-    $again = if ($FindAndTest) { $record.outcome -in $retryOutcomes } else { $record.outcome -notin 'verified', 'error' }
-    if ($again) {
+    if ($record.outcome -notin 'verified', 'error') {
         $record = Invoke-Stage $Item 'test' 2 ($prompt + (Get-Feedback $record)) $SanBase $project
         if (-not $record) { return $null }
     }
     $record
+}
+
+# -FindAndTest: a test whose outcome earns the one retry waits here to be the next model run.
+function Add-Retry($Item, [string]$SanBase, $Record) {
+    if ($Record.attempt -eq 1 -and $Record.outcome -in $retryOutcomes) { $retries.Enqueue(@{ item = $Item; sanBase = $SanBase }) }
+}
+
+# False when the run is to end; the retries left are found again in the records on resume.
+function Invoke-Retries {
+    while ($retries.Count) {
+        $retry = $retries.Dequeue()
+        $item = $retry.item
+        try {
+            $project = Get-Project $item.file $item.base
+            $first = $records["$($item.phase)|$($item.candidate)|test|1"]
+            if (-not (Invoke-Stage $item 'test' 2 ((Get-TestPrompt $item $project '') + (Get-Feedback $first)) $retry.sanBase $project)) { return $false }
+        } catch {
+            Write-Host "qwen-pipeline: $($item.candidate) failed: $_"
+            Add-Content (Join-Path $Out 'errors.txt') "$($item.candidate): $_"
+        }
+    }
+    $true
+}
+
+# Before a new model run: record a check that has ended, and run what it asks for again.
+function Invoke-Due {
+    if ($script:pending -and $script:pending.process.HasExited) { Complete-Check }
+    Invoke-Retries
+}
+
+# -FindAndTest's test stage for one report. False when the run is to end.
+function Invoke-OverlappedTest($Item, [string]$SanBase) {
+    if (-not (Invoke-Due)) { return $false }
+    $project = Get-Project $Item.file $Item.base
+    $record = Invoke-Stage $Item 'test' 1 (Get-TestPrompt $Item $project '') $SanBase $project
+    if (-not $record) { return $false }
+    # A check still running adds its retry when it ends.
+    if ($record.outcome -ne 'checking') { Add-Retry $Item $SanBase $record }
+    Invoke-Retries
+}
+
+# Nothing is left behind: every check is waited for, and the retries it earns are run while the run may go on.
+function Complete-Pending {
+    while ($true) {
+        if ($retries.Count -and (Invoke-Retries)) { continue }
+        if (-not $script:pending) { break }
+        Complete-Check
+    }
 }
 
 # Stages 3 and 4, each with one retry. False when the run is to end.
@@ -660,6 +818,7 @@ function Invoke-LivePhase {
         try {
             if (-not $find) {
                 $item = @{ phase = 'live'; candidate = $name; file = $part.File; base = $head; extra = @{} }
+                if (-not (Invoke-Due)) { return }
                 $find = Invoke-Stage $item 'find' 1 '' (New-TempCommit $head '' $name) ''
             }
             if (-not $find -or $find.outcome -ne 'reported') { continue }
@@ -671,7 +830,7 @@ function Invoke-LivePhase {
                 try {
                     $san = New-TempCommit $find.base '' $item.candidate
                     if ($FindAndTest) {
-                        if (-not (Invoke-TestStage $item $san '')) { return }
+                        if (-not (Invoke-OverlappedTest $item $san)) { return }
                         continue
                     }
                     $verdict = Invoke-Verify $item $san
@@ -782,6 +941,7 @@ function Get-LoopTable {
     ('| Model minutes, find | {0:0.0} |' -f ($finds | Measure-Object minutes -Sum).Sum),
     ('| Model minutes, test | {0:0.0} |' -f ($tests | Measure-Object minutes -Sum).Sum),
     ('| Check minutes | {0:0.0} |' -f ($tests | Measure-Object verify_minutes -Sum).Sum),
+    ('| Check minutes beside a model run | {0:0.0} |' -f ($tests | ForEach-Object { [double]$_.overlapped_minutes } | Measure-Object -Sum).Sum),
     ('| Minutes waiting for the GPU | {0:0.0} |' -f ($all | Measure-Object gpu_wait_minutes -Sum).Sum),
     '| Floyd: real / checked, fixes committed, tokens per fix | filled in by hand |'
 }
@@ -871,7 +1031,9 @@ Write-Host "qwen-pipeline: to stop after the current stage, make the file $stopF
 try {
     if (-not $FindAndTest) { Invoke-CalibrationPhase }
     Invoke-LivePhase
+    Complete-Pending
 } finally {
+    Stop-Check
     Remove-Runs
     Write-Report 'finished'
 }

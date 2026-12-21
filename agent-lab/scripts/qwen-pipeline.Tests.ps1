@@ -3,7 +3,7 @@
 $script = Join-Path $PSScriptRoot 'qwen-pipeline.ps1'
 
 $fakeRunner = @'
-param($Task, $Model, $Harness, $Context, $TimeLimitMinutes, $RepoRoot, $Base, $ClaudePath, $Test, $CheckScript)
+param($Task, $Model, $Harness, $Context, $TimeLimitMinutes, $RepoRoot, $Base, $ClaudePath, $Test, $CheckScript, [switch]$SkipCheck)
 $dir = Split-Path -Parent $PSCommandPath
 Add-Content (Join-Path $dir 'checkscripts.txt') "$CheckScript"
 $stage = if ($Task -match 'Find bugs in') { 'find' } elseif ($Task -match 'try to refute') { 'verify' }
@@ -13,13 +13,16 @@ $wt = Join-Path $dir "wt\$name"
 git -C $RepoRoot worktree add -q -b "local-agent/$name" $wt $Base 2>$null
 $seen = @('Qwen_Findings', 'Qwen_Triage', 'Quality_CSharp_Notes_Floyd') | Where-Object { Test-Path (Join-Path $wt "docs\$_.md") }
 Add-Content (Join-Path $dir 'calls.txt') "$stage|$($seen -join ',')|$Test|$Harness"
+Add-Content (Join-Path $dir 'skips.txt') "$stage|$SkipCheck"
 $checker = Join-Path $wt $(if ($CheckScript) { $CheckScript } else { 'tools/check.ps1' })
 if (Test-Path $checker) { Add-Content (Join-Path $dir 'checkers.txt') (Get-Content $checker -TotalCount 1) }
 $n = @(Get-Content (Join-Path $dir 'calls.txt') | Where-Object { $_ -like "$stage|*" }).Count
 [IO.File]::WriteAllText((Join-Path $dir "$stage-$n.txt"), $Task)
 if ($env:FAKE_PEEK -and (Test-Path $env:FAKE_PEEK)) { Copy-Item $env:FAKE_PEEK (Join-Path $dir "peek-$stage.md") }
+if ($env:FAKE_RUN_SECONDS -and $stage -eq 'test') { Start-Sleep -Seconds ([int]$env:FAKE_RUN_SECONDS) }
 if ($env:FAKE_THROW -eq "$stage$n") { throw 'fake runner broke' }
-if ($env:FAKE_STOP -and $stage -eq 'find') { Set-Content $env:FAKE_STOP x }
+$stopAt = if ($env:FAKE_STOP_AT) { $env:FAKE_STOP_AT } else { 'find:1' }
+if ($env:FAKE_STOP -and "${stage}:$n" -eq $stopAt) { Set-Content $env:FAKE_STOP x }
 $answer = 'done'
 if ($stage -eq 'find') {
     $count = if ($env:FAKE_FINDINGS) { [int]$env:FAKE_FINDINGS } else { 1 }
@@ -50,6 +53,24 @@ if ($failed) { $answer = $env:FAKE_FAIL_SAYS }
 
 $fakeCheck = @'
 param($Worktree, $Project)
+$dir = Split-Path -Parent $PSCommandPath
+$checks = Join-Path $dir 'checks.txt'
+$n = @(Get-Content $checks -ErrorAction SilentlyContinue | Where-Object { $_ -like 'start *' }).Count + 1
+Add-Content $checks "start $n"
+# FAKE_HOLD=<stage>:<count> holds the first check until that model stage has started, so that the two must overlap.
+if ($env:FAKE_HOLD -and $n -eq 1) {
+    $stage, $count = $env:FAKE_HOLD -split ':'
+    $until = (Get-Date).AddSeconds(20)
+    do {
+        $started = @(Get-Content (Join-Path $dir 'calls.txt') -ErrorAction SilentlyContinue | Where-Object { $_ -like "$stage|*" }).Count -ge [int]$count
+        if (-not $started) { Start-Sleep -Milliseconds 200 }
+    } until ($started -or (Get-Date) -gt $until)
+    Add-Content (Join-Path $dir 'beside.txt') $(if ($started) { 'beside' } else { 'alone' })
+    # Long enough for that stage to end and clean up its worktrees.
+    Start-Sleep -Seconds 3
+}
+if ($env:FAKE_CHECK_SECONDS) { Start-Sleep -Seconds ([int]$env:FAKE_CHECK_SECONDS) }
+Add-Content $checks "end $n"
 $test = Test-Path (Join-Path $Worktree 'tests\Starcross.Core.Tests\NewTests.cs')
 $fixed = (Get-Content (Join-Path $Worktree 'src\Starcross.Core\Busy.cs') -Raw) -match '// fixed'
 if ($test -and $env:FAKE_CHECK -eq 'compile') { 'build: exit 1  (log x)'; exit 1 }
@@ -323,6 +344,11 @@ Describe 'qwen-pipeline' {
         @(Get-Content (Join-Path $dir 'checkers.txt') | Select-Object -Unique) -join ',' | Should Be '# new runner'
     }
 
+    It 'leaves the runner its own check outside -FindAndTest' {
+        Invoke-Pipeline
+        @(Get-Content (Join-Path $dir 'skips.txt') | Where-Object { $_ -like '*|True' }).Count | Should Be 0
+    }
+
     It 'has no default repository: -RepoRoot is required' {
         (Get-Command $script).Parameters['RepoRoot'].Attributes.Mandatory -contains $true | Should Be $true
     }
@@ -490,6 +516,119 @@ Describe 'qwen-pipeline' {
             $env:FAKE_STOP = ''
             Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy) }
             Get-Stages | Should Be 'src/Starcross.Core/Busy.cs:find1=reported; L1:test1=verified'
+        }
+
+        It 'checks a finished test while the next model stage runs, and counts the overlap' {
+            $env:FAKE_FINDINGS = '2'
+            $env:FAKE_HOLD = 'test:2'
+            $env:FAKE_RUN_SECONDS = '2'
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy) }
+            Get-Content (Join-Path $dir 'beside.txt') | Should Be 'beside'
+            Get-Stages | Should Be 'src/Starcross.Core/Busy.cs:find1=reported; L1:test1=verified; L2:test1=verified'
+            $first = @(Get-Records)[1]
+            [datetime]$first.check_end | Should BeGreaterThan ([datetime]$first.check_start)
+            $first.overlapped_minutes | Should BeGreaterThan 0
+            $first.verify_minutes | Should Not BeLessThan $first.overlapped_minutes
+            $first.check_output | Should Exist
+            $report = Get-Content (Join-Path $out 'report.md') -Raw
+            $sum = (Get-Records | Measure-Object verify_minutes -Sum).Sum
+            $report | Should Match ([regex]::Escape(('| Check minutes | {0:0.0} |' -f $sum)))
+            $report | Should Match 'reports with a verified test: 2 of 2'
+            @(git -C $repo worktree list).Count | Should Be 1
+            @(git -C $repo branch --list 'local-agent/*').Count | Should Be 0
+        }
+
+        It 'checks beside the next find too, and leaves the worktree of a running check alone' {
+            $env:FAKE_HOLD = 'find:2'
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy, $quiet) }
+            Get-Content (Join-Path $dir 'beside.txt') | Should Be 'beside'
+            Get-Stages | Should Be 'src/Starcross.Core/Busy.cs:find1=reported; src/Starcross.Core/Quiet.cs:find1=no-bug; L1:test1=verified'
+            @(git -C $repo worktree list).Count | Should Be 1
+            @(git -C $repo branch --list 'local-agent/*').Count | Should Be 0
+        }
+
+        It 'never runs two checks at once, and ends only when every check is recorded' {
+            $env:FAKE_FINDINGS = '3'
+            $env:FAKE_CHECK_SECONDS = '2'
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy) }
+            (Get-Content (Join-Path $dir 'checks.txt')) -join ',' | Should Be 'start 1,end 1,start 2,end 2,start 3,end 3'
+            @(Get-Records | Where-Object { $_.stage -eq 'test' -and $_.outcome -eq 'verified' }).Count | Should Be 3
+        }
+
+        It 'makes the retry a failed check earns the next model stage' {
+            $env:FAKE_FINDINGS = '3'
+            $env:FAKE_CHECK = 'compile'
+            $env:FAKE_HOLD = 'test:2'
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy) }
+            (Get-Content (Join-Path $dir 'test-2.txt') -Raw) | Should Match 'thing 2'
+            $third = Get-Content (Join-Path $dir 'test-3.txt') -Raw
+            $third | Should Match 'thing 1'
+            $third | Should Match 'An earlier attempt at this was rejected: it does not build'
+            @(Get-Records | Where-Object { $_.stage -eq 'test' } | ForEach-Object { "$($_.candidate).$($_.attempt)" } | Sort-Object) -join ',' |
+                Should Be 'L1.1,L1.2,L2.1,L2.2,L3.1,L3.2'
+        }
+
+        It 'lets checks finish after the stop file, starts no retry, and retries on resume' {
+            $env:FAKE_FINDINGS = '2'
+            $env:FAKE_CHECK = 'compile'
+            $env:FAKE_HOLD = 'test:2'
+            $env:FAKE_STOP = Join-Path $out 'stop'
+            $env:FAKE_STOP_AT = 'test:2'
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy) }
+            Get-Stages | Should Be 'src/Starcross.Core/Busy.cs:find1=reported; L1:test1=build-failed; L2:test1=build-failed'
+            $env:FAKE_STOP = ''; $env:FAKE_HOLD = ''
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy) }
+            @(Get-Records | Where-Object { $_.stage -eq 'test' } | ForEach-Object { "$($_.candidate).$($_.attempt)" } | Sort-Object) -join ',' |
+                Should Be 'L1.1,L1.2,L2.1,L2.2'
+            @(Get-Calls | Where-Object { $_ -like 'test|*' }).Count | Should Be 4
+        }
+
+        It 'does a test again when the run was killed before its check was recorded' {
+            $env:FAKE_HOLD = 'test:9'
+            $launch = Join-Path $dir 'launch.ps1'
+            Set-Content $launch -Encoding utf8 -Value "& '$script' -Model some:7b -Harness claude -RepoRoot '$repo' -DataRoot '$data' -Runner '$runner' -CheckCommand '$check' -Out '$out' -WaitSeconds 1 -ClaudePath claude -FindAndTest -Files $busy"
+            $child = Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$launch`"" -WindowStyle Hidden -PassThru
+            $until = (Get-Date).AddSeconds(60)
+            while (-not (Test-Path (Join-Path $dir 'checks.txt')) -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 200 }
+            & taskkill.exe /T /F /PID $child.Id | Out-Null   # only the process tree started above
+            Get-Stages | Should Be 'src/Starcross.Core/Busy.cs:find1=reported'
+            $env:FAKE_HOLD = ''
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy) }
+            Get-Stages | Should Be 'src/Starcross.Core/Busy.cs:find1=reported; L1:test1=verified'
+        }
+
+        It 'resumes a run that the version without overlapping checks recorded' {
+            New-Item -ItemType Directory -Path $out -Force | Out-Null
+            $head = git -C $repo rev-parse HEAD
+            $common = '"phase":"live","attempt":1,"base":"' + $head + '","start":"2026-12-20T19:45:42","end":"2026-12-20T19:52:41","gpu_wait_minutes":0,"minutes":5,"timed_out":false,"repeated_calls":0,"refused_calls":0,"peak_context":1,"tool_calls":1'
+            Set-Content (Join-Path $out 'results.jsonl') -Encoding utf8 -Value @(
+                '{"candidate":"src/Starcross.Core/Busy.cs","stage":"find","file":"src/Starcross.Core/Busy.cs","verify_minutes":0,"outcome":"reported","findings":["SUMMARY: thing 1","SUMMARY: thing 2"],"ids":["L1","L2"],' + $common + '}'
+                '{"candidate":"L1","stage":"test","file":"src/Starcross.Core/Busy.cs","verify_minutes":1.39,"outcome":"build-failed","detail":"it does not build","part":"src/Starcross.Core/Busy.cs","check_start":"2026-12-20T20:03:52",' + $common + '}')
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy) }
+            @(Get-Calls | Where-Object { $_ -like 'find|*' }).Count | Should Be 0
+            @(Get-Records | Select-Object -Skip 2 | ForEach-Object { "$($_.candidate).$($_.attempt)" }) -join ',' | Should Be 'L1.2,L2.1'
+        }
+
+        It 'does not count a check that ran beside a model run against -Hours a second time' {
+            New-Item -ItemType Directory -Path $out -Force | Out-Null
+            Set-Content (Join-Path $out 'results.jsonl') -Encoding utf8 -Value '{"candidate":"L9","phase":"live","stage":"test","attempt":1,"minutes":1,"verify_minutes":600,"overlapped_minutes":600,"gpu_wait_minutes":0,"repeated_calls":0,"refused_calls":0,"peak_context":1,"tool_calls":1,"outcome":"verified","file":"src/Starcross.Core/Busy.cs","base":"0123456789","patch":"x.patch"}'
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($quiet); Hours = 8 }
+            @(Get-Calls).Count | Should Be 1
+        }
+
+        It 'runs the project''s own check script in the background when no -CheckCommand is given' {
+            New-Item -ItemType Directory -Path (Join-Path $repo 'tools') -Force | Out-Null
+            Set-Content (Join-Path $repo 'tools\check.ps1') 'param($Only) if (Test-Path tests\Starcross.Core.Tests\NewTests.cs) { "  FAILING N.NewTests.Shows_the_bug: Assert.Equal() Failure $Only"; exit 1 }; exit 0'
+            git -C $repo add -A
+            git -C $repo commit -q -m checker
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy); CheckCommand = '' }
+            Get-Stages | Should Be 'src/Starcross.Core/Busy.cs:find1=reported; L1:test1=verified'
+            (Get-Content @(Get-Records)[1].check_output -Raw) | Should Match 'Failure Starcross\.Core\.Tests'
+        }
+
+        It 'does not have the runner repeat the check the script makes itself' {
+            Invoke-Pipeline @{ FindAndTest = $true; Files = @($busy) }
+            @(Get-Content (Join-Path $dir 'skips.txt') | Where-Object { $_ -like 'test|*' }) | Should Be 'test|True'
         }
 
         It 'starts nothing once the hours are used up, and skips finished work when resumed' {

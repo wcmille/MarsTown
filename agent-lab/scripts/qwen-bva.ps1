@@ -49,12 +49,15 @@ if (-not $Runner) { $Runner = Join-Path $PSScriptRoot 'local-agent.ps1' }
 if (-not $Out) { $Out = Join-Path $DataRoot "bva-runs\$(Get-Date -Format 'yyyyMMdd-HHmmss')" }
 $Out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)
 $toolsRoot = $PSScriptRoot
+# Used by those functions.
+$checkRun = Join-Path $PSScriptRoot 'qwen-pipeline-check.ps1'
+$modelRuns = New-Object Collections.Generic.List[object]
 $utf8 = New-Object Text.UTF8Encoding $false
 $clock = [Diagnostics.Stopwatch]::StartNew()
 
 # The stage machinery is qwen-pipeline.ps1's own: its functions are read from that file, so there is one copy.
 $shared = 'Invoke-Git', 'Get-SpentMinutes', 'Test-Continue', 'Test-GpuBusy', 'Wait-Gpu', 'New-TempCommit', 'Remove-Runs',
-    'Measure-Log', 'Invoke-Check', 'Get-Baseline', 'Test-Fix', 'Invoke-Stage', 'Get-Feedback'
+    'Measure-Log', 'ConvertTo-Check', 'Invoke-Check', 'Get-Baseline', 'Test-Fix', 'Set-Verdict', 'Save-Record', 'Invoke-Stage', 'Get-Feedback'
 $ast = [Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'qwen-pipeline.ps1'), [ref]$null, [ref]$null)
 $found = @($ast.FindAll({ $args[0] -is [Management.Automation.Language.FunctionDefinitionAst] }, $false) |
         Where-Object { $shared -contains $_.Name })

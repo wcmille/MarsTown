@@ -54,6 +54,8 @@ powershell -NoProfile -File scripts/qwen-pipeline.ps1 -RepoRoot $repo -Harness c
 # Find and a failing test only (no calibration, double check or fix); files are repository-relative and run in the order given; one test retry, none after a passing test
 powershell -NoProfile -File scripts/qwen-pipeline.ps1 -Harness claude -RepoRoot $repo -FindAndTest -Hours 8 -Files src/Starcross.Cli/Program.Stack.cs,src/Starcross.Cli/Program.Gradient.cs
 # (report.md of that run: tests ready for review, reports without a verified test, a loop table; results.jsonl records carry end, check_start and gpu_wait_minutes for joining a GPU sample file)
+# There the check of a finished test runs in the background while the next model run goes on (one model run and one check at a time; qwen-pipeline-check.ps1 runs it).
+# A test is recorded when its check ends (check_end, overlapped_minutes); the stop file lets a running check finish, and after Ctrl+C that test is made again on resume.
 # Boundary value tests from existing fast tests; -SelectOnly picks seeds without a model
 powershell -NoProfile -File scripts/qwen-bva.ps1 -RepoRoot $repo -Harness claude -SelectOnly -ExcludeSource 'src/Starcross.App/*','src/Starcross.Compute.Gpu/*' -ExcludeTestProject Starcross.App.Tests
 # Real-versus-not-real rates by area and priority from the triage file (no repository needed with -Triage)

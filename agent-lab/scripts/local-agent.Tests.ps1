@@ -92,6 +92,16 @@ Set-Content made.txt x
         ($run.Check -join '; ') | Should Be 'Good.Tests: passed; Bad.Tests: FAILED'
     }
 
+    It 'leaves the checks to the caller with -SkipCheck' {
+        New-Item -ItemType Directory -Path (Join-Path $repo 'tools') | Out-Null
+        Set-Content (Join-Path $repo 'tools\check.ps1') "Set-Content '$(Join-Path $dir 'checked.txt')' x"
+        git -C $repo add tools
+        git -C $repo -c user.name=t -c user.email=t@t commit -q -m check
+        $run = & $script -Task 't' -Model 'some:7b' -Harness 'claude' -RepoRoot $repo -ClaudePath $fake -Test 'Good.Tests' -SkipModelSetup -LogFolder (Join-Path $dir 'logs') -SkipCheck
+        @($run.Check).Count | Should Be 0
+        (Join-Path $dir 'checked.txt') | Should Not Exist
+    }
+
     It 'keeps the model out of git history, where a later fix could be read' {
         Invoke-Agent | Out-Null
         $a = @((Get-Content $seen -Raw | ConvertFrom-Json).args)
