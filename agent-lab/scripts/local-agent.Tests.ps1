@@ -15,7 +15,7 @@ Describe 'local-agent' {
 `$task = @(`$input) -join [Environment]::NewLine
 `$vars = @{}
 Get-ChildItem env: | Where-Object { `$_.Name -match '^(ANTHROPIC|CLAUDE|BASH_)' } | ForEach-Object { `$vars[`$_.Name] = `$_.Value }
-@{ args = `$args; env = `$vars; task = `$task; cwd = (Get-Location).Path } | ConvertTo-Json -Depth 4 | Set-Content '$seen' -Encoding utf8
+@{ args = `$args; env = `$vars; task = `$task; cwd = (Get-Location).Path; temp = [IO.Path]::GetTempPath() } | ConvertTo-Json -Depth 4 | Set-Content '$seen' -Encoding utf8
 Set-Content made.txt x
 '{"type":"result","result":"done","is_error":false,"permission_denials":[{"tool_name":"Read"},{"tool_name":"Bash"}]}'
 "@ | Set-Content $fake -Encoding utf8
@@ -68,6 +68,18 @@ Set-Content made.txt x
         Invoke-Agent | Out-Null
         $a = (Get-Content $seen -Raw | ConvertFrom-Json).args
         $a[[array]::IndexOf($a, '--append-system-prompt') + 1] | Should Match 'git is not available'
+    }
+
+    It 'gives the run a temp folder of its own and lets the model read it, so it can open its test logs' {
+        $before = [IO.Path]::GetTempPath()
+        Invoke-Agent | Out-Null
+        $s = Get-Content $seen -Raw | ConvertFrom-Json
+        $s.temp | Should Not Be $before
+        $added = $s.args[[array]::IndexOf($s.args, '--add-dir') + 1]
+        $added.TrimEnd('\') | Should Be $s.temp.TrimEnd('\')
+        $added | Should Exist
+        [IO.Path]::GetTempPath() | Should Be $before
+        Remove-Item $added -Recurse -Force -ErrorAction SilentlyContinue
     }
 
     It 'allows only the exact fast check commands, so no run can ask for the GPU' {

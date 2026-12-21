@@ -77,6 +77,11 @@ if ($LASTEXITCODE -ne 0) { throw "local-agent: could not make a worktree from $B
 New-Item -ItemType Directory -Path $LogFolder -Force | Out-Null
 $log = Join-Path $LogFolder "$stamp.jsonl"
 
+# The check script writes its full logs to the temp folder, which the model could not read. One folder for each run,
+# so that it reads its own logs and no earlier run's.
+$temp = Join-Path ([IO.Path]::GetTempPath()) "local-agent-$stamp"
+New-Item -ItemType Directory -Path $temp -Force | Out-Null
+
 $commands = @($Test | ForEach-Object { "powershell -NoProfile -File $CheckScript -Only $_" })
 $instructionsFile = if ($Harness -eq 'gemini') { 'GEMINI.md' } else { 'CLAUDE.md' }
 $rules = "You work on a project on Windows. Follow $instructionsFile in this folder. Write a failing test first, then the fix. " +
@@ -85,7 +90,7 @@ $rules = "You work on a project on Windows. Follow $instructionsFile in this fol
 $rules += if ($commands) { 'The only commands you may run, typed exactly: ' + ($commands -join ' ; ') } else { 'You cannot run commands.' }
 
 $arguments = @('-p', '--model', $run, '--setting-sources', 'project', '--strict-mcp-config', '--permission-mode', 'acceptEdits',
-    '--output-format', 'stream-json', '--verbose', '--append-system-prompt', $rules,
+    '--output-format', 'stream-json', '--verbose', '--append-system-prompt', $rules, '--add-dir', $temp,
     '--tools', 'Read,Edit,Write,Glob,Grep,Bash', '--disallowedTools', 'Bash(git *)')
 if ($commands) { $arguments += '--allowedTools'; $arguments += @($commands | ForEach-Object { "Bash($_)" }) }
 
@@ -93,6 +98,7 @@ if ($commands) { $arguments += '--allowedTools'; $arguments += @($commands | For
 $saved = @{}
 Get-ChildItem env: | Where-Object { $_.Name -match '^(ANTHROPIC|CLAUDE)' } | ForEach-Object { $saved[$_.Name] = $_.Value }
 $timeout = $env:BASH_DEFAULT_TIMEOUT_MS
+$oldTemp = $env:TEMP, $env:TMP
 $clock = [Diagnostics.Stopwatch]::StartNew()
 try {
     $saved.Keys | ForEach-Object { Remove-Item "env:$_" -ErrorAction SilentlyContinue }
@@ -104,6 +110,7 @@ try {
     $env:CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR = '1'
     # A build left in the background is waited for with guessed sleeps. In the foreground, the command returns when it ends.
     $env:CLAUDE_CODE_DISABLE_BACKGROUND_TASKS = '1'
+    $env:TEMP = $env:TMP = $temp
     $env:BASH_DEFAULT_TIMEOUT_MS = '600000'
     Push-Location $worktree
     try {
@@ -129,6 +136,7 @@ try {
     Get-ChildItem env: | Where-Object { $_.Name -match '^(ANTHROPIC|CLAUDE)' } | ForEach-Object { Remove-Item "env:$($_.Name)" -ErrorAction SilentlyContinue }
     $saved.Keys | ForEach-Object { Set-Item "env:$_" $saved[$_] }
     $env:BASH_DEFAULT_TIMEOUT_MS = $timeout
+    $env:TEMP, $env:TMP = $oldTemp
 }
 
 # The model's word on the outcome is not evidence, so the checks are run again here.
