@@ -108,10 +108,7 @@ internal sealed class ApplyRun(ProvisioningPlan plan, IProjectFileSystem fs, ISt
             throw new IOException($"the MarsTown manifest is from a newer MarsTown (version {existing.Version})");
         }
 
-        var updated = InstallManifest.Write(existing ?? InstallManifest.Empty, entries, clock);
-        var temporary = path + ProjectProvisioner.TemporarySuffix;
-        fs.WriteAllBytes(temporary, updated);
-        fs.Move(temporary, path, overwrite: true);
+        Replace(path, InstallManifest.Write(existing ?? InstallManifest.Empty, entries, clock));
         replacedManifest = (path, old);
         return item with { State = ItemState.Created, Detail = $"updated: {entries.Count} items added" };
     }
@@ -141,6 +138,14 @@ internal sealed class ApplyRun(ProvisioningPlan plan, IProjectFileSystem fs, ISt
         made[^1] = (path, false);
     }
 
+    /// <summary>Writes <c>&lt;name&gt;.marstown-tmp</c> then moves it over the existing file.</summary>
+    private void Replace(string path, byte[] content)
+    {
+        var temporary = path + ProjectProvisioner.TemporarySuffix;
+        fs.WriteAllBytes(temporary, content);
+        fs.Move(temporary, path, overwrite: true);
+    }
+
     /// <summary>Removes what this run made, newest first; returns what could not be removed (a partial report).</summary>
     private List<string> Rollback()
     {
@@ -166,11 +171,7 @@ internal sealed class ApplyRun(ProvisioningPlan plan, IProjectFileSystem fs, ISt
 
         if (replacedManifest is var (manifest, old))
         {
-            Attempt(manifest, leftBehind, () =>
-            {
-                fs.WriteAllBytes(manifest + ProjectProvisioner.TemporarySuffix, old);
-                fs.Move(manifest + ProjectProvisioner.TemporarySuffix, manifest, overwrite: true);
-            });
+            Attempt(manifest, leftBehind, () => Replace(manifest, old));
         }
 
         foreach (var (path, folder) in Enumerable.Reverse(made))
