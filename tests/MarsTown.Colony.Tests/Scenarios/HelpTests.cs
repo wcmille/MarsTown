@@ -32,8 +32,9 @@ public sealed class HelpTests
     {
         var act = JsonNode.Parse(Run("tools"))!["tools"]!.AsArray().Single(t => t!["name"]!.GetValue<string>() == "act")!;
 
+        // The table the act command dispatches on: 003's rows and the desk's (contracts/marstown-cli.md, decision of 2026-12-21).
         Assert.Equal(
-            PermissionTable.Default.Actions.Select(a => a.Name),
+            Desk.DeskPermissions.Register(PermissionTable.Default).Actions.Select(a => a.Name),
             act["inputSchema"]!["properties"]!["action"]!["enum"]!.AsArray().Select(n => n!.GetValue<string>()));
     }
 }
