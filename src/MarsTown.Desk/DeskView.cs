@@ -1,5 +1,3 @@
-using System.Text;
-using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using MarsTown.Colony;
@@ -25,9 +23,7 @@ public static class DeskView
             .Where(b => b.Items.Count > 0)
             .ToList();
 
-        var options = new JsonWriterOptions { NewLine = "\n", Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
-        using var buffer = new MemoryStream();
-        using (var w = new Utf8JsonWriter(buffer, options))
+        return ColonyJson.Document(w =>
         {
             w.WriteStartObject();
             w.WriteStartObject("desk");
@@ -48,9 +44,7 @@ public static class DeskView
             w.WriteEndArray();
             w.WriteEndObject();
             w.WriteEndObject();
-        }
-
-        return Encoding.UTF8.GetString(buffer.ToArray()) + "\n";
+        });
     }
 
     /// <summary>The value of the <c>desk</c> key, for the colony JSON (<see cref="DeskContributor"/>).</summary>
@@ -87,10 +81,8 @@ public static class DeskView
         }
         w.WriteString("label", kind.LabelFor(items));
         w.WriteNumber("count", items.Count);
-        w.WriteStartArray("items");
-        foreach (var item in items)
+        ColonyJson.WriteList(w, "items", items, (w, item) =>
         {
-            w.WriteStartObject();
             w.WriteString("ref", item.Ref);
             w.WriteString("subject", item.Subject);
             w.WriteString("raised_by", item.RaisedBy);
@@ -98,10 +90,7 @@ public static class DeskView
             w.WriteBoolean("deferred", item.Deferred);
             w.WriteString("text", item.Text);
             w.WriteString("note", item.Note);
-            w.WriteEndObject();
-        }
-
-        w.WriteEndArray();
+        });
         ColonyJson.WriteExtra(w, fields);
         w.WriteEndObject();
     }
