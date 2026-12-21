@@ -45,13 +45,9 @@ public sealed partial class ColonyStore(RepositoryInfo repository, IClock clock)
             // The database's own rules (for example its template_versions) refused what the validator passed.
             return new ReportRejected([ReasonOf(e)]);
         }
-        catch (SqliteException e)
+        catch (Exception e) when (IsWriteFailure(e))
         {
-            throw Translate(e);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            throw new StoreException($"the colony database cannot be created: {e.Message}", e);
+            throw WriteFailure(e);
         }
     }
 
@@ -66,13 +62,9 @@ public sealed partial class ColonyStore(RepositoryInfo repository, IClock clock)
         {
             ColonyDatabase.OpenForWrite(Repository.DatabasePath, BusyTimeout).Dispose();
         }
-        catch (SqliteException e)
+        catch (Exception e) when (IsWriteFailure(e))
         {
-            throw Translate(e);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            throw new StoreException($"the colony database cannot be created: {e.Message}", e);
+            throw WriteFailure(e);
         }
     }
 
@@ -166,6 +158,13 @@ public sealed partial class ColonyStore(RepositoryInfo repository, IClock clock)
             throw Translate(e);
         }
     }
+
+    /// <summary>A write's failure the store reports as its own error: SQLite's, or the file system's while creating the database.</summary>
+    private static bool IsWriteFailure(Exception e) => e is SqliteException or IOException or UnauthorizedAccessException;
+
+    private StoreException WriteFailure(Exception e) => e is SqliteException sqlite
+        ? Translate(sqlite)
+        : new StoreException($"the colony database cannot be created: {e.Message}", e);
 
     private StoreException Translate(SqliteException e) => e.SqliteErrorCode switch
     {
