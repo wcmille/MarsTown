@@ -13,27 +13,41 @@ internal static class EventRows
     /// <summary>Runs <paramref name="command"/> (selecting <see cref="Columns"/>) and returns the result.</summary>
     public static QueryResult Query(string name, SqliteCommand command, Action<SqliteDataReader, JsonObject>? extras = null)
     {
+        var (rows, skipped) = ReadAll(command, 4, reader =>
+        {
+            var row = Read(reader);
+            extras?.Invoke(reader, row);
+            return row;
+        });
+        return new QueryResult(name, null, rows, skipped);
+    }
+
+    /// <summary>
+    /// Runs <paramref name="command"/>, whose column 0 is the event id and column <paramref name="versionOrdinal"/>
+    /// its template version: each row as <paramref name="read"/> makes it, and the rows skipped for a newer version.
+    /// </summary>
+    public static (List<JsonObject> Rows, List<JsonObject> Skipped) ReadAll(
+        SqliteCommand command, int versionOrdinal, Func<SqliteDataReader, JsonObject> read)
+    {
         var rows = new List<JsonObject>();
         var skipped = new List<JsonObject>();
         using var reader = command.ExecuteReader();
         while (reader.Read())
         {
-            if (!Skip(reader, 0, 4, skipped))
+            if (!Skip(reader, 0, versionOrdinal, skipped))
             {
-                var row = Read(reader);
-                extras?.Invoke(reader, row);
-                rows.Add(row);
+                rows.Add(read(reader));
             }
         }
 
-        return new QueryResult(name, null, rows, skipped);
+        return (rows, skipped);
     }
 
     /// <summary>
     /// True, and listed in <paramref name="skipped"/>, when the row was written under a newer template version
     /// than this tool knows (Edge Cases: older tools say what they skipped).
     /// </summary>
-    public static bool Skip(SqliteDataReader reader, int idOrdinal, int versionOrdinal, List<JsonObject> skipped)
+    private static bool Skip(SqliteDataReader reader, int idOrdinal, int versionOrdinal, List<JsonObject> skipped)
     {
         var version = reader.GetInt64(versionOrdinal);
         if (version <= ReportTemplate.LatestVersion)
