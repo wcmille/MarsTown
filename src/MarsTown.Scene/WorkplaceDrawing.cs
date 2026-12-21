@@ -59,7 +59,7 @@ internal static class WorkplaceDrawing
     /// <summary>What a building's hover text adds (014 T039): " · Scrooge auditing" while he works there, and its findings.</summary>
     internal static string BuildingExtras(ColonyView view, string place)
     {
-        var auditing = view.Agents.Any(a => string.Equals(a.Name, "Scrooge", StringComparison.OrdinalIgnoreCase) && a.Presence.Any(r => r.Place == place && r.Animation is not ("walking" or "sleeping")));
+        var auditing = view.Agents.Any(a => string.Equals(a.Name, "Scrooge", StringComparison.OrdinalIgnoreCase) && a.Presence.Any(r => r.IsAtWorkAt(place)));
         return (auditing ? " · Scrooge auditing" : "") + FindingsText(view, place);
     }
 
@@ -70,7 +70,7 @@ internal static class WorkplaceDrawing
             : "";
 
     private static bool IsOccupied(ColonyView view, string type) =>
-        view.Agents.SelectMany(a => a.Presence).Any(r => r.Place == type && r.Animation is not ("walking" or "sleeping"));
+        view.Agents.SelectMany(a => a.Presence).Any(r => r.IsAtWorkAt(type));
 
     private static MapObject Office(MapFrame frame, string type, string label, Rgba color, bool hexagon, bool occupied)
     {

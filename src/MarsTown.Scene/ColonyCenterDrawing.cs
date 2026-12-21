@@ -17,7 +17,7 @@ internal static class ColonyCenterDrawing
 
     /// <summary>Agents whose presence puts them inside the center now (not walking, not asleep).</summary>
     internal static IEnumerable<AgentView> Inside(ColonyView view) =>
-        view.Agents.Where(a => a.Presence.Any(r => r.Place == Place && r.Animation is not ("walking" or "sleeping")));
+        view.Agents.Where(a => a.Presence.Any(r => r.IsAtWorkAt(Place)));
 
     internal static MapObject Center(ColonyView view, MapFrame frame)
     {

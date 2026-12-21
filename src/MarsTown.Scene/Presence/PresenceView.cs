@@ -14,4 +14,7 @@ public sealed record PresenceView(string State, string Animation, string? Place,
 
     /// <summary>The row's branch; null when absent.</summary>
     public string? Branch { get; init; }
+
+    /// <summary>True when the row has its agent at work at <paramref name="place"/>: there, neither walking nor asleep.</summary>
+    internal bool IsAtWorkAt(string place) => Place == place && Animation is not ("walking" or "sleeping");
 }
