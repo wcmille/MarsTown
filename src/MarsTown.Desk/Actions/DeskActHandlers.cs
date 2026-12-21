@@ -17,7 +17,7 @@ public static class DeskActHandlers
         {
             [DeskPermissions.BackToDraft] = r => Answer(r, desk.BackToDraft(Actor(r), Required(r.Feature, r, "feature"), Confirmed(r))),
             [DeskPermissions.AskQuestion] = r => Answer(r, desk.AskQuestion(Actor(r), Required(r.Text, r, "text"), r.Feature)),
-            [DeskPermissions.AnswerQuestion] = r => Answer(r, desk.AnswerQuestion(Actor(r), Id(r, "question_id"), r.Text ?? string.Empty)),
+            [DeskPermissions.AnswerQuestion] = r => Answer(r, desk.AnswerQuestion(Actor(r), Id(r, "question_id"), Required(r.Text, r, "text"))),
             [DeskPermissions.ApproveMerge] = r => Answer(r, desk.ApproveMerge(Actor(r), Id(r, "request_id"), Reason(r), Confirmed(r))),
             [DeskPermissions.RejectMerge] = r => Answer(r, desk.RejectMerge(Actor(r), Id(r, "request_id"), Reason(r), Confirmed(r))),
             [DeskPermissions.DeferMerge] = r => Answer(r, desk.DeferMerge(Actor(r), Id(r, "request_id"), Reason(r), Confirmed(r))),

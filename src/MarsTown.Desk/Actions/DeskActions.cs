@@ -158,6 +158,11 @@ public sealed class DeskActions(string folder, ColonyStore store, PermissionTabl
             return Rejected(actor, $"{Question(questionId)} is unknown");
         }
 
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return Rejected(actor, "an answer needs text");
+        }
+
         var (id, rejected) = TryStore(new JsonObject
         {
             ["template_version"] = 2,
