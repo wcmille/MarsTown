@@ -70,7 +70,7 @@ internal static class ColonyCommands
     public static int Tools(IEnumerable<string> args, TextWriter stdout)
     {
         var options = Options.Parse(args, valueOptions: [], flagOptions: ["--pretty"]);
-        Write(stdout, ToolDefinitions.ToMcp(), options.Has("--pretty"));
+        Write(stdout, ToolDefinitions.ToMcp(Table()), options.Has("--pretty"));
         return MarsTownCommand.Ok;
     }
 

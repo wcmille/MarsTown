@@ -106,7 +106,7 @@ internal sealed class InlineWriter(Func<string, string> rewriteHref, Func<string
     /// </summary>
     private static int NextMarker(string text, string marker, int from)
     {
-        var at = text.IndexOf(marker, from, StringComparison.Ordinal);
+        var at = IndexOutsideCode(text, marker, from);
         if (marker == "**")
         {
             while (at >= 0 && at + 2 < text.Length && text[at + 2] == '*')
@@ -125,10 +125,28 @@ internal sealed class InlineWriter(Func<string, string> rewriteHref, Func<string
                 next++;
             }
 
-            at = text.IndexOf(marker, next, StringComparison.Ordinal);
+            at = IndexOutsideCode(text, marker, next);
         }
 
         return at;
+    }
+
+    /// <summary>The next <paramref name="marker"/> at or after <paramref name="from"/> that is not inside a code span, or -1.</summary>
+    private static int IndexOutsideCode(string text, string marker, int from)
+    {
+        for (var i = from; i < text.Length; i++)
+        {
+            if (text[i] == '`' && text.IndexOf('`', i + 1) is var close and > 0)
+            {
+                i = close;
+            }
+            else if (string.CompareOrdinal(text, i, marker, 0, marker.Length) == 0)
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     /// <summary>The index of the <c>](</c> that closes the link text starting at <paramref name="start"/>, tracking nested brackets, or -1 if its closing <c>]</c> is not followed by <c>(</c>.</summary>

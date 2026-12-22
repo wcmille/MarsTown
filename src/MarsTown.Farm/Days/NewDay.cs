@@ -1,3 +1,4 @@
+using System.Text.Json;
 using MarsTown.Farm.Plots;
 using MarsTown.Farm.Report;
 using MarsTown.Farm.Sols;
@@ -33,6 +34,15 @@ public sealed class NewDay(string repoRoot, NewDayPorts ports, PlotRect farmArea
 
     /// <summary>The longest test name the store accepts in a result (template v2 section 4.2).</summary>
     public const int MaxTestNameLength = 256;
+
+    /// <summary>The bytes of a red result beside its name: <c>{"test":"","result":"red"},</c>.</summary>
+    private const int RedOverheadBytes = 32;
+
+    /// <summary>The bytes of a green result beside its name: <c>{"test":"","result":"green","commit":"..."},</c> with a 64-character commit.</summary>
+    private const int GreenOverheadBytes = 112;
+
+    /// <summary>The bytes the results may take, leaving room in the store's report limit for the rest of the event.</summary>
+    private const int ResultsByteBudget = ReportTemplate.MaxReportBytes - 2048;
 
     private readonly Func<string, bool> exists = fileExists ?? (path => File.Exists(Path.Combine(repoRoot, path)));
     private int running;
@@ -147,7 +157,8 @@ public sealed class NewDay(string repoRoot, NewDayPorts ports, PlotRect farmArea
     /// <summary>
     /// The optional template v2 step (Phase 10): one <c>test_result</c> event with every red result and the green
     /// results of the tracked tests (009 research R13), in run order. Names the store cannot hold are left out, and
-    /// untracked reds beyond <see cref="MaxRecordedResults"/> are dropped with a message.
+    /// untracked reds beyond <see cref="MaxRecordedResults"/>, and any result past the store's report limit, are
+    /// dropped with a message. A store that still refuses the event is a message too (FR-008).
     /// </summary>
     private void RecordTestResult(int sol, TestRunResult tests, List<string> messages)
     {
@@ -160,16 +171,48 @@ public sealed class NewDay(string repoRoot, NewDayPorts ports, PlotRect farmArea
         var eligible = tests.Readable
             ? tests.Tests.Where(t => t.Name.Length <= MaxTestNameLength && (t.Outcome == TestColor.Red || tracked.Contains(t.Name))).ToList()
             : [];
-        var untracked = eligible.Where(t => !tracked.Contains(t.Name)).ToList();
-        var kept = untracked.Take(Math.Max(0, MaxRecordedResults - (eligible.Count - untracked.Count))).ToHashSet();
-        var results = eligible.Where(t => tracked.Contains(t.Name) || kept.Contains(t)).ToList();
+
+        // Tracked results first, then untracked reds in run order, while the count and the bytes allow; chosen by
+        // position, so two results of one name are counted twice.
+        var chosen = new bool[eligible.Count];
+        var count = 0;
+        var bytes = 0;
+        foreach (var trackedPass in new[] { true, false })
+        {
+            for (var i = 0; i < eligible.Count; i++)
+            {
+                var size = ResultBytes(eligible[i]);
+                if (tracked.Contains(eligible[i].Name) == trackedPass && (trackedPass || count < MaxRecordedResults) && bytes + size <= ResultsByteBudget)
+                {
+                    chosen[i] = true;
+                    count++;
+                    bytes += size;
+                }
+            }
+        }
+
+        var results = eligible.Where((_, i) => chosen[i]).ToList();
         if (results.Count < eligible.Count)
         {
             messages.Add($"The test run had more red tests than one event holds; {results.Count} of {eligible.Count} results were recorded.");
         }
 
-        ports.Events.RecordTestResult(new TestResultEvent(sol, tests.Readable, results));
+        try
+        {
+            ports.Events.RecordTestResult(new TestResultEvent(sol, tests.Readable, results));
+        }
+        catch (InvalidOperationException e)
+        {
+            messages.Add($"The test results could not be recorded: {e.Message}");
+        }
     }
+
+    /// <summary>
+    /// The most bytes one result can take in the stored event: the name as JSON writes it (a character outside ASCII
+    /// becomes a six-byte escape) plus the result's other fields and, for a green, a fix commit of up to 64 characters.
+    /// </summary>
+    private static int ResultBytes(TestOutcome result) =>
+        JsonEncodedText.Encode(result.Name).EncodedUtf8Bytes.Length + (result.Outcome == TestColor.Red ? RedOverheadBytes : GreenOverheadBytes);
 
     /// <summary>The optional step after the test result (Phase 10): feature 009 closes lost aliens; a failure is only a message.</summary>
     private void CloseLostAliens(List<string> messages)

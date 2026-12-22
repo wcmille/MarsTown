@@ -16,6 +16,8 @@ public static class Tooltip
         var center = mouse.X + Gap + textWidth + 8 > width
             ? mouse.X - Gap - (textWidth / 2) - 4
             : mouse.X + Gap + (textWidth / 2) + 4;
+        var left = center - (textWidth / 2) - 4;
+        center += Math.Clamp(left, 0, Math.Max(0, width - textWidth - 8)) - left;
         var shapes = new Shapes("tooltip", "tooltip");
         shapes.Label(text, center, mouse.Y + Gap + 13, Palette.CoreLid, Palette.LabelText);
         return shapes.Labels;

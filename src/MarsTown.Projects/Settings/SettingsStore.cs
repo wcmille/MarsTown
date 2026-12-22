@@ -18,6 +18,9 @@ public sealed class SettingsStore(string folder, IProjectFileSystem fs) : ISetti
     private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
     private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
 
+    /// <summary>A key given twice makes the file unreadable.</summary>
+    private static readonly JsonDocumentOptions StrictJson = new() { AllowDuplicateProperties = false };
+
     public string FilePath => Path.Combine(folder, "settings.json");
 
     /// <summary>The settings of this machine: %LOCALAPPDATA%\MarsTown (the variable first, so a child process can be pointed elsewhere).</summary>
@@ -90,7 +93,7 @@ public sealed class SettingsStore(string folder, IProjectFileSystem fs) : ISetti
                 bytes = rest;
             }
 
-            if (JsonNode.Parse(bytes) is not JsonObject json
+            if (JsonNode.Parse(bytes, documentOptions: StrictJson) is not JsonObject json
                 || json["version"] is not JsonValue version
                 || !version.TryGetValue<int>(out var number))
             {

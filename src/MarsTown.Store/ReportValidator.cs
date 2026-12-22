@@ -58,6 +58,19 @@ public static class ReportValidator
 
     private static string List(IEnumerable<string> values) => string.Join(", ", values);
 
+    /// <summary>The string, or null when it holds an escape .NET cannot read, such as a lone surrogate (\ud83d).</summary>
+    private static string? TextOf(JsonElement value)
+    {
+        try
+        {
+            return value.GetString();
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
     private static string List(IEnumerable<int> values) => string.Join(", ", values);
 
     private sealed class Checker(JsonElement root)
@@ -150,7 +163,12 @@ public static class ReportValidator
                 return null;
             }
 
-            var text = value.GetString()!;
+            if (TextOf(value) is not { } text)
+            {
+                Add(name, $"'{name}' is not valid Unicode text");
+                return null;
+            }
+
             if (nonBlank && text.Trim(' ', '\t', '\n', '\r').Length == 0)
             {
                 Add(name, $"'{name}' must not be blank");
@@ -219,9 +237,13 @@ public static class ReportValidator
             {
                 Add("detail.status", "'detail.status' must be a string");
             }
-            else if (!ReportTemplate.SpecStatuses.Contains(status.GetString()!))
+            else if (TextOf(status) is not { } text)
             {
-                Add("detail.status", $"unknown status '{status.GetString()}'; allowed statuses: {List(ReportTemplate.SpecStatuses)}");
+                Add("detail.status", "'detail.status' is not valid Unicode text");
+            }
+            else if (!ReportTemplate.SpecStatuses.Contains(text))
+            {
+                Add("detail.status", $"unknown status '{text}'; allowed statuses: {List(ReportTemplate.SpecStatuses)}");
             }
 
             foreach (var name in new[] { "changed_by", "changed_at" })
