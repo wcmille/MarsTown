@@ -53,4 +53,54 @@ public sealed class StoreReaderBoundedReadTests : IDisposable
         Assert.Equal($"w{StoreReader.MessageLimit + 10}", messages[^1].Message);
         Assert.Equal(StoreReader.MessageLimit, store.RowsRead);
     }
+
+    private static IEnumerable<JsonObject> FeatureChatter(int count) =>
+        Enumerable.Range(1, count).Select(i => new JsonObject
+        {
+            ["template_version"] = 2,
+            ["actor"] = "agent",
+            ["agent"] = "Floyd",
+            ["kind"] = "bug_found",
+            ["feature"] = "002-colony-store",
+            ["detail"] = new JsonObject { ["count"] = 1, ["bugs"] = new JsonArray(new JsonObject { ["id"] = $"B{i}", ["description"] = "a bug" }) },
+        });
+
+    [Fact]
+    public void A_synced_spec_status_reads_only_its_own_event_for_the_from_status()
+    {
+        Insert([
+            .. FeatureChatter(40),
+            new JsonObject
+            {
+                ["template_version"] = 1,
+                ["actor"] = "watney",
+                ["agent"] = StatusSync.AgentName,
+                ["kind"] = "spec_status",
+                ["feature"] = "002-colony-store",
+                ["detail"] = new JsonObject { ["status"] = "Planned", ["from"] = "Draft" },
+            },
+        ]);
+        var store = temp.Store();
+
+        var copy = Assert.Single(new StoreReader(store).SpecStatuses());
+
+        Assert.Equal("Draft", copy.From);
+        Assert.Equal(2, store.RowsRead); // the spec status row, then its event for detail.from
+    }
+
+    [Fact]
+    public void Live_progress_reads_only_the_live_progress_events_of_the_feature()
+    {
+        Insert(FeatureChatter(40));
+        var progress = Report("agent", "Hodor", "progress", "on it");
+        progress["feature"] = "002-colony-store";
+        temp.Report(progress.ToJsonString());
+        var onFeature = temp.Store().OnFeature(null).Rows.Count;
+        var store = temp.Store();
+
+        var live = Assert.Single(new StoreReader(store).LiveProgress());
+
+        Assert.Equal("on it", live.Message);
+        Assert.Equal(onFeature + 1, store.RowsRead);
+    }
 }

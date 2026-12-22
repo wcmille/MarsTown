@@ -35,6 +35,16 @@ internal static class HistoryQuery
         Add("recorded_at >= $since", "$since", filter.Since is { } since ? ColonyStore.FormatTime(since) : null);
         Add("recorded_at < $until", "$until", filter.Until is { } until ? ColonyStore.FormatTime(until) : null);
 
+        if (filter.EventIds is { } ids)
+        {
+            var names = ids.Distinct().Select((id, i) =>
+            {
+                command.Parameters.AddWithValue($"$id{i}", id);
+                return $"$id{i}";
+            }).ToList();
+            where.Add(names.Count == 0 ? "0" : $"id IN ({string.Join(", ", names)})");
+        }
+
         var whereClause = where.Count > 0 ? "WHERE " + string.Join(" AND ", where) : string.Empty;
         if (filter.Limit is { } limit)
         {
