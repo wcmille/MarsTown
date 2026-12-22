@@ -9,20 +9,20 @@ Planned by the developer 2026-12-21 ("Build it"; D1 to D8 as recommended). Desig
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `src/MarsTown.Sound` (references `MarsTown.Scene`) and `tests/MarsTown.Sound.Tests`, add both to `MarsTown.sln`; no product code.
+- [x] T001 Create `src/MarsTown.Sound` (references `MarsTown.Scene`) and `tests/MarsTown.Sound.Tests`, add both to `MarsTown.sln`; no product code.
 
 ## Phase 2: Table and event sources (US1, FR-001, FR-002, FR-014)
 
-- [ ] T002 Failing tests, then `SoundKind` and `SoundTable.Default` in `src/MarsTown.Sound/SoundTable.cs`: 13 rows in the spec's order, one per kind, each with a character and a recipe; rows 1 to 9 enabled and 10 to 13 disabled (D1).
-- [ ] T003 Failing tests, then `SoundEvents.Read` in `src/MarsTown.Sound/SoundEvents.cs`: history rows to `SoundEvent(Id, Kind)` per plan.md (started, bug_found, decision_request, test_result red and green, progress `new_day_ok`, spec_status Planned, refused decision); other kinds and bad JSON give none.
-- [ ] T004 Failing tests, then `SoundFacts.From(ColonyView)` and `SoundFacts.Changes(before, after)` in `src/MarsTown.Sound/SoundFacts.cs`: a done count up (merged or tentative), a status that became Done, an alien that became dead, a feature that appeared or left; no facts for an empty or refused colony.
+- [x] T002 Failing tests, then `SoundKind` and `SoundTable.Default` in `src/MarsTown.Sound/SoundTable.cs`: 13 rows in the spec's order, one per kind, each with a character and a recipe; rows 1 to 9 enabled and 10 to 13 disabled (D1).
+- [x] T003 Failing tests, then `SoundEvents.Read` in `src/MarsTown.Sound/SoundEvents.cs`: history rows to `SoundEvent(Id, Kind)` per plan.md (started, bug_found, decision_request, test_result red and green, progress `new_day_ok`, spec_status Planned, refused decision); other kinds and bad JSON give none.
+- [x] T004 Failing tests, then `SoundFacts.From(ColonyView)` and `SoundFacts.Changes(before, after)` in `src/MarsTown.Sound/SoundFacts.cs`: a done count up (merged or tentative), a status that became Done, an alien that became dead, a feature that appeared or left; no facts for an empty or refused colony.
 
 ## Phase 3: Decider (US1, US2, FR-003 to FR-005, FR-011)
 
-- [ ] T005 Failing tests, then `SoundDecider` in `src/MarsTown.Sound/SoundDecider.cs`: opening over 50 past events requests none, then one new event requests one; the same event never sounds twice (US2 sc.1 and 2, SC-002, US1 sc.1, 3, 4).
-- [ ] T006 Failing tests, then the limits: one per kind per frame, at most 3, at least 250 ms per kind with an injected time, disabled kinds silent, 20 events give at most 3 and nothing is queued for later frames (US1 sc.2, US2 sc.3, SC-003, D3).
-- [ ] T007 Failing tests, then the silent cases: a replay frame (time-lapse), facts that return after a missing or stale state, a refresh with the same ids, an unreadable store, and `Reset()` on a project switch (FR-011, edge cases).
-- [ ] T008 Failing tests that agent-written text never reaches the sound code: a row whose message names another kind sounds only by its own kind, and `SoundEvent` has no string member (edge case).
+- [x] T005 Failing tests, then `SoundDecider` in `src/MarsTown.Sound/SoundDecider.cs`: opening over 50 past events requests none, then one new event requests one; the same event never sounds twice (US2 sc.1 and 2, SC-002, US1 sc.1, 3, 4).
+- [x] T006 Failing tests, then the limits: one per kind per frame, at most 3, at least 250 ms per kind with an injected time, disabled kinds silent, 20 events give at most 3 and nothing is queued for later frames (US1 sc.2, US2 sc.3, SC-003, D3).
+- [x] T007 Failing tests, then the silent cases: a replay frame (time-lapse), facts that return after a missing or stale state, a refresh with the same ids, an unreadable store, and `Reset()` on a project switch (FR-011, edge cases).
+- [x] T008 Failing tests that agent-written text never reaches the sound code: a row whose message names another kind sounds only by its own kind, and `SoundEvent` has no string member (edge case).
 
 ## Phase 4: Sound bank (FR-006, FR-007, FR-012, FR-013, D2, D8)
 
