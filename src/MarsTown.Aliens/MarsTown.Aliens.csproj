@@ -10,4 +10,9 @@
     <ProjectReference Include="..\MarsTown.Colony\MarsTown.Colony.csproj" />
   </ItemGroup>
 
+  <!-- The fold's cost counter (FoldCost) for the cost tests only. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="MarsTown.Aliens.Tests" />
+  </ItemGroup>
+
 </Project>

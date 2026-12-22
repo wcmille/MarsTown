@@ -40,6 +40,9 @@ public sealed class BeaconController
     private JsonNode current = new JsonObject();
     private TimeSpan? lastRead;
     private bool justOpened;
+    private (JsonNode Desk, BeaconPanelState State, SceneSize Size, Scene.Scene Scene)? panel;
+    private Func<string>? mapColony;
+    private string? seenColony;
 
     public BeaconController(Func<JsonNode> read, DeskActions? actions)
     {
@@ -66,16 +69,27 @@ public sealed class BeaconController
     }
 
     /// <summary>The beacons of a project folder, acting as the commander; null when the folder is not a project (FR-009).</summary>
-    public static BeaconController? ForFolder(string folder, IClock clock)
+    public static BeaconController? ForFolder(string folder, IClock clock) =>
+        ForFolder(folder, clock, FolderCheck.Check(folder) is null ? RepositoryLocator.TryLocate(folder) : null);
+
+    /// <summary>As above with the folder's repository already located (null: none), so the caller locates it once.</summary>
+    public static BeaconController? ForFolder(string folder, IClock clock, RepositoryInfo? repository)
     {
         if (FolderCheck.Check(folder) is not null)
         {
             return null;
         }
 
-        var store = RepositoryLocator.TryLocate(folder) is { } repository ? new ColonyStore(repository, clock) : null;
+        var store = repository is null ? null : new ColonyStore(repository, clock);
         var actions = store is null ? null : new DeskActions(folder, store, DeskPermissions.Register(PermissionTable.Default), clock);
         return new BeaconController(() => DeskView.Section(Registry(), DeskContext.Open(folder, store)), actions);
+    }
+
+    /// <summary>Takes the periodic refresh from the desk section of <paramref name="map"/>'s colony reads.</summary>
+    public void Follow(MapSession map)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        mapColony = () => map.LastColony;
     }
 
     /// <summary>The beacon key of a pressed key, or null; there is no D key (D2).</summary>
@@ -87,8 +101,17 @@ public sealed class BeaconController
         _ => null,
     };
 
-    /// <summary>The list panel at the window's size, drawn over the map with no camera.</summary>
-    public Scene.Scene Panel(SceneSize size) => BeaconPanel.Build(current, State, size);
+    /// <summary>The list panel at the window's size, drawn over the map with no camera; built again only when the desk, the state or the size changes.</summary>
+    public Scene.Scene Panel(SceneSize size)
+    {
+        var state = State;
+        if (panel is not { } built || !ReferenceEquals(built.Desk, current) || built.State != state || built.Size != size)
+        {
+            panel = built = (current, state, size, BeaconPanel.Build(current, state, size));
+        }
+
+        return built.Scene;
+    }
 
     /// <summary>The map with the focused beacon's ring; the map alone while the panel is open.</summary>
     public Scene.Scene Map(Scene.Scene map) => IsOpen ? map : Beacons.WithFocus(map, Focus);
@@ -169,7 +192,33 @@ public sealed class BeaconController
         }
 
         lastRead = now;
+        Refresh();
+    }
+
+    /// <summary>The folder read: the whole colony derived again. The map read seen at this moment is older, so it is skipped.</summary>
+    private void ReadFolder()
+    {
         current = read();
+        seenColony = mapColony?.Invoke();
+    }
+
+    /// <summary>The periodic refresh: the desk section of the map's newest read when following a map, none when the map has read nothing new.</summary>
+    private void Refresh()
+    {
+        if (mapColony is null)
+        {
+            ReadFolder();
+            return;
+        }
+
+        var colony = mapColony();
+        if (string.Equals(colony, seenColony, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        seenColony = colony;
+        current = colony.Length > 0 && JsonNode.Parse(colony)?["desk"] is { } desk ? desk.DeepClone() : new JsonObject();
     }
 
     private void Open(string? kind)
@@ -177,7 +226,7 @@ public sealed class BeaconController
         IsOpen = true;
         justOpened = true;
         state = new BeaconPanelState(OpenKind: kind);
-        current = read();
+        ReadFolder();
     }
 
     private static bool OnColonyCenter(Scene.Scene map, Point2 world) =>
@@ -192,7 +241,7 @@ public sealed class BeaconController
             {
                 session.Accept();
                 state = state with { SelectedRef = null };
-                current = read();
+                ReadFolder();
             }
             else if (hit?.ObjectId == "dialog:cancel")
             {
@@ -250,7 +299,7 @@ public sealed class BeaconController
         };
         if (session.Request(action).Status != DeskResult.NeedsConfirmation)
         {
-            current = read();
+            ReadFolder();
         }
     }
 

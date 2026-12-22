@@ -11,9 +11,16 @@ public static class Staleness
     {
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(feature);
-        return feature.StatusSynced == false
-            || view.Warnings.Any(w => w.Code is string code && FeatureCodes.Contains(code) && w.Subject is not null && w.Subject == feature.Id);
+        return IsFeatureStale(StaleFeatureIds(view), feature);
     }
+
+    /// <summary>As <see cref="IsFeatureStale(ColonyView, FeatureView)"/>, with the ids named by staleness warnings read once.</summary>
+    internal static bool IsFeatureStale(IReadOnlySet<string> staleIds, FeatureView feature) =>
+        feature.StatusSynced == false || (feature.Id is not null && staleIds.Contains(feature.Id));
+
+    /// <summary>The feature ids a staleness warning names, read in one pass over the warnings.</summary>
+    internal static IReadOnlySet<string> StaleFeatureIds(ColonyView view) =>
+        view.Warnings.Where(w => w.Code is string code && FeatureCodes.Contains(code) && w.Subject is not null).Select(w => w.Subject!).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>The agents section is stale when the store is missing or unreadable.</summary>
     public static bool AgentsStale(ColonyView view)

@@ -23,22 +23,28 @@ public sealed record AlienSite(string WorktreePath, string Branch, FloydState Fl
 internal static class AlienSites
 {
     public static IReadOnlyList<AlienSite> List(
-        IReadOnlyList<Alien> all, IReadOnlyList<(FloydState State, long LastId, WorktreeKey Key)> floyds, IReadOnlySet<string>? landed = null)
+        IReadOnlyList<Alien> all, IReadOnlyList<(FloydState State, long LastId, WorktreeKey Key)> floyds, IReadOnlySet<string>? landed = null, FoldCost? cost = null)
     {
+        cost?.Visit(all.Count + floyds.Count);
         var hidden = all.Where(a => Landed(a, landed)).ToList();
         var aliens = all.Except(hidden).ToList();
         var paths = aliens.Select(a => a.Worktree.WorktreePath).Concat(floyds.Select(f => f.Key.WorktreePath)).Distinct(StringComparer.OrdinalIgnoreCase);
+
+        // Grouped once by path, so each site reads only its own (D7).
+        var ownBy = aliens.ToLookup(a => a.Worktree.WorktreePath, StringComparer.OrdinalIgnoreCase);
+        var floydBy = floyds.ToLookup(f => f.Key.WorktreePath, StringComparer.OrdinalIgnoreCase);
+        var hiddenBy = hidden.CountBy(a => a.Worktree.WorktreePath, StringComparer.OrdinalIgnoreCase).ToDictionary(StringComparer.OrdinalIgnoreCase);
         return [.. paths
-            .Select(path => Site(path, aliens, floyds))
+            .Select(path => Site([.. ownBy[path]], floydBy[path]))
             .OfType<AlienSite>()
             .OrderBy(s => s.WorktreePath, StringComparer.Ordinal)
-            .Select((s, i) => s with { Index = i, LandedBodies = hidden.Count(a => WorktreeKey.SamePath(a.Worktree.WorktreePath, s.WorktreePath)) })];
+            .Select((s, i) => s with { Index = i, LandedBodies = hiddenBy.GetValueOrDefault(s.WorktreePath) })];
     }
 
-    private static AlienSite? Site(string path, IReadOnlyList<Alien> aliens, IReadOnlyList<(FloydState State, long LastId, WorktreeKey Key)> floyds)
+    /// <summary>The site of one path from its own aliens, in first-event order, and its Floyd if any.</summary>
+    private static AlienSite? Site(List<Alien> own, IEnumerable<(FloydState State, long LastId, WorktreeKey Key)> floyds)
     {
-        var own = aliens.Where(a => WorktreeKey.SamePath(a.Worktree.WorktreePath, path)).ToList();
-        var floyd = floyds.Where(f => WorktreeKey.SamePath(f.Key.WorktreePath, path)).Select(f => ((FloydState State, long LastId, WorktreeKey Key)?)f).SingleOrDefault();
+        var floyd = floyds.Select(f => ((FloydState State, long LastId, WorktreeKey Key)?)f).SingleOrDefault();
         var listed = own.Any(a => a.IsActive) || floyd?.State is FloydState.Hunting or FloydState.AtSite;
         if (!listed)
         {

@@ -20,6 +20,7 @@
     <ProjectReference Include="..\..\src\MarsTown.Carol\MarsTown.Carol.csproj" />
     <ProjectReference Include="..\..\src\MarsTown.Store\MarsTown.Store.csproj" />
     <ProjectReference Include="..\..\src\MarsTown.Desk\MarsTown.Desk.csproj" />
+    <ProjectReference Include="..\..\src\MarsTown.Cli\MarsTown.Cli.csproj" />
     <ProjectReference Include="..\MarsTown.Carol.GitShim\MarsTown.Carol.GitShim.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
 

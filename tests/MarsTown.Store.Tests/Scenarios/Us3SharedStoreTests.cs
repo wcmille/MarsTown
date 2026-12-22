@@ -66,6 +66,25 @@ public sealed class Us3SharedStoreTests
     }
 
     [Fact]
+    public void The_locator_gives_a_branch_with_a_slash_by_its_short_name()
+    {
+        using var s = new ScenarioScript();
+        s.Repo.AddWorktree("W4", "feat/x");
+
+        Assert.Equal("feat/x", RepositoryLocator.Locate(s.Repo.PathOf("W4")).Branch);
+    }
+
+    [Fact]
+    public void The_locator_names_the_branch_of_a_repository_with_no_commit_yet()
+    {
+        using var s = new ScenarioScript();
+        var fresh = Directory.CreateDirectory(Path.Combine(s.Repo.OutsidePath, "fresh")).FullName;
+        FixtureRepo.Git(fresh, "init", "-q", "-b", "trunk");
+
+        Assert.Equal(new RepositoryInfo(Path.Combine(fresh, ".git"), fresh, "trunk"), RepositoryLocator.Locate(fresh));
+    }
+
+    [Fact]
     public void A_worktree_filter_matches_the_path_however_it_is_written()
     {
         using var s = new ScenarioScript("W1");

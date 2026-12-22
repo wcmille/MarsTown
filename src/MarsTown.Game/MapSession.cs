@@ -8,6 +8,21 @@ namespace MarsTown.Game;
 public sealed record ColonySnapshot(string Colony, string Events)
 {
     public FarmLayer? Farm { get; init; }
+
+    private (string Json, ColonyView View)? view;
+    private (string Json, IReadOnlyList<TickerEvent> Events)? history;
+
+    /// <summary>The colony JSON read, parsed once for the source's farm and the session (performance).</summary>
+    public ColonyView View => view is { } v && ReferenceEquals(v.Json, Colony) ? v.View : (view = (Colony, ColonyReader.Read(Colony))).Value.View;
+
+    /// <summary>The history events JSON read, parsed once for the ticker and the sound code (performance).</summary>
+    public IReadOnlyList<TickerEvent> History => history is { } h && ReferenceEquals(h.Json, Events) ? h.Events : (history = (Events, Ticker.Read(Events))).Value.Events;
+
+    /// <summary>Snapshots are equal by their JSON and farm; the parsed forms are only kept.</summary>
+    public bool Equals(ColonySnapshot? other) =>
+        other is not null && Colony == other.Colony && Events == other.Events && Equals(Farm, other.Farm);
+
+    public override int GetHashCode() => HashCode.Combine(Colony, Events, Farm);
 }
 
 /// <summary>
@@ -23,16 +38,22 @@ public sealed class MapSession
     private readonly Func<PresenceSnapshot>? presence;
     private readonly List<Scene.TickerLine> presenceLines = [];
     private readonly List<Scene.TickerLine> notes = [];
+    private readonly SceneCache scenes = new();
     private PresenceSnapshot? previousPresence;
     private TimeSpan? lastBuilt;
     private IReadOnlyList<Scene.TickerLine> lastTicker = [];
     private FarmLayer? lastFarm;
+    private string? lastColony;
+    private string lastEvents = "";
     private MenuState? menu;
     private string? folder;
     private Store.IClock clock = new Store.SystemClock();
     private bool goneNoted;
     private bool showRotateButtons;
+    private bool resized;
     private DateTimeOffset drawnAt;
+    private Task<(ColonySnapshot Snapshot, PresenceSnapshot? Presence)>? pending;
+    private bool readWanted;
 
     public MapSession(Func<ColonySnapshot> source)
     {
@@ -68,7 +89,14 @@ public sealed class MapSession
     public static MapSession ForFolder(string folder) => ForFolder(folder, new Store.SystemClock());
 
     /// <summary>As <see cref="ForFolder(string)"/>, with the clock presence is measured by (feature 005).</summary>
-    public static MapSession ForFolder(string folder, Store.IClock clock)
+    public static MapSession ForFolder(string folder, Store.IClock clock) =>
+        ForFolder(folder, clock, locate: Store.RepositoryLocator.TryLocate);
+
+    /// <summary>As above with the folder's repository already located (null: none), so it is not located again (performance).</summary>
+    public static MapSession ForFolder(string folder, Store.IClock clock, Store.RepositoryInfo? repository) =>
+        ForFolder(folder, clock, locate: _ => repository);
+
+    private static MapSession ForFolder(string folder, Store.IClock clock, Func<string, Store.RepositoryInfo?> locate)
     {
         ArgumentNullException.ThrowIfNull(clock);
         var message = FolderCheck.Check(folder);
@@ -77,7 +105,7 @@ public sealed class MapSession
             return new MapSession(message) { clock = clock };
         }
 
-        var source = new FolderSource(folder, clock);
+        var source = new FolderSource(folder, clock, locate(folder), new Aliens.GitMainHistory(folder));
         var session = source.HasPresence ? new MapSession(source.Colony, source.Presence) : new MapSession(source.Colony);
         session.folder = folder;
         session.clock = clock;
@@ -88,22 +116,30 @@ public sealed class MapSession
     /// Reads the colony and rebuilds the scene when it is due or the window just gained focus; true when it did. Between
     /// reads the scene is redrawn while a figure is walking, so that it follows the clock (005 FR-024).
     /// </summary>
+    /// <remarks>
+    /// The read runs on <see cref="Work"/> (performance G1): an update starts it and a later one applies it, on the game
+    /// thread, so the scene needs no lock. One read at most is in flight; a focus meanwhile reads again once it is in.
+    /// </remarks>
     public bool Update(TimeSpan now, bool focused)
     {
-        if (lastBuilt is TimeSpan last && now - last < RefreshEvery && !focused)
+        var applied = TakeRead();
+        readWanted |= focused;
+        if (pending is not null || (lastBuilt is TimeSpan last && now - last < RefreshEvery && !readWanted))
         {
-            if (SceneBuilder.WalksAfter(View, drawnAt))
+            // A new window size needs only a new scene, not a new read (git, SQLite).
+            if (!applied && (resized || SceneBuilder.WalksAfter(View, drawnAt)))
             {
                 Rebuild();
             }
 
-            return false;
+            return applied;
         }
 
         lastBuilt = now;
-        Reads++;
+        readWanted = false;
         if (source is null)
         {
+            Reads++;
             View = ColonyView.Empty with { Refusal = notAProject };
             (lastTicker, lastFarm) = ([], null);
             Rebuild();
@@ -112,17 +148,56 @@ public sealed class MapSession
 
         if (folder is not null && !Directory.Exists(folder))
         {
+            Reads++;
             NoteGone();
+            return applied;
+        }
+
+        var read = source;
+        var readPresence = presence;
+        pending = Work.Run(() =>
+        {
+            var snapshot = read();
+            var next = readPresence?.Invoke();
+
+            // Parsed here, off the game thread; the snapshot keeps the parsed forms.
+            _ = snapshot.View;
+            _ = snapshot.History;
+            return (snapshot, next);
+        });
+        return TakeRead() || applied;
+    }
+
+    /// <summary>Applies the read in flight when it has finished; true when it did. A failed read throws here, on the game thread.</summary>
+    private bool TakeRead()
+    {
+        if (pending is not { IsCompleted: true } done)
+        {
             return false;
         }
 
-        var snapshot = source();
-        LastEvents = snapshot.Events;
-        View = ColonyReader.Read(snapshot.Colony);
-        ReadPresence();
-        (lastTicker, lastFarm) = (Ticker.Compose(View, Ticker.Read(snapshot.Events)), snapshot.Farm);
-        Rebuild();
+        pending = null;
+        var (snapshot, next) = done.GetAwaiter().GetResult();
+        Apply(snapshot, next);
         return true;
+    }
+
+    private void Apply(ColonySnapshot snapshot, PresenceSnapshot? next)
+    {
+        Reads++;
+        var presenceChanged = next is not null && ReadPresence(next);
+        if (lastColony == snapshot.Colony && lastEvents == snapshot.Events && Equals(lastFarm, snapshot.Farm)
+            && !presenceChanged && !resized && !SceneBuilder.WalksAfter(View, drawnAt))
+        {
+            // Nothing new since the last read: the scene stays as it is.
+            return;
+        }
+
+        (lastColony, lastEvents) = (snapshot.Colony, snapshot.Events);
+        LastColony = snapshot.Colony;
+        (View, LastHistory) = (snapshot.View, snapshot.History);
+        (lastTicker, lastFarm) = (Ticker.Compose(View, LastHistory), snapshot.Farm);
+        Rebuild();
     }
 
     /// <summary>The open folder is gone (016 US6 sc.5): the last picture stays and the ticker says so once.</summary>
@@ -138,26 +213,24 @@ public sealed class MapSession
     /// <summary>The scene from the last read colony, ticker and farm, with the notes and the menu as they are now.</summary>
     private void Rebuild()
     {
+        resized = false;
         drawnAt = clock.UtcNow;
-        Scene = SceneBuilder.Build(View, WithPresence(lastTicker), lastFarm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size, new SceneOptions { ProjectMenu = menu, View = Heading, RotateButtons = ShowRotateButtons, At = drawnAt, Sound = sound });
+        Scene = scenes.Build(View, WithPresence(lastTicker), lastFarm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size, new SceneOptions { ProjectMenu = menu, View = Heading, RotateButtons = ShowRotateButtons, At = drawnAt, Sound = sound });
     }
 
     /// <summary>
     /// Diffs the new presence snapshot with the previous one and keeps the lines (FR-014). The previous snapshot is
     /// kept here, in the UI, not in the presence library (research R8).
     /// </summary>
-    private void ReadPresence()
+    private bool ReadPresence(PresenceSnapshot next)
     {
-        if (presence is null)
-        {
-            return;
-        }
-
-        var next = presence();
+        var added = false;
         if (previousPresence is not null)
         {
             var at = Store.ColonyStore.FormatTime(next.At);
+            var count = presenceLines.Count;
             presenceLines.AddRange(TickerLines.Diff(previousPresence, next).Select(l => new Scene.TickerLine(l.Source, at, l.Text, false)));
+            added = presenceLines.Count > count;
             if (presenceLines.Count > Ticker.MaxLines)
             {
                 presenceLines.RemoveRange(0, presenceLines.Count - Ticker.MaxLines);
@@ -165,6 +238,7 @@ public sealed class MapSession
         }
 
         previousPresence = next;
+        return added;
     }
 
     /// <summary>The ticker lines with the presence lines among them by time; lines without a time (warnings) stay first.</summary>
@@ -257,7 +331,7 @@ public sealed class MapSession
         {
             Camera = Camera.Resize(Size.MapArea, size.MapArea);
             Size = size;
-            lastBuilt = null;
+            resized = true;
         }
 
         if (!FullScreen)
@@ -379,11 +453,17 @@ public sealed class MapSession
         Rebuild();
     }
 
+    /// <summary>Runs the colony reads: at once by default; the window runs them in the background (performance).</summary>
+    public IWorkRunner Work { get; set; } = InlineWork.Instance;
+
     /// <summary>How many times the colony was read; the sound code decides once per read (015).</summary>
     public int Reads { get; private set; }
 
-    /// <summary>The history events JSON of the last read, for the sound code (015); empty before any.</summary>
-    public string LastEvents { get; private set; } = "";
+    /// <summary>The history events of the last read, for the sound code (015); none before any.</summary>
+    public IReadOnlyList<TickerEvent> LastHistory { get; private set; } = [];
+
+    /// <summary>The colony JSON of the last read, desk section included, for the open beacon panel (006 US6); empty before any.</summary>
+    public string LastColony { get; private set; } = "";
 
     /// <summary>The sound control drawn at the right end of the ticker (015 D5); null draws none. A new value redraws the scene.</summary>
     public SoundControlState? Sound

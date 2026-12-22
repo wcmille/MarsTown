@@ -24,7 +24,7 @@ public sealed class WorkplaceContributor(ColonyStore store) : IColonyContributor
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(extensions);
-        var findings = WorkplaceAgents.Findings(OpenItems.Read(Store));
+        var findings = WorkplaceAgents.Findings(OpenItems.Read(Store, context.Colony));
         if (findings.Count == 0)
         {
             return;

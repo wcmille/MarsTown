@@ -11,6 +11,7 @@ public sealed class SpriteRenderTests : IDisposable
 {
     private static readonly Rgba Black = new(0, 0, 0);
     private static readonly Rgba Red = new(220, 30, 40);
+    private static readonly Rgba Blue = new(30, 40, 220);
 
     private readonly string folder = Path.Combine(Path.GetTempPath(), "marstown-sprites-" + Guid.NewGuid().ToString("N"));
 
@@ -30,6 +31,24 @@ public sealed class SpriteRenderTests : IDisposable
         Assert.Equal((Red.R, Red.G, Red.B, (byte)255), image.Pixel(18, 18));
         Assert.Equal((Black.R, Black.G, Black.B, (byte)255), image.Pixel(4, 4));
         Assert.Equal((Black.R, Black.G, Black.B, (byte)255), image.Pixel(22, 22));
+    }
+
+    [Fact]
+    public void A_kept_renderer_decodes_each_sprite_file_once_not_every_frame()
+    {
+        var png = WritePng("roof.png", 4, 4, Red);
+        var scene = Scene32(new SpritePrimitive("b", "building", "roof", SpriteKey.Roof, new Point2(8, 8), 12, 12, png));
+
+        var image = OffscreenRenderer.Render(32, 32, d =>
+        {
+            using var renderer = new PrimitiveRenderer(d);
+            renderer.Draw(scene, Camera.Default);
+            WritePng("roof.png", 4, 4, Blue);
+            d.Clear(Microsoft.Xna.Framework.Color.Black);
+            renderer.Draw(scene, Camera.Default);
+        });
+
+        Assert.Equal((Red.R, Red.G, Red.B, (byte)255), image.Pixel(10, 10));
     }
 
     [Fact]

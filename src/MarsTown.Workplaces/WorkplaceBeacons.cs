@@ -52,7 +52,7 @@ internal static class WorkplaceBeacon
             return [];
         }
 
-        return [.. select(OpenItems.Read(context.Store)).Select(i => new BeaconItem(i.Id, QuestionBeacon.Shorten(i.Title), i.Agent, i.RaisedAt, false, i.Title, note?.Invoke(i)))];
+        return [.. select(OpenItems.Read(context.Store, context.Colony)).Select(i => new BeaconItem(i.Id, QuestionBeacon.Shorten(i.Title), i.Agent, i.RaisedAt, false, i.Title, note?.Invoke(i)))];
     }
 
     public static string Counted(string agent, IReadOnlyList<BeaconItem> items) =>

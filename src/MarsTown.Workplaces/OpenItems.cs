@@ -1,4 +1,6 @@
+using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
+using MarsTown.Colony.Model;
 using MarsTown.Store;
 
 namespace MarsTown.Workplaces;
@@ -16,10 +18,33 @@ public static class OpenItems
     public const string Finding = "finding";
     public const string Resolved = "resolved";
 
+    /// <summary>The open items of each colony refresh, keyed by the colony it derived, with the store they came from.</summary>
+    private static readonly ConditionalWeakTable<ColonyModel, Shared> PerRefresh = [];
+
+    private sealed record Shared(ColonyStore Store, IReadOnlyList<OpenItem> Items);
+
     public static IReadOnlyList<OpenItem> Read(ColonyStore store)
     {
         ArgumentNullException.ThrowIfNull(store);
         return Derive([.. MergedHistory.Read(store, new[] { Suggestion, Finding, Resolved }.Select(kind => new HistoryFilter { Kind = kind }))]);
+    }
+
+    /// <summary>
+    /// The open items for the refresh that derived <paramref name="colony"/>: read from <paramref name="store"/> once
+    /// and shared by the readers of that refresh (the findings field and both beacons); a new colony reads again.
+    /// </summary>
+    public static IReadOnlyList<OpenItem> Read(ColonyStore store, ColonyModel colony)
+    {
+        ArgumentNullException.ThrowIfNull(store);
+        ArgumentNullException.ThrowIfNull(colony);
+        if (PerRefresh.TryGetValue(colony, out var shared) && ReferenceEquals(shared.Store, store))
+        {
+            return shared.Items;
+        }
+
+        var items = Read(store);
+        PerRefresh.AddOrUpdate(colony, new Shared(store, items));
+        return items;
     }
 
     private static List<OpenItem> Derive(List<JsonObject> rows)

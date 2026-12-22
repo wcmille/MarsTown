@@ -55,7 +55,7 @@ public sealed partial class NoNetworkTests
     [GeneratedRegex(@"https?://|HttpClient|WebRequest|WebClient|Socket|System\.Net|api[_-]?key|ANTHROPIC|Anthropic|\bclaude\b|OpenAI|GetEnvironmentVariable", RegexOptions.IgnoreCase)]
     private static partial Regex NetworkOrAi();
 
-    [GeneratedRegex(@"RunGit\(\s*directory\s*,\s*""([a-z-]+)""")]
+    [GeneratedRegex(@"RunGit(?:Output)?\(\s*directory\s*,\s*""([a-z-]+)""")]
     private static partial Regex GitCall();
 
     [GeneratedRegex(@"""(commit|merge|push|pull|fetch|rebase|reset|checkout|switch|add|rm|tag|clone|stash|worktree)""")]

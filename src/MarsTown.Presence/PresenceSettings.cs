@@ -1,13 +1,12 @@
 using System.Globalization;
 using MarsTown.Store;
-using Microsoft.Data.Sqlite;
 
 namespace MarsTown.Presence;
 
 /// <summary>
 /// The presence times: report expiry (<c>settings.expiry_minutes</c>, 002) and the walk home (the optional
-/// <c>settings.walk_seconds</c>, default 10; research R4). <see cref="ColonyStore"/> has no settings query, so the
-/// table is read here on a read-only connection.
+/// <c>settings.walk_seconds</c>, default 10; research R4), read through the store's
+/// <see cref="StoreReads.Settings"/>.
 /// </summary>
 public sealed record PresenceSettings(TimeSpan Expiry, TimeSpan Walk)
 {
@@ -17,30 +16,15 @@ public sealed record PresenceSettings(TimeSpan Expiry, TimeSpan Walk)
     /// <summary>The settings of <paramref name="store"/>; the defaults when it has no database yet.</summary>
     public static PresenceSettings Read(ColonyStore store)
     {
-        var path = store.Repository.DatabasePath;
-        if (!File.Exists(path))
-        {
-            return new PresenceSettings(DefaultExpiry, DefaultWalk);
-        }
+        ArgumentNullException.ThrowIfNull(store);
+        return store.ReadTogether(reads => Read(reads));
+    }
 
-        using var connection = new SqliteConnection(new SqliteConnectionStringBuilder
-        {
-            DataSource = path,
-            Mode = SqliteOpenMode.ReadOnly,
-            Pooling = false,
-        }.ToString());
-        connection.Open();
-        var values = new Dictionary<string, string>(StringComparer.Ordinal);
-        using (var command = connection.CreateCommand())
-        {
-            command.CommandText = "SELECT key, value FROM settings WHERE key IN ('expiry_minutes', 'walk_seconds');";
-            using var reader = command.ExecuteReader();
-            while (reader.Read())
-            {
-                values[reader.GetString(0)] = reader.GetString(1);
-            }
-        }
-
+    /// <summary>The settings among <paramref name="reads"/>; the defaults for those not set.</summary>
+    public static PresenceSettings Read(StoreReads reads)
+    {
+        ArgumentNullException.ThrowIfNull(reads);
+        var values = reads.Settings("expiry_minutes", "walk_seconds");
         var expiry = values.TryGetValue("expiry_minutes", out var minutes)
             ? TimeSpan.FromMinutes(Number("expiry_minutes", minutes, allowZero: false, TimeSpan.MaxValue.TotalMinutes))
             : DefaultExpiry;

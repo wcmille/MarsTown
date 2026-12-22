@@ -11,16 +11,23 @@ namespace MarsTown.Game;
 /// </summary>
 public sealed class GameSound
 {
-    private readonly SoundSettingsFile file;
+    private readonly Func<SoundSettings, bool> write;
     private readonly SoundDecider decider = new();
     private readonly SoundPlayer player;
 
     public GameSound(SoundSettingsFile file, Func<IAudioPort> open)
+        : this(file?.Read() ?? throw new ArgumentNullException(nameof(file)), file.Write, open)
     {
-        ArgumentNullException.ThrowIfNull(file);
-        this.file = file;
+    }
+
+    /// <summary>A sound that starts at <paramref name="settings"/> and keeps changes through <paramref name="write"/>.</summary>
+    public GameSound(SoundSettings settings, Func<SoundSettings, bool> write, Func<IAudioPort> open)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(write);
+        this.write = write;
         player = new SoundPlayer(open);
-        Settings = file.Read();
+        Settings = settings;
     }
 
     /// <summary>The sound of this machine: the settings in %LOCALAPPDATA%\MarsTown (D7) and MonoGame's device (D2).</summary>
@@ -33,6 +40,7 @@ public sealed class GameSound
     public void Update(MapSession session, TimeSpan now)
     {
         ArgumentNullException.ThrowIfNull(session);
+        Flush();
         if (!ReferenceEquals(session, current))
         {
             decider.Reset();
@@ -47,7 +55,7 @@ public sealed class GameSound
 
         reads = session.Reads;
         // Only the event ids and kinds and the colony's counts reach the decider, never agent-written text (015 edge cases).
-        var kinds = decider.Decide(new SoundFrame(SoundEvents.Read(session.LastEvents), SoundFacts.From(session.View)), now);
+        var kinds = decider.Decide(new SoundFrame(SoundEvents.From(session.LastHistory), SoundFacts.From(session.View)), now);
         if (player.Play(kinds, Settings) is { } note)
         {
             session.AddNote(note);
@@ -74,14 +82,29 @@ public sealed class GameSound
 
     private static bool Over(Point2 at, MapSession session) => Takes(session) && SoundControl.Box(session.Size).Contains(at);
 
-    /// <summary>Applies and keeps <paramref name="settings"/> (a failed write still applies for this run); true.</summary>
+    /// <summary>Applies <paramref name="settings"/> and keeps them at the next <see cref="Flush"/> (a failed write still applies for this run); true.</summary>
     private bool Change(MapSession session, SoundSettings settings)
     {
         Settings = settings;
-        file.Write(settings);
+        unsaved = true;
         Show(session);
         return true;
     }
+
+    /// <summary>
+    /// Writes the settings if they changed since the last write; <see cref="Update"/> calls it, so a burst of wheel
+    /// notches or M presses in one frame writes the file once. The window calls it once more as it closes.
+    /// </summary>
+    public void Flush()
+    {
+        if (unsaved)
+        {
+            unsaved = false;
+            write(Settings);
+        }
+    }
+
+    private bool unsaved;
 
     private void Show(MapSession session) => session.Sound = new SoundControlState(Settings.Muted, Settings.VolumePercent);
 }

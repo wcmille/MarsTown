@@ -73,6 +73,29 @@ public sealed class SoundEventsTests
     }
 
     [Fact]
+    public void The_ticker_events_give_the_same_sounds_as_the_rows()
+    {
+        // The history is parsed once, by the ticker; the sound events come from its events (performance).
+        var json = Json(
+            Row(1, "started"),
+            Row(2, "bug_found"),
+            Row(3, "decision_request"),
+            Row(4, "progress", detail: new JsonObject { ["event"] = "new_day_ok" }),
+            Row(5, "progress", detail: new JsonObject { ["event"] = "new_day_failed" }),
+            Row(6, "spec_status", detail: new JsonObject { ["status"] = "Planned" }),
+            Row(7, "spec_status", detail: new JsonObject { ["status"] = "Draft" }),
+            Row(8, "decision", detail: new JsonObject { ["refused"] = true }),
+            Row(9, "decision", detail: new JsonObject { ["refused"] = false }),
+            TestResult(10, "green", "red"),
+            TestResult(11, "red", "red"),
+            Row(12, "test_result"),
+            Row(13, "narration", "started"));
+
+        Assert.Equal(9, SoundEvents.Read(json).Count);
+        Assert.Equal(SoundEvents.Read(json), SoundEvents.From(Scene.Ticker.Read(json)));
+    }
+
+    [Fact]
     public void A_sound_event_carries_no_text()
     {
         Assert.DoesNotContain(typeof(SoundEvent).GetProperties(), p => p.PropertyType == typeof(string));

@@ -15,12 +15,22 @@ public sealed partial class ColonyStore(RepositoryInfo repository, IClock clock)
     private const int SqliteConstraint = 19;
     private const int SqliteNotADatabase = 26;
 
+    private long rowsRead;
+
     public RepositoryInfo Repository { get; } = repository;
 
     public IClock Clock { get; } = clock;
 
     /// <summary>How long a write waits for another writer before it fails (research R7).</summary>
     public TimeSpan BusyTimeout { get; init; } = DefaultBusyTimeout;
+
+    private int readConnections;
+
+    /// <summary>How many read-only connections this store has opened: each query opens one, <see cref="ReadTogether"/> one for all its reads.</summary>
+    public int ReadConnections => Volatile.Read(ref readConnections);
+
+    /// <summary>How many rows this store's queries have read, skipped rows included: what a read costs, for its callers' bounds.</summary>
+    public long RowsRead => Interlocked.Read(ref rowsRead);
 
     /// <summary>The store's time format: UTC, ISO 8601, milliseconds (plan A7).</summary>
     public static string FormatTime(DateTimeOffset time) =>
@@ -117,6 +127,14 @@ public sealed partial class ColonyStore(RepositoryInfo repository, IClock clock)
     /// <summary>The event history, oldest first (FR-010).</summary>
     public QueryResult History(HistoryFilter filter) => Read(c => HistoryQuery.History(c, filter));
 
+    /// <summary>Runs several reads on one read-only connection (none when there is no database yet).</summary>
+    /// <exception cref="StoreException">The database is locked, is not a database or cannot be read.</exception>
+    public T ReadTogether<T>(Func<StoreReads, T> reads)
+    {
+        ArgumentNullException.ThrowIfNull(reads);
+        return OnOneConnection(c => reads(new StoreReads(c, Clock, Counted)));
+    }
+
     private ReportStored Insert(ValidReport report, string reportJson)
     {
         var recordedAt = FormatTime(Clock.UtcNow);
@@ -146,12 +164,27 @@ public sealed partial class ColonyStore(RepositoryInfo repository, IClock clock)
     }
 
     /// <summary>Runs a query on a read-only connection, or on none when there is no database yet (plan A9).</summary>
-    private QueryResult Read(Func<SqliteConnection?, QueryResult> query)
+    private QueryResult Read(Func<SqliteConnection?, QueryResult> query) => OnOneConnection(connection => Counted(query(connection)));
+
+    /// <summary>Adds the rows <paramref name="result"/> read, skipped rows included, to <see cref="RowsRead"/>.</summary>
+    private QueryResult Counted(QueryResult result)
+    {
+        Interlocked.Add(ref rowsRead, result.Rows.Count + result.Skipped.Count);
+        return result;
+    }
+
+    /// <summary>Runs <paramref name="read"/> on one read-only connection, or on none when there is no database yet; SQLite's errors become the store's.</summary>
+    private T OnOneConnection<T>(Func<SqliteConnection?, T> read)
     {
         try
         {
             using var connection = ColonyDatabase.OpenForRead(Repository.DatabasePath, BusyTimeout);
-            return query(connection);
+            if (connection is not null)
+            {
+                Interlocked.Increment(ref readConnections);
+            }
+
+            return read(connection);
         }
         catch (SqliteException e)
         {

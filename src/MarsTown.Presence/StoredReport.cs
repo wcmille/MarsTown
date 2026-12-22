@@ -32,9 +32,14 @@ internal sealed record StoredReport(
     /// <summary>
     /// The reports that move an agent, oldest first: the store's presence kinds and <c>done</c>, as in its views.
     /// </summary>
-    public static IReadOnlyList<StoredReport> ReadAll(ColonyStore store, HistoryFilter filter) =>
+    public static IReadOnlyList<StoredReport> ReadAll(ColonyStore store, HistoryFilter filter) => Moving(store.History(filter));
+
+    /// <summary>As <see cref="ReadAll(ColonyStore, HistoryFilter)"/>, on the connection of <paramref name="reads"/>.</summary>
+    public static IReadOnlyList<StoredReport> ReadAll(StoreReads reads, HistoryFilter filter) => Moving(reads.History(filter));
+
+    private static List<StoredReport> Moving(QueryResult history) =>
     [
-        .. store.History(filter).Rows
+        .. history.Rows
             .Where(row => (string?)row["kind"] is { } kind && (kind == Done || ReportTemplate.PresenceKinds.Contains(kind)))
             .Select(From),
     ];
@@ -47,10 +52,10 @@ internal sealed record StoredReport(
     /// The time each question was answered, by question id: the developer's <c>answer</c> events (002
     /// template-v2.md 4.5) recorded at or after <paramref name="since"/>.
     /// </summary>
-    public static IReadOnlyDictionary<long, DateTimeOffset> Answers(ColonyStore store, DateTimeOffset since)
+    public static IReadOnlyDictionary<long, DateTimeOffset> Answers(StoreReads reads, DateTimeOffset since)
     {
         var answers = new Dictionary<long, DateTimeOffset>();
-        foreach (var row in store.History(new HistoryFilter { Kind = Answer, Since = since }).Rows)
+        foreach (var row in reads.History(new HistoryFilter { Kind = Answer, Since = since }).Rows)
         {
             if (row["detail"]?["question_id"]?.GetValue<long>() is { } questionId)
             {

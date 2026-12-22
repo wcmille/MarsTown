@@ -20,6 +20,7 @@ public sealed class FolderSource
 {
     private readonly string folder;
     private readonly ColonyStore? store;
+    private readonly StoreReader? reader;
     private readonly PresenceContributor? presence;
     private readonly AlienContributor? aliens;
     private readonly Workplaces.WorkplaceContributor? workplaces;
@@ -33,18 +34,28 @@ public sealed class FolderSource
 
     /// <summary>As above with the given main history (009 US6); null hides no body.</summary>
     public FolderSource(string folder, IClock clock, IMainHistory? main)
+        : this(folder, clock, RepositoryLocator.TryLocate(folder), main)
+    {
+    }
+
+    /// <summary>As above with the folder's repository already located (null: none), so it is not located again (performance).</summary>
+    public FolderSource(string folder, IClock clock, RepositoryInfo? repository, IMainHistory? main)
     {
         ArgumentNullException.ThrowIfNull(clock);
         this.folder = folder;
         this.clock = clock;
-        if (RepositoryLocator.TryLocate(folder) is { } repository)
+        if (repository is not null)
         {
             store = new ColonyStore(repository, clock);
+            reader = new StoreReader(store);
             presence = new PresenceContributor(store, clock);
             aliens = new AlienContributor(store, main, Directory.Exists);
             workplaces = new Workplaces.WorkplaceContributor(store);
         }
     }
+
+    /// <summary>How many rows the folder's store has read for this source, for its callers' bounds (performance); 0 without a store.</summary>
+    public long StoreRowsRead => store?.RowsRead ?? 0;
 
     /// <summary>True when the folder has a store, so <see cref="Presence"/> has snapshots.</summary>
     public bool HasPresence => presence is not null;
@@ -56,9 +67,9 @@ public sealed class FolderSource
             var desk = new MarsTown.Desk.DeskContributor(Desk.BeaconController.Registry(), folder, store);
             var colony = store is null
                 ? ColonyOpener.Open(folder, store: null, [desk])
-                : ColonyOpener.Open(folder, new StoreReader(store), [presence!, aliens!, workplaces!, desk]);
-            var json = ColonyJson.Write(colony);
-            return new ColonySnapshot(json, HistoryJson()) { Farm = Farm(Scene.SceneBuilder.FarmTiles(Scene.ColonyReader.Read(json))) };
+                : ColonyOpener.Open(folder, reader, [presence!, aliens!, workplaces!, desk]);
+            var snapshot = new ColonySnapshot(ColonyJson.Write(colony), HistoryJson());
+            return snapshot with { Farm = Farm(Scene.SceneBuilder.FarmTiles(snapshot.View)) };
         }
         catch (NoSpecsException)
         {
@@ -84,8 +95,17 @@ public sealed class FolderSource
         }
     }
 
+    /// <summary>The last history read, kept with the store's newest event and the limit it was read at.</summary>
+    private (NewestEvent Newest, int? Limit, string Json)? lastHistory;
+
     /// <summary>The store's event history as rows for the ticker; none when there is no readable store.</summary>
-    private string HistoryJson()
+    private string HistoryJson() => HistoryJson(limit: null);
+
+    /// <summary>
+    /// The latest <paramref name="limit"/> events of the store's history as rows, oldest first, for the ticker and the
+    /// sound code (perf G9); null gives the whole history. None when there is no readable store.
+    /// </summary>
+    public string HistoryJson(int? limit)
     {
         if (store is null)
         {
@@ -94,7 +114,19 @@ public sealed class FolderSource
 
         try
         {
-            return new JsonArray([.. store.History(new HistoryFilter()).Rows.Select(r => r.DeepClone())]).ToJsonString();
+            return store.ReadTogether(reads =>
+            {
+                // Events are never updated or deleted: while the newest is the same, so is the history (perf D1).
+                var newest = reads.NewestEvent();
+                if (newest is not null && lastHistory is { } last && last.Newest == newest && last.Limit == limit)
+                {
+                    return last.Json;
+                }
+
+                var json = new JsonArray([.. reads.History(new HistoryFilter { Limit = limit }).Rows.Select(r => r.DeepClone())]).ToJsonString();
+                lastHistory = newest is null ? null : (newest, limit, json);
+                return json;
+            });
         }
         catch (StoreException)
         {
