@@ -118,10 +118,7 @@ public sealed class ProjectProvisioner(IClock clock)
 
         var repository = probe.Locate(project)
             ?? throw new ProjectNotUsableException($"'{project}' is not a git repository");
-        if (!string.Equals(
-                Path.TrimEndingDirectorySeparator(Path.GetFullPath(repository.WorktreePath)),
-                Path.TrimEndingDirectorySeparator(Path.GetFullPath(project)),
-                StringComparison.OrdinalIgnoreCase))
+        if (!FolderPaths.Same(repository.WorktreePath, project))
         {
             throw new ProjectNotUsableException($"'{project}' is not the top folder of its git repository ({repository.WorktreePath})");
         }
