@@ -38,7 +38,7 @@ Draft: the developer moves the spec to Planned before any of this is built. Desi
 
 ## Phase 6: Hover (US3, FR-009)
 
-- [ ] T015 [US3] Failing tests, then `AlienDrawing.Tooltip` and the shape view: "worktree · branch · High (1)", "Medium (2)", "Low (3)", "Unknown"; no priority text on the map when nothing is hovered; a shape with no worktree reads just the priority.
+- [x] T015 [US3] Failing tests, then `AlienDrawing.Tooltip` and the shape view: "worktree · branch · High (1)", "Medium (2)", "Low (3)", "Unknown"; no priority text on the map when nothing is hovered; a shape with no worktree reads just the priority.
 
 ## Phase 7: Whole folder and images (FR-013, SC-003)
 

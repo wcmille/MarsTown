@@ -223,7 +223,7 @@ internal static class AlienDrawing
         }
     }
 
-    /// <summary>The worktree and branch an alien belongs to, for the hover tooltip; null for any other object.</summary>
+    /// <summary>The worktree and branch an alien belongs to and its priority in words, for the hover tooltip; null for any other object.</summary>
     internal static string? Tooltip(ColonyView view, string objectId)
     {
         const string prefix = "alien:";
@@ -233,6 +233,13 @@ internal static class AlienDrawing
         }
 
         var shape = alien.Sites.SelectMany(s => s.Shapes).FirstOrDefault(s => s.Id == objectId[prefix.Length..]);
-        return shape?.Worktree is not string worktree ? null : shape.Branch is string branch ? $"{worktree} · {branch}" : worktree;
+        if (shape is null)
+        {
+            return null;
+        }
+
+        // 018 FR-009: the priority in words follows the worktree and branch.
+        string?[] parts = [shape.Worktree, shape.Worktree is null ? null : shape.Branch, AlienLook.Words(shape.Priority)];
+        return string.Join(" · ", parts.OfType<string>());
     }
 }

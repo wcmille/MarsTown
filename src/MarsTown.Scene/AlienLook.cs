@@ -17,6 +17,15 @@ internal static class AlienLook
         _ => 1.0,
     };
 
+    /// <summary>The priority in words for the hover text (FR-009): "High (1)", "Medium (2)", "Low (3)" or "Unknown".</summary>
+    internal static string Words(string priority) => priority switch
+    {
+        "high" => "High (1)",
+        "medium" => "Medium (2)",
+        "low" => "Low (3)",
+        _ => "Unknown",
+    };
+
     /// <summary>True for an alien nobody has triaged: any word but high, medium and low.</summary>
     internal static bool IsUnknown(string priority) => priority is not ("high" or "medium" or "low");
 }
