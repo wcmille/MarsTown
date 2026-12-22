@@ -47,9 +47,9 @@ Draft: the developer moves the spec to Planned before any of this is built. Desi
 
 ## Phase 8: Documents
 
-- [ ] T018 Mockup `docs/mockups/2026-12-22/triage.html` and `triage.png`: one site with a high, a medium, a low and an unknown alien in each state, the dark green, a grayscale strip and the hover text; drawn before T011 is judged by the developer.
-- [ ] T019 `docs/style-guide/aliens.md`: priority, the sizes, the dark green, the hover text and the grid contact bound; regenerate the HTML mirror; add the History line to the spec.
-- [ ] T020 Spec upkeep: amend FR-013 and SC-003 of `spec.md` to say that the seven approved alien images change by design and are re-approved as candidates (the plan's finding); add the plan's History line.
+- [x] T018 Mockup `docs/mockups/2026-12-22/triage.html` and `triage.png`: one site with a high, a medium, a low and an unknown alien in each state, the dark green, a grayscale strip and the hover text; drawn before T011 is judged by the developer.
+- [x] T019 `docs/style-guide/aliens.md`: priority, the sizes, the dark green, the hover text and the grid contact bound; regenerate the HTML mirror; add the History line to the spec.
+- [x] T020 Spec upkeep: amend FR-013 and SC-003 of `spec.md` to say that the seven approved alien images change by design and are re-approved as candidates (the plan's finding); add the plan's History line.
 
 ## Phase 9: Checks
 

@@ -163,5 +163,6 @@ Triage changes size, never the counts, the order of states or the 12-shape cap. 
 
 ## History
 
+- 2026-12-22: Built by Hodor (T001 to T021). T012 measured the grid: twelve high domes touch by 1.0 px row to row at all 8 views (within the plan's 2 px), but twelve high dead bodies side by side touch by 2.7 px (39 px wide on a 36 px column step), so that case is skipped by name for the developer's decision. Owed by the developer: the mockup `docs/mockups/2026-12-22/triage.png` and the dark green `#2A7F3A`; the 12 triage candidates in `tests/MarsTown.Game.Tests/Golden/candidates/` (the seven approved alien images stay as they are, their tests skipped by name until then); the dead-body contact decision; asking Floyd (his agent file) to give a priority in each bug; SC-005 at the walk. The status line is not changed by the agent (it was Draft in the file when the build began).
 - 2026-12-22: Planned on paper (plan.md, tasks.md T001 to T021, all unbuilt); the plan found that the seven approved alien images change by design (FR-013 and SC-003 reworded) and that a high alien touches the one behind it by up to 1.2 px in the grid (plan, Risks). Still Draft.
 - 2026-12-22: Drafted from the developer's request, then clarified (3 answers). Draft; the developer moves it to Planned.
