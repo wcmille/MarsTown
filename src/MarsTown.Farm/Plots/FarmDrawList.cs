@@ -28,8 +28,11 @@ public static class FarmDrawList
     private static readonly DrawColor BrokenPane = new(160, 40, 40);
     private static readonly DrawColor Weed = new(70, 15, 15);
     private static readonly DrawColor Crack = new(240, 220, 220);
-    internal static readonly DrawColor FallowPane = new(120, 120, 120);
+    private static readonly DrawColor FallowPane = new(120, 120, 120);
     private static readonly DrawColor Hatch = new(170, 170, 170);
+
+    /// <summary>An empty farm's one fallow slab over the whole <paramref name="area"/> (008 D5).</summary>
+    public static DrawRect FallowSlab(PlotRect area) => new(area, FallowPane, Fallow);
 
     public static IReadOnlyList<DrawItem> From(FarmView farm)
     {

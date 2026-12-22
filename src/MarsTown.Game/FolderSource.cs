@@ -3,7 +3,6 @@ using MarsTown.Aliens;
 using MarsTown.Colony;
 using MarsTown.Colony.Sources;
 using MarsTown.Farm.Days;
-using MarsTown.Farm.Plots;
 using MarsTown.Farm.Report;
 using MarsTown.Presence;
 using MarsTown.Store;
