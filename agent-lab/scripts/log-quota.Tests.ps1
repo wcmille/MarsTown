@@ -92,3 +92,63 @@ Describe 'log-quota comments' {
         $lines[2] | Should Be '2026-12-15T21:05:00-06:00,9,28,200,after'
     }
 }
+
+Describe 'log-quota when the file is locked' {
+    BeforeEach {
+        $dir = Join-Path ([IO.Path]::GetTempPath()) ("quota-test-" + [guid]::NewGuid())
+        New-Item -ItemType Directory -Path $dir -Force | Out-Null
+        $csv = Join-Path $dir 'quota.csv'
+        $pending = Join-Path $dir 'quota.pending.csv'
+        $header = 'timestamp,hourly_quota_percent,weekly_quota_percent,context_tokens,comments'
+        Set-Content $csv -Value @($header, '2026-12-15T20:00:00-06:00,1,2,3,first') -Encoding ASCII
+    }
+    AfterEach { Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue }
+
+    It 'appends to the pending file, exits 0 and warns once' {
+        $lock = New-Object IO.FileStream($csv, 'Open', 'ReadWrite', 'None')
+        try {
+            $out = @(& $script -FiveHourPercent 6 -WeeklyPercent 27 -ContextTokens 100 -Path $csv -Now ([datetimeoffset]'2026-12-15T21:05:00-06:00') -RetryDelayMilliseconds 10 -WarningAction SilentlyContinue)
+        } finally { $lock.Dispose() }
+        $out.Count | Should Be 0
+        @(Get-Content $pending) -contains '2026-12-15T21:05:00-06:00,6,27,100,' | Should Be $true
+        (Get-Content $csv).Count | Should Be 2
+    }
+
+    It 'sends the notice to the warning stream, not the output stream' {
+        $lock = New-Object IO.FileStream($csv, 'Open', 'ReadWrite', 'None')
+        try {
+            $out = @(& $script -FiveHourPercent 6 -WeeklyPercent 27 -ContextTokens 100 -Path $csv -Now ([datetimeoffset]'2026-12-15T21:05:00-06:00') -RetryDelayMilliseconds 10 -WarningVariable warned -WarningAction SilentlyContinue)
+        } finally { $lock.Dispose() }
+        $out.Count | Should Be 0
+        @($warned).Count | Should Be 1
+        "$($warned[0])" | Should Match 'quota\.pending\.csv'
+    }
+
+    It 'retries and writes the main file when the lock is released in time' {
+        $lock = New-Object IO.FileStream($csv, 'Open', 'ReadWrite', 'None')
+        $timer = New-Object Timers.Timer 150
+        $timer.AutoReset = $false
+        $null = Register-ObjectEvent $timer Elapsed -Action { $Event.MessageData.Dispose() } -MessageData $lock
+        $timer.Start()
+        try {
+            & $script -FiveHourPercent 6 -WeeklyPercent 27 -ContextTokens 100 -Path $csv -Now ([datetimeoffset]'2026-12-15T21:05:00-06:00') -RetryCount 20 -RetryDelayMilliseconds 100
+        } finally { $lock.Dispose(); Get-EventSubscriber | Unregister-Event -ErrorAction SilentlyContinue }
+        (Get-Content $csv).Count | Should Be 3
+        Test-Path $pending | Should Be $false
+    }
+
+    It 'moves the pending rows into the main file in time order before the new row' {
+        $lock = New-Object IO.FileStream($csv, 'Open', 'ReadWrite', 'None')
+        try {
+            & $script -FiveHourPercent 8 -WeeklyPercent 28 -ContextTokens 300 -Comment 'b, late' -Path $csv -Now ([datetimeoffset]'2026-12-15T22:00:00-06:00') -RetryDelayMilliseconds 10 | Out-Null
+            & $script -FiveHourPercent 6 -WeeklyPercent 27 -ContextTokens 200 -Path $csv -Now ([datetimeoffset]'2026-12-15T21:00:00-06:00') -RetryDelayMilliseconds 10 | Out-Null
+        } finally { $lock.Dispose() }
+        & $script -FiveHourPercent 9 -WeeklyPercent 29 -ContextTokens 400 -Path $csv -Now ([datetimeoffset]'2026-12-15T23:00:00-06:00')
+        $lines = Get-Content $csv
+        $lines.Count | Should Be 5
+        $lines[2] | Should Be '2026-12-15T21:00:00-06:00,6,27,200,'
+        $lines[3] | Should Be '2026-12-15T22:00:00-06:00,8,28,300,"b, late"'
+        $lines[4] | Should Be '2026-12-15T23:00:00-06:00,9,29,400,'
+        Test-Path $pending | Should Be $false
+    }
+}

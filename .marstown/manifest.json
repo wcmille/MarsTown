@@ -46,9 +46,9 @@
       "id": "P6",
       "path": ".marstown/tools/log-quota.ps1",
       "mode": "Create",
-      "sha256": "79dea4bfbb8f8673f6e5b972a708a3da8d2385e54249f88f7c01d2c5e91f483f",
-      "size": 2819,
-      "template": "log-quota.ps1@3430bb0e3f6d3bdcdde728aca2f24f601d90ba730734bb22435acac3509cadf4"
+      "sha256": "841f250a0d19c7330d2311fcf621c2bea3331f1b167780f66c25b4221ce83e0b",
+      "size": 4606,
+      "template": "log-quota.ps1@f0ec24c1aa5e299570d394da428c9187a63752a92feb30a2a471a5f90c168bf5"
     },
     {
       "id": "P12",
