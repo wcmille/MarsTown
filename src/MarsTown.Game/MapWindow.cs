@@ -20,6 +20,7 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
     private readonly PointerInput pointer;
     private SdlPointerEvents? pointerEvents;
     private readonly WheelSteps wheelSteps = new();
+    private readonly GameSound sound = GameSound.ForMachine();
     private bool wasActive;
 
     public MapWindow(ProjectMenu menu)
@@ -78,6 +79,7 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
     {
         ArgumentNullException.ThrowIfNull(gameTime);
         Session.Update(gameTime.TotalGameTime, focused: IsActive && !wasActive);
+        sound.Update(Session, gameTime.TotalGameTime);
         wasActive = IsActive;
 
         var keys = Keyboard.GetState();
@@ -131,6 +133,11 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
             }
         }
 
+        if (Pressed(keys, Keys.M))
+        {
+            sound.Key(Session);
+        }
+
         if (Pressed(keys, Keys.F11))
         {
             var display = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;
@@ -151,17 +158,26 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
         Session.ShowRotateButtons = true;
         Session.DeskOpen = Beacons is { IsOpen: true };
         menu.Controller.Hover(at, Session.Size);
-        pointer.Apply(Session, point => menu.Click(point, now), IsActive);
+        pointer.Apply(Session, point => ClickAt(point, now), IsActive);
         if (wheelSteps.Take(mouse.ScrollWheelValue) is not 0 and var steps)
         {
             if (menu.Controller.IsOpen)
             {
                 menu.Do(menu.Controller.Wheel(steps));
             }
-            else
+            else if (!sound.Wheel(steps, at, Session))
             {
                 Session.Wheel(steps, at);
             }
+        }
+    }
+
+    /// <summary>A click goes to the sound control (015 D5), else to the menu, the rotate buttons and the beacons.</summary>
+    private void ClickAt(Point2 at, TimeSpan now)
+    {
+        if (!sound.Click(at, Session))
+        {
+            menu.Click(at, now);
         }
     }
 
