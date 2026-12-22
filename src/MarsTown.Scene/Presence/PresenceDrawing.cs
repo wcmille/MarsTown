@@ -152,7 +152,7 @@ internal static class PresenceDrawing
     /// time is missing.
     /// </summary>
     private static int Frame(DateTimeOffset? at, WalkView? walk) =>
-        at is { } now && walk is not null && Time(walk.StartedAt, out var start) && Time(walk.EndsAt, out var end) && now > start && now < end
+        at is { } now && walk is not null && WalkTimes.Of(walk) is (DateTimeOffset start, DateTimeOffset end) && now > start && now < end
             ? (int)((long)(now - start).TotalMilliseconds / FrameMilliseconds % WalkFrames)
             : 0;
 
@@ -245,12 +245,12 @@ internal static class PresenceDrawing
 
     /// <summary>True while a walking row of <paramref name="view"/> ends after <paramref name="time"/>.</summary>
     internal static bool WalksAfter(ColonyView view, DateTimeOffset time) =>
-        view.Agents.SelectMany(a => a.Presence).Concat(view.Anonymous).Any(r => r.Animation == "walking" && r.Walk is { } walk && Time(walk.EndsAt, out var end) && end > time);
+        view.Agents.SelectMany(a => a.Presence).Concat(view.Anonymous).Any(r => r.Animation == "walking" && r.Walk is { } walk && WalkTimes.Of(walk).End is { } end && end > time);
 
     /// <summary>How far along the walk the draw time is, 0 to 1; 0 when a time is missing or unreadable.</summary>
     private static double Fraction(DateTimeOffset? at, WalkView walk)
     {
-        if (at is not { } now || !Time(walk.StartedAt, out var start) || !Time(walk.EndsAt, out var end) || end <= start)
+        if (at is not { } now || WalkTimes.Of(walk) is not (DateTimeOffset start, DateTimeOffset end) || end <= start)
         {
             return 0;
         }

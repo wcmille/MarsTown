@@ -4,4 +4,8 @@
     <RootNamespace>MarsTown.Scene</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="MarsTown.Scene.Tests" />
+  </ItemGroup>
+
 </Project>
