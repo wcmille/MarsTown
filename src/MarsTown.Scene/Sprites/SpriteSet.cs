@@ -38,14 +38,25 @@ public sealed class EmptySpriteSet : ISpriteSet
 /// <summary>
 /// Sprites from a folder the developer names: <c>key.png</c> in lower case, used when the file starts with the PNG
 /// signature. It does not decode the image; a missing folder or an unreadable file gives no sprite, never an exception.
+/// Each file is looked at once, the first time its key is asked for; later scene builds reuse the answer.
 /// </summary>
-public sealed class FolderSpriteSet(string folder) : ISpriteSet
+public sealed class FolderSpriteSet : ISpriteSet
 {
     private static readonly byte[] PngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 
-    public string Folder { get; } = folder;
+    private readonly Lazy<SpriteRef?>[] sprites;
 
-    public SpriteRef? TryGet(SpriteKey key)
+    public FolderSpriteSet(string folder)
+    {
+        Folder = folder;
+        sprites = [.. Enum.GetValues<SpriteKey>().Select(k => new Lazy<SpriteRef?>(() => Read(k)))];
+    }
+
+    public string Folder { get; }
+
+    public SpriteRef? TryGet(SpriteKey key) => (int)key >= 0 && (int)key < sprites.Length ? sprites[(int)key].Value : Read(key);
+
+    private SpriteRef? Read(SpriteKey key)
     {
         var path = Path.Combine(Folder, key.ToString().ToLowerInvariant() + ".png");
         return IsPng(path) ? new SpriteRef(path) : null;

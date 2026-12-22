@@ -38,6 +38,7 @@ public sealed class MapSession
     private readonly Func<PresenceSnapshot>? presence;
     private readonly List<Scene.TickerLine> presenceLines = [];
     private readonly List<Scene.TickerLine> notes = [];
+    private readonly SceneCache scenes = new();
     private PresenceSnapshot? previousPresence;
     private TimeSpan? lastBuilt;
     private IReadOnlyList<Scene.TickerLine> lastTicker = [];
@@ -167,7 +168,7 @@ public sealed class MapSession
     {
         resized = false;
         drawnAt = clock.UtcNow;
-        Scene = SceneBuilder.Build(View, WithPresence(lastTicker), lastFarm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size, new SceneOptions { ProjectMenu = menu, View = Heading, RotateButtons = ShowRotateButtons, At = drawnAt, Sound = sound });
+        Scene = scenes.Build(View, WithPresence(lastTicker), lastFarm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size, new SceneOptions { ProjectMenu = menu, View = Heading, RotateButtons = ShowRotateButtons, At = drawnAt, Sound = sound });
     }
 
     /// <summary>
