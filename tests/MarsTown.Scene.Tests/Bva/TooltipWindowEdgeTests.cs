@@ -3,7 +3,7 @@ namespace MarsTown.Scene.Tests.Bva;
 public sealed class TooltipWindowEdgeTests
 {
     // Boundary: a chip too wide to open right of the mouse (mouse.X + gap + width > window width) in the smallest
-    // window, 640 px (MapSession.MinimumSize). FR-026 and the resize edge case say the tooltip stays inside the window;
+    // window, 640 px (WindowSize.Minimum). FR-026 and the resize edge case say the tooltip stays inside the window;
     // flipped to the left, its box starts left of x = 0 although the box is narrower than the window.
     [Fact]
     public void A_beacon_chip_that_flips_left_in_a_640_px_window_stays_inside_the_window()

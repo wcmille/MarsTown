@@ -135,6 +135,25 @@ public sealed class MapSessionTests : IDisposable
     }
 
     [Fact]
+    public void A_folder_with_a_specs_folder_is_read_and_one_with_a_specs_file_is_not()
+    {
+        Directory.CreateDirectory(folder);
+        var specs = Path.Combine(folder, "specs");
+        File.WriteAllText(specs, "");
+
+        var withFile = MapSession.ForFolder(folder, new Clock(), repository: null);
+        withFile.Update(TimeSpan.Zero, focused: false);
+        Assert.Equal(FolderCheck.NotAProjectFolder, withFile.Scene.Banner);
+
+        File.Delete(specs);
+        Directory.CreateDirectory(specs);
+        var withFolder = MapSession.ForFolder(folder, new Clock(), repository: null);
+        withFolder.Update(TimeSpan.Zero, focused: false);
+        Assert.Null(withFolder.View.Refusal);
+        Assert.NotEqual(FolderCheck.NotAProjectFolder, withFolder.Scene.Banner);
+    }
+
+    [Fact]
     public void Us7_sc1_a_middle_drag_moves_the_camera_and_stays_on_release()
     {
         var session = NewSession();
@@ -362,6 +381,36 @@ public sealed class MapSessionTests : IDisposable
         Assert.Equal(new SceneSize(1000, 700), session.ToggleFullScreen(new SceneSize(2560, 1440)));
         Assert.False(session.FullScreen);
         Assert.Equal(new SceneSize(1000, 700), session.Size);
+    }
+
+    [Fact]
+    public void A_resize_while_full_screen_keeps_the_windowed_size_to_go_back_to()
+    {
+        var session = NewSession();
+        session.Resize(1000, 700);
+        session.ToggleFullScreen(new SceneSize(2560, 1440));
+
+        Assert.Equal(new SceneSize(1920, 1080), session.Resize(1920, 1080));
+
+        Assert.Equal(new SceneSize(1000, 700), session.ToggleFullScreen(new SceneSize(2560, 1440)));
+    }
+
+    [Fact]
+    public void A_session_that_replaces_another_takes_its_size_full_screen_and_windowed_size()
+    {
+        var old = NewSession();
+        old.Resize(1000, 700);
+        old.ToggleFullScreen(new SceneSize(2560, 1440));
+        var next = NewSession();
+
+        next.TakeWindowFrom(old);
+        next.Update(TimeSpan.Zero, focused: false);
+
+        Assert.Equal(new SceneSize(2560, 1440), next.Size);
+        Assert.True(next.FullScreen);
+        Assert.Equal((2560, 1440), (next.Scene.Width, next.Scene.Height));
+        Assert.Equal(Camera.Default.Resize(SceneSize.Default.MapArea, next.Size.MapArea), next.Camera);
+        Assert.Equal(new SceneSize(1000, 700), next.ToggleFullScreen(new SceneSize(2560, 1440)));
     }
 
     [Fact]

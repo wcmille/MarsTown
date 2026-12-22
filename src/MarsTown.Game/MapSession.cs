@@ -4,27 +4,6 @@ using MarsTown.Scene.Menu;
 
 namespace MarsTown.Game;
 
-/// <summary>The colony JSON and history events JSON read at one moment, and feature 8's farm when there is one.</summary>
-public sealed record ColonySnapshot(string Colony, string Events)
-{
-    public FarmLayer? Farm { get; init; }
-
-    private (string Json, ColonyView View)? view;
-    private (string Json, IReadOnlyList<TickerEvent> Events)? history;
-
-    /// <summary>The colony JSON read, parsed once for the source's farm and the session (performance).</summary>
-    public ColonyView View => view is { } v && ReferenceEquals(v.Json, Colony) ? v.View : (view = (Colony, ColonyReader.Read(Colony))).Value.View;
-
-    /// <summary>The history events JSON read, parsed once for the ticker and the sound code (performance).</summary>
-    public IReadOnlyList<TickerEvent> History => history is { } h && ReferenceEquals(h.Json, Events) ? h.Events : (history = (Events, Ticker.Read(Events))).Value.Events;
-
-    /// <summary>Snapshots are equal by their JSON and farm; the parsed forms are only kept.</summary>
-    public bool Equals(ColonySnapshot? other) =>
-        other is not null && Colony == other.Colony && Events == other.Events && Equals(Farm, other.Farm);
-
-    public override int GetHashCode() => HashCode.Combine(Colony, Events, Farm);
-}
-
 /// <summary>
 /// The window's state: the camera and the latest scene. The scene is rebuilt from the source every
 /// <see cref="RefreshEvery"/> and when the window gains focus; the session keeps no colony state of its own (FR-001).
@@ -36,15 +15,12 @@ public sealed class MapSession
     private readonly Func<ColonySnapshot>? source;
     private readonly string? notAProject;
     private readonly Func<PresenceSnapshot>? presence;
-    private readonly List<Scene.TickerLine> presenceLines = [];
-    private readonly List<Scene.TickerLine> notes = [];
+    private readonly SessionTicker ticker = new();
+    private readonly WindowSize window = new();
     private readonly SceneCache scenes = new();
-    private PresenceSnapshot? previousPresence;
-    private TimeSpan? lastBuilt;
+    private readonly ReadSchedule<(ColonySnapshot Snapshot, PresenceSnapshot? Presence)> schedule = new(RefreshEvery);
+    private ColonySnapshot? lastRead;
     private IReadOnlyList<Scene.TickerLine> lastTicker = [];
-    private FarmLayer? lastFarm;
-    private string? lastColony;
-    private string lastEvents = "";
     private MenuState? menu;
     private string? folder;
     private Store.IClock clock = new Store.SystemClock();
@@ -52,8 +28,6 @@ public sealed class MapSession
     private bool showRotateButtons;
     private bool resized;
     private DateTimeOffset drawnAt;
-    private Task<(ColonySnapshot Snapshot, PresenceSnapshot? Presence)>? pending;
-    private bool readWanted;
 
     public MapSession(Func<ColonySnapshot> source)
     {
@@ -99,7 +73,7 @@ public sealed class MapSession
     private static MapSession ForFolder(string folder, Store.IClock clock, Func<string, Store.RepositoryInfo?> locate)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        var message = FolderCheck.Check(folder);
+        var message = FolderCheck.Check(folder, Colony.Sources.SpecLayout.HasSpecs);
         if (message is not null)
         {
             return new MapSession(message) { clock = clock };
@@ -123,8 +97,7 @@ public sealed class MapSession
     public bool Update(TimeSpan now, bool focused)
     {
         var applied = TakeRead();
-        readWanted |= focused;
-        if (pending is not null || (lastBuilt is TimeSpan last && now - last < RefreshEvery && !readWanted))
+        if (!schedule.BeginIfDue(now, focused))
         {
             // A new window size needs only a new scene, not a new read (git, SQLite).
             if (!applied && (resized || SceneBuilder.WalksAfter(View, drawnAt)))
@@ -135,13 +108,10 @@ public sealed class MapSession
             return applied;
         }
 
-        lastBuilt = now;
-        readWanted = false;
         if (source is null)
         {
             Reads++;
             View = ColonyView.Empty with { Refusal = notAProject };
-            (lastTicker, lastFarm) = ([], null);
             Rebuild();
             return true;
         }
@@ -155,7 +125,7 @@ public sealed class MapSession
 
         var read = source;
         var readPresence = presence;
-        pending = Work.Run(() =>
+        schedule.Run(() =>
         {
             var snapshot = read();
             var next = readPresence?.Invoke();
@@ -171,32 +141,28 @@ public sealed class MapSession
     /// <summary>Applies the read in flight when it has finished; true when it did. A failed read throws here, on the game thread.</summary>
     private bool TakeRead()
     {
-        if (pending is not { IsCompleted: true } done)
+        if (!schedule.TryTake(out var read))
         {
             return false;
         }
 
-        pending = null;
-        var (snapshot, next) = done.GetAwaiter().GetResult();
-        Apply(snapshot, next);
+        Apply(read.Snapshot, read.Presence);
         return true;
     }
 
     private void Apply(ColonySnapshot snapshot, PresenceSnapshot? next)
     {
         Reads++;
-        var presenceChanged = next is not null && ReadPresence(next);
-        if (lastColony == snapshot.Colony && lastEvents == snapshot.Events && Equals(lastFarm, snapshot.Farm)
-            && !presenceChanged && !resized && !SceneBuilder.WalksAfter(View, drawnAt))
+        var presenceChanged = next is not null && ticker.ReadPresence(next);
+        if (Equals(lastRead, snapshot) && !presenceChanged && !resized && !SceneBuilder.WalksAfter(View, drawnAt))
         {
             // Nothing new since the last read: the scene stays as it is.
             return;
         }
 
-        (lastColony, lastEvents) = (snapshot.Colony, snapshot.Events);
-        LastColony = snapshot.Colony;
+        lastRead = snapshot;
         (View, LastHistory) = (snapshot.View, snapshot.History);
-        (lastTicker, lastFarm) = (Ticker.Compose(View, LastHistory), snapshot.Farm);
+        lastTicker = Ticker.Compose(View, LastHistory);
         Rebuild();
     }
 
@@ -215,35 +181,8 @@ public sealed class MapSession
     {
         resized = false;
         drawnAt = clock.UtcNow;
-        Scene = scenes.Build(View, WithPresence(lastTicker), lastFarm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size, new SceneOptions { ProjectMenu = menu, View = Heading, RotateButtons = ShowRotateButtons, At = drawnAt, Sound = sound });
+        Scene = scenes.Build(View, ticker.Merge(lastTicker), lastRead?.Farm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size, new SceneOptions { ProjectMenu = menu, View = Heading, RotateButtons = ShowRotateButtons, At = drawnAt, Sound = sound });
     }
-
-    /// <summary>
-    /// Diffs the new presence snapshot with the previous one and keeps the lines (FR-014). The previous snapshot is
-    /// kept here, in the UI, not in the presence library (research R8).
-    /// </summary>
-    private bool ReadPresence(PresenceSnapshot next)
-    {
-        var added = false;
-        if (previousPresence is not null)
-        {
-            var at = Store.ColonyStore.FormatTime(next.At);
-            var count = presenceLines.Count;
-            presenceLines.AddRange(TickerLines.Diff(previousPresence, next).Select(l => new Scene.TickerLine(l.Source, at, l.Text, false)));
-            added = presenceLines.Count > count;
-            if (presenceLines.Count > Ticker.MaxLines)
-            {
-                presenceLines.RemoveRange(0, presenceLines.Count - Ticker.MaxLines);
-            }
-        }
-
-        previousPresence = next;
-        return added;
-    }
-
-    /// <summary>The ticker lines with the presence lines among them by time; lines without a time (warnings) stay first.</summary>
-    private IReadOnlyList<Scene.TickerLine> WithPresence(IReadOnlyList<Scene.TickerLine> lines) =>
-        presenceLines.Count + notes.Count == 0 ? lines : [.. lines.Concat(presenceLines).Concat(notes).OrderBy(l => l.Time, StringComparer.Ordinal).TakeLast(Ticker.MaxLines)];
 
     /// <summary>The view the map is drawn in, 0 to 7 (FR-031); not remembered between launches.</summary>
     public int Heading { get; private set; }
@@ -276,12 +215,12 @@ public sealed class MapSession
     }
 
     /// <summary>The step of the rotate button under <paramref name="at"/>, 0 when there is none to press.</summary>
-    private int RotateStepAt(Point2 at) => ShowRotateButtons && !DeskOpen && !MenuOpen ? RotateButtons.At(at, Size) : 0;
+    private int RotateStepAt(Point2 at) => ShowRotateButtons && !Covered ? RotateButtons.At(at, Size) : 0;
 
     /// <summary>Turns the town by <paramref name="steps"/> of 45 degrees, clockwise when positive; nothing under the dialog or the desk.</summary>
     public void Rotate(int steps)
     {
-        if (!DeskOpen && !MenuOpen)
+        if (!Covered)
         {
             Heading = (Heading + steps) & 7;
             Rebuild();
@@ -292,7 +231,7 @@ public sealed class MapSession
     /// <summary>An arrow key pans one step, within the pan limit (FR-018); nothing under the dialog or the desk.</summary>
     public void Key(Direction direction)
     {
-        if (!DeskOpen && !MenuOpen)
+        if (!Covered)
         {
             Camera = Limited(Camera.Pan(direction));
         }
@@ -301,61 +240,50 @@ public sealed class MapSession
     /// <summary>Wheel steps about the screen center, as before the mouse position was known; the window uses <see cref="Wheel(int, Point2)"/>.</summary>
     public void Wheel(int steps)
     {
-        if (!DeskOpen && !MenuOpen)
+        if (!Covered)
         {
             Camera = Limited(Camera.Zoom(steps));
         }
     }
 
-    /// <summary>The smallest window the map is drawn in (US11, D8).</summary>
-    public static readonly SceneSize MinimumSize = new(640, 480);
-
     /// <summary>The window's size in back-buffer pixels; the scene is built at it (US11). Starts at 1280 by 720 (D10).</summary>
-    public SceneSize Size { get; private set; } = SceneSize.Default;
+    public SceneSize Size => window.Size;
 
     /// <summary>True while the window is full screen (F11, D9).</summary>
-    public bool FullScreen { get; private set; }
-
-    private SceneSize windowed = SceneSize.Default;
+    public bool FullScreen => window.FullScreen;
 
     /// <summary>The window became <paramref name="width"/> by <paramref name="height"/>: held at the minimum, a zero size (minimized) ignored; returns the size to use.</summary>
     public SceneSize Resize(int width, int height)
     {
-        if (width <= 0 || height <= 0)
-        {
-            return Size;
-        }
-
-        var size = new SceneSize(Math.Max(width, MinimumSize.Width), Math.Max(height, MinimumSize.Height));
-        if (size != Size)
-        {
-            Camera = Camera.Resize(Size.MapArea, size.MapArea);
-            Size = size;
-            resized = true;
-        }
-
-        if (!FullScreen)
-        {
-            windowed = size;
-        }
-
-        return size;
+        var before = window.Size;
+        return Sized(before, window.Resize(width, height));
     }
 
     /// <summary>F11: full screen at <paramref name="display"/>, or back to the remembered windowed size; returns the size to use.</summary>
     public SceneSize ToggleFullScreen(SceneSize display)
     {
-        var back = windowed;
-        FullScreen = !FullScreen;
-        return Resize(FullScreen ? display.Width : back.Width, FullScreen ? display.Height : back.Height);
+        var before = window.Size;
+        return Sized(before, window.ToggleFullScreen(display));
     }
 
-    /// <summary>Takes the window's size and full-screen state from the session this one replaces (016 switch); the camera stays at its default.</summary>
+    /// <summary>Takes the window's size and full-screen state from the session this one replaces (016 switch); the camera keeps its place in the map area.</summary>
     public void TakeWindowFrom(MapSession old)
     {
         ArgumentNullException.ThrowIfNull(old);
         Resize(old.Size.Width, old.Size.Height);
-        (FullScreen, windowed) = (old.FullScreen, old.windowed);
+        window.TakeModeFrom(old.window);
+    }
+
+    /// <summary>After the window went from <paramref name="before"/> to its size: a changed size moves the camera with the map area and asks for a new scene.</summary>
+    private SceneSize Sized(SceneSize before, bool changed)
+    {
+        if (changed)
+        {
+            Camera = Camera.Resize(before.MapArea, window.Size.MapArea);
+            resized = true;
+        }
+
+        return window.Size;
     }
 
     /// <summary>True while the colony center desk is open: the map ignores drags, the wheel and hover (D3).</summary>
@@ -368,12 +296,12 @@ public sealed class MapSession
 
     /// <summary>A button pressed on the map; only the middle button starts a drag (FR-017).</summary>
     public void BeginDrag(MouseButton button, Point2 at) =>
-        dragFrom = button == MouseButton.Middle && !DeskOpen && !MenuOpen ? at : null;
+        dragFrom = button == MouseButton.Middle && !Covered ? at : null;
 
     /// <summary>The mouse moved during a drag: the map follows it, within the pan limit.</summary>
     public void DragTo(Point2 at)
     {
-        if (dragFrom is Point2 from && !DeskOpen && !MenuOpen)
+        if (dragFrom is Point2 from && !Covered)
         {
             Camera = Limited(Camera.Drag(from, at));
             dragFrom = at;
@@ -388,7 +316,7 @@ public sealed class MapSession
     /// <summary>Wheel steps about the mouse (FR-019).</summary>
     public void Wheel(int steps, Point2 mouse)
     {
-        if (!DeskOpen && !MenuOpen)
+        if (!Covered)
         {
             Camera = Camera.ZoomAt(steps, mouse, Scene);
         }
@@ -402,12 +330,12 @@ public sealed class MapSession
     /// </summary>
     public Scene.Scene SceneAt(Point2 mouse)
     {
-        if (sound is not null && !IsDragging && !DeskOpen && !MenuOpen && SoundControl.Box(Size).Contains(mouse))
+        if (sound is not null && !IsDragging && !Covered && SoundControl.Box(Size).Contains(mouse))
         {
             return Scene with { Primitives = [.. Scene.Primitives, .. SoundControl.Draw(sound, Size, hover: true)] };
         }
 
-        if (IsDragging || DeskOpen || MenuOpen || !Scene.MapArea.Contains(mouse))
+        if (IsDragging || Covered || !Scene.MapArea.Contains(mouse))
         {
             return Scene;
         }
@@ -441,20 +369,18 @@ public sealed class MapSession
     /// <summary>True while the project dialog is open: the map ignores hover, drags and the wheel (016 FR-004).</summary>
     public bool MenuOpen => menu is { Mode: not MenuMode.Closed };
 
+    /// <summary>True while the desk (D3) or the project dialog (016 FR-004) covers the map: it ignores keys, the wheel, drags, hover and its buttons.</summary>
+    private bool Covered => DeskOpen || MenuOpen;
+
     /// <summary>Adds a line from Watney to the ticker, at the clock's time (016 FR-023), and redraws.</summary>
     public void AddNote(string text)
     {
-        notes.Add(new Scene.TickerLine(Ticker.Watney, Store.ColonyStore.FormatTime(clock.UtcNow), text, true));
-        if (notes.Count > Ticker.MaxLines)
-        {
-            notes.RemoveAt(0);
-        }
-
+        ticker.AddNote(text, clock.UtcNow);
         Rebuild();
     }
 
     /// <summary>Runs the colony reads: at once by default; the window runs them in the background (performance).</summary>
-    public IWorkRunner Work { get; set; } = InlineWork.Instance;
+    public IWorkRunner Work { get => schedule.Work; set => schedule.Work = value; }
 
     /// <summary>How many times the colony was read; the sound code decides once per read (015).</summary>
     public int Reads { get; private set; }
@@ -463,7 +389,7 @@ public sealed class MapSession
     public IReadOnlyList<TickerEvent> LastHistory { get; private set; } = [];
 
     /// <summary>The colony JSON of the last read, desk section included, for the open beacon panel (006 US6); empty before any.</summary>
-    public string LastColony { get; private set; } = "";
+    public string LastColony => lastRead?.Colony ?? "";
 
     /// <summary>The sound control drawn at the right end of the ticker (015 D5); null draws none. A new value redraws the scene.</summary>
     public SoundControlState? Sound
@@ -483,7 +409,7 @@ public sealed class MapSession
 
     /// <summary>The full name under a screen point, for the tooltip.</summary>
     public string? HoverAt(Point2 screen) =>
-        IsDragging || DeskOpen || MenuOpen || !Scene.MapArea.Contains(screen) || RotateStepAt(screen) != 0
+        IsDragging || Covered || !Scene.MapArea.Contains(screen) || RotateStepAt(screen) != 0
             ? null
             : Hover.At(Scene, View, Camera.ToWorld(screen));
 }
