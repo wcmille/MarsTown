@@ -19,10 +19,8 @@ public sealed class MapSession
     private readonly WindowSize window = new();
     private readonly SceneCache scenes = new();
     private readonly ReadSchedule<(ColonySnapshot Snapshot, PresenceSnapshot? Presence)> schedule = new(RefreshEvery);
+    private ColonySnapshot? lastRead;
     private IReadOnlyList<Scene.TickerLine> lastTicker = [];
-    private FarmLayer? lastFarm;
-    private string? lastColony;
-    private string lastEvents = "";
     private MenuState? menu;
     private string? folder;
     private Store.IClock clock = new Store.SystemClock();
@@ -114,7 +112,6 @@ public sealed class MapSession
         {
             Reads++;
             View = ColonyView.Empty with { Refusal = notAProject };
-            (lastTicker, lastFarm) = ([], null);
             Rebuild();
             return true;
         }
@@ -157,17 +154,15 @@ public sealed class MapSession
     {
         Reads++;
         var presenceChanged = next is not null && ticker.ReadPresence(next);
-        if (lastColony == snapshot.Colony && lastEvents == snapshot.Events && Equals(lastFarm, snapshot.Farm)
-            && !presenceChanged && !resized && !SceneBuilder.WalksAfter(View, drawnAt))
+        if (Equals(lastRead, snapshot) && !presenceChanged && !resized && !SceneBuilder.WalksAfter(View, drawnAt))
         {
             // Nothing new since the last read: the scene stays as it is.
             return;
         }
 
-        (lastColony, lastEvents) = (snapshot.Colony, snapshot.Events);
-        LastColony = snapshot.Colony;
+        lastRead = snapshot;
         (View, LastHistory) = (snapshot.View, snapshot.History);
-        (lastTicker, lastFarm) = (Ticker.Compose(View, LastHistory), snapshot.Farm);
+        lastTicker = Ticker.Compose(View, LastHistory);
         Rebuild();
     }
 
@@ -186,7 +181,7 @@ public sealed class MapSession
     {
         resized = false;
         drawnAt = clock.UtcNow;
-        Scene = scenes.Build(View, ticker.Merge(lastTicker), lastFarm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size, new SceneOptions { ProjectMenu = menu, View = Heading, RotateButtons = ShowRotateButtons, At = drawnAt, Sound = sound });
+        Scene = scenes.Build(View, ticker.Merge(lastTicker), lastRead?.Farm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size, new SceneOptions { ProjectMenu = menu, View = Heading, RotateButtons = ShowRotateButtons, At = drawnAt, Sound = sound });
     }
 
     /// <summary>The view the map is drawn in, 0 to 7 (FR-031); not remembered between launches.</summary>
@@ -391,7 +386,7 @@ public sealed class MapSession
     public IReadOnlyList<TickerEvent> LastHistory { get; private set; } = [];
 
     /// <summary>The colony JSON of the last read, desk section included, for the open beacon panel (006 US6); empty before any.</summary>
-    public string LastColony { get; private set; } = "";
+    public string LastColony => lastRead?.Colony ?? "";
 
     /// <summary>The sound control drawn at the right end of the ticker (015 D5); null draws none. A new value redraws the scene.</summary>
     public SoundControlState? Sound
