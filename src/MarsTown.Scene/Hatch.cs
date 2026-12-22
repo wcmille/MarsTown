@@ -18,23 +18,30 @@ public static class Hatch
             return [];
         }
 
-        var sums = polygon.Select(p => p.X + p.Y).ToList();
-        var lines = new List<(Point2, Point2)>();
-        var first = (int)Math.Floor((double)sums.Min() / spacing) + 1;
-        for (var c = first * spacing; c < sums.Max(); c += spacing)
+        var (min, max) = (int.MaxValue, int.MinValue);
+        for (var i = 0; i < polygon.Count; i++)
         {
-            var crossings = Crossings(polygon, c).OrderBy(p => p.X).ToList();
-            if (crossings.Count >= 2)
+            var sum = polygon[i].X + polygon[i].Y;
+            (min, max) = (Math.Min(min, sum), Math.Max(max, sum));
+        }
+
+        var lines = new List<(Point2, Point2)>();
+        var first = (int)Math.Floor((double)min / spacing) + 1;
+        for (var c = first * spacing; c < max; c += spacing)
+        {
+            if (Ends(polygon, c) is { } ends)
             {
-                lines.Add((OnLine(crossings[0], c), OnLine(crossings[^1], c)));
+                lines.Add((OnLine(ends.Left, c), OnLine(ends.Right, c)));
             }
         }
 
         return lines;
     }
 
-    private static IEnumerable<(double X, double Y)> Crossings(IReadOnlyList<Point2> polygon, int c)
+    /// <summary>The smallest and largest x where the polygon's edges cross x + y = c; null for fewer than two crossings.</summary>
+    private static (double Left, double Right)? Ends(IReadOnlyList<Point2> polygon, int c)
     {
+        var (count, left, right) = (0, double.PositiveInfinity, double.NegativeInfinity);
         for (var i = 0; i < polygon.Count; i++)
         {
             var a = polygon[i];
@@ -45,15 +52,17 @@ public static class Hatch
                 continue;
             }
 
-            var t = sa / (sa - sb);
-            yield return (a.X + (t * (b.X - a.X)), a.Y + (t * (b.Y - a.Y)));
+            var x = a.X + (sa / (sa - sb) * (b.X - a.X));
+            (count, left, right) = (count + 1, Math.Min(left, x), Math.Max(right, x));
         }
+
+        return count >= 2 ? (left, right) : null;
     }
 
     /// <summary>Rounds x and keeps the point on the line x + y = c.</summary>
-    private static Point2 OnLine((double X, double Y) p, int c)
+    private static Point2 OnLine(double crossing, int c)
     {
-        var x = (int)Math.Round(p.X, MidpointRounding.AwayFromZero);
+        var x = (int)Math.Round(crossing, MidpointRounding.AwayFromZero);
         return new Point2(x, c - x);
     }
 }

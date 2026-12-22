@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 
 namespace MarsTown.Scene;
 
@@ -79,10 +80,16 @@ public static class Beacons
     public static string? At(Scene scene, Point2 point)
     {
         ArgumentNullException.ThrowIfNull(scene);
-        return scene.Primitives.Reverse()
-            .OfType<PolygonPrimitive>()
-            .FirstOrDefault(p => p.Kind == Kind && p.Part == ShapePart && Near(p.Points, point))
-            ?.ObjectId[Prefix.Length..];
+        var primitives = scene.Primitives;
+        for (var i = primitives.Count - 1; i >= 0; i--)
+        {
+            if (primitives[i] is PolygonPrimitive { Kind: Kind, Part: ShapePart } p && Near(p.Points, point))
+            {
+                return p.ObjectId[Prefix.Length..];
+            }
+        }
+
+        return null;
     }
 
     /// <summary>The kinds drawn, in drawing order (the order B steps through).</summary>
@@ -93,9 +100,33 @@ public static class Beacons
     }
 
     /// <summary>The scene with a dashed ring around the beacon of <paramref name="kind"/> (FR-020, not color alone); unchanged when it is not drawn.</summary>
+    /// <remarks>Asking again for the same kind on the same scene gives the same instance, so a frame copies nothing.</remarks>
     public static Scene WithFocus(Scene scene, string? kind)
     {
         ArgumentNullException.ThrowIfNull(scene);
+        if (kind is null)
+        {
+            return scene;
+        }
+
+        var last = Focused.GetValue(scene, static _ => new StrongBox<FocusResult?>());
+        if (last.Value is { } cached && cached.Kind == kind)
+        {
+            return cached.Scene;
+        }
+
+        var focused = Focus(scene, kind);
+        last.Value = new FocusResult(kind, focused);
+        return focused;
+    }
+
+    /// <summary>The last focused scene of each scene, kept beside it so value equality never sees it.</summary>
+    private static readonly ConditionalWeakTable<Scene, StrongBox<FocusResult?>> Focused = [];
+
+    private sealed record FocusResult(string Kind, Scene Scene);
+
+    private static Scene Focus(Scene scene, string kind)
+    {
         var shape = scene.Primitives.OfType<PolygonPrimitive>().FirstOrDefault(p => p.Kind == Kind && p.Part == ShapePart && p.ObjectId == Prefix + kind);
         if (shape is null)
         {
@@ -116,9 +147,9 @@ public static class Beacons
     }
 
     /// <summary>Inside the convex polygon, or within <see cref="HitMargin"/> pixels of one of its edges.</summary>
-    private static bool Near(IReadOnlyList<Point2> polygon, Point2 p)
+    private static bool Near(EquatableArray<Point2> polygon, Point2 p)
     {
-        if (Hover.Contains(polygon, p))
+        if (Hover.Inside(polygon, p))
         {
             return true;
         }
