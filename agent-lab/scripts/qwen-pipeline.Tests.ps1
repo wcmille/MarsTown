@@ -34,6 +34,9 @@ if ($stage -eq 'verify') {
 }
 if ($stage -eq 'test') {
     Set-Content (Join-Path $wt 'tests\Starcross.Core.Tests\NewTests.cs') "[Fact]`npublic void Shows_the_bug() { }"
+    if ($env:FAKE_TEST_READS_SRC -and $n -eq 1) {
+        Set-Content (Join-Path $wt 'tests\Starcross.Core.Tests\NewTests.cs') "[Fact]`npublic void Shows_the_bug() { var t = File.ReadAllText(Path.Combine(root, `"src`", `"Starcross.Core`", `"Busy.cs`")); }"
+    }
     if ($env:FAKE_TEST_TOUCHES_SRC -and $n -eq 1) { Add-Content (Join-Path $wt 'src\Starcross.Core\Busy.cs') '// touched' }
 }
 if ($stage -eq 'fix') {
@@ -228,6 +231,25 @@ Describe 'qwen-pipeline' {
         Invoke-Pipeline
         (Get-Stages) | Should Match 'L1:test1=src-changed; L1:test2=verified; L1:fix1=verified'
         (Get-Content (Join-Path $dir 'test-2.txt') -Raw) | Should Match 'src/Starcross\.Core/Busy\.cs'
+    }
+
+    It 'rejects a new test that reads files under src, and retries once saying to write a behavior test' {
+        $env:FAKE_TEST_READS_SRC = '1'
+        Invoke-Pipeline
+        (Get-Stages) | Should Match 'L1:test1=reads-source; L1:test2=verified; L1:fix1=verified'
+        $retry = Get-Content (Join-Path $dir 'test-2.txt') -Raw
+        $retry | Should Match 'reads files under src'
+        $retry | Should Match 'behavio'
+    }
+
+    It 'does not flag a behavior test, or an existing test in the repo that reads src' {
+        $existing = Join-Path $repo 'tests\Starcross.Core.Tests\Existing.cs'
+        Set-Content $existing '[Fact] public void Label() { File.ReadAllText(Path.Combine(root, "src", "A.cs")); }'
+        git -C $repo add -A
+        git -C $repo commit -q -m existing
+        Invoke-Pipeline
+        (Get-Stages) | Should Match 'L1:test1=verified'
+        (Get-Stages) | Should Not Match 'reads-source'
     }
 
     It 'tells a compile error from a failing assertion, and stops after two attempts' {

@@ -275,6 +275,13 @@ function Get-TestScreen([string[]]$Changed, [string]$Patch) {
     $added = @(Get-Content $Patch -Encoding UTF8 | Where-Object { $_ -match '^\+' })
     # The developer's permission is needed for GPU code, so such a test is not run.
     if ($added -match 'Category",\s*"Gpu|Cuda|OpenCL') { return @{ outcome = 'gpu-test'; detail = 'the added test names the GPU; not run' } }
+    # A test that reads source files as text proves nothing about behavior. Only the model's added lines count,
+    # so an existing test that reads src (a label or spelling check) is not flagged.
+    $reads = $added -match 'File\.(ReadAll|Open|OpenText|OpenRead)|Directory\.(GetFiles|EnumerateFiles)|StreamReader'
+    $names = $added -match '(^|["''/\\@])src(["''/\\]|\b)'
+    if ($reads -and $names) {
+        return @{ outcome = 'reads-source'; detail = 'the added test reads files under src as text (File.ReadAllText and the like); that does not show behavior. Write a test that calls the code and asserts on what it does or returns' }
+    }
     $methods = @($added | ForEach-Object { if ($_ -match '^\+\s*public\s+(?:async\s+)?(?:void|Task|ValueTask)\s+(\w+)\s*[(<]') { $Matches[1] } })
     if (-not $methods) { return @{ outcome = 'no-new-test'; detail = 'no new test method' } }
     @{ tests = $methods }
@@ -638,7 +645,7 @@ CALLER: the file and method that pass the input in, or none
 
 # What -FindAndTest tries again after: the test was not judged on its merits. After 'test-passes' there is no retry:
 # without the double check, a passing test is the best sign that the report was false.
-$retryOutcomes = 'build-failed', 'format-failed', 'not-assertion', 'no-new-test', 'src-changed', 'other-tests-failed', 'no-change', 'timeout'
+$retryOutcomes = 'build-failed', 'format-failed', 'not-assertion', 'no-new-test', 'src-changed', 'reads-source', 'other-tests-failed', 'no-change', 'timeout'
 
 # Stage 3, with one retry. Returns the last test record, or $null when the run is to end.
 function Get-TestPrompt($Item, [string]$Project, [string]$Notes) {
