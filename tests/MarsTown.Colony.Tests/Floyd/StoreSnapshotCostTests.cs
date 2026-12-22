@@ -124,4 +124,30 @@ public sealed class StoreSnapshotCostTests : IDisposable
         Assert.Equal(3, snapshot.SpecStatuses.Count(s => s.From == "Draft"));
         Assert.Equal(1, store.ReadConnections);
     }
+
+    [Fact]
+    public void A_snapshot_with_no_new_event_reads_again_only_what_the_clock_changes()
+    {
+        Seed(3);
+        temp.Report(new JsonObject { ["template_version"] = 1, ["actor"] = "watney", ["agent"] = "Watney", ["kind"] = "narration", ["message"] = "hello" }.ToJsonString());
+        var timed = temp.Store();
+        _ = timed.InWorktree(null);
+        _ = timed.OnFeature(null);
+        var expected = timed.RowsRead + 3; // the live views, then the 3 live progress events by id
+        var store = temp.Store();
+        var reader = new StoreReader(store);
+        var first = StoreSnapshot.Read(reader);
+        var before = store.RowsRead;
+
+        var second = StoreSnapshot.Read(reader);
+
+        Assert.Equal(expected, store.RowsRead - before);
+        Assert.Equal(first.SpecStatuses, second.SpecStatuses);
+        Assert.Equal(first.SubjectStates, second.SubjectStates);
+        Assert.Equal(first.Messages.Select(m => m.Message), second.Messages.Select(m => m.Message));
+        Assert.Equal(first.LatestPerAgent.Select(e => (e.Agent, e.Kind, e.Live)), second.LatestPerAgent.Select(e => (e.Agent, e.Kind, e.Live)));
+
+        temp.Report(new JsonObject { ["template_version"] = 1, ["actor"] = "watney", ["agent"] = "Watney", ["kind"] = "narration", ["message"] = "again" }.ToJsonString());
+        Assert.Equal(["hello", "again"], StoreSnapshot.Read(reader).Messages.Select(m => m.Message));
+    }
 }

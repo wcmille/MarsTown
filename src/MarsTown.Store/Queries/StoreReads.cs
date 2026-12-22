@@ -38,6 +38,23 @@ public sealed class StoreReads
     /// <summary>As <see cref="ColonyStore.SubjectState"/>.</summary>
     public QueryResult SubjectState() => counted(DeskQuery.SubjectState(connection));
 
+    /// <summary>
+    /// The newest event's id and time; null when there is none. Events are never updated or deleted, so while this is
+    /// the same, every read of the events that does not depend on the clock answers the same (perf D1).
+    /// </summary>
+    public NewestEvent? NewestEvent()
+    {
+        if (connection is null)
+        {
+            return null;
+        }
+
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT id, recorded_at FROM events ORDER BY id DESC LIMIT 1;";
+        using var reader = command.ExecuteReader();
+        return reader.Read() ? new NewestEvent(reader.GetInt64(0), reader.GetString(1)) : null;
+    }
+
     /// <summary>The values of the <c>settings</c> rows named by <paramref name="keys"/> that exist; none without a database.</summary>
     public IReadOnlyDictionary<string, string> Settings(params string[] keys)
     {
@@ -64,3 +81,6 @@ public sealed class StoreReads
         return values;
     }
 }
+
+/// <summary>The newest event of a store: its id and recorded time, the marker of what the store holds.</summary>
+public sealed record NewestEvent(long Id, string RecordedAt);

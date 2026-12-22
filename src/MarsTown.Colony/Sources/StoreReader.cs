@@ -14,6 +14,16 @@ public sealed class StoreReader(ColonyStore store) : IStoreReader
     public const int MessageLimit = 50;
     private const string WatneyAgent = "Watney";
 
+    /// <summary>The reads of the last snapshot that do not depend on the clock, and the newest event they were read at.</summary>
+    private sealed record Timeless(
+        NewestEvent Newest,
+        QueryResult AgentsNow,
+        IReadOnlyList<SpecStatusCopy> SpecStatuses,
+        IReadOnlyList<StoreEvent> Messages,
+        IReadOnlyList<SubjectState> SubjectStates);
+
+    private Timeless? kept;
+
     public StoreState State
     {
         get
@@ -53,16 +63,16 @@ public sealed class StoreReader(ColonyStore store) : IStoreReader
         {
             return store.ReadTogether(reads =>
             {
-                var agents = reads.AgentsNow();
+                var timeless = TimelessReads(reads);
                 stateRead = true;
-                if (agents.Skipped.Count != 0)
+                if (timeless.AgentsNow.Skipped.Count != 0)
                 {
                     return StoreSnapshot.Empty(StoreState.Unreadable);
                 }
 
                 var inWorktree = reads.InWorktree(null).Rows;
-                return new StoreSnapshot(StoreState.Available, LatestPerAgent(agents.Rows, inWorktree), SpecStatuses(reads),
-                    WatneyMessages(reads), LiveWorktrees(inWorktree), SubjectStates(reads), LiveProgress(reads));
+                return new StoreSnapshot(StoreState.Available, LatestPerAgent(timeless.AgentsNow.Rows, inWorktree), timeless.SpecStatuses,
+                    timeless.Messages, LiveWorktrees(inWorktree), timeless.SubjectStates, LiveProgress(reads));
             });
         }
         catch (StoreException) when (!stateRead)
@@ -70,6 +80,29 @@ public sealed class StoreReader(ColonyStore store) : IStoreReader
             // As State: a store that cannot be opened or read reads as unreadable.
             return StoreSnapshot.Empty(StoreState.Unreadable);
         }
+    }
+
+    /// <summary>
+    /// The reads that do not depend on the clock: those of the last snapshot while the store's newest event is the same
+    /// (perf D1), else read now and kept. The live views are always read, since the clock alone can change them.
+    /// </summary>
+    private Timeless TimelessReads(StoreReads reads)
+    {
+        var newest = reads.NewestEvent();
+        if (newest is not null && kept is { } last && last.Newest == newest)
+        {
+            return last;
+        }
+
+        var agents = reads.AgentsNow();
+        if (newest is null || agents.Skipped.Count != 0)
+        {
+            return new Timeless(new NewestEvent(0, string.Empty), agents, [], [], []);
+        }
+
+        var timeless = new Timeless(newest, agents, SpecStatuses(reads), WatneyMessages(reads), SubjectStates(reads));
+        kept = timeless;
+        return timeless;
     }
 
     private static IReadOnlyList<StoreEvent> LatestPerAgent(IReadOnlyList<JsonObject> agentsNow, IReadOnlyList<JsonObject> inWorktree)
