@@ -20,10 +20,32 @@ public static class GameStatusSync
             return null;
         }
 
+        RepositoryInfo repository;
+        try
+        {
+            repository = RepositoryLocator.Locate(folder);
+        }
+        catch (StoreException)
+        {
+            return null;
+        }
+
+        return Run(folder, repository, clock);
+    }
+
+    /// <summary>As above with the folder's repository already located (null: none), so the caller locates it once.</summary>
+    public static SyncResult? Run(string folder, RepositoryInfo? repository, IClock clock)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        if (repository is null || !Directory.Exists(Path.Combine(folder, "specs")))
+        {
+            return null;
+        }
+
         ColonyStore store;
         try
         {
-            store = new ColonyStore(RepositoryLocator.Locate(folder), clock);
+            store = new ColonyStore(repository, clock);
         }
         catch (StoreException)
         {
