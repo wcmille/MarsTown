@@ -11,7 +11,7 @@ $stage = if ($Task -match 'Find bugs in') { 'find' } elseif ($Task -match 'try t
 $name = [guid]::NewGuid().ToString('N')
 $wt = Join-Path $dir "wt\$name"
 git -C $RepoRoot worktree add -q -b "local-agent/$name" $wt $Base 2>$null
-$seen = @('Qwen_Findings', 'Qwen_Triage', 'Quality_CSharp_Notes_Floyd') | Where-Object { Test-Path (Join-Path $wt "docs\$_.md") }
+$seen = @('Qwen_Findings', 'Qwen_Triage', 'agents\Quality_CSharp_Notes_Floyd') | Where-Object { Test-Path (Join-Path $wt "docs\$_.md") }
 Add-Content (Join-Path $dir 'calls.txt') "$stage|$($seen -join ',')|$Test|$Harness"
 Add-Content (Join-Path $dir 'skips.txt') "$stage|$SkipCheck"
 $checker = Join-Path $wt $(if ($CheckScript) { $CheckScript } else { 'tools/check.ps1' })
@@ -89,7 +89,7 @@ Describe 'qwen-pipeline' {
     BeforeEach {
         $dir = Join-Path ([IO.Path]::GetTempPath()) ("qwen-pipeline-test-" + [guid]::NewGuid())
         $repo = Join-Path $dir 'repo'
-        foreach ($folder in 'src\Starcross.Core', 'tests\Starcross.Core.Tests', 'docs') {
+        foreach ($folder in 'src\Starcross.Core', 'tests\Starcross.Core.Tests', 'docs\agents') {
             New-Item -ItemType Directory -Path (Join-Path $repo $folder) -Force | Out-Null
         }
         git -C $repo init -q
@@ -99,7 +99,7 @@ Describe 'qwen-pipeline' {
         git -C $repo config user.email t@t
         Set-Content (Join-Path $repo 'tests\Starcross.Core.Tests\Starcross.Core.Tests.csproj') '<Project />'
         Set-Content (Join-Path $repo 'docs\Qwen_Triage.md') 'SECRET-VERDICT'
-        Set-Content (Join-Path $repo 'docs\Quality_CSharp_Notes_Floyd.md') 'SECRET-VERDICT'
+        Set-Content (Join-Path $repo 'docs\agents\Quality_CSharp_Notes_Floyd.md') 'SECRET-VERDICT'
         Set-Content (Join-Path $repo '.gitignore') 'dev_tools/'
         function Save-Change([string]$Name) {
             Add-Content (Join-Path $repo "src\Starcross.Core\$Name") "// $([guid]::NewGuid())"
