@@ -90,3 +90,13 @@ All of them wait while a GPU lock file (`-GpuLock`, default `dev_tools\.gpu.lock
 The rules the model is given for each Starcross file are `data/starcross/Qwen_Rules.md`; what was learned about prompts,
 timing and mistakes is in `data/starcross/Qwen_Notes_*.md` and `Qwen_Timing.md`. They are not repeated here. The experiment plan
 for the find-and-test pipeline is `data/starcross/Qwen_Experiment_Plan_Find_And_Test.md`.
+
+## Moved from Starcross
+
+On 2026-12-21 the Qwen Bug Hunt moved here from the Starcross repository: agent-lab is now the only home of its scripts and
+of its process documents (`Qwen_Rules.md`, `Qwen_Timing.md`, `Qwen_Notes_*.md`, `Qwen_Experiment_Plan_Find_And_Test.md`).
+Picard keeps `Qwen_Timing.md` and the daily `Qwen_Notes_<date>.md` in `data/starcross/`. In the documents written before the
+move, `docs/`, `src/`, `tests/` and `dev_tools/` paths are in the Starcross repository; `tools/qwen-*.ps1` and
+`tools/qwen-calibration.json` are now `scripts/` here, and `docs/Qwen_Rules.md`, `docs/Qwen_Timing.md`, `docs/Qwen_Notes_*.md`
+and `docs/Qwen_Experiment_Plan_*.md` are in `data/starcross/`. Starcross keeps the documents about its own code and findings:
+`docs/Qwen_Triage.md`, `docs/Qwen_Findings_*.md`, `docs/Qwen_Check_Report_*.md` and `docs/Qwen_Check/`.

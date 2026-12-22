@@ -1,5 +1,7 @@
 # What these files are meant to do
 
+Part of the Qwen Bug Hunt; moved here from Starcross `docs/` on 2026-12-21 (see `../../README.md`, Moved from Starcross).
+
 ## src/Starcross.App.Core/Editing/RefineStepViewModel.cs
 
 - Selecting the step starts no preview; moving a control does. Entering, leaving, previewing or comparing never changes zoom or pan.

@@ -1,5 +1,7 @@
 # Qwen notes, 2026-12-19 (Picard)
 
+Part of the Qwen Bug Hunt; moved here from Starcross `docs/` on 2026-12-21 (see `../../README.md`, Moved from Starcross).
+
 What works and what does not with local models run by `tools/local-agent.ps1`, one section for each model.
 
 ## qwen3-coder:30b
