@@ -19,3 +19,8 @@
 17. When the sites merged into one table answer different questions (drawing, hover, timing), hash each facet apart per kind, and build the pin's view so each site has a case only it decides; rerun every break after changing the view.
 18. To inject a port into a static reader, add an overload that takes the port plus a factory that adapts it, and keep the old signatures as one-line defaults.
 19. Make deliberate breaks with the Edit tool: PowerShell 5.1 `Set-Content -Encoding utf8` adds a byte order mark.
+20. Breaks made together can hide each other when one feeds the other (a widened lookup hides a wrong default): run breaks on the same path in separate batches, and read the failure list to see that each break has its own failing pin.
+21. Before merging two dispatch tables, list every entry and mark which side has it; if few are on both sides and their inputs differ, they are two things. Look instead for the repeated shape inside the owner they both call.
+22. When ids are built as strings by a drawing class and parsed by a controller, a closed set of records (each with its id and part, plus one parse) is a small owner for both; pin the whole draw list by hash first.
+23. When splitting a class, first look for fields that duplicate what a value already there can say (last-read fields beside a snapshot with its own equality); removing them is cheaper than a new class. Leave a part in place when extracting it would need callbacks into the class or six or more parameters.
+24. Revert a deliberate break and run the pins before the commit command, never in the same command; check the original line is back.
