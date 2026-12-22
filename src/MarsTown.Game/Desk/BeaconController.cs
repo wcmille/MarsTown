@@ -31,8 +31,6 @@ public sealed class BeaconController
 {
     public static readonly TimeSpan RefreshEvery = TimeSpan.FromSeconds(2);
 
-    private static readonly string[] Targets = ["strip_beacon", "close_box", "item_box", "item_button_box", "dialog_button_box"];
-
     /// <summary>The game's beacon kinds, whose declared actions the panel's buttons name and run.</summary>
     private static readonly BeaconKinds Kinds = new(Registry());
 
@@ -235,71 +233,65 @@ public sealed class BeaconController
     private static bool OnColonyCenter(Scene.Scene map, Point2 world) =>
         map.Primitives.OfType<PolygonPrimitive>().Any(p => p.Kind == "colony-center" && Hover.Contains(p.Points, world));
 
+    /// <summary>The topmost target under <paramref name="screen"/> on the panel; null for none.</summary>
+    private PanelTarget? TargetAt(Point2 screen, SceneSize size) =>
+        Panel(size).Primitives.Reverse().OfType<PolygonPrimitive>().Where(p => Hover.Contains(p.Points, screen)).Select(PanelTarget.Of).OfType<PanelTarget>().FirstOrDefault();
+
+    /// <summary>While a confirmation is pending only Confirm and Cancel act; else a target acts, and a click outside the panel closes it.</summary>
     private void ClickPanel(Point2 screen, SceneSize size)
     {
-        var hit = Panel(size).Primitives.Reverse().OfType<PolygonPrimitive>().FirstOrDefault(p => Targets.Contains(p.Part) && Hover.Contains(p.Points, screen));
+        var hit = TargetAt(screen, size);
         if (session.Pending is not null)
         {
-            if (hit?.ObjectId == "dialog:confirm")
-            {
+            Answer(hit);
+            return;
+        }
+
+        switch (hit)
+        {
+            case null when !BeaconPanel.Box(size).Contains(screen):
+            case PanelTarget.Close:
+                Close();
+                break;
+            case PanelTarget.Strip strip:
+                state = new BeaconPanelState(OpenKind: strip.Kind);
+                break;
+            case PanelTarget.Item item:
+                state = state with { SelectedRef = state.SelectedRef == item.Ref ? null : item.Ref };
+                break;
+            case PanelTarget.Button button:
+                Run(button);
+                break;
+        }
+    }
+
+    private void Answer(PanelTarget? hit)
+    {
+        switch (hit)
+        {
+            case PanelTarget.Confirm:
                 session.Accept();
                 state = state with { SelectedRef = null };
                 ReadFolder();
-            }
-            else if (hit?.ObjectId == "dialog:cancel")
-            {
+                break;
+            case PanelTarget.Cancel:
                 session.Cancel();
-            }
-
-            return;
-        }
-
-        if (hit is null)
-        {
-            if (!BeaconPanel.Box(size).Contains(screen))
-            {
-                Close();
-            }
-
-            return;
-        }
-
-        switch (hit.Part)
-        {
-            case "close_box":
-                Close();
-                break;
-            case "strip_beacon":
-                state = new BeaconPanelState(OpenKind: hit.ObjectId["strip:".Length..]);
-                break;
-            case "item_box":
-                var itemRef = hit.ObjectId["item:".Length..];
-                state = state with { SelectedRef = state.SelectedRef == itemRef ? null : itemRef };
-                break;
-            case "item_button_box":
-                Run(hit.ObjectId);
                 break;
         }
     }
 
     /// <summary>
-    /// Runs <c>action:{verb}:{ref}</c> as the commander, the action the open list's kind declares for the verb; an action
-    /// that needs no confirmation refreshes at once.
+    /// Runs the pressed button as the commander: the action the open list's kind declares for its verb. An action that
+    /// needs no confirmation refreshes at once.
     /// </summary>
-    private void Run(string objectId)
+    private void Run(PanelTarget.Button button)
     {
-        if (actions is null)
+        if (actions is null || Kinds.Action(BeaconPanel.OpenKind(current, state), button.Verb) is not { } action)
         {
             return;
         }
 
-        var parts = objectId.Split(':', 3);
-        var (verb, itemRef) = (parts[1], parts[2]);
-        if (Kinds.Action(BeaconPanel.OpenKind(current, state), verb) is not { } action)
-        {
-            return;
-        }
-
+        var itemRef = button.Ref ?? string.Empty;
         if (session.Request(c => action.Run(actions, DeskActor.Commander, itemRef, c)).Status != DeskResult.NeedsConfirmation)
         {
             ReadFolder();
