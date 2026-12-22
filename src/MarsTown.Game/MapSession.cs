@@ -70,7 +70,18 @@ public sealed class MapSession
     public static MapSession ForFolder(string folder, Store.IClock clock, Store.RepositoryInfo? repository) =>
         ForFolder(folder, clock, locate: _ => repository);
 
-    private static MapSession ForFolder(string folder, Store.IClock clock, Func<string, Store.RepositoryInfo?> locate)
+    /// <summary>A session on a folder composed by the caller, so its beacons share the folder's store and beacon registry.</summary>
+    public static MapSession ForFolder(Composition.ComposedFolder composed)
+    {
+        ArgumentNullException.ThrowIfNull(composed);
+        return ForFolder(composed.Folder, composed.Clock, () => composed);
+    }
+
+    private static MapSession ForFolder(string folder, Store.IClock clock, Func<string, Store.RepositoryInfo?> locate) =>
+        ForFolder(folder, clock, () => Composition.ComposedFolder.Open(folder, clock, locate(folder)));
+
+    /// <summary>The plain message for a folder without specs/; else the folder composed only then (its repository is not located before).</summary>
+    private static MapSession ForFolder(string folder, Store.IClock clock, Func<Composition.ComposedFolder> compose)
     {
         ArgumentNullException.ThrowIfNull(clock);
         var message = FolderCheck.Check(folder, Colony.Sources.SpecLayout.HasSpecs);
@@ -79,7 +90,7 @@ public sealed class MapSession
             return new MapSession(message) { clock = clock };
         }
 
-        var source = new FolderSource(folder, clock, locate(folder), new Aliens.GitMainHistory(folder));
+        var source = new FolderSource(compose());
         var session = source.HasPresence ? new MapSession(source.Colony, source.Presence) : new MapSession(source.Colony);
         session.folder = folder;
         session.clock = clock;
