@@ -35,7 +35,7 @@ Planned by the developer 2026-12-21 ("Build it"; D1 to D8 as recommended). Desig
 
 ## Phase 6: The control (FR-009, D5)
 
-- [ ] T012 Mockup board `docs/mockups/2026-12-21/Sound.html` of the control (off, on at three volumes, hover, a long ticker line cut before it, the 640 by 480 window), in the style guide's look; built against under the optimistic image policy (docs/Orchestration_Notes_Picard.md item 9).
+- [x] T012 Mockup board `docs/mockups/2026-12-21/Sound.html` of the control (off, on at three volumes, hover, a long ticker line cut before it, the 640 by 480 window), in the style guide's look; built against under the optimistic image policy (docs/Orchestration_Notes_Picard.md item 9).
 - [ ] T013 Failing tests, then `SoundControl` in `src/MarsTown.Scene/SoundControl.cs` and `SceneOptions.Sound`: the box at the right end of the ticker strip, inside the window at every size; "Sound off" with a cross, "Sound on" with one to three arcs by volume, "Volume N%"; hover adds a second border and the tooltip; the ticker text is cut before the box; without `SceneOptions.Sound` the scene is unchanged.
 - [ ] T014 Golden candidates `sound-off`, `sound-on` and `sound-hover` in `tests/MarsTown.Game.Tests/Golden/candidates/`, their tests skipped by name; Picard promotes them.
 
