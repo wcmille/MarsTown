@@ -1,4 +1,5 @@
 using MarsTown.Scene;
+using MarsTown.Scene.Menu;
 
 namespace MarsTown.Game.Tests;
 
@@ -50,6 +51,18 @@ public class RotateClickTests
 
         Assert.False(session.ClickRotate(RightButton));
         Assert.Equal(0, session.Heading);
+    }
+
+    [Fact]
+    public void Under_the_menu_dialog_the_buttons_do_nothing_and_show_no_tooltip()
+    {
+        session.Menu = new MenuState(MenuMode.List, [new MenuRow("Beta", MenuRowState.Ready, false, false)], 0, 0, null, @"C:\GitProjects", null, [], true, false);
+
+        Assert.False(session.ClickRotate(RightButton));
+        session.Rotate(1);
+
+        Assert.Equal(0, session.Heading);
+        Assert.DoesNotContain(session.SceneAt(RightButton).Primitives.OfType<TextPrimitive>(), t => t.Text == "Rotate right");
     }
 
     [Fact]
