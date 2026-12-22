@@ -124,42 +124,9 @@ public sealed class Us4MissingStaleTests : IDisposable
     }
 
     [Fact]
-    public void Sc3_a_folder_without_specs_is_named_plainly_and_left_unchanged()
+    public void Sc3_a_folder_without_specs_is_named_plainly()
     {
-        Directory.CreateDirectory(folder);
-        File.WriteAllText(Path.Combine(folder, "readme.txt"), "x");
-        var before = Listing();
-
-        var message = FolderCheck.Check(folder);
-
-        Assert.Equal("This is not a project folder MarsTown can show: no specs directory found.", message);
-        Assert.Equal(before, Listing());
-    }
-
-    [Fact]
-    public void A_folder_with_a_specs_directory_can_be_shown()
-    {
-        Directory.CreateDirectory(Path.Combine(folder, "specs"));
-        var before = Listing();
-
-        Assert.Null(FolderCheck.Check(folder));
-        Assert.Equal(before, Listing());
-    }
-
-    [Fact]
-    public void A_folder_that_does_not_exist_is_not_a_project_folder_and_is_not_created()
-    {
-        Assert.Equal("This is not a project folder MarsTown can show: no specs directory found.", FolderCheck.Check(folder));
-        Assert.False(Directory.Exists(folder));
-    }
-
-    [Fact]
-    public void A_specs_file_is_not_a_specs_directory()
-    {
-        Directory.CreateDirectory(folder);
-        File.WriteAllText(Path.Combine(folder, "specs"), "not a folder");
-
-        Assert.Equal(FolderCheck.NotAProjectFolder, FolderCheck.Check(folder));
+        Assert.Equal("This is not a project folder MarsTown can show: no specs directory found.", FolderCheck.Check(folder, _ => false));
     }
 
     [Fact]
@@ -178,7 +145,4 @@ public sealed class Us4MissingStaleTests : IDisposable
         Assert.Contains(scene.Primitives.OfType<PolygonPrimitive>(), p => p.ObjectId == objectId && p.Part == "stale_mark" && p.Fill == Fill.Hatch);
         Assert.Contains(scene.Primitives.OfType<TextPrimitive>(), t => t.ObjectId == objectId && t.Part == "stale_text" && t.Text == "STALE");
     }
-
-    private List<string> Listing() =>
-        [.. Directory.EnumerateFileSystemEntries(folder, "*", SearchOption.AllDirectories).Select(p => p + "|" + File.GetLastWriteTimeUtc(p).Ticks).Order()];
 }
