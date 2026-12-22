@@ -156,7 +156,17 @@ public static class Program
     public static (MapSession Session, Desk.BeaconController? Beacons) Launch(string folder, Store.IClock clock)
     {
         Colony.GameStatusSync.Run(folder, clock);
-        return (MapSession.ForFolder(folder, clock), Desk.BeaconController.ForFolder(folder, clock));
+        var parts = Parts(folder, clock);
+        return (parts.Map, parts.Beacons);
+    }
+
+    /// <summary>The map of a folder and its beacons, whose open panel refreshes from the map's reads (006 US6).</summary>
+    public static Menu.ProjectSession Parts(string folder, Store.IClock clock)
+    {
+        var map = MapSession.ForFolder(folder, clock);
+        var beacons = Desk.BeaconController.ForFolder(folder, clock);
+        beacons?.Follow(map);
+        return new Menu.ProjectSession(map, beacons);
     }
 
     private static bool TryWrite(string output, byte[] bytes, TextWriter error)
