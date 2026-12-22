@@ -19,6 +19,7 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
     private readonly InputQueue input = new();
     private readonly PointerInput pointer;
     private SdlPointerEvents? pointerEvents;
+    private PrimitiveRenderer? renderer;
     private readonly WheelSteps wheelSteps = new();
     private readonly GameSound sound = GameSound.ForMachine();
     private bool wasActive;
@@ -71,6 +72,7 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
         {
             sound.Flush();
             pointerEvents?.Dispose();
+            renderer?.Dispose();
         }
 
         base.Dispose(disposing);
@@ -209,10 +211,11 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
         var session = Session;
         var scene = IsActive ? session.SceneAt(point) : session.Scene;
         GraphicsDevice.Clear(Color.Black);
-        PrimitiveRenderer.Draw(GraphicsDevice, Beacons?.Map(scene) ?? scene, session.Camera);
+        renderer ??= new PrimitiveRenderer(GraphicsDevice);
+        renderer.Draw(Beacons?.Map(scene) ?? scene, session.Camera);
         if (Beacons is { IsOpen: true } beacons)
         {
-            PrimitiveRenderer.Draw(GraphicsDevice, beacons.Panel(session.Size), Camera.Default);
+            renderer.Draw(beacons.Panel(session.Size), Camera.Default);
         }
 
         base.Draw(gameTime);
