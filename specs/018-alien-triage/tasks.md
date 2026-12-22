@@ -25,8 +25,8 @@ Draft: the developer moves the spec to Planned before any of this is built. Desi
 
 ## Phase 4: The scene reads it (FR-010)
 
-- [ ] T008 Failing tests in `tests/MarsTown.Scene.Tests/ColonyReaderTests.cs` (or `AlienSiteTests.cs`): `aliens.sites[].shapes[].priority` of `high`, `medium`, `low`, `unknown` reads into `AlienShapeView.Priority`; missing and unrecognised words read `unknown`; the rest of the shape is unchanged.
-- [ ] T009 `AlienShapeView.Priority` (default `"unknown"`) in `src/MarsTown.Scene/AlienSiteView.cs` and `ColonyReader.ReadAlienShape`.
+- [x] T008 Failing tests in `tests/MarsTown.Scene.Tests/ColonyReaderTests.cs` (or `AlienSiteTests.cs`): `aliens.sites[].shapes[].priority` of `high`, `medium`, `low`, `unknown` reads into `AlienShapeView.Priority`; missing and unrecognised words read `unknown`; the rest of the shape is unchanged.
+- [x] T009 `AlienShapeView.Priority` (default `"unknown"`) in `src/MarsTown.Scene/AlienSiteView.cs` and `ColonyReader.ReadAlienShape`.
 
 ## Phase 5: The look (US1, US4, FR-002 to FR-004, FR-008, FR-011)
 
