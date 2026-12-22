@@ -34,13 +34,9 @@ internal sealed partial class BlockWriter(InlineWriter inline)
             var level = match.Groups[1].Length;
             blocks.Add($"<h{level}>{inline.Convert(match.Groups[2].Value.Trim())}</h{level}>");
         }
-        else if ((match = Bullet().Match(line)).Success)
+        else if (ListItem(line) is (var list, var item))
         {
-            Add(Kind.BulletList, match.Groups[1].Value.Trim());
-        }
-        else if ((match = Numbered().Match(line)).Success)
-        {
-            Add(Kind.NumberedList, match.Groups[1].Value.Trim());
+            Add(list, item);
         }
         else if (line.TrimStart().StartsWith('|'))
         {
@@ -137,6 +133,20 @@ internal sealed partial class BlockWriter(InlineWriter inline)
 
         lines.Clear();
         open = Kind.None;
+    }
+
+    /// <summary>The list a bullet or numbered line belongs to and its item text, trimmed; null for any other line.</summary>
+    private static (Kind List, string Item)? ListItem(string line)
+    {
+        foreach (var (kind, pattern) in new[] { (Kind.BulletList, Bullet()), (Kind.NumberedList, Numbered()) })
+        {
+            if (pattern.Match(line) is { Success: true } match)
+            {
+                return (kind, match.Groups[1].Value.Trim());
+            }
+        }
+
+        return null;
     }
 
     private string List(string tag) =>
