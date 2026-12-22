@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>MarsTown.Sound</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The colony view the sound facts are read from (plan.md); the sound code only reads it. -->
+    <ProjectReference Include="..\MarsTown.Scene\MarsTown.Scene.csproj" />
+  </ItemGroup>
+
+</Project>

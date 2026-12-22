@@ -4,7 +4,9 @@
 
 **Created**: 2026-12-16
 
-**Status**: Draft
+**Status**: Built (2026-12-21)
+
+**History**: 2026-12-16 Draft. 2026-12-21 the developer said "Build it", which moved the spec to Planned and took the spec's recommendation for each of D1 to D8 (recorded in "Decisions" below). The same day T001-T018 were built on worktree-agent-a3721547f61a83ec4: the MarsTown.Sound project (table, event reader, facts, decider, PCM bank, player, settings), the control in MarsTown.Scene, GameSound and the device adapter in MarsTown.Game, the mockup `docs/mockups/2026-12-21/Sound.html` (optimistic image policy) and `docs/style-guide/sound.md`. Taken here: row 11 (trash) has no event source yet, it is off; the volume line shows also when muted; the time-lapse replay rule is built in the decider and waits for 013 to be wired.
 
 **Input**: User description: "Can you make simple sound effects that play on certain events?" (the developer, 2026-12-16)
 
@@ -159,6 +161,17 @@ All other events are silent. Sounds for future specs (014 workplaces and later) 
 | D7 | Where the settings are stored. | A small settings file in the user's app data folder (not the project folder, not the colony store), so the project stays untouched. |
 | D8 | Is a longer sound allowed for the sol rollover (row 9, up to 1.5 s)? | Yes, it is rare. |
 
+## Decisions (2026-12-21, the developer: "Build it"; each is the recommendation above)
+
+- **D1**: rows 1 to 9 of the candidate table are enabled; rows 10 to 13 stay in the table with enabled false.
+- **D2**: MonoGame `SoundEffect` built from generated PCM, mono 16-bit 22050 Hz; no package, no file.
+- **D3**: one sound per kind per frame (merged), at most 3 sounds per frame, at least 250 ms between sounds of the same kind; the surplus is dropped, never queued.
+- **D4**: muted by default for the first release; the mute control is visible.
+- **D5**: a speaker icon with a text label ("Sound on" or "Sound off") at the right end of the messages ticker bar; a click toggles, key `M` toggles, the mouse wheel over the icon changes the volume in steps of 10 percent. The state is shown by shape and text, not by color alone.
+- **D6**: sounds play while the window is not focused.
+- **D7**: the settings are a small file in the user's app data folder (`%LOCALAPPDATA%\MarsTown\sound.json`); the folder is a constructor argument, so tests use a temporary folder; nothing is written in the project folder.
+- **D8**: the sol rollover sound may be up to 1.5 seconds.
+
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
@@ -177,4 +190,4 @@ All other events are silent. Sounds for future specs (014 workplaces and later) 
 - The game runs on Windows with the default audio device; no other platform matters (constitution II).
 - Generated tones are good enough as "simple sound effects"; better sounds would need assets and the developer's approval of a download, and are out of scope.
 - Volume is a game setting and does not change the Windows system volume.
-- The look of the sound control follows the style guide, and `docs/style/` gains a short sound note when this is built (Markdown first, constitution IV).
+- The look of the sound control follows the style guide, and `docs/style-guide/` gains a short sound note when this is built (Markdown first, constitution IV).
