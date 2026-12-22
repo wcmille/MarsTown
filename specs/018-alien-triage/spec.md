@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft
+**Status**: Planned (2026-12-22, by the developer)
 
 **Input**: User description: "I want another feature about the aliens. I want bugs triaged to high (1), medium (2), and low (3), and unknown. Unknown bugs are dark green and normal size. Low bugs are smaller than normal. High bugs are bigger than normal." (the developer, 2026-12-22)
 
