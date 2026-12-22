@@ -109,7 +109,8 @@ public static class SceneBuilder
             .. field?.Overlay.Items ?? [],
             .. beacons.Items,
             .. Banner(banner, size.Width),
-            .. TickerStrip(ticker, size, options.ProjectMenu is null ? 0 : Menu.MenuLayout.ButtonSide),
+            .. TickerStrip(ticker, size, options.ProjectMenu is null ? 0 : Menu.MenuLayout.ButtonSide, options.Sound is null ? 0 : SoundControl.Width),
+            .. options.Sound is { } sound ? SoundControl.Draw(sound, size, hover: false) : [],
             .. options.RotateButtons ? RotateButtons.Draw(size, 0) : [],
             .. MenuParts(options.ProjectMenu, size),
         ];
@@ -177,8 +178,11 @@ public static class SceneBuilder
         return s.Items;
     }
 
-    /// <summary>The newest ticker lines along the bottom, oldest first; the source is drawn as a word (FR-011, FR-016).</summary>
-    private static IEnumerable<Primitive> TickerStrip(IReadOnlyList<TickerLine> lines, SceneSize size, int left)
+    /// <summary>
+    /// The newest ticker lines along the bottom, oldest first; the source is drawn as a word (FR-011, FR-016). The text
+    /// stops <paramref name="right"/> pixels from the right edge, before the sound control (015 D5).
+    /// </summary>
+    private static IEnumerable<Primitive> TickerStrip(IReadOnlyList<TickerLine> lines, SceneSize size, int left, int right)
     {
         if (lines.Count == 0)
         {
@@ -196,7 +200,7 @@ public static class SceneBuilder
             s.Text("ticker_source", source, new Point2(left + 16, y), 1, shown[i].FromWatney || shown[i].Source == Ticker.Watney ? Palette.CoreLid : Palette.PercentText);
             var x = left + 16 + BitmapFont.Measure(source, 1).Width + 12;
             // A ticker line never wraps (US11): it is cut to the strip's width.
-            s.Text("ticker_text", TextFit.Fit(shown[i].Text, size.Width - x - 4), new Point2(x, y), 1, Palette.LabelText);
+            s.Text("ticker_text", TextFit.Fit(shown[i].Text, size.Width - right - x - 4), new Point2(x, y), 1, Palette.LabelText);
         }
 
         return s.Items;
