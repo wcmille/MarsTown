@@ -41,7 +41,7 @@ public sealed class FolderSource
         {
             store = new ColonyStore(repository, clock);
             presence = new PresenceContributor(store, clock);
-            aliens = new AlienContributor(store, main);
+            aliens = new AlienContributor(store, main, Directory.Exists);
             workplaces = new Workplaces.WorkplaceContributor(store);
         }
     }

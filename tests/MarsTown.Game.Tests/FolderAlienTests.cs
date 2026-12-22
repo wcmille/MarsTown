@@ -105,6 +105,20 @@ public sealed class FolderAlienTests : IDisposable
     }
 
     [Fact]
+    public void A_Floyd_who_started_in_a_worktree_that_has_since_been_removed_draws_no_empty_site()
+    {
+        var gone = repo.AddWorktree("gone", "fix-gone");
+        clock.Advance(TimeSpan.FromSeconds(1));
+        var started = new JsonObject { ["template_version"] = 2, ["actor"] = "agent", ["agent"] = "Floyd", ["kind"] = "started" };
+        Assert.IsType<ReportStored>(new ColonyStore(RepositoryLocator.Locate(gone), clock).Report(started.ToJsonString()));
+        Assert.Single(JsonNode.Parse(new FolderSource(repo.MainPath, clock).Colony().Colony)!["aliens"]!["sites"]!.AsArray());
+
+        repo.RemoveWorktree("gone");
+
+        Assert.Null(JsonNode.Parse(new FolderSource(repo.MainPath, clock).Colony().Colony)!["aliens"]);
+    }
+
+    [Fact]
     public void A_second_Floyd_in_a_second_worktree_adds_a_second_site()
     {
         Report(BugFound(3));

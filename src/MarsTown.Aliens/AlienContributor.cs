@@ -9,7 +9,7 @@ namespace MarsTown.Aliens;
 /// Adds the <c>aliens</c> section and one <c>alien</c> object per shape to the colony JSON through 003's contributor
 /// hook (contracts/aliens-colony-json.md). Reads only; a store that cannot be read adds nothing.
 /// </summary>
-public sealed class AlienContributor(ColonyStore store, IMainHistory? main = null) : IColonyContributor
+public sealed class AlienContributor(ColonyStore store, IMainHistory? main = null, Func<string, bool>? worktreeExists = null) : IColonyContributor
 {
     public const string Key = "aliens";
 
@@ -20,14 +20,17 @@ public sealed class AlienContributor(ColonyStore store, IMainHistory? main = nul
     /// <summary>Where the fix commits are looked up (US6); null hides nothing.</summary>
     public IMainHistory? Main { get; } = main;
 
+    /// <summary>Tells whether a worktree folder is still there; a Floyd hunting in a gone one is home. Null treats all as there.</summary>
+    public Func<string, bool>? WorktreeExists { get; } = worktreeExists;
+
     public void Contribute(ColonyContext context, ColonyExtensions extensions)
     {
         ArgumentNullException.ThrowIfNull(extensions);
         var rows = StoreEventReader.Read(Store);
-        var colony = AlienProjector.Project(rows);
+        var colony = AlienProjector.Project(rows, null, WorktreeExists);
         if (Landed(colony) is { Count: > 0 } landed)
         {
-            colony = AlienProjector.Project(rows, landed);
+            colony = AlienProjector.Project(rows, landed, WorktreeExists);
         }
 
         var view = AlienSiteLayout.Build(colony);

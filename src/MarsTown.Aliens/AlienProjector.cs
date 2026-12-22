@@ -9,8 +9,10 @@ public static class AlienProjector
     /// <summary>
     /// The colony of <paramref name="rows"/>. With <paramref name="landed"/>, the commits known to be on main, dead aliens
     /// whose fix commit is among them are left out of the sites; they stay in <see cref="AlienColony.Aliens"/> (US6).
+    /// With <paramref name="worktreeExists"/>, a Floyd still hunting in a worktree that is gone (his <c>started</c> came, his
+    /// <c>done</c> never did) is home, so his site, which has no alien, is not listed.
     /// </summary>
-    public static AlienColony Project(IEnumerable<EventRow> rows, IReadOnlySet<string>? landed = null)
+    public static AlienColony Project(IEnumerable<EventRow> rows, IReadOnlySet<string>? landed = null, Func<string, bool>? worktreeExists = null)
     {
         ArgumentNullException.ThrowIfNull(rows);
         var fold = new Fold();
@@ -19,7 +21,7 @@ public static class AlienProjector
             fold.Apply(row);
         }
 
-        return fold.Result(landed);
+        return fold.Result(landed, worktreeExists);
     }
 
     /// <summary>One Floyd's hunt state with his latest event and its worktree, for the site's label.</summary>
@@ -89,20 +91,25 @@ public static class AlienProjector
         }
 
         /// <summary>The colony; a failing-test alien is stale while its worktree's latest game run is unreadable (FR-014).</summary>
-        public AlienColony Result(IReadOnlySet<string>? landed)
+        public AlienColony Result(IReadOnlySet<string>? landed, Func<string, bool>? worktreeExists)
         {
             var built = aliens.Select(a => a.Build(a.Source == AlienSource.FailingTest && a.IsActive && stale.Contains(a.Worktree))).ToList();
             var tracked = built
                 .Where(a => a.Test is not null && (a.IsActive || a.Stale))
                 .Select(a => a.Test!)
                 .ToHashSet(StringComparer.Ordinal);
-            var states = floyds.ToDictionary(f => f.Key, f => f.Value.State, StringComparer.OrdinalIgnoreCase);
+            var current = floyds.ToDictionary(f => f.Key, f => f.Value with { State = Present(f.Key, f.Value.State, worktreeExists) }, StringComparer.OrdinalIgnoreCase);
+            var states = current.ToDictionary(f => f.Key, f => f.Value.State, StringComparer.OrdinalIgnoreCase);
             return new AlienColony(built, states, [.. stale], tracked)
             {
-                Sites = AlienSites.List(built, [.. floyds.Values.Select(f => (f.State, f.LastId, f.Key))], landed),
+                Sites = AlienSites.List(built, [.. current.Values.Select(f => (f.State, f.LastId, f.Key))], landed),
                 Warnings = [.. warnings],
             };
         }
+
+        /// <summary>A hunt that never reported an alien and whose worktree is gone is over: no <c>done</c> will come.</summary>
+        private static FloydState Present(string path, FloydState state, Func<string, bool>? worktreeExists) =>
+            state == FloydState.Hunting && worktreeExists is not null && !worktreeExists(path) ? FloydState.Home : state;
 
         /// <summary>
         /// One open alien per bug, <c>&lt;event id&gt;-&lt;index&gt;</c> (A3); gives the number of bugs. A new alien whose test

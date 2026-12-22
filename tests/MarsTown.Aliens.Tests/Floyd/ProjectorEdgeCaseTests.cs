@@ -27,6 +27,30 @@ public sealed class ProjectorEdgeCaseTests
     }
 
     [Fact]
+    public void A_hunting_Floyd_whose_worktree_is_gone_has_no_site()
+    {
+        // The real store: Floyd's `started` arrived, his `done` never did, and Carol has removed the worktree since.
+        events.Add(Reports.Started(), W1);
+        events.Add(Reports.Started(), W2);
+
+        var colony = AlienProjector.Project(events.Rows, null, path => path == W2.WorktreePath);
+
+        var site = Assert.Single(colony.Sites);
+        Assert.Equal((W2.WorktreePath, FloydState.Hunting), (site.WorktreePath, site.Floyd));
+        Assert.Equal(FloydState.Home, colony.FloydOf(W1.WorktreePath));
+    }
+
+    [Fact]
+    public void A_gone_worktree_keeps_the_site_of_its_open_alien()
+    {
+        events.Add(Reports.BugFound(new Bug("B1")), W1);
+
+        var site = Assert.Single(AlienProjector.Project(events.Rows, null, _ => false).Sites);
+
+        Assert.Equal((1, FloydState.AtSite), (site.Aliens.Count, site.Floyd));
+    }
+
+    [Fact]
     public void Alien_closed_from_another_worktree_closes_the_alien()
     {
         var report = events.Add(Reports.BugFound(new Bug("B1")), W1);
