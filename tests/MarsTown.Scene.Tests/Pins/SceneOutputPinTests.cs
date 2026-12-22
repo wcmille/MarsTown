@@ -10,6 +10,8 @@ namespace MarsTown.Scene.Tests.Pins;
 /// each object kind, a hash of its primitives as <see cref="SceneText"/> writes them, against
 /// <c>Pins/scene-pins.txt</c>. The golden images pin pixels but most wait for approval; this pins the draw list.
 /// A change that is meant to change the drawing updates the pins file from the path the failure names.
+/// Re-recorded 2026-12-22 for 018 T014: every sample alien is unknown and so turns dark green (aliens/alien and
+/// presence-0 to 2/alien changed; no other kind did).
 /// </summary>
 public class SceneOutputPinTests
 {

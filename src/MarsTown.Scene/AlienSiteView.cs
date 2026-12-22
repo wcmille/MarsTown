@@ -1,7 +1,10 @@
 namespace MarsTown.Scene;
 
-/// <summary>One alien shape at a site, as feature 009's contributor writes it (009 contracts/aliens-colony-json.md).</summary>
-public sealed record AlienShapeView(string Id, string State, string Posture, bool Stale, string? Source, string? Worktree, string? Branch, int Slot);
+/// <summary>
+/// One alien shape at a site, as feature 009's contributor writes it (009 contracts/aliens-colony-json.md), with
+/// Floyd's triage of its bug (018): <c>high</c>, <c>medium</c>, <c>low</c> or <c>unknown</c>.
+/// </summary>
+public sealed record AlienShapeView(string Id, string State, string Posture, bool Stale, string? Source, string? Worktree, string? Branch, int Slot, string Priority = "unknown");
 
 /// <summary>
 /// One Floyd's attack site read from the colony JSON's <c>aliens.sites</c>: its index (its tile), worktree and branch,

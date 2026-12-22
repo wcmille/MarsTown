@@ -52,6 +52,7 @@ internal static class HelpText
             Other detail keys are kept as data. Version 1 reports keep a free detail.
               `bug_found`   `detail.count` (0 or more) and `detail.bugs`, exactly that many objects with
                             `detail.bugs[].id` (unique), `detail.bugs[].description`, optional `detail.bugs[].test`
+                            and optional `detail.bugs[].priority` (1 high, 2 medium, 3 low; none is unknown)
               `question`    optional `detail.request` (a typed request such as `download`, not a desk question)
               `narration`   optional `detail.replaces_event_id` (an earlier event)
               `answer`      `detail.question_id` (an open desk question)

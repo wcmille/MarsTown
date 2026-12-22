@@ -12,7 +12,15 @@ public enum AlienPosture
 }
 
 /// <summary>One drawn alien at the site: its slot 0 to 11, left to right, back to front (data-model.md AlienSiteLayout).</summary>
-public sealed record AlienShape(string AlienId, AlienState State, AlienPosture Posture, bool Stale, AlienSource Source, WorktreeKey Worktree, int Slot)
+public sealed record AlienShape(
+    string AlienId,
+    AlienState State,
+    AlienPosture Posture,
+    bool Stale,
+    AlienSource Source,
+    WorktreeKey Worktree,
+    int Slot,
+    AlienPriority Priority = AlienPriority.Unknown)
 {
     public JsonObject ToJson() => new()
     {
@@ -24,6 +32,7 @@ public sealed record AlienShape(string AlienId, AlienState State, AlienPosture P
         ["worktree"] = Worktree.WorktreePath,
         ["branch"] = Worktree.Branch,
         ["slot"] = Slot,
+        ["priority"] = AlienNames.Of(Priority),
     };
 }
 
@@ -110,7 +119,7 @@ public static class AlienSiteLayout
             .OrderBy(a => (int)a.alien.State)
             .ThenByDescending(a => a.order)
             .Take(MaxShapes)
-            .Select((a, slot) => new AlienShape(a.alien.Id, a.alien.State, PostureOf(a.alien.State), a.alien.Stale, a.alien.Source, a.alien.Worktree, slot))
+            .Select((a, slot) => new AlienShape(a.alien.Id, a.alien.State, PostureOf(a.alien.State), a.alien.Stale, a.alien.Source, a.alien.Worktree, slot, a.alien.Priority))
             .ToList();
         return new AlienSiteView(
             site.Index,
@@ -142,6 +151,14 @@ internal static class AlienNames
         AlienState.Wounded => "wounded",
         AlienState.Dead => "dead",
         _ => "closed",
+    };
+
+    public static string Of(AlienPriority priority) => priority switch
+    {
+        AlienPriority.High => "high",
+        AlienPriority.Medium => "medium",
+        AlienPriority.Low => "low",
+        _ => "unknown",
     };
 
     public static string Of(AlienPosture posture) => posture.ToString().ToLowerInvariant();

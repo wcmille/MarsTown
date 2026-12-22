@@ -35,4 +35,40 @@ public class AlienNotByColorAloneTests
         Assert.All(one, s => Assert.NotEqual(string.Empty, s));
         Assert.Equal(one, two);
     }
+
+    /// <summary>018 T013 (US1 sc.6, FR-008): triage adds size only; the states still differ by shape at every priority.</summary>
+    [Theory]
+    [InlineData("high")]
+    [InlineData("medium")]
+    [InlineData("low")]
+    [InlineData("unknown")]
+    public void At_each_priority_the_four_states_give_four_signatures(string priority)
+    {
+        var shapes = States.Select((s, i) => AlienSiteTests.Shape($"a{i}", s, i) with { Priority = priority }).ToArray();
+        var scene = SceneBuilder.Build(AlienSiteTests.With(sites: AlienSiteTests.Site(0, "home", 4, shapes)), []);
+
+        var signatures = States.Select((_, i) => Signature(scene, $"alien:a{i}", SceneBuilder.AlienSlotSpot(0, i))).ToList();
+
+        Assert.Equal(4, signatures.Distinct().Count());
+    }
+
+    /// <summary>018 T013 (US1 sc.6): high, normal and low differ in the color-free signature, so by size alone; medium and unknown are the same size.</summary>
+    [Theory]
+    [InlineData("open")]
+    [InlineData("wounded")]
+    [InlineData("dead")]
+    [InlineData("closed")]
+    public void High_normal_and_low_differ_without_color(string state)
+    {
+        string Of(string priority)
+        {
+            var scene = SceneBuilder.Build(AlienSiteTests.With(sites: AlienSiteTests.Site(0, "home", 1, AlienSiteTests.Shape("x", state, 0) with { Priority = priority })), []);
+            return Signature(scene, "alien:x", SceneBuilder.AlienSlotSpot(0, 0));
+        }
+
+        var (high, medium, low, unknown) = (Of("high"), Of("medium"), Of("low"), Of("unknown"));
+
+        Assert.Equal(3, new[] { high, medium, low }.Distinct().Count());
+        Assert.Equal(medium, unknown);
+    }
 }

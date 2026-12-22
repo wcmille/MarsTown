@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alien triage</title>
+<style>
+body{margin:0;padding:24px;background:#0b0e1a;color:#e9eef8;font-family:system-ui,"Segoe UI",sans-serif;font-size:14px}
+h1{color:#ffb08a;font-size:24px;margin:0 0 8px}
+img{display:block;max-width:100%;image-rendering:pixelated;border:1px solid #9aa3b2}
+li{margin:4px 0}
+code{font-family:Consolas,monospace}
+</style>
+</head>
+<body>
+<h1>Alien triage (spec 018)</h1>
+<p>Detail mockup, 2026-12-22. Each panel is cut from a candidate render in <code>tests/MarsTown.Game.Tests/Golden/candidates/</code> (<code>triage-*.png</code>), so the board shows the drawing as built. It awaits the developer's approval.</p>
+<img src="triage.png" alt="Alien triage board: three sizes in three states, a grayscale copy, unknown beside medium, mixed states with Floyd attacking, twelve high and twelve low aliens, and the hover texts">
+<ul>
+<li>Priority comes from Floyd's report only: <code>detail.bugs[].priority</code> 1 high, 2 medium, 3 low; none is unknown.</li>
+<li>Size: high 1.4 times, low 0.7 times, medium and unknown the normal size; every part of the alien scales about its feet, so the slot grid and Floyd's spot do not move.</li>
+<li>Color: an unknown alien's filled body (open, wounded, dead) and its antennae are dark green <code>#2A7F3A</code>; high, medium and low keep today's greens. The closed outline, the red disc, the white cross, the tick and the stale hatch are unchanged.</li>
+<li>Hover text: "worktree · branch · High (1)", "Medium (2)", "Low (3)" or "Unknown"; nothing of the priority is drawn otherwise.</li>
+<li>Grid: twelve high aliens stand on the site ground at all 8 views; row to row their bodies touch by 1.0 px. Twelve high dead bodies side by side touch by 2.7 px (39 px wide on a 36 px column step), over the plan's bound of 2 px: the developer decides (accept, cap the flat body, or a wider step).</li>
+<li>Guesses: G1 the dark green value; G2 the wound cross and the xx eyes scale with the body (the cross of a big wounded alien reaches over its neighbor's head).</li>
+</ul>
+</body>
+</html>

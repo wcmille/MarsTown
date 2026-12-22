@@ -31,8 +31,25 @@ Shape and posture tell the state; color only helps. In a grayscale image the fou
 | Closed (lost) | a dashed outline only |
 | Stale | hatched over the shape, while the game's test run cannot be read |
 
+## Triage
+
+Floyd gives each bug a priority in his report (spec 018): high (1), medium (2) or low (3). A bug he has not triaged is unknown. The size tells the priority; the shape and posture still tell the state. Board: [2026-12-22/triage.png](../mockups/2026-12-22/triage.png) (awaiting the developer's approval).
+
+| Priority | Size | Body color |
+|---|---|---|
+| High (1) | 1.4 times the normal size | the color of its state, as above |
+| Medium (2) | the normal size | the color of its state |
+| Low (3) | 0.7 times the normal size | the color of its state |
+| Unknown | the normal size | dark green `#2A7F3A`, in every filled state (open, wounded, dead) |
+
+- Dark green always means not triaged. It is set in one place in the code (`AlienLook`) and here; nothing else on the map uses it. The antennae of an open unknown alien are dark green too.
+- Every part of an alien grows or shrinks about its feet: the body, eyes, antennae, the wound disc and cross, the flat body, the xx eyes and tick, and the stale hatch. The feet stay on the slot, so the grid and Floyd's spot do not move; his red hit lines end at the middle of the body at its size.
+- The closed outline stays a dashed outline at every size, and the red disc, white cross, tick and hatch keep their colors.
+- Twelve high aliens stand on the site ground at all 8 views. A big alien in front touches the feet of the one behind it by 1 px; its antennae and wound cross may reach into the row behind, as marks. Twelve high dead bodies side by side touch by 2.7 px, over the 2 px bound of the plan: the developer decides.
+- Priority never changes the order of the shapes, the count label or which sites are drawn.
+
 ## Floyd
 
 - Floyd stands in front of his aliens at his own site, found by his worktree. While he is at the site, red lines show his hits on each open and wounded alien.
 - With nothing open or wounded he rests at the site, then walks home on the line from the site to the shared Floyd house.
-- Hovering an alien shows its worktree and branch, such as "C:/repo · main".
+- Hovering an alien shows its worktree, branch and priority in words, such as "C:/repo · main · High (1)", "Medium (2)", "Low (3)" or "Unknown". No priority text is drawn otherwise.

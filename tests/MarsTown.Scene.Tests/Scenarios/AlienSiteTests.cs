@@ -162,7 +162,8 @@ public class AlienSiteTests
 
         var spot = SceneBuilder.AlienSlotSpot(0, 0);
 
-        Assert.Equal("C:/work/a-parser \u00b7 fix-parser", Hover.At(scene, view, spot with { Y = spot.Y - 6 }));
+        // 018 FR-009: the priority follows; an alien nobody triaged reads Unknown.
+        Assert.Equal("C:/work/a-parser \u00b7 fix-parser \u00b7 Unknown", Hover.At(scene, view, spot with { Y = spot.Y - 6 }));
     }
 
     [Fact]

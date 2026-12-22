@@ -15,8 +15,8 @@ Added through 003's contributor hook ([002 template-v2.md](../../002-colony-stor
         "index": 0, "worktree": "C:/work/a-parser", "branch": "fix-parser", "floyd": "at_site",
         "count": 3, "open_wounded": 2, "stale": false,
         "shapes": [
-          {"id": "41-0", "state": "open", "posture": "upright", "stale": false, "source": "floyd_report", "worktree": "C:/work/a-parser", "branch": "fix-parser", "slot": 0},
-          {"id": "41-1", "state": "wounded", "posture": "tilted", "stale": false, "source": "floyd_report", "worktree": "C:/work/a-parser", "branch": "fix-parser", "slot": 1}
+          {"id": "41-0", "state": "open", "posture": "upright", "stale": false, "source": "floyd_report", "worktree": "C:/work/a-parser", "branch": "fix-parser", "slot": 0, "priority": "high"},
+          {"id": "41-1", "state": "wounded", "posture": "tilted", "stale": false, "source": "floyd_report", "worktree": "C:/work/a-parser", "branch": "fix-parser", "slot": 1, "priority": "unknown"}
         ]
       },
       {"index": 1, "worktree": "C:/work/b-ticker", "branch": "fix-ticker", "floyd": "hunting", "count": 0, "open_wounded": 0, "stale": false, "shapes": []}
@@ -33,6 +33,7 @@ Rules:
 - Top level: `count` is every alien of the listed and hidden sites (all states); `open_wounded` is their open and wounded total; `hidden_sites` and `hidden_open_wounded` describe the sites past the cap of 6 (0 when none).
 - `sites` holds at most 6 entries (D10), ordered by worktree path (ordinal), `index` 0 to 5 in that order; the scene stands site `index` at tile (15, 8 + 5 x `index`) (ty is `Layout.AlienSiteFirstY` + 5 x `index`; 8 since 2026-12-16, was 6) in Watney coordinates. Equal input gives equal output. Only sites that are listed appear (data-model.md AlienSite: open or wounded aliens, or Floyd hunting or at the site, or dead and closed only until the next Start new day). (Amended 2026-12-18: tx is 3N + 3, 004 FR-030; the JSON is unchanged.)
 - In each site: `floyd` is `home`, `hunting` or `at_site` (FloydState of that worktree path); `count` is every alien of the site; `open_wounded` is the exact number its label shows; `shapes` holds at most 12, in the order open, wounded, dead, closed (newest first inside each), with `slot` 0 to 11 left to right, back to front.
+- `priority` (amended by 018) is `high`, `medium`, `low` or `unknown`, Floyd's triage of the alien's bug; every shape carries it, dead and closed ones too. A reader maps a missing or other word to `unknown`, so an older colony JSON reads as all unknown. Priority never changes the order, the count or which sites are listed.
 - `posture` is `upright` (open), `tilted` (wounded), `flat` (dead) or `outline` (closed as lost); `stale` true draws the hatch over a failing-test alien while the game's latest run is unreadable.
 - The section is written only when `sites` is not empty; otherwise the key is absent, so the empty colony JSON, and every approved golden image, stay as they are (research R15).
 - One `alien` object per shape of every listed site, `place` `alien-attack-site` (003's registry names; `alien` is a registered kind, 003 does not derive it). The place stays the type for every site; the site is found through `sites`, so 003 needs no change.

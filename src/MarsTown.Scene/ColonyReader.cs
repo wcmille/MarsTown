@@ -109,8 +109,12 @@ public static class ColonyReader
 
     private static AlienShapeView? ReadAlienShape(JsonElement s) =>
         s.ValueKind == JsonValueKind.Object && Str(s, "id") is string id && Str(s, "state") is string state && Str(s, "posture") is string posture && Int(s, "slot") is int slot
-            ? new AlienShapeView(id, state, posture, Bool(s, "stale") ?? false, Str(s, "source"), Str(s, "worktree"), Str(s, "branch"), slot)
+            ? new AlienShapeView(id, state, posture, Bool(s, "stale") ?? false, Str(s, "source"), Str(s, "worktree"), Str(s, "branch"), slot, AlienPriorityOf(s))
             : null;
+
+    /// <summary>018 FR-010: a shape's priority word; a missing or unrecognised one reads <c>unknown</c>.</summary>
+    private static string AlienPriorityOf(JsonElement s) =>
+        Str(s, "priority") is "high" or "medium" or "low" ? Str(s, "priority")! : "unknown";
 
     /// <summary>A place's open findings (014 <c>places[].findings</c>); null for a place with none. An entry without an id and a title is skipped.</summary>
     private static PlaceFindingsView? ReadPlaceFindings(JsonElement place)

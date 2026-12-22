@@ -58,6 +58,7 @@ public sealed class ContributorTests : IDisposable
             ["worktree"] = Worktree,
             ["branch"] = "main",
             ["slot"] = i,
+            ["priority"] = "unknown",
         })]);
         JsonAssert.Equal(
             new JsonObject

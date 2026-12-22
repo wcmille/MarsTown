@@ -92,7 +92,8 @@ internal static class AlienDrawing
         foreach (var shape in site.Shapes.Where(s => s.State is "open" or "wounded"))
         {
             var feet = SlotSpot(frame, site.Index, shape.Slot);
-            o.Body.Line("alien_attack", floyd, feet with { Y = feet.Y - (BodyHeight / 2) }, AlienHit);
+            var midHeight = (int)Math.Round(BodyHeight / 2 * AlienLook.Scale(shape.Priority), MidpointRounding.AwayFromZero);
+            o.Body.Line("alien_attack", floyd, feet with { Y = feet.Y - midHeight }, AlienHit);
         }
     }
 
@@ -123,23 +124,27 @@ internal static class AlienDrawing
         o.Overlay.Text("alien_more", text, new Point2(bottom.X - (width / 2), bottom.Y + 12), 1, Palette.LabelText);
     }
 
-    /// <summary>One alien's primitives, object <c>alien:&lt;id&gt;</c>, its feet at its slot.</summary>
+    /// <summary>
+    /// One alien's primitives, object <c>alien:&lt;id&gt;</c>, its feet at its slot, drawn at its priority's size about
+    /// its feet (018 FR-003) so the grid and Floyd's spot stay where they are.
+    /// </summary>
     private static List<Primitive> Body(MapFrame frame, int siteIndex, AlienShapeView shape)
     {
         var s = new Shapes("alien:" + shape.Id, "alien");
         var feet = SlotSpot(frame, siteIndex, shape.Slot);
+        var unknown = AlienLook.IsUnknown(shape.Priority);
         switch (shape.Posture)
         {
             case "tilted":
                 var tilted = Dome(feet, lean: 0.4);
-                s.Polygon("alien_wounded", tilted, Fill.Solid, AlienWounded, Palette.Edge);
+                s.Polygon("alien_wounded", tilted, Fill.Solid, unknown ? AlienLook.Unknown : AlienWounded, Palette.Edge);
                 Eyes(s, feet with { X = feet.X + 4 });
                 Cross(s, new Point2(feet.X + 14, feet.Y - BodyHeight - 6));
                 Stale(s, shape, tilted);
                 break;
             case "flat":
                 var flat = Shapes.Ellipse(feet with { Y = feet.Y - 3 }, 14, 3);
-                s.Polygon("alien_dead", flat, Fill.Solid, AlienDead, Palette.Edge);
+                s.Polygon("alien_dead", flat, Fill.Solid, unknown ? AlienLook.Unknown : AlienDead, Palette.Edge);
                 s.Text("alien_eyes", "xx", new Point2(feet.X - 5, feet.Y - 11), 1, Palette.Edge);
                 s.Line("alien_tick", new Point2(feet.X - 3, feet.Y - 16), new Point2(feet.X, feet.Y - 13), Palette.Done);
                 s.Line("alien_tick", new Point2(feet.X, feet.Y - 13), new Point2(feet.X + 6, feet.Y - 20), Palette.Done);
@@ -150,15 +155,40 @@ internal static class AlienDrawing
                 break;
             default:
                 var upright = Dome(feet, lean: 0);
-                s.Polygon("alien_open", upright, Fill.Solid, AlienOpen, Palette.Edge);
+                var body = unknown ? AlienLook.Unknown : AlienOpen;
+                s.Polygon("alien_open", upright, Fill.Solid, body, Palette.Edge);
                 Eyes(s, feet);
-                s.Line("alien_antenna", new Point2(feet.X - 4, feet.Y - BodyHeight + 2), new Point2(feet.X - 6, feet.Y - BodyHeight - 5), AlienOpen);
-                s.Line("alien_antenna", new Point2(feet.X + 4, feet.Y - BodyHeight + 2), new Point2(feet.X + 6, feet.Y - BodyHeight - 5), AlienOpen);
+                s.Line("alien_antenna", new Point2(feet.X - 4, feet.Y - BodyHeight + 2), new Point2(feet.X - 6, feet.Y - BodyHeight - 5), body);
+                s.Line("alien_antenna", new Point2(feet.X + 4, feet.Y - BodyHeight + 2), new Point2(feet.X + 6, feet.Y - BodyHeight - 5), body);
                 Stale(s, shape, upright);
                 break;
         }
 
-        return s.Items;
+        var scale = AlienLook.Scale(shape.Priority);
+        return [.. s.Items.Select(p => ScaledAbout(p, feet, scale))];
+    }
+
+    /// <summary>
+    /// <paramref name="primitive"/> with every point moved to <paramref name="scale"/> times its offset from
+    /// <paramref name="feet"/>, rounded away from zero; text keeps its font size. Scale 1 leaves it as it was.
+    /// </summary>
+    private static Primitive ScaledAbout(Primitive primitive, Point2 feet, double scale)
+    {
+        if (scale == 1)
+        {
+            return primitive;
+        }
+
+        Point2 At(Point2 p) => new(
+            feet.X + (int)Math.Round((p.X - feet.X) * scale, MidpointRounding.AwayFromZero),
+            feet.Y + (int)Math.Round((p.Y - feet.Y) * scale, MidpointRounding.AwayFromZero));
+        return primitive switch
+        {
+            PolygonPrimitive polygon => polygon with { Points = [.. polygon.Points.Select(At)] },
+            LinePrimitive line => line with { From = At(line.From), To = At(line.To) },
+            TextPrimitive text => text with { Position = At(text.Position) },
+            _ => primitive,
+        };
     }
 
     /// <summary>A dome standing on <paramref name="feet"/>; <paramref name="lean"/> shifts each point right by its height.</summary>
@@ -193,7 +223,7 @@ internal static class AlienDrawing
         }
     }
 
-    /// <summary>The worktree and branch an alien belongs to, for the hover tooltip; null for any other object.</summary>
+    /// <summary>The worktree and branch an alien belongs to and its priority in words, for the hover tooltip; null for any other object.</summary>
     internal static string? Tooltip(ColonyView view, string objectId)
     {
         const string prefix = "alien:";
@@ -203,6 +233,13 @@ internal static class AlienDrawing
         }
 
         var shape = alien.Sites.SelectMany(s => s.Shapes).FirstOrDefault(s => s.Id == objectId[prefix.Length..]);
-        return shape?.Worktree is not string worktree ? null : shape.Branch is string branch ? $"{worktree} · {branch}" : worktree;
+        if (shape is null)
+        {
+            return null;
+        }
+
+        // 018 FR-009: the priority in words follows the worktree and branch.
+        string?[] parts = [shape.Worktree, shape.Worktree is null ? null : shape.Branch, AlienLook.Words(shape.Priority)];
+        return string.Join(" · ", parts.OfType<string>());
     }
 }
