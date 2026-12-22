@@ -135,6 +135,25 @@ public sealed class MapSessionTests : IDisposable
     }
 
     [Fact]
+    public void A_folder_with_a_specs_folder_is_read_and_one_with_a_specs_file_is_not()
+    {
+        Directory.CreateDirectory(folder);
+        var specs = Path.Combine(folder, "specs");
+        File.WriteAllText(specs, "");
+
+        var withFile = MapSession.ForFolder(folder, new Clock(), repository: null);
+        withFile.Update(TimeSpan.Zero, focused: false);
+        Assert.Equal(FolderCheck.NotAProjectFolder, withFile.Scene.Banner);
+
+        File.Delete(specs);
+        Directory.CreateDirectory(specs);
+        var withFolder = MapSession.ForFolder(folder, new Clock(), repository: null);
+        withFolder.Update(TimeSpan.Zero, focused: false);
+        Assert.Null(withFolder.View.Refusal);
+        Assert.NotEqual(FolderCheck.NotAProjectFolder, withFolder.Scene.Banner);
+    }
+
+    [Fact]
     public void Us7_sc1_a_middle_drag_moves_the_camera_and_stays_on_release()
     {
         var session = NewSession();
