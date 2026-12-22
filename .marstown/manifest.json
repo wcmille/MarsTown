@@ -54,9 +54,9 @@
       "id": "P12",
       "path": ".marstown/tools/marstown-hook.ps1",
       "mode": "Create",
-      "sha256": "78e9c2945740ea9f2f15c08cf2d498b8d563b90312ade75006485229a9af09a6",
-      "size": 2319,
-      "template": "marstown-hook.ps1@78e9c2945740ea9f2f15c08cf2d498b8d563b90312ade75006485229a9af09a6"
+      "sha256": "42ad1ada29697cf1e1f3bba22d3e856e10cd622094f4174df75a8c6c98f695d3",
+      "size": 2980,
+      "template": "marstown-hook.ps1@42ad1ada29697cf1e1f3bba22d3e856e10cd622094f4174df75a8c6c98f695d3"
     },
     {
       "id": "P13",
