@@ -384,6 +384,36 @@ public sealed class MapSessionTests : IDisposable
     }
 
     [Fact]
+    public void A_resize_while_full_screen_keeps_the_windowed_size_to_go_back_to()
+    {
+        var session = NewSession();
+        session.Resize(1000, 700);
+        session.ToggleFullScreen(new SceneSize(2560, 1440));
+
+        Assert.Equal(new SceneSize(1920, 1080), session.Resize(1920, 1080));
+
+        Assert.Equal(new SceneSize(1000, 700), session.ToggleFullScreen(new SceneSize(2560, 1440)));
+    }
+
+    [Fact]
+    public void A_session_that_replaces_another_takes_its_size_full_screen_and_windowed_size()
+    {
+        var old = NewSession();
+        old.Resize(1000, 700);
+        old.ToggleFullScreen(new SceneSize(2560, 1440));
+        var next = NewSession();
+
+        next.TakeWindowFrom(old);
+        next.Update(TimeSpan.Zero, focused: false);
+
+        Assert.Equal(new SceneSize(2560, 1440), next.Size);
+        Assert.True(next.FullScreen);
+        Assert.Equal((2560, 1440), (next.Scene.Width, next.Scene.Height));
+        Assert.Equal(Camera.Default.Resize(SceneSize.Default.MapArea, next.Size.MapArea), next.Camera);
+        Assert.Equal(new SceneSize(1000, 700), next.ToggleFullScreen(new SceneSize(2560, 1440)));
+    }
+
+    [Fact]
     public void The_session_starts_at_1280_by_720()
     {
         Assert.Equal(SceneSize.Default, NewSession().Size);
