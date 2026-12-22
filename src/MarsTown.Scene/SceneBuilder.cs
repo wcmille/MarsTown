@@ -227,15 +227,7 @@ public static class SceneBuilder
 
         static (Tile, int, int) Footprint(MapObject o) => (o.Tile, o.Size, o.SizeY);
         bool Before(MapObject a, MapObject b) => frame.Behind(Footprint(a), Footprint(b)) && !frame.Behind(Footprint(b), Footprint(a));
-        var ordered = new List<MapObject>(sorted.Count);
-        while (sorted.Count > 0)
-        {
-            var next = sorted.FirstOrDefault(o => !sorted.Any(other => other != o && Before(other, o))) ?? sorted[0];
-            sorted.Remove(next);
-            ordered.Add(next);
-        }
-
-        return ordered;
+        return DrawOrdering.FarthestFirst(sorted, Before);
     }
 
     private static IEnumerable<Primitive> Ground(MapFrame frame, IReadOnlyList<MapObject> objects)
