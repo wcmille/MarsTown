@@ -117,9 +117,11 @@ public sealed class GameSoundTests : IDisposable
         var sound = NewSound();
         Assert.True(sound.Key(session));
         Assert.Equal(new SoundSettings(false, 50), sound.Settings);
+        Frame(session, sound);
         Assert.Equal(new SoundSettings(false, 50), new SoundSettingsFile(folder).Read());
         Assert.Equal(new SoundSettings(false, 50), NewSound().Settings);
         sound.Key(session);
+        sound.Flush();
         Assert.Equal(new SoundSettings(true, 50), new SoundSettingsFile(folder).Read());
     }
 
@@ -146,6 +148,7 @@ public sealed class GameSoundTests : IDisposable
         Assert.True(sound.Wheel(-3, Center(session), session));
         Assert.Equal(30, sound.Settings.VolumePercent);
         Assert.False(sound.Wheel(1, new Point2(100, 100), session));
+        Frame(session, sound);
         Assert.Equal(new SoundSettings(true, 30), new SoundSettingsFile(folder).Read());
     }
 

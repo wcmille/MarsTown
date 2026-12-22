@@ -69,6 +69,7 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
     {
         if (disposing)
         {
+            sound.Flush();
             pointerEvents?.Dispose();
         }
 

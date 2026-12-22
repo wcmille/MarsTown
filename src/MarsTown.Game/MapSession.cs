@@ -8,6 +8,21 @@ namespace MarsTown.Game;
 public sealed record ColonySnapshot(string Colony, string Events)
 {
     public FarmLayer? Farm { get; init; }
+
+    private (string Json, ColonyView View)? view;
+    private (string Json, IReadOnlyList<TickerEvent> Events)? history;
+
+    /// <summary>The colony JSON read, parsed once for the source's farm and the session (performance).</summary>
+    public ColonyView View => view is { } v && ReferenceEquals(v.Json, Colony) ? v.View : (view = (Colony, ColonyReader.Read(Colony))).Value.View;
+
+    /// <summary>The history events JSON read, parsed once for the ticker and the sound code (performance).</summary>
+    public IReadOnlyList<TickerEvent> History => history is { } h && ReferenceEquals(h.Json, Events) ? h.Events : (history = (Events, Ticker.Read(Events))).Value.Events;
+
+    /// <summary>Snapshots are equal by their JSON and farm; the parsed forms are only kept.</summary>
+    public bool Equals(ColonySnapshot? other) =>
+        other is not null && Colony == other.Colony && Events == other.Events && Equals(Farm, other.Farm);
+
+    public override int GetHashCode() => HashCode.Combine(Colony, Events, Farm);
 }
 
 /// <summary>
@@ -27,11 +42,14 @@ public sealed class MapSession
     private TimeSpan? lastBuilt;
     private IReadOnlyList<Scene.TickerLine> lastTicker = [];
     private FarmLayer? lastFarm;
+    private string? lastColony;
+    private string lastEvents = "";
     private MenuState? menu;
     private string? folder;
     private Store.IClock clock = new Store.SystemClock();
     private bool goneNoted;
     private bool showRotateButtons;
+    private bool resized;
     private DateTimeOffset drawnAt;
 
     public MapSession(Func<ColonySnapshot> source)
@@ -92,7 +110,8 @@ public sealed class MapSession
     {
         if (lastBuilt is TimeSpan last && now - last < RefreshEvery && !focused)
         {
-            if (SceneBuilder.WalksAfter(View, drawnAt))
+            // A new window size needs only a new scene, not a new read (git, SQLite).
+            if (resized || SceneBuilder.WalksAfter(View, drawnAt))
             {
                 Rebuild();
             }
@@ -117,10 +136,17 @@ public sealed class MapSession
         }
 
         var snapshot = source();
-        LastEvents = snapshot.Events;
-        View = ColonyReader.Read(snapshot.Colony);
-        ReadPresence();
-        (lastTicker, lastFarm) = (Ticker.Compose(View, Ticker.Read(snapshot.Events)), snapshot.Farm);
+        var presenceChanged = ReadPresence();
+        if (lastColony == snapshot.Colony && lastEvents == snapshot.Events && Equals(lastFarm, snapshot.Farm)
+            && !presenceChanged && !resized && !SceneBuilder.WalksAfter(View, drawnAt))
+        {
+            // Nothing new since the last read: the scene stays as it is.
+            return true;
+        }
+
+        (lastColony, lastEvents) = (snapshot.Colony, snapshot.Events);
+        (View, LastHistory) = (snapshot.View, snapshot.History);
+        (lastTicker, lastFarm) = (Ticker.Compose(View, LastHistory), snapshot.Farm);
         Rebuild();
         return true;
     }
@@ -138,6 +164,7 @@ public sealed class MapSession
     /// <summary>The scene from the last read colony, ticker and farm, with the notes and the menu as they are now.</summary>
     private void Rebuild()
     {
+        resized = false;
         drawnAt = clock.UtcNow;
         Scene = SceneBuilder.Build(View, WithPresence(lastTicker), lastFarm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size, new SceneOptions { ProjectMenu = menu, View = Heading, RotateButtons = ShowRotateButtons, At = drawnAt, Sound = sound });
     }
@@ -146,18 +173,21 @@ public sealed class MapSession
     /// Diffs the new presence snapshot with the previous one and keeps the lines (FR-014). The previous snapshot is
     /// kept here, in the UI, not in the presence library (research R8).
     /// </summary>
-    private void ReadPresence()
+    private bool ReadPresence()
     {
         if (presence is null)
         {
-            return;
+            return false;
         }
 
         var next = presence();
+        var added = false;
         if (previousPresence is not null)
         {
             var at = Store.ColonyStore.FormatTime(next.At);
+            var count = presenceLines.Count;
             presenceLines.AddRange(TickerLines.Diff(previousPresence, next).Select(l => new Scene.TickerLine(l.Source, at, l.Text, false)));
+            added = presenceLines.Count > count;
             if (presenceLines.Count > Ticker.MaxLines)
             {
                 presenceLines.RemoveRange(0, presenceLines.Count - Ticker.MaxLines);
@@ -165,6 +195,7 @@ public sealed class MapSession
         }
 
         previousPresence = next;
+        return added;
     }
 
     /// <summary>The ticker lines with the presence lines among them by time; lines without a time (warnings) stay first.</summary>
@@ -257,7 +288,7 @@ public sealed class MapSession
         {
             Camera = Camera.Resize(Size.MapArea, size.MapArea);
             Size = size;
-            lastBuilt = null;
+            resized = true;
         }
 
         if (!FullScreen)
@@ -382,8 +413,8 @@ public sealed class MapSession
     /// <summary>How many times the colony was read; the sound code decides once per read (015).</summary>
     public int Reads { get; private set; }
 
-    /// <summary>The history events JSON of the last read, for the sound code (015); empty before any.</summary>
-    public string LastEvents { get; private set; } = "";
+    /// <summary>The history events of the last read, for the sound code (015); none before any.</summary>
+    public IReadOnlyList<TickerEvent> LastHistory { get; private set; } = [];
 
     /// <summary>The sound control drawn at the right end of the ticker (015 D5); null draws none. A new value redraws the scene.</summary>
     public SoundControlState? Sound

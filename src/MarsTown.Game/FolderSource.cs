@@ -57,8 +57,8 @@ public sealed class FolderSource
             var colony = store is null
                 ? ColonyOpener.Open(folder, store: null, [desk])
                 : ColonyOpener.Open(folder, new StoreReader(store), [presence!, aliens!, workplaces!, desk]);
-            var json = ColonyJson.Write(colony);
-            return new ColonySnapshot(json, HistoryJson()) { Farm = Farm(Scene.SceneBuilder.FarmTiles(Scene.ColonyReader.Read(json))) };
+            var snapshot = new ColonySnapshot(ColonyJson.Write(colony), HistoryJson());
+            return snapshot with { Farm = Farm(Scene.SceneBuilder.FarmTiles(snapshot.View)) };
         }
         catch (NoSpecsException)
         {
