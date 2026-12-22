@@ -40,6 +40,7 @@ public sealed class BeaconController
     private JsonNode current = new JsonObject();
     private TimeSpan? lastRead;
     private bool justOpened;
+    private (JsonNode Desk, BeaconPanelState State, SceneSize Size, Scene.Scene Scene)? panel;
 
     public BeaconController(Func<JsonNode> read, DeskActions? actions)
     {
@@ -87,8 +88,17 @@ public sealed class BeaconController
         _ => null,
     };
 
-    /// <summary>The list panel at the window's size, drawn over the map with no camera.</summary>
-    public Scene.Scene Panel(SceneSize size) => BeaconPanel.Build(current, State, size);
+    /// <summary>The list panel at the window's size, drawn over the map with no camera; built again only when the desk, the state or the size changes.</summary>
+    public Scene.Scene Panel(SceneSize size)
+    {
+        var state = State;
+        if (panel is not { } built || !ReferenceEquals(built.Desk, current) || built.State != state || built.Size != size)
+        {
+            panel = built = (current, state, size, BeaconPanel.Build(current, state, size));
+        }
+
+        return built.Scene;
+    }
 
     /// <summary>The map with the focused beacon's ring; the map alone while the panel is open.</summary>
     public Scene.Scene Map(Scene.Scene map) => IsOpen ? map : Beacons.WithFocus(map, Focus);
