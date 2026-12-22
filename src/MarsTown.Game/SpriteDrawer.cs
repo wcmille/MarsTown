@@ -5,7 +5,7 @@ using Microsoft.Xna.Framework.Graphics;
 namespace MarsTown.Game;
 
 /// <summary>
-/// Draws sprite primitives (012 US5): decodes each PNG once per draw and stretches it over the sprite's box. A file that
+/// Draws sprite primitives (012 US5): decodes each PNG once for the life of the drawer and stretches it over the sprite's box. A file that
 /// cannot be decoded is skipped without an error, so the scene stays valid. The device states of the shape batch are
 /// restored after each sprite.
 /// </summary>

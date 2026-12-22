@@ -6,28 +6,50 @@ namespace MarsTown.Game;
 
 /// <summary>
 /// Draws a <see cref="Scene.Scene"/> with MonoGame, in the scene's order. Polygons are convex and filled as triangle fans;
-/// lines are one pixel wide through pixel centers; text is the bitmap font's rectangles.
+/// lines are one pixel wide through pixel centers; text is the bitmap font's rectangles. A window keeps one renderer for
+/// its device, so the effect, the sprite batch and the decoded sprites are made once; the static draws make a renderer
+/// for one call.
 /// </summary>
-public static class PrimitiveRenderer
+public sealed class PrimitiveRenderer : IDisposable
 {
-    public static void Draw(GraphicsDevice device, Scene.Scene scene) => Draw(device, scene, Camera.Default);
+    private readonly GraphicsDevice device;
+    private readonly BasicEffect effect;
+    private readonly Batch batch;
+    private readonly SpriteDrawer sprites;
 
-    /// <summary>Draws the scene through the camera; the background, banner, ticker, tooltip, project menu and rotate buttons stay fixed on the screen.</summary>
-    public static void Draw(GraphicsDevice device, Scene.Scene scene, Camera camera)
+    public PrimitiveRenderer(GraphicsDevice device)
     {
         ArgumentNullException.ThrowIfNull(device);
+        this.device = device;
+        effect = new BasicEffect(device) { VertexColorEnabled = true };
+        batch = new Batch(device, effect);
+        sprites = new SpriteDrawer(device);
+    }
+
+    public static void Draw(GraphicsDevice device, Scene.Scene scene) => Draw(device, scene, Camera.Default);
+
+    /// <summary>Draws the scene once with a renderer made for this call.</summary>
+    public static void Draw(GraphicsDevice device, Scene.Scene scene, Camera camera)
+    {
+        using var renderer = new PrimitiveRenderer(device);
+        renderer.Draw(scene, camera);
+    }
+
+    public void Dispose()
+    {
+        sprites.Dispose();
+        effect.Dispose();
+    }
+
+    /// <summary>Draws the scene through the camera; the background, banner, ticker, tooltip, project menu and rotate buttons stay fixed on the screen.</summary>
+    public void Draw(Scene.Scene scene, Camera camera)
+    {
         ArgumentNullException.ThrowIfNull(scene);
         ArgumentNullException.ThrowIfNull(camera);
         device.RasterizerState = RasterizerState.CullNone;
         device.BlendState = BlendState.NonPremultiplied;
         device.DepthStencilState = DepthStencilState.None;
-        using var effect = new BasicEffect(device)
-        {
-            VertexColorEnabled = true,
-            Projection = Matrix.CreateOrthographicOffCenter(0, scene.Width, scene.Height, 0, 0, 1),
-        };
-        var batch = new Batch(device, effect);
-        using var sprites = new SpriteDrawer(device);
+        effect.Projection = Matrix.CreateOrthographicOffCenter(0, scene.Width, scene.Height, 0, 0, 1);
         foreach (var primitive in scene.Primitives)
         {
             var view = primitive.Kind is "background" or "banner" or "ticker" or "tooltip" or Scene.Menu.MenuLayout.Kind or RotateButtons.Kind ? Camera.Default : camera;
