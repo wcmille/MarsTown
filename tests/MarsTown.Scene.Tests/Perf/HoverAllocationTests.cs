@@ -36,6 +36,29 @@ public sealed class HoverAllocationTests
     }
 
     [Fact]
+    public void A_miss_reads_no_figure_of_the_colony()
+    {
+        var agents = new List<AgentView>();
+        List<Primitive> figures = [];
+        for (var i = 0; i < 30; i++)
+        {
+            var name = $"Agent{i}";
+            agents.Add(new AgentView(name, null, "farm") { Presence = [new PresenceView("working", "sleeping", "farm", false, null, null) { WorktreePath = $"C:/w/{i}", Branch = "b" }] });
+            figures.Add(new PolygonPrimitive($"agent:{name}:0", "agent", "body", Square(30 * i, 0, 20), Fill.Solid, Gray, Gray, false));
+        }
+
+        var view = new ColonyView(1, [], agents, [], [], null);
+        var scene = new Scene(1280, 720, [.. figures], null);
+        string? hit = "unset";
+
+        var bytes = Allocations.Of(() => hit = Hover.At(scene, view, new Point2(5000, 5000)));
+
+        Assert.Null(hit);
+        Assert.Equal("Agent3 · b · C:/w/3", Hover.At(scene, view, new Point2(95, 5)));
+        Assert.True(bytes <= 64, $"a miss over 30 figures allocated {bytes} bytes");
+    }
+
+    [Fact]
     public void Object_at_over_a_plot_still_finds_it()
     {
         var scene = Farm(2000);

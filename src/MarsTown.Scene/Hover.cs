@@ -21,9 +21,9 @@ public static class Hover
         for (var i = primitives.Count - 1; i >= 0; i--)
         {
             if (primitives[i] is PolygonPrimitive p
-                && (p.Kind is "building" or "house" or "alien" or "workplace" || (p.Kind == "agent" && Figure(view, p.ObjectId) is not null))
+                && Inside(p.Points, point)
                 && !Shapes.IsLabelPart(p.Part)
-                && Inside(p.Points, point))
+                && (p.Kind is "building" or "house" or "alien" or "workplace" || (p.Kind == "agent" && Figure(view, p.ObjectId) is not null)))
             {
                 return p;
             }
