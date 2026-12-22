@@ -45,7 +45,7 @@ All keys not listed in a shape are allowed and ignored (data). "Required" means 
 
 ### 4.1 `bug_found` (v2; asked by 009)
 
-`detail` required: `count` (whole number, 0 or more) and `bugs` (array of exactly `count` entries; `[]` when 0). Each bug: `id` (1-64 chars, non-blank, unique in the report), `description` (string, at most 500 chars), optional `test` (1-256 chars, non-blank). Version 1 `bug_found` keeps "no detail required".
+`detail` required: `count` (whole number, 0 or more) and `bugs` (array of exactly `count` entries; `[]` when 0). Each bug: `id` (1-64 chars, non-blank, unique in the report), `description` (string, at most 500 chars), optional `test` (1-256 chars, non-blank), optional `priority` (amended by 018: the whole number 1 high, 2 medium or 3 low; missing means unknown; any other value, such as 0, 4, 1.5, text, a boolean or null, is rejected naming `detail.bugs[i].priority`). Version 1 `bug_found` keeps "no detail required"; its `priority` is read softly. No new template version: old reports stay valid and read as unknown.
 
 ### 4.2 `test_result` (v2 only; asked by 009)
 
@@ -159,6 +159,7 @@ Existing presence views (`v_latest_per_agent`, `v_latest_per_agent_feature`, `v_
 | 010 R1 | none (template v1 only) | kept; shapes 3 (4.10), conventions (4.11) |
 | 011 R15 | state events, `--kind` and `--detail-key` filter, `v_state` | shape 5, `v_subject_state`, `--kind` filter; `--detail-key` not added |
 | 014 R3 | `suggestion`, `finding`, `resolved` | as 014 (4.8) |
+| 018 R1, R2 | optional `bugs[].priority` (1 to 3) | as 018 (4.1), no new version, no schema bump |
 | 003 | none | refusal shape 1, `spec_status` and `narration` unchanged |
 
 ## 9. Owed to feature 003 (not store changes)

@@ -14,7 +14,7 @@ public sealed class DocumentationV2Tests
 
     private static readonly string[] DetailKeys =
     [
-        "count", "bugs", "bugs[].id", "bugs[].description", "bugs[].test", "request", "replaces_event_id", "question_id",
+        "count", "bugs", "bugs[].id", "bugs[].description", "bugs[].test", "bugs[].priority", "request", "replaces_event_id", "question_id",
         "subject_kind", "subject", "decision_id", "refused", "action", "actor", "reason", "target", "choice", "request_id",
         "type", "fingerprint", "items", "list_id", "remove_count", "overrides_rest_rule", "approval", "download_id", "state",
         "agent", "result", "source", "outcome", "sol", "results", "results[].test", "results[].result", "results[].bug",
@@ -74,6 +74,20 @@ public sealed class DocumentationV2Tests
         Assert.Equal(ReportTemplate.Kinds, Enum(properties["kind"]!).Select(v => (string)v!));
         var version1 = schema["allOf"]!.AsArray().Single(a => (int?)a!["if"]!["properties"]!["template_version"]?["const"] == 1 && a["if"]!["properties"]!["kind"] is null);
         Assert.Equal(ReportTemplate.Version1Kinds, Enum(version1!["then"]!["properties"]!["kind"]!).Select(v => (string)v!));
+    }
+
+    /// <summary>018 T004 (FR-005): the schema gives a bug an optional whole-number priority of 1 to 3.</summary>
+    [Fact]
+    public void The_json_schema_gives_a_bug_an_optional_priority_of_1_to_3()
+    {
+        var bugFound = Schema()["allOf"]!.AsArray().Single(a =>
+            (int?)a!["if"]!["properties"]!["template_version"]?["const"] == 2 && (string?)a["if"]!["properties"]!["kind"]?["const"] == "bug_found");
+        var bug = bugFound!["then"]!["properties"]!["detail"]!["properties"]!["bugs"]!["items"]!;
+
+        var priority = bug["properties"]!["priority"]!;
+
+        Assert.Equal(("integer", 1, 3), ((string?)priority["type"], (int?)priority["minimum"], (int?)priority["maximum"]));
+        Assert.DoesNotContain("priority", bug["required"]!.AsArray().Select(k => (string?)k));
     }
 
     [Fact]

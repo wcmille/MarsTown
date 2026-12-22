@@ -47,7 +47,7 @@ A report with `template_version` 2 may use the version 2 kinds, and its `detail`
 
 Detail of version 1 kinds:
 
-- `bug_found`: `detail.count` (a whole number, 0 or more) and `detail.bugs`, an array of exactly that many objects, each with `detail.bugs[].id` (1 to 64 characters, unique in the report), `detail.bugs[].description` (at most 500 characters) and an optional `detail.bugs[].test` (1 to 256 characters).
+- `bug_found`: `detail.count` (a whole number, 0 or more) and `detail.bugs`, an array of exactly that many objects, each with `detail.bugs[].id` (1 to 64 characters, unique in the report), `detail.bugs[].description` (at most 500 characters) and an optional `detail.bugs[].test` (1 to 256 characters) and an optional `detail.bugs[].priority`, Floyd's triage of the bug: the whole number 1 (high), 2 (medium) or 3 (low). A bug without it is unknown; any other value (0, 4, 1.5, text, true, null) is rejected. A later `bug_found` that names the test of an alien already fighting and gives a priority replaces that alien's priority (spec 018).
 - `question`: optional `detail.request` (1 to 64 characters), a typed request such as `download`. A question with it is not a desk question.
 - `narration`: optional `detail.replaces_event_id`, the id of an earlier event whose ticker line this narration replaces.
 

@@ -209,6 +209,15 @@ internal sealed class DetailRules
         Text(id, required: true, max: 64);
         Text(Element(bugs, "bugs", "description"), required: true, max: 500, nonBlank: false);
         Text(Element(bugs, "bugs", "test"), required: false, max: 256);
+
+        // 018 FR-005: Floyd's triage of the bug, optional: 1 high, 2 medium, 3 low.
+        var priority = Element(bugs, "bugs", "priority");
+        Rule(
+            $"{priority.Gate} AND {priority.Type} IS NOT NULL AND ({priority.Type} <> 'integer' OR {priority.Value} NOT BETWEEN 1 AND 3)",
+            priority.Field,
+            Must(priority, "must be 1, 2 or 3"),
+            priority.From,
+            priority.Sub);
         Rule(
             $"{id.Gate} AND {id.Type} = 'text' AND EXISTS (SELECT 1 FROM json_each({report}, '$.detail.bugs') AS f "
             + $"WHERE f.key < e.key AND f.type = 'object' AND json_extract(f.value, '$.id') = {id.Value})",

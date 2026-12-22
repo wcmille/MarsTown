@@ -9,13 +9,13 @@ Draft: the developer moves the spec to Planned before any of this is built. Desi
 
 ## Phase 1: Setup
 
-- [ ] T001 Baseline, no code: run `tools/check.ps1 -Only Store`, `-Only Aliens`, `-Only Scene` and note the counts; list the seven approved alien images and the `aliens/*` lines of `tests/MarsTown.Scene.Tests/Pins/scene-pins.txt` in the lesson or report.
+- [x] T001 Baseline, no code: run `tools/check.ps1 -Only Store`, `-Only Aliens`, `-Only Scene` and note the counts; list the seven approved alien images and the `aliens/*` lines of `tests/MarsTown.Scene.Tests/Pins/scene-pins.txt` in the lesson or report.
 
 ## Phase 2: The report field (US2, FR-005, FR-006)
 
-- [ ] T002 [US2] Failing tests in `tests/MarsTown.Store.Tests/` (beside the bug_found rule tests): a version 2 `bug_found` with bug priorities 1, 2, 3 and none is accepted; 0, 4, 1.5, `"high"`, `true` and `null` are rejected with the reason naming `priority` and the colony unchanged (SC-004); a version 1 `bug_found` with any priority is accepted.
-- [ ] T003 [US2] Add the optional `priority` element rule (integer 1 to 3) to `DetailRules.BugFound` in `src/MarsTown.Store/Schema/DetailRules.cs`; regenerate `schema.sql`; record `TriggerSqlTests.RecordedSha256` again with the reason in its comment (first see it fail, then record). `user_version` stays 2.
-- [ ] T004 [US2] Failing test, then the text: the CLI help and `docs/colony-report-template.md`, `specs/002-colony-store/contracts/template-v2.md` and `report-template-v2.schema.json` name `detail.bugs[].priority` (a docs check or the existing schema test); copy the wording of [contracts/bug-found-priority.md](contracts/bug-found-priority.md).
+- [x] T002 [US2] Failing tests in `tests/MarsTown.Store.Tests/` (beside the bug_found rule tests): a version 2 `bug_found` with bug priorities 1, 2, 3 and none is accepted; 0, 4, 1.5, `"high"`, `true` and `null` are rejected with the reason naming `priority` and the colony unchanged (SC-004); a version 1 `bug_found` with any priority is accepted.
+- [x] T003 [US2] Add the optional `priority` element rule (integer 1 to 3) to `DetailRules.BugFound` in `src/MarsTown.Store/Schema/DetailRules.cs`; regenerate `schema.sql`; record `TriggerSqlTests.RecordedSha256` again with the reason in its comment (first see it fail, then record). `user_version` stays 2.
+- [x] T004 [US2] Failing test, then the text: the CLI help and `docs/colony-report-template.md`, `specs/002-colony-store/contracts/template-v2.md` and `report-template-v2.schema.json` name `detail.bugs[].priority` (a docs check or the existing schema test); copy the wording of [contracts/bug-found-priority.md](contracts/bug-found-priority.md).
 
 ## Phase 3: The projection (US2, FR-001, FR-006, FR-007, FR-010)
 
