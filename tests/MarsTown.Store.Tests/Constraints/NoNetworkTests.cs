@@ -35,13 +35,14 @@ public sealed partial class NoNetworkTests
     }
 
     [Fact]
-    public void Only_the_repository_locator_starts_a_process_and_it_runs_only_read_only_git_commands()
+    public void Only_the_git_process_starts_a_process_and_the_repository_locator_runs_only_read_only_git_commands()
     {
         var starters = ProductSource().Where(f => File.ReadAllText(f).Contains("ProcessStartInfo", StringComparison.Ordinal));
         var locator = File.ReadAllText(RepoFiles.PathOf(Path.Combine("src", "MarsTown.Store", "RepositoryLocator.cs")));
         var gitVerbs = GitCall().Matches(locator).Select(m => m.Groups[1].Value).ToList();
 
-        Assert.Equal(new[] { "RepositoryLocator.cs" }, starters.Select(Path.GetFileName));
+        Assert.Equal(new[] { "GitProcess.cs" }, starters.Select(Path.GetFileName));
+        Assert.DoesNotMatch(GitWrite(), File.ReadAllText(RepoFiles.PathOf(Path.Combine("src", "MarsTown.Store", "GitProcess.cs"))));
         Assert.Equal(new[] { "rev-parse", "symbolic-ref" }, gitVerbs);
         Assert.DoesNotMatch(GitWrite(), locator);
     }
@@ -55,7 +56,7 @@ public sealed partial class NoNetworkTests
     [GeneratedRegex(@"https?://|HttpClient|WebRequest|WebClient|Socket|System\.Net|api[_-]?key|ANTHROPIC|Anthropic|\bclaude\b|OpenAI|GetEnvironmentVariable", RegexOptions.IgnoreCase)]
     private static partial Regex NetworkOrAi();
 
-    [GeneratedRegex(@"RunGit(?:Output)?\(\s*directory\s*,\s*""([a-z-]+)""")]
+    [GeneratedRegex(@"RunGit(?:Output)?\(\s*git\s*,\s*directory\s*,\s*""([a-z-]+)""")]
     private static partial Regex GitCall();
 
     [GeneratedRegex(@"""(commit|merge|push|pull|fetch|rebase|reset|checkout|switch|add|rm|tag|clone|stash|worktree)""")]

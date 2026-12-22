@@ -1,5 +1,6 @@
 using MarsTown.Farm.Adapters;
 using MarsTown.Farm.Runners;
+using MarsTown.Store;
 using MarsTown.Store.Tests.Harness;
 
 namespace MarsTown.Farm.Tests.Scenarios;
@@ -69,5 +70,29 @@ public sealed class ProcessStartTests : IDisposable
     public void The_git_head_of_a_folder_that_does_not_exist_is_null()
     {
         Assert.Null(new FolderGitHead(Path.Combine(repo.Root, "missing")).Read());
+    }
+
+    [Fact]
+    public void The_git_head_trims_git_s_output_and_is_null_when_git_cannot_start()
+    {
+        var clean = new FakeGit(new GitOutput(0, "abc123\r\n"), new GitOutput(0, "\r\n"));
+        var missing = new FakeGit(new GitOutput(-1, string.Empty, new InvalidOperationException("no git")));
+
+        Assert.Equal(new GitHead("abc123", Clean: true), new FolderGitHead("work", clean).Read());
+        Assert.Equal(["work: rev-parse HEAD", "work: status --porcelain"], clean.Calls);
+        Assert.Null(new FolderGitHead("work", missing).Read());
+    }
+
+    private sealed class FakeGit(params GitOutput[] results) : IGitProcess
+    {
+        private readonly Queue<GitOutput> results = new(results);
+
+        public List<string> Calls { get; } = [];
+
+        public GitOutput Run(string directory, params string[] args)
+        {
+            Calls.Add($"{directory}: {string.Join(' ', args)}");
+            return results.Dequeue();
+        }
     }
 }

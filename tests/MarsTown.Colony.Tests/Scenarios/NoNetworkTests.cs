@@ -54,18 +54,30 @@ public sealed partial class NoNetworkTests
     }
 
     [Fact]
-    public void Only_the_git_reader_starts_a_process_and_its_git_calls_are_read_only()
+    public void The_colony_starts_no_process_itself_and_the_git_reader_s_git_calls_are_read_only()
     {
-        var starters = ColonySource().Where(f => File.ReadAllText(f).Contains("ProcessStartInfo", StringComparison.Ordinal));
+        var starters = ColonySource().Where(f => StartsAProcess().IsMatch(File.ReadAllText(f)));
         var reader = File.ReadAllText(Source(Path.Combine("src", "MarsTown.Colony", "Sources", "GitReader.cs")));
         var calls = GitCall().Matches(reader).Select(m => string.Join(' ', m.Groups[1].Captures.Select(c => c.Value).Take(2)).Trim()).ToList();
 
-        Assert.Equal(["GitReader.cs"], starters.Select(Path.GetFileName));
-        Assert.Contains("new ProcessStartInfo(\"git\")", reader);
+        Assert.Empty(starters.Select(Path.GetFileName));
         Assert.NotEmpty(calls);
         Assert.All(calls, call => Assert.True(IsReadOnly(call), $"git call '{call}' is not on the read-only list"));
         Assert.DoesNotMatch(GitWrite(), string.Concat(ColonySource().Select(File.ReadAllText)));
     }
+
+    [Fact]
+    public void The_git_reader_starts_git_through_the_store_s_git_process_which_opens_no_console_window()
+    {
+        // The game is a windowed app: a git started without CreateNoWindow flashes a console window on every read.
+        // Store's GitProcessTests pin that GitProcess starts git with no window.
+        var reader = File.ReadAllText(Source(Path.Combine("src", "MarsTown.Colony", "Sources", "GitReader.cs")));
+
+        Assert.Contains("GitProcess.Shared.Run(folder, args)", reader);
+    }
+
+    [GeneratedRegex(@"ProcessStartInfo|Process\.Start")]
+    private static partial Regex StartsAProcess();
 
     [GeneratedRegex(@"https?://|HttpClient|WebRequest|WebClient|Socket|System\.Net|api[_-]?key|ANTHROPIC|Anthropic|OpenAI|GetEnvironmentVariable", RegexOptions.IgnoreCase)]
     private static partial Regex NetworkOrAi();

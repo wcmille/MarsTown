@@ -1,6 +1,4 @@
 using System.ComponentModel;
-using System.Diagnostics;
-using System.Text;
 
 namespace MarsTown.Store;
 
@@ -10,7 +8,10 @@ namespace MarsTown.Store;
 /// </summary>
 public static class RepositoryLocator
 {
-    public static RepositoryInfo Locate(string directory)
+    public static RepositoryInfo Locate(string directory) => Locate(directory, GitProcess.Shared);
+
+    /// <summary>As <see cref="Locate(string)"/>, through <paramref name="git"/>.</summary>
+    internal static RepositoryInfo Locate(string directory, IGitProcess git)
     {
         if (!Directory.Exists(directory))
         {
@@ -19,7 +20,7 @@ public static class RepositoryLocator
 
         // One git process: HEAD's full name is refs/heads/<branch>, or HEAD when it is detached. Outside a
         // repository it prints nothing; in one with no commit yet it prints the two paths and fails on HEAD.
-        var (ok, output) = RunGitOutput(directory, "rev-parse", "--path-format=absolute", "--git-common-dir", "--show-toplevel", "--symbolic-full-name", "HEAD");
+        var (ok, output) = RunGitOutput(git, directory, "rev-parse", "--path-format=absolute", "--git-common-dir", "--show-toplevel", "--symbolic-full-name", "HEAD");
         var lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries);
         if (lines.Length < 2)
         {
@@ -35,7 +36,7 @@ public static class RepositoryLocator
         }
         else
         {
-            branch = RunGit(directory, "symbolic-ref", "--short", "-q", "HEAD")?.Trim();
+            branch = RunGit(git, directory, "symbolic-ref", "--short", "-q", "HEAD")?.Trim();
         }
 
         return new RepositoryInfo(
@@ -44,7 +45,7 @@ public static class RepositoryLocator
             string.IsNullOrEmpty(branch) ? RepositoryInfo.DetachedBranch : branch);
     }
 
-    /// <summary>As <see cref="Locate"/>, but null when the directory is not in a git repository (or does not exist).</summary>
+    /// <summary>As <see cref="Locate(string)"/>, but null when the directory is not in a git repository (or does not exist).</summary>
     public static RepositoryInfo? TryLocate(string directory)
     {
         try
@@ -71,48 +72,19 @@ public static class RepositoryLocator
         return full.Length > root?.Length ? full.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) : full;
     }
 
-    /// <summary>Builds the <see cref="ProcessStartInfo"/> for a read-only git command.</summary>
-    internal static ProcessStartInfo CreateGitStartInfo(string directory, params string[] args)
-    {
-        var start = new ProcessStartInfo("git")
-        {
-            WorkingDirectory = directory,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            StandardOutputEncoding = Encoding.UTF8,
-            StandardErrorEncoding = Encoding.UTF8,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-        };
-        foreach (var arg in args)
-        {
-            start.ArgumentList.Add(arg);
-        }
-
-        return start;
-    }
-
     /// <summary>Standard output of a read-only git command, or null when it fails.</summary>
-    private static string? RunGit(string directory, params string[] args) =>
-        RunGitOutput(directory, args) is (true, var output) ? output : null;
+    private static string? RunGit(IGitProcess git, string directory, params string[] args) =>
+        RunGitOutput(git, directory, args) is (true, var output) ? output : null;
 
-    /// <summary>Whether a read-only git command succeeded, and its standard output either way.</summary>
-    private static (bool Ok, string Output) RunGitOutput(string directory, params string[] args)
+    /// <summary>Whether a read-only git command succeeded, and its standard output without carriage returns either way.</summary>
+    private static (bool Ok, string Output) RunGitOutput(IGitProcess git, string directory, params string[] args)
     {
-        var start = CreateGitStartInfo(directory, args);
+        var result = git.Run(directory, args);
+        if (!result.Started)
+        {
+            throw new StoreException(result.StartError is Win32Exception ? "git was not found on the PATH" : "git could not be started", result.StartError);
+        }
 
-        try
-        {
-            using var process = Process.Start(start) ?? throw new StoreException("git could not be started");
-            var error = process.StandardError.ReadToEndAsync();
-            var output = process.StandardOutput.ReadToEnd();
-            process.WaitForExit();
-            _ = error.Result;
-            return (process.ExitCode == 0, output.Replace("\r", string.Empty, StringComparison.Ordinal));
-        }
-        catch (Win32Exception e)
-        {
-            throw new StoreException("git was not found on the PATH", e);
-        }
+        return (result.ExitCode == 0, result.Output.Replace("\r", string.Empty, StringComparison.Ordinal));
     }
 }
