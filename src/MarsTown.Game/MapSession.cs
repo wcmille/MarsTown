@@ -32,6 +32,7 @@ public sealed class MapSession
     private Store.IClock clock = new Store.SystemClock();
     private bool goneNoted;
     private bool showRotateButtons;
+    private bool resized;
     private DateTimeOffset drawnAt;
 
     public MapSession(Func<ColonySnapshot> source)
@@ -92,7 +93,8 @@ public sealed class MapSession
     {
         if (lastBuilt is TimeSpan last && now - last < RefreshEvery && !focused)
         {
-            if (SceneBuilder.WalksAfter(View, drawnAt))
+            // A new window size needs only a new scene, not a new read (git, SQLite).
+            if (resized || SceneBuilder.WalksAfter(View, drawnAt))
             {
                 Rebuild();
             }
@@ -138,6 +140,7 @@ public sealed class MapSession
     /// <summary>The scene from the last read colony, ticker and farm, with the notes and the menu as they are now.</summary>
     private void Rebuild()
     {
+        resized = false;
         drawnAt = clock.UtcNow;
         Scene = SceneBuilder.Build(View, WithPresence(lastTicker), lastFarm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size, new SceneOptions { ProjectMenu = menu, View = Heading, RotateButtons = ShowRotateButtons, At = drawnAt, Sound = sound });
     }
@@ -257,7 +260,7 @@ public sealed class MapSession
         {
             Camera = Camera.Resize(Size.MapArea, size.MapArea);
             Size = size;
-            lastBuilt = null;
+            resized = true;
         }
 
         if (!FullScreen)
