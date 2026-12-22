@@ -5,7 +5,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\MarsTown.Scene\MarsTown.Scene.csproj" />
     <ProjectReference Include="..\MarsTown.Colony\MarsTown.Colony.csproj" />
     <ProjectReference Include="..\MarsTown.Store\MarsTown.Store.csproj" />
     <!-- T037's adapters to feature 009 (009 research R7, decision D8): the only reference from Farm to Aliens. -->
