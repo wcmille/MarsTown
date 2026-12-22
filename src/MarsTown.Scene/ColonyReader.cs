@@ -194,7 +194,7 @@ public static class ColonyReader
     /// dropped, since an anonymous agent has no house and is never drawn in one.
     /// </summary>
     private static PresenceView? ReadAnonymous(JsonElement p) =>
-        ReadPresence(p) is { } row && row.State != "sleeping" && row.Animation != "sleeping" && Bool(p, "at_house") != true
+        ReadPresence(p) is { } row && row.State != "sleeping" && !row.AnimationLook.Sleeps && Bool(p, "at_house") != true
             ? row with { Name = Str(p, "name"), File = Str(p, "file") }
             : null;
 }

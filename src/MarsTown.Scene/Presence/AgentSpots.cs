@@ -12,7 +12,6 @@ internal sealed record AgentSpot(Tile Tile, Point2 Feet, int Size);
 internal sealed class AgentSpots
 {
     private const string FarmPlace = "farm";
-    private const string SleepingAnimation = "sleeping";
 
     /// <summary>A place's lone spot, the footprint it lies on, and how far from its middle others may stand, in tiles.</summary>
     private sealed record Anchor(string Key, AgentSpot Lone, Tile Middle, int MiddleSize, double Reach);
@@ -103,18 +102,19 @@ internal sealed class AgentSpots
             for (var r = 0; r < agent.Presence.Count; r++)
             {
                 var row = agent.Presence[r];
-                if (row.Animation == SleepingAnimation)
+                var animation = row.AnimationLook;
+                if (animation.Sleeps)
                 {
                     continue;
                 }
 
-                (string? Place, string? File)[] ends = row.Animation == "walking"
+                (string? Place, string? File)[] ends = animation.Walks
                     ? [(row.Walk?.From, row.Walk?.FromFile), (row.Walk?.To ?? row.Place, row.Walk?.ToFile ?? row.File)]
                     : [(row.Place, row.File)];
                 var house = House(HouseIndex(a));
                 foreach (var anchor in ends.Select(end => PlaceAnchor(a, r, end.Place, end.File) ?? house).OfType<Anchor>().DistinctBy(x => x.Key))
                 {
-                    yield return new Stand(a, r, row.WorktreePath, agent.Name, anchor, row.Animation == "walking", AnonymousFigures.IsAnonymous(view, a));
+                    yield return new Stand(a, r, row.WorktreePath, agent.Name, anchor, animation.Walks, AnonymousFigures.IsAnonymous(view, a));
                 }
             }
         }
@@ -225,5 +225,5 @@ internal sealed class AgentSpots
             .ToDictionary(x => x.Key, x => x.k);
 
     private static bool IsAtFarm(PresenceView row) =>
-        row.Animation != SleepingAnimation && (row.Place == FarmPlace || row.Walk?.From == FarmPlace || row.Walk?.To == FarmPlace);
+        !row.AnimationLook.Sleeps && (row.Place == FarmPlace || row.Walk?.From == FarmPlace || row.Walk?.To == FarmPlace);
 }
