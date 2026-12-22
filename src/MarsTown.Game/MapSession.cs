@@ -27,6 +27,7 @@ public sealed class MapSession
     private TimeSpan? lastBuilt;
     private IReadOnlyList<Scene.TickerLine> lastTicker = [];
     private FarmLayer? lastFarm;
+    private string? lastColony;
     private MenuState? menu;
     private string? folder;
     private Store.IClock clock = new Store.SystemClock();
@@ -119,9 +120,16 @@ public sealed class MapSession
         }
 
         var snapshot = source();
-        LastEvents = snapshot.Events;
+        var presenceChanged = ReadPresence();
+        if (lastColony == snapshot.Colony && LastEvents == snapshot.Events && Equals(lastFarm, snapshot.Farm)
+            && !presenceChanged && !resized && !SceneBuilder.WalksAfter(View, drawnAt))
+        {
+            // Nothing new since the last read: the scene stays as it is.
+            return true;
+        }
+
+        (lastColony, LastEvents) = (snapshot.Colony, snapshot.Events);
         View = ColonyReader.Read(snapshot.Colony);
-        ReadPresence();
         (lastTicker, lastFarm) = (Ticker.Compose(View, Ticker.Read(snapshot.Events)), snapshot.Farm);
         Rebuild();
         return true;
@@ -149,18 +157,21 @@ public sealed class MapSession
     /// Diffs the new presence snapshot with the previous one and keeps the lines (FR-014). The previous snapshot is
     /// kept here, in the UI, not in the presence library (research R8).
     /// </summary>
-    private void ReadPresence()
+    private bool ReadPresence()
     {
         if (presence is null)
         {
-            return;
+            return false;
         }
 
         var next = presence();
+        var added = false;
         if (previousPresence is not null)
         {
             var at = Store.ColonyStore.FormatTime(next.At);
+            var count = presenceLines.Count;
             presenceLines.AddRange(TickerLines.Diff(previousPresence, next).Select(l => new Scene.TickerLine(l.Source, at, l.Text, false)));
+            added = presenceLines.Count > count;
             if (presenceLines.Count > Ticker.MaxLines)
             {
                 presenceLines.RemoveRange(0, presenceLines.Count - Ticker.MaxLines);
@@ -168,6 +179,7 @@ public sealed class MapSession
         }
 
         previousPresence = next;
+        return added;
     }
 
     /// <summary>The ticker lines with the presence lines among them by time; lines without a time (warnings) stay first.</summary>

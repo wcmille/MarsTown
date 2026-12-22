@@ -28,4 +28,18 @@ public sealed class MapSessionReadTests
 
         Assert.Equal(1, reads);
     }
+
+    [Fact]
+    public void A_read_that_finds_nothing_new_keeps_the_same_scene()
+    {
+        var session = NewSession();
+        session.Update(TimeSpan.Zero, focused: false);
+        var first = session.Scene;
+
+        Assert.True(session.Update(MapSession.RefreshEvery, focused: false));
+
+        Assert.Equal(2, reads);
+        Assert.Equal(2, session.Reads);
+        Assert.Same(first, session.Scene);
+    }
 }
