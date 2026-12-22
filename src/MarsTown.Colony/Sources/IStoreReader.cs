@@ -64,6 +64,13 @@ public interface IStoreReader
 
     /// <summary>The latest state of each house and of the facility.</summary>
     IReadOnlyList<SubjectState> SubjectStates();
+
+    /// <summary>Everything above, read once; anything but an available store gives an empty snapshot.</summary>
+    StoreSnapshot Snapshot() => State switch
+    {
+        StoreState.Available => new(StoreState.Available, LatestPerAgent(), SpecStatuses(), WatneyMessages(), LiveWorktrees(), SubjectStates(), LiveProgress()),
+        var state => StoreSnapshot.Empty(state),
+    };
 }
 
 /// <summary>The model's write port: the store's report path, used for refusals, decisions, messages and the sync.</summary>

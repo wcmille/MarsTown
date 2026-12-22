@@ -119,8 +119,8 @@ public sealed class DeskActions(string folder, ColonyStore store, PermissionTabl
             return refused;
         }
 
-        var question = store.History(new HistoryFilter { Kind = "question" }).Rows
-            .FirstOrDefault(r => r["event_id"]!.GetValue<long>() == questionId && r["detail"]?["request"] is null);
+        var question = store.History(new HistoryFilter { Kind = "question", EventIds = [questionId] }).Rows
+            .FirstOrDefault(r => r["detail"]?["request"] is null);
         if (question is null)
         {
             return Rejected(actor, $"{Question(questionId)} is unknown");
@@ -170,8 +170,8 @@ public sealed class DeskActions(string folder, ColonyStore store, PermissionTabl
             return refused;
         }
 
-        var request = store.History(new HistoryFilter { Kind = "decision_request" }).Rows
-            .FirstOrDefault(r => r["event_id"]!.GetValue<long>() == requestId && (string?)r["detail"]?["subject_kind"] == "merge");
+        var request = store.History(new HistoryFilter { Kind = "decision_request", EventIds = [requestId] }).Rows
+            .FirstOrDefault(r => (string?)r["detail"]?["subject_kind"] == "merge");
         if (request is null)
         {
             return Rejected(actor, $"{Request(requestId)} is unknown");

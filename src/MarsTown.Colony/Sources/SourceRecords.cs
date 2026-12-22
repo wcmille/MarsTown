@@ -64,10 +64,5 @@ public sealed record StoreSnapshot(
     public static StoreSnapshot Empty(StoreState state) => new(state, [], [], [], [], [], []);
 
     /// <summary>Reads the store once; anything but an available store gives an empty snapshot.</summary>
-    public static StoreSnapshot Read(IStoreReader? store) => store?.State switch
-    {
-        StoreState.Available => new(StoreState.Available, store.LatestPerAgent(), store.SpecStatuses(), store.WatneyMessages(), store.LiveWorktrees(), store.SubjectStates(), store.LiveProgress()),
-        { } state => Empty(state),
-        null => Empty(StoreState.Missing),
-    };
+    public static StoreSnapshot Read(IStoreReader? store) => store?.Snapshot() ?? Empty(StoreState.Missing);
 }
