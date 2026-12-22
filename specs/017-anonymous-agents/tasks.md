@@ -36,7 +36,7 @@ Spec is Draft: only the developer moves it to Planned, and Hodor builds Planned 
 
 ## Phase 4: The ticker (FR-013, D7)
 
-- [ ] T019 [US1] Failing tests, then `TickerLines.Diff` in `src/MarsTown.Presence/TickerLines.cs`: an anonymous arrival, departure and expiry give one line each with a fixed template and the display name only (report text never appears); more than 3 anonymous arrivals in one refresh give one line "N helpers arrived"; named lines are unchanged. Tests in `tests/MarsTown.Store.Tests/Scenarios/Presence/AnonymousTickerTests.cs`.
+- [x] T019 [US1] Failing tests, then `TickerLines.Diff` in `src/MarsTown.Presence/TickerLines.cs`: an anonymous arrival, departure and expiry give one line each with a fixed template and the display name only (report text never appears); more than 3 anonymous arrivals in one refresh give one line "N helpers arrived"; named lines are unchanged. Tests in `tests/MarsTown.Store.Tests/Scenarios/Presence/AnonymousTickerTests.cs`.
 
 ## Phase 5: The hook (US7; FR-014, D2, D3)
 
