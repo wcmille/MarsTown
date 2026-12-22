@@ -15,7 +15,7 @@ All items resolved; none left as NEEDS CLARIFICATION. Items marked PROPOSAL are 
   - kind `question` (no `detail.request`) with no `answer` for it (the question is in `v_open_questions`): `waiting`, at the place;
   - any other presence kind (started, progress, decision, bug_found, suggestion, finding, decision_request): `working` at the place. The kinds `narration`, `spec_status`, `answer`, `decision_acted`, `test_result`, `alien_closed` and `resolved` are not presence (the store views skip them) and never change an agent's state. Reserved agent names (`Commander`, `Watney`, `StatusSync`, `MarsTown`) have no presence row.
   - an expired agent that reports again is `walking` from the house to the place for walk seconds after the new report, then `working` (US2.4);
-  - An agent whose definition lists only the colony center is always `working` there (R5).
+  - Picard is always `working` at the colony center (R5).
 - **Rationale**: Matches US1.2, US2, US3, FR-005, FR-016.
 
 ## R3 Which events are read
@@ -27,9 +27,9 @@ All items resolved; none left as NEEDS CLARIFICATION. Items marked PROPOSAL are 
 - **Rationale**: Spec says same settings place as expiry; avoids editing 002's schema. PROPOSAL P2 below.
 
 ## R5 Identifying Picard
-- **Decision**: An agent whose `Workplace:` list is exactly the colony center never expires and stays there. Reports naming a different place for such an agent are ignored for place.
-- **Rationale**: Spec FR-006 without hard-coding a name.
-- **Alternatives**: match the name "Picard" (simpler, brittle).
+- **Decision** (amended 2026-12-22): The agent named Picard, without regard to case, never expires and stays at the colony center. Reports naming a different place for him are ignored for place. An agent whose `Workplace:` list is exactly the colony center is a normal agent.
+- **Rationale**: Spec FR-006. Matching the `Workplace:` list (the earlier decision) kept Newton, Warhol and Braun at the center forever, because Starcross lists them with `colony-center` (developer, 2026-12-17: an agent without a workplace uses the command center).
+- **Alternatives**: match the workplace list (superseded; shown wrong on Starcross).
 
 ## R6 Test project
 - **Decision**: Scenarios and unit tests go in `tests/MarsTown.Store.Tests/Scenarios/Presence/` because the harness is there.

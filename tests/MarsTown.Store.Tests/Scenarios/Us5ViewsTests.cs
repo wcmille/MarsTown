@@ -61,6 +61,15 @@ public sealed class Us5ViewsTests
     }
 
     [Fact]
+    public void History_filters_by_agent_without_regard_to_case_because_the_hook_lowercases_names()
+    {
+        using var s = ThreeAgents();
+
+        Assert.Equal(new long[] { 1, 5 }, Ids(s, new HistoryFilter { Agent = "hodor" }));
+        Assert.Equal(new long[] { 1, 5 }, Ids(s, new HistoryFilter { Agent = "HODOR" }));
+    }
+
+    [Fact]
     public void History_since_is_inclusive_and_until_is_exclusive()
     {
         using var s = ThreeAgents();

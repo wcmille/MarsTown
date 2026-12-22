@@ -88,6 +88,17 @@ public sealed class Us4WaitTests : IDisposable
         Assert.Equal((ShownItem.NotYetListed, true, "in use by Hodor"), (stale.Class, stale.WillNotSweep, stale.ClassReason));
     }
 
+    [Fact]
+    public void A_lowercase_hook_name_that_started_after_an_earlier_Capitalized_done_is_still_working()
+    {
+        Report(repo.MainPath, "Floyd", "done");
+        clock.Advance(TimeSpan.FromMinutes(1));
+        Report(repo.MainPath, "floyd", "started");
+        ApproveList();
+
+        Assert.Equal("approved_waiting", View().Beacon!.State);
+    }
+
     private void ApproveList()
     {
         var listId = carol.MakeList();

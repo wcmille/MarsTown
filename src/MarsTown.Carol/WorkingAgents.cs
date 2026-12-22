@@ -24,9 +24,11 @@ public static class WorkingAgents
     public static Working Read(ColonyStore store)
     {
         ArgumentNullException.ThrowIfNull(store);
+        // The store holds "floyd" (the hook lowercases) and "Floyd" as two agents; the latest event of either spelling counts.
         var finished = store.AgentsNow().Rows
-            .Where(r => r["kind"]?.GetValue<string>() == "done")
-            .Select(r => r["agent"]!.GetValue<string>())
+            .GroupBy(r => r["agent"]!.GetValue<string>(), StringComparer.OrdinalIgnoreCase)
+            .Where(g => g.MaxBy(r => r["event_id"]!.GetValue<long>())!["kind"]?.GetValue<string>() == "done")
+            .Select(g => g.Key)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         var live = store.InWorktree(null).Rows
             .Select(r => (Agent: r["agent"]!.GetValue<string>(), Path: RepositoryLocator.NormalizePath(r["worktree_path"]!.GetValue<string>())))

@@ -12,6 +12,7 @@ public sealed class FakeAgentDirectory : IAgentDirectory
 {
     public static readonly AgentDefinition Hodor = new("Hodor", "house:Hodor", ["construction-site"]);
     public static readonly AgentDefinition Picard = new("Picard", "house:Picard", ["colony-center"]);
+    public static readonly AgentDefinition Newton = new("Newton", "house:Newton", ["colony-center"]);
     public static readonly AgentDefinition Wright = new("Wright", "house:Wright", ["farm", "research-facility"]);
     public static readonly AgentDefinition Floyd = new("Floyd", "house:Floyd", ["alien-attack-site"]);
 

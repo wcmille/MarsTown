@@ -13,6 +13,9 @@ public static class StoreEventReader
     /// <summary>The agent whose hunts the aliens show (plan A1).</summary>
     public const string Floyd = "Floyd";
 
+    /// <summary>True for Floyd under any case: the hook stores agent names lowercased.</summary>
+    public static bool IsFloyd(string agent) => string.Equals(agent, Floyd, StringComparison.OrdinalIgnoreCase);
+
     private static readonly HistoryFilter[] Filters =
     [
         new() { Agent = Floyd, Kind = "started" },
