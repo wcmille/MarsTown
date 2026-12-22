@@ -85,7 +85,13 @@ public sealed class FolderSource
     }
 
     /// <summary>The store's event history as rows for the ticker; none when there is no readable store.</summary>
-    private string HistoryJson()
+    private string HistoryJson() => HistoryJson(limit: null);
+
+    /// <summary>
+    /// The latest <paramref name="limit"/> events of the store's history as rows, oldest first, for the ticker and the
+    /// sound code (perf G9); null gives the whole history. None when there is no readable store.
+    /// </summary>
+    public string HistoryJson(int? limit)
     {
         if (store is null)
         {
@@ -94,7 +100,7 @@ public sealed class FolderSource
 
         try
         {
-            return new JsonArray([.. store.History(new HistoryFilter()).Rows.Select(r => r.DeepClone())]).ToJsonString();
+            return new JsonArray([.. store.History(new HistoryFilter { Limit = limit }).Rows.Select(r => r.DeepClone())]).ToJsonString();
         }
         catch (StoreException)
         {
