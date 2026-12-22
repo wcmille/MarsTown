@@ -132,7 +132,7 @@ public sealed partial class ColonyStore(RepositoryInfo repository, IClock clock)
     public T ReadTogether<T>(Func<StoreReads, T> reads)
     {
         ArgumentNullException.ThrowIfNull(reads);
-        return OnOneConnection(c => reads(new StoreReads(c)));
+        return OnOneConnection(c => reads(new StoreReads(c, Clock, Counted)));
     }
 
     private ReportStored Insert(ValidReport report, string reportJson)
@@ -164,12 +164,14 @@ public sealed partial class ColonyStore(RepositoryInfo repository, IClock clock)
     }
 
     /// <summary>Runs a query on a read-only connection, or on none when there is no database yet (plan A9).</summary>
-    private QueryResult Read(Func<SqliteConnection?, QueryResult> query) => OnOneConnection(connection =>
+    private QueryResult Read(Func<SqliteConnection?, QueryResult> query) => OnOneConnection(connection => Counted(query(connection)));
+
+    /// <summary>Adds the rows <paramref name="result"/> read, skipped rows included, to <see cref="RowsRead"/>.</summary>
+    private QueryResult Counted(QueryResult result)
     {
-        var result = query(connection);
         Interlocked.Add(ref rowsRead, result.Rows.Count + result.Skipped.Count);
         return result;
-    });
+    }
 
     /// <summary>Runs <paramref name="read"/> on one read-only connection, or on none when there is no database yet; SQLite's errors become the store's.</summary>
     private T OnOneConnection<T>(Func<SqliteConnection?, T> read)

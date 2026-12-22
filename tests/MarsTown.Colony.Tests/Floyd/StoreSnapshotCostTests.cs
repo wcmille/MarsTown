@@ -111,4 +111,17 @@ public sealed class StoreSnapshotCostTests : IDisposable
         Assert.Equal(3, snapshot.LatestPerAgent.Count(e => e.Live));
         Assert.Equal(expected, store.RowsRead);
     }
+
+    [Fact]
+    public void A_snapshot_reads_the_store_on_one_connection()
+    {
+        Seed(3);
+        var store = temp.Store();
+
+        var snapshot = StoreSnapshot.Read(new StoreReader(store));
+
+        Assert.Equal(3, snapshot.LiveProgress.Count);
+        Assert.Equal(3, snapshot.SpecStatuses.Count(s => s.From == "Draft"));
+        Assert.Equal(1, store.ReadConnections);
+    }
 }

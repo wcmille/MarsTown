@@ -6,14 +6,37 @@ namespace MarsTown.Store;
 public sealed class StoreReads
 {
     private readonly SqliteConnection? connection;
+    private readonly IClock clock;
+    private readonly Func<QueryResult, QueryResult> counted;
 
-    internal StoreReads(SqliteConnection? connection) => this.connection = connection;
+    /// <summary>Reads on <paramref name="connection"/>; <paramref name="counted"/> adds each result's rows to the store's count.</summary>
+    internal StoreReads(SqliteConnection? connection, IClock clock, Func<QueryResult, QueryResult> counted)
+    {
+        this.connection = connection;
+        this.clock = clock;
+        this.counted = counted;
+    }
 
     /// <summary>False when there is no database with a schema yet: every read then answers nothing.</summary>
     public bool HasDatabase => connection is not null;
 
     /// <summary>The event history, oldest first, as <see cref="ColonyStore.History"/> gives it.</summary>
-    public QueryResult History(HistoryFilter filter) => HistoryQuery.History(connection, filter);
+    public QueryResult History(HistoryFilter filter) => counted(HistoryQuery.History(connection, filter));
+
+    /// <summary>As <see cref="ColonyStore.AgentsNow"/>.</summary>
+    public QueryResult AgentsNow() => counted(HistoryQuery.AgentsNow(connection));
+
+    /// <summary>As <see cref="ColonyStore.OnFeature"/>.</summary>
+    public QueryResult OnFeature(string? feature) => counted(OnThisQuery.OnFeature(connection, clock, feature));
+
+    /// <summary>As <see cref="ColonyStore.InWorktree"/>.</summary>
+    public QueryResult InWorktree(string? worktreePath) => counted(OnThisQuery.InWorktree(connection, clock, worktreePath));
+
+    /// <summary>As <see cref="ColonyStore.SpecStatus"/>.</summary>
+    public QueryResult SpecStatus(string? status) => counted(SpecStatusQuery.Run(connection, status));
+
+    /// <summary>As <see cref="ColonyStore.SubjectState"/>.</summary>
+    public QueryResult SubjectState() => counted(DeskQuery.SubjectState(connection));
 
     /// <summary>The values of the <c>settings</c> rows named by <paramref name="keys"/> that exist; none without a database.</summary>
     public IReadOnlyDictionary<string, string> Settings(params string[] keys)

@@ -34,9 +34,13 @@ public sealed class StoreReader(ColonyStore store) : IStoreReader
         }
     }
 
-    public IReadOnlyList<StoreEvent> LatestPerAgent() => LatestPerAgent(store.AgentsNow().Rows, store.InWorktree(null).Rows);
+    public IReadOnlyList<StoreEvent> LatestPerAgent() =>
+        store.ReadTogether(reads => LatestPerAgent(reads.AgentsNow().Rows, reads.InWorktree(null).Rows));
 
-    /// <summary>The store read once for the model: each view once (perf D2); anything but an available store gives an empty snapshot.</summary>
+    /// <summary>
+    /// The store read once for the model: each view once (perf D2), on one connection (perf D13); anything but an
+    /// available store gives an empty snapshot.
+    /// </summary>
     public StoreSnapshot Snapshot()
     {
         if (!File.Exists(store.Repository.DatabasePath))
@@ -44,24 +48,28 @@ public sealed class StoreReader(ColonyStore store) : IStoreReader
             return StoreSnapshot.Empty(StoreState.Missing);
         }
 
-        QueryResult agents;
+        var stateRead = false;
         try
         {
-            agents = store.AgentsNow();
+            return store.ReadTogether(reads =>
+            {
+                var agents = reads.AgentsNow();
+                stateRead = true;
+                if (agents.Skipped.Count != 0)
+                {
+                    return StoreSnapshot.Empty(StoreState.Unreadable);
+                }
+
+                var inWorktree = reads.InWorktree(null).Rows;
+                return new StoreSnapshot(StoreState.Available, LatestPerAgent(agents.Rows, inWorktree), SpecStatuses(reads),
+                    WatneyMessages(reads), LiveWorktrees(inWorktree), SubjectStates(reads), LiveProgress(reads));
+            });
         }
-        catch (StoreException)
+        catch (StoreException) when (!stateRead)
         {
+            // As State: a store that cannot be opened or read reads as unreadable.
             return StoreSnapshot.Empty(StoreState.Unreadable);
         }
-
-        if (agents.Skipped.Count != 0)
-        {
-            return StoreSnapshot.Empty(StoreState.Unreadable);
-        }
-
-        var inWorktree = store.InWorktree(null).Rows;
-        return new StoreSnapshot(StoreState.Available, LatestPerAgent(agents.Rows, inWorktree), SpecStatuses(), WatneyMessages(),
-            LiveWorktrees(inWorktree), SubjectStates(), LiveProgress());
     }
 
     private static IReadOnlyList<StoreEvent> LatestPerAgent(IReadOnlyList<JsonObject> agentsNow, IReadOnlyList<JsonObject> inWorktree)
@@ -78,13 +86,15 @@ public sealed class StoreReader(ColonyStore store) : IStoreReader
     /// The <c>v_spec_status</c> rows; for a copy written by the status sync, its <c>detail.from</c> from the history, read
     /// in one query for all of them.
     /// </summary>
-    public IReadOnlyList<SpecStatusCopy> SpecStatuses()
+    public IReadOnlyList<SpecStatusCopy> SpecStatuses() => store.ReadTogether(SpecStatuses);
+
+    private static IReadOnlyList<SpecStatusCopy> SpecStatuses(StoreReads reads)
     {
-        var rows = store.SpecStatus(null).Rows;
+        var rows = reads.SpecStatus(null).Rows;
         var synced = rows.Where(r => Text(r, "agent") == StatusSync.AgentName).Select(r => r["event_id"]!.GetValue<long>()).ToList();
         var from = synced.Count == 0
             ? []
-            : store.History(new HistoryFilter { EventIds = synced }).Rows
+            : reads.History(new HistoryFilter { EventIds = synced }).Rows
                 .ToDictionary(r => r["event_id"]!.GetValue<long>(), r => r["detail"]?["from"]?.GetValue<string>());
         return
         [
@@ -98,13 +108,15 @@ public sealed class StoreReader(ColonyStore store) : IStoreReader
         ];
     }
 
-    public IReadOnlyList<StoreEvent> WatneyMessages() =>
+    public IReadOnlyList<StoreEvent> WatneyMessages() => store.ReadTogether(WatneyMessages);
+
+    private static IReadOnlyList<StoreEvent> WatneyMessages(StoreReads reads) =>
     [
-        .. store.History(new HistoryFilter { Agent = WatneyAgent, Actor = "watney", Kind = "narration", Limit = MessageLimit }).Rows
+        .. reads.History(new HistoryFilter { Agent = WatneyAgent, Actor = "watney", Kind = "narration", Limit = MessageLimit }).Rows
             .Select(r => EventOf(r, live: false)),
     ];
 
-    public IReadOnlyCollection<string> LiveWorktrees() => LiveWorktrees(store.InWorktree(null).Rows);
+    public IReadOnlyCollection<string> LiveWorktrees() => store.ReadTogether(reads => LiveWorktrees(reads.InWorktree(null).Rows));
 
     private static IReadOnlyCollection<string> LiveWorktrees(IReadOnlyList<JsonObject> inWorktree) =>
     [
@@ -115,9 +127,11 @@ public sealed class StoreReader(ColonyStore store) : IStoreReader
     /// The live <c>progress</c> reports: the store's on-feature answer (latest presence report per agent and feature,
     /// not <c>done</c>, younger than the expiry) joined with the history for the report's detail.
     /// </summary>
-    public IReadOnlyList<StoreEvent> LiveProgress()
+    public IReadOnlyList<StoreEvent> LiveProgress() => store.ReadTogether(LiveProgress);
+
+    private static IReadOnlyList<StoreEvent> LiveProgress(StoreReads reads)
     {
-        var onFeature = store.OnFeature(null).Rows
+        var onFeature = reads.OnFeature(null).Rows
             .Where(r => Text(r, "feature") is not null)
             .ToList();
         var liveIds = onFeature.Select(r => r["event_id"]!.GetValue<long>()).ToHashSet();
@@ -131,7 +145,7 @@ public sealed class StoreReader(ColonyStore store) : IStoreReader
             .Select((feature, i) => (feature, i)).ToDictionary(f => f.feature, f => f.i, StringComparer.Ordinal);
         return
         [
-            .. store.History(new HistoryFilter { Kind = "progress", EventIds = liveIds }).Rows
+            .. reads.History(new HistoryFilter { Kind = "progress", EventIds = liveIds }).Rows
                 .Where(r => Text(r, "feature") is { } feature && order.ContainsKey(feature))
                 .OrderBy(r => order[Text(r, "feature")!])
                 .Select(r => EventOf(r, live: true)),
@@ -139,9 +153,11 @@ public sealed class StoreReader(ColonyStore store) : IStoreReader
     }
 
     /// <summary>The latest state per subject and agent: 002's <c>v_subject_state</c> (template v2 shape 5, research R18).</summary>
-    public IReadOnlyList<SubjectState> SubjectStates() =>
+    public IReadOnlyList<SubjectState> SubjectStates() => store.ReadTogether(SubjectStates);
+
+    private static IReadOnlyList<SubjectState> SubjectStates(StoreReads reads) =>
     [
-        .. store.SubjectState().Rows.Select(r => new SubjectState(
+        .. reads.SubjectState().Rows.Select(r => new SubjectState(
             Text(r, "subject") ?? string.Empty,
             Text(r, "subject_agent"),
             Text(r, "state") ?? string.Empty)),
