@@ -42,6 +42,16 @@ public sealed class SpecLayoutPinTests : IDisposable
     }
 
     [Fact]
+    public void Through_a_port_the_specs_test_asks_only_whether_the_specs_folder_is_a_directory()
+    {
+        var asked = new List<string>();
+
+        Assert.True(SpecLayout.HasSpecs(fixture.Folder, path => { asked.Add(path); return true; }));
+        Assert.False(SpecLayout.HasSpecs(fixture.Folder, _ => false));
+        Assert.Equal([Path.Combine(fixture.Folder, "specs")], asked);
+    }
+
+    [Fact]
     public void Odd_spec_folder_names_are_read_with_their_files_in_ordinal_order()
     {
         fixture.WriteFile("specs/b two words/spec.md", "B\n");

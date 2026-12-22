@@ -1,4 +1,5 @@
 using System.Text;
+using MarsTown.Colony.Sources;
 using MarsTown.Store;
 
 namespace MarsTown.Projects.Provisioning;
@@ -125,7 +126,7 @@ public sealed class ProjectProvisioner(IClock clock)
             throw new ProjectNotUsableException($"'{project}' is not the top folder of its git repository ({repository.WorktreePath})");
         }
 
-        return fs.DirectoryExists(Full(project, "specs"))
+        return SpecLayout.HasSpecs(project, fs.DirectoryExists)
             ? repository
             : throw new ProjectNotUsableException($"'{project}' has no specs folder");
     }

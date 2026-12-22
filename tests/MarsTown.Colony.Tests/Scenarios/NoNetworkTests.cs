@@ -73,7 +73,9 @@ public sealed partial class NoNetworkTests
         // Store's GitProcessTests pin that GitProcess starts git with no window.
         var reader = File.ReadAllText(Source(Path.Combine("src", "MarsTown.Colony", "Sources", "GitReader.cs")));
 
-        Assert.Contains("GitProcess.Shared.Run(folder, args)", reader);
+        // The runner is a parameter (an IGitProcess); the reader's default, used by Read, Run and StatusLineAuthor, is Store's.
+        Assert.Contains("Default = Runner(Store.GitProcess.Shared)", reader);
+        Assert.Contains("StatusLineAuthor(folder, relativePath, Store.GitProcess.Shared)", reader);
     }
 
     [GeneratedRegex(@"ProcessStartInfo|Process\.Start")]
@@ -82,7 +84,7 @@ public sealed partial class NoNetworkTests
     [GeneratedRegex(@"https?://|HttpClient|WebRequest|WebClient|Socket|System\.Net|api[_-]?key|ANTHROPIC|Anthropic|OpenAI|GetEnvironmentVariable", RegexOptions.IgnoreCase)]
     private static partial Regex NetworkOrAi();
 
-    [GeneratedRegex(@"Run\(\s*folder\s*(?:,\s*""([a-z-]+)"")+")]
+    [GeneratedRegex(@"\b[Rr]un\(\s*folder\s*(?:,\s*""([a-z-]+)"")+")]
     private static partial Regex GitCall();
 
     [GeneratedRegex(@"""(commit|merge|push|pull|fetch|rebase|reset|checkout|switch|add|rm|tag|clone|stash|prune|remove|move)""")]

@@ -15,7 +15,13 @@ public static class SpecLayout
     public static string SpecsFolder(string project) => Path.Combine(project, FolderName);
 
     /// <summary>True when <paramref name="project"/> has a specs folder: the test for a project the colony can open.</summary>
-    public static bool HasSpecs(string project) => Directory.Exists(SpecsFolder(project));
+    public static bool HasSpecs(string project) => HasSpecs(project, Directory.Exists);
+
+    /// <summary>
+    /// The same test asked through <paramref name="directoryExists"/>, for callers that reach the disk only through their
+    /// own file system port.
+    /// </summary>
+    public static bool HasSpecs(string project, Func<string, bool> directoryExists) => directoryExists(SpecsFolder(project));
 
     /// <summary>The <c>spec.md</c> of spec folder <paramref name="id"/> in <paramref name="project"/>.</summary>
     public static string SpecFile(string project, string id) => Path.Combine(SpecsFolder(project), id, SpecFileName);

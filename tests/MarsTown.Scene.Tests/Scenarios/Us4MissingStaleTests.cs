@@ -153,6 +153,26 @@ public sealed class Us4MissingStaleTests : IDisposable
         Assert.False(Directory.Exists(folder));
     }
 
+    [Fact]
+    public void A_specs_file_is_not_a_specs_directory()
+    {
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "specs"), "not a folder");
+
+        Assert.Equal(FolderCheck.NotAProjectFolder, FolderCheck.Check(folder));
+    }
+
+    [Fact]
+    public void Given_the_layout_s_answer_the_check_asks_it_about_the_folder_and_touches_no_disk()
+    {
+        var asked = new List<string>();
+
+        Assert.Null(FolderCheck.Check(folder, f => { asked.Add(f); return true; }));
+        Assert.Equal(FolderCheck.NotAProjectFolder, FolderCheck.Check(folder, _ => false));
+        Assert.Equal([folder], asked);
+        Assert.False(Directory.Exists(folder));
+    }
+
     private static void AssertStale(Scene scene, string objectId)
     {
         Assert.Contains(scene.Primitives.OfType<PolygonPrimitive>(), p => p.ObjectId == objectId && p.Part == "stale_mark" && p.Fill == Fill.Hatch);
