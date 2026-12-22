@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using MarsTown.Colony.Permissions;
+using MarsTown.Colony.Sources;
 using MarsTown.Desk;
 using MarsTown.Desk.Beacons;
 using MarsTown.Scene;
@@ -75,12 +76,12 @@ public sealed class BeaconController
 
     /// <summary>The beacons of a project folder, acting as the commander; null when the folder is not a project (FR-009).</summary>
     public static BeaconController? ForFolder(string folder, IClock clock) =>
-        ForFolder(folder, clock, FolderCheck.Check(folder) is null ? RepositoryLocator.TryLocate(folder) : null);
+        ForFolder(folder, clock, FolderCheck.Check(folder, SpecLayout.HasSpecs) is null ? RepositoryLocator.TryLocate(folder) : null);
 
     /// <summary>As above with the folder's repository already located (null: none), so the caller locates it once.</summary>
     public static BeaconController? ForFolder(string folder, IClock clock, RepositoryInfo? repository)
     {
-        if (FolderCheck.Check(folder) is not null)
+        if (FolderCheck.Check(folder, SpecLayout.HasSpecs) is not null)
         {
             return null;
         }

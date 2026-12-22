@@ -161,7 +161,7 @@ public static class Program
     public static (MapSession Session, Desk.BeaconController? Beacons) Launch(string folder, Store.IClock clock, Func<string, Store.RepositoryInfo?> locate)
     {
         ArgumentNullException.ThrowIfNull(locate);
-        var repository = FolderCheck.Check(folder) is null ? locate(folder) : null;
+        var repository = FolderCheck.Check(folder, Colony.Sources.SpecLayout.HasSpecs) is null ? locate(folder) : null;
         Colony.GameStatusSync.Run(folder, repository, clock);
         var parts = Parts(folder, clock, repository);
         return (parts.Map, parts.Beacons);
@@ -169,7 +169,7 @@ public static class Program
 
     /// <summary>The map of a folder and its beacons, whose open panel refreshes from the map's reads (006 US6).</summary>
     public static Menu.ProjectSession Parts(string folder, Store.IClock clock) =>
-        Parts(folder, clock, FolderCheck.Check(folder) is null ? Store.RepositoryLocator.TryLocate(folder) : null);
+        Parts(folder, clock, FolderCheck.Check(folder, Colony.Sources.SpecLayout.HasSpecs) is null ? Store.RepositoryLocator.TryLocate(folder) : null);
 
     /// <summary>As above with the folder's repository already located (null: none).</summary>
     public static Menu.ProjectSession Parts(string folder, Store.IClock clock, Store.RepositoryInfo? repository)
