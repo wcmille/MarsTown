@@ -25,4 +25,7 @@ public interface IBeaconKind
 
     /// <summary>Fields a kind adds to its beacon after the items (feature 010's list state); none by default.</summary>
     IReadOnlyList<KeyValuePair<string, JsonNode?>> Fields(DeskContext context) => [];
+
+    /// <summary>The actions the commander may take on a selected item, in button order; none by default.</summary>
+    IReadOnlyList<BeaconAction> Actions => [];
 }

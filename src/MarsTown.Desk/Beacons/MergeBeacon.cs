@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace MarsTown.Desk.Beacons;
 
 /// <summary>
@@ -9,6 +11,16 @@ public sealed class MergeBeacon : IBeaconKind
     public string Name => "merge";
 
     public string Label => "Branches awaiting a merge decision";
+
+    /// <summary>Approve, Reject and Defer; the item's ref is the decision request's id.</summary>
+    public IReadOnlyList<BeaconAction> Actions { get; } =
+    [
+        new("approve", "Approve", (desk, actor, itemRef, confirmed) => desk.ApproveMerge(actor, RequestId(itemRef), null, confirmed)),
+        new("reject", "Reject", (desk, actor, itemRef, confirmed) => desk.RejectMerge(actor, RequestId(itemRef), null, confirmed)),
+        new("defer", "Defer", (desk, actor, itemRef, confirmed) => desk.DeferMerge(actor, RequestId(itemRef), null, confirmed)),
+    ];
+
+    private static long RequestId(string itemRef) => long.Parse(itemRef, CultureInfo.InvariantCulture);
 
     public IReadOnlyList<BeaconItem> List(DeskContext context) =>
     [
