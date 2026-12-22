@@ -37,9 +37,12 @@ public static class Hover
         var hoverParts = scene.Labels.ToHashSet();
         return scene.Primitives.Reverse()
             .OfType<PolygonPrimitive>()
-            .FirstOrDefault(p => Targets.Contains(p.Kind) && !Shapes.IsLabelPart(p.Part) && !hoverParts.Contains(p) && Contains(p.Points, point))
+            .FirstOrDefault(p => Targets.Contains(p.Kind) && !Shapes.IsLabelPart(p.Part) && p.Part != StaleShade && !hoverParts.Contains(p) && Contains(p.Points, point))
             ?.ObjectId;
     }
+
+    /// <summary>The stale hatch over an object: a shade, never a target, so the farm's plots stay targets under it (008 FR-024).</summary>
+    private const string StaleShade = "stale_mark";
 
     /// <summary>The kinds whose bodies are hover targets (data-model.md, amendment).</summary>
     private static readonly HashSet<string> Targets = new(StringComparer.Ordinal) { "building", "house", "agent", "data-core", "colony-center", "farm", "workplace", "alien" };

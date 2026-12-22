@@ -43,21 +43,22 @@ public class FarmGoldenTests
         ["farm-deep-stale"] = () => SceneImage.Png(Deep(5, FarmState.Stale)),
     };
 
+    /// <summary>008 T055: plot text on hover only (FR-024), the not-measured hatch (FR-025); each render is a candidate in Golden/candidates/.</summary>
     private const string Awaiting = "awaiting developer approval of the candidate image in Golden/candidates/";
 
-    [Fact]
+    [Fact(Skip = Awaiting)]
     public void The_farm_7_deep_beside_five_buildings_matches_the_approved_golden() => CompareDeep("farm-five-buildings");
 
-    [Fact]
+    [Fact(Skip = Awaiting)]
     public void The_farm_10_deep_beside_nine_buildings_matches_the_approved_golden() => CompareDeep("farm-nine-buildings");
 
-    [Fact]
+    [Fact(Skip = Awaiting)]
     public void Five_Wrights_on_the_7_deep_farm_match_the_approved_golden() => CompareDeep("farm-deep-wrights-five");
 
-    [Fact]
+    [Fact(Skip = Awaiting)]
     public void The_empty_7_deep_farm_matches_the_approved_golden() => CompareDeep("farm-deep-empty");
 
-    [Fact]
+    [Fact(Skip = Awaiting)]
     public void The_stale_7_deep_farm_matches_the_approved_golden() => CompareDeep("farm-deep-stale");
 
     private static void CompareDeep(string name) => GoldenTests.CompareWithGolden(name, DeepImages[name]());
@@ -84,46 +85,35 @@ public class FarmGoldenTests
             ],
             [new NotMeasuredFile("src/Game/PrimitiveRenderer.cs", 16, 90, "GPU code")]);
 
-    [Fact]
+    [Fact(Skip = Awaiting)]
     public void The_farm_with_one_plot_per_state_matches_the_approved_golden() => GoldenTests.CompareWithGolden("farm", Render());
 
+    /// <summary>
+    /// 008 FR-024, SC-007 (replaces "no farm text touches another text", T051): at rest the farm draws no text but STALE, and
+    /// hovering each plot shows one label, its own, above the plot.
+    /// </summary>
     [Fact]
-    public void No_farm_text_touches_another_text_or_label_on_the_map() => AssertNoFarmTextTouches(Build());
+    public void The_farm_draws_no_text_at_rest_and_one_label_per_hovered_plot() => AssertHoverOnlyText(Build());
 
     [Theory]
     [InlineData(5)]
     [InlineData(9)]
-    public void No_farm_text_touches_another_text_on_the_deeper_farm(int buildings) => AssertNoFarmTextTouches(Deep(buildings));
+    public void The_deeper_farm_draws_no_text_at_rest_and_one_label_per_hovered_plot(int buildings) => AssertHoverOnlyText(Deep(buildings));
 
-    private static void AssertNoFarmTextTouches(Scene.Scene scene)
+    private static void AssertHoverOnlyText(Scene.Scene scene)
     {
-        var boxes = scene.Primitives.OfType<TextPrimitive>()
-            .Select(t => (t.ObjectId, t.Text, Box: Bounds(t)))
-            .ToList();
-        var farmTexts = boxes.Where(b => b.ObjectId == "farm").ToList();
-
-        Assert.True(farmTexts.Count >= 6, "the farm draws its title and its plot names");
-        for (var i = 0; i < boxes.Count; i++)
+        Assert.DoesNotContain(scene.Primitives.OfType<TextPrimitive>(), t => t.Kind == "farm" && t.Text != "STALE");
+        var plots = scene.Primitives.Where(p => p.Part == "farm_pane").Select(p => p.ObjectId).Distinct().ToList();
+        Assert.True(plots.Count >= 5, "every file of the report has a plot");
+        foreach (var plot in plots)
         {
-            for (var j = i + 1; j < boxes.Count; j++)
-            {
-                if (boxes[i].ObjectId == "farm" || boxes[j].ObjectId == "farm")
-                {
-                    Assert.False(Touch(boxes[i].Box, boxes[j].Box), $"'{boxes[i].Text}' touches '{boxes[j].Text}'");
-                }
-            }
+            var label = Assert.Single(scene.WithHover(plot).Primitives.Skip(scene.Primitives.Count).OfType<TextPrimitive>());
+            var pane = scene.Primitives.OfType<PolygonPrimitive>().First(p => p.Part == "farm_pane" && p.ObjectId == plot);
+            var middle = label.Position.X + (BitmapFont.Measure(label.Text, 1).Width / 2);
+            Assert.InRange(middle, pane.Points.Min(p => p.X), pane.Points.Max(p => p.X));
+            Assert.True(label.Position.Y < pane.Points.Min(p => p.Y), $"{label.Text} is not above its plot");
         }
     }
-
-    /// <summary>A text's box, one pixel larger on every side so touching counts.</summary>
-    private static (int Left, int Top, int Right, int Bottom) Bounds(TextPrimitive t)
-    {
-        var (width, height) = BitmapFont.Measure(t.Text, t.Scale);
-        return (t.Position.X - 1, t.Position.Y - 1, t.Position.X + width + 1, t.Position.Y + height + 1);
-    }
-
-    private static bool Touch((int Left, int Top, int Right, int Bottom) a, (int Left, int Top, int Right, int Bottom) b) =>
-        a.Left < b.Right && b.Left < a.Right && a.Top < b.Bottom && b.Top < a.Bottom;
 
     [Fact]
     public void The_farm_render_is_the_same_twice_and_differs_from_the_map_without_it()

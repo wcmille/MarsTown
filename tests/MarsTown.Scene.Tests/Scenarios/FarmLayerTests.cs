@@ -6,17 +6,21 @@ public class FarmLayerTests
     private static readonly Rgba Green = new(46, 125, 50);
     private static readonly Rgba Light = new(200, 240, 160);
 
+    private const string Plot = "farm-plot:src/A.cs";
+
+    /// <summary>One plot, src/A.cs, over the whole farm (008 FR-024: its marks carry the plot).</summary>
     private static FarmLayer Farm(string? label = null) => new(label, [
-        new FarmMark(FarmMarkKind.Pane, [new(0, 0), new(1, 0), new(1, 1), new(0, 1)], Green),
-        new FarmMark(FarmMarkKind.Label, [new(0.5, 0.5)], Light, "A.cs"),
-        new FarmMark(FarmMarkKind.Line, [new(0.25, 0.5), new(0.25, 0.25)], Light),
-        new FarmMark(FarmMarkKind.Triangle, [new(0, 1), new(1, 1), new(0.5, 0.5)], Light),
+        new FarmMark(FarmMarkKind.Pane, [new(0, 0), new(1, 0), new(1, 1), new(0, 1)], Green) { Plot = "src/A.cs" },
+        new FarmMark(FarmMarkKind.Label, [new(0.5, 0.5)], Light, "A.cs") { Plot = "src/A.cs" },
+        new FarmMark(FarmMarkKind.Line, [new(0.25, 0.5), new(0.25, 0.25)], Light) { Plot = "src/A.cs" },
+        new FarmMark(FarmMarkKind.Triangle, [new(0, 1), new(1, 1), new(0.5, 0.5)], Light) { Plot = "src/A.cs" },
     ]);
 
     private static Scene Build(FarmLayer? farm) =>
         SceneBuilder.Build(ColonyReader.Read(Fixture.Text("three-specs.json")), [], farm);
 
-    private static List<Primitive> FarmItems(Scene scene) => [.. scene.Primitives.Where(p => p.ObjectId == "farm")];
+    /// <summary>The farm's primitives and its plots' (008 FR-024: a plot is an object of kind farm).</summary>
+    private static List<Primitive> FarmItems(Scene scene) => [.. scene.Primitives.Where(p => p.Kind == "farm")];
 
     private static Point2 At(double u, double v)
     {
@@ -80,14 +84,17 @@ public class FarmLayerTests
     public void Lines_triangles_and_labels_are_projected_onto_the_farm()
     {
         var items = FarmItems(Build(Farm()));
+        var hovered = FarmItems(Build(Farm()).WithHover(Plot));
 
         var line = Assert.IsType<LinePrimitive>(Assert.Single(items, p => p.Part == "farm_line"));
         Assert.Equal((At(0.25, 0.5), At(0.25, 0.25)), (line.From, line.To));
         var triangle = Assert.IsType<PolygonPrimitive>(Assert.Single(items, p => p.Part == "farm_triangle"));
         Assert.Equal([At(0, 1), At(1, 1), At(0.5, 0.5)], triangle.Points);
-        var text = Assert.IsType<TextPrimitive>(Assert.Single(items, p => p.Part == "farm_text"));
+        // 008 FR-024 (changed on purpose): the plot's text is its hover label, above its top corner, never drawn at rest.
+        Assert.DoesNotContain(items, p => p is TextPrimitive);
+        var text = Assert.IsType<TextPrimitive>(Assert.Single(hovered, p => p.Part == "label"));
         Assert.Equal("A.cs", text.Text);
-        Assert.Equal(At(0.5, 0.5), text.Position);
+        Assert.True(text.Position.Y < At(0, 0).Y, "the label is above the plot's top corner");
     }
 
     [Fact]
@@ -128,8 +135,7 @@ public class FarmLayerTests
 
         var pane = Assert.IsType<PolygonPrimitive>(items.First(p => p.Part == "farm_pane"));
         Assert.Equal([At(0, 0, depth), At(1, 0, depth), At(1, 1, depth), At(0, 1, depth)], pane.Points);
-        var text = Assert.IsType<TextPrimitive>(Assert.Single(items, p => p.Part == "farm_text"));
-        Assert.Equal(At(0.5, 0.5, depth), text.Position);
+        Assert.DoesNotContain(items, p => p is TextPrimitive);
         var line = Assert.IsType<LinePrimitive>(Assert.Single(items, p => p.Part == "farm_line"));
         Assert.Equal((At(0.25, 0.5, depth), At(0.25, 0.25, depth)), (line.From, line.To));
     }
@@ -168,7 +174,7 @@ public class FarmLayerTests
     {
         var list = WithBuildings(9, Farm()).Primitives.ToList();
 
-        var lastFarmBody = list.FindLastIndex(p => p.ObjectId == "farm" && p.Part is "farm_pane" or "farm_line" or "farm_triangle" or "farm_text");
+        var lastFarmBody = list.FindLastIndex(p => p.Kind == "farm" && p.Part is "farm_pane" or "farm_line" or "farm_triangle" or "farm_text");
         var firstBuilding = list.FindIndex(p => p.Kind == "building");
         Assert.True(lastFarmBody >= 0 && lastFarmBody < firstBuilding, $"farm body ends at {lastFarmBody}, buildings start at {firstBuilding}");
     }

@@ -77,9 +77,59 @@ public sealed class Us1DrawListTests
         var items = ItemsOf("src/Unmeasured.cs");
 
         Assert.Equal(FarmDrawList.Fallow, Assert.IsType<DrawRect>(items[0]).Pattern);
-        Assert.Empty(items.OfType<DrawLine>());
         Assert.Empty(items.OfType<DrawTriangle>());
         Assert.Contains(items.OfType<DrawLabel>(), l => l.Text == FarmDrawList.NotMeasuredLabel);
+    }
+
+    /// <summary>What a plot looks like with every color the same and no text (008 FR-025: text is hover-only).</summary>
+    private static List<DrawItem> Shape(IEnumerable<DrawItem> items)
+    {
+        var one = new DrawColor(128, 128, 128);
+        return [.. items.Where(i => i is not DrawLabel).Select(i => i switch
+        {
+            DrawRect r => r with { Fill = one, Pattern = "" },
+            DrawLine l => l with { Color = one },
+            DrawTriangle t => t with { Fill = one },
+            _ => i,
+        })];
+    }
+
+    [Fact]
+    public void T053_a_not_measured_plot_is_hatched_with_parallel_diagonal_lines()
+    {
+        // 008 FR-025: a fallow texture, unlike crops (upright stems), weeds (triangles) and cracks (a zigzag).
+        var lines = ItemsOf("src/Unmeasured.cs").OfType<DrawLine>().ToList();
+
+        Assert.True(lines.Count >= 3, $"{lines.Count} hatch lines");
+        Assert.All(lines, l => Assert.True(Diagonal(l)));
+        Assert.Single(lines.Select(l => Math.Round((l.Y2 - l.Y1) / (l.X2 - l.X1), 6)).Distinct());
+    }
+
+    [Fact]
+    public void T053_with_all_colors_equal_and_no_text_a_not_measured_plot_differs_from_every_other_state_and_from_an_empty_slab()
+    {
+        var farm = FourStates();
+        var list = FarmDrawList.From(farm);
+        var at = farm.Plots.Single(p => p.Path == "src/Unmeasured.cs").Rect;
+        var shapes = farm.Plots.ToDictionary(p => p.State, p => Shape(ItemsOf(list, p)).Select(i => Moved(i, p.Rect, at)).ToList());
+        var slab = Shape([new DrawRect(at, new DrawColor(120, 120, 120), FarmDrawList.Fallow)]);
+
+        var fallow = shapes[PlotState.NotMeasured];
+        Assert.NotEqual(slab, fallow);
+        Assert.All(shapes.Where(s => s.Key != PlotState.NotMeasured), s => Assert.NotEqual(s.Value, fallow));
+    }
+
+    /// <summary>The item moved from plot <paramref name="from"/> to plot <paramref name="to"/> (all four plots are the same size).</summary>
+    private static DrawItem Moved(DrawItem item, PlotRect from, PlotRect to)
+    {
+        var (dx, dy) = (to.X - from.X, to.Y - from.Y);
+        return item switch
+        {
+            DrawRect r => r with { Rect = r.Rect with { X = r.Rect.X + dx, Y = r.Rect.Y + dy } },
+            DrawLine l => l with { X1 = l.X1 + dx, Y1 = l.Y1 + dy, X2 = l.X2 + dx, Y2 = l.Y2 + dy },
+            DrawTriangle t => t with { X1 = t.X1 + dx, Y1 = t.Y1 + dy, X2 = t.X2 + dx, Y2 = t.Y2 + dy, X3 = t.X3 + dx, Y3 = t.Y3 + dy },
+            _ => item,
+        };
     }
 
     [Fact]

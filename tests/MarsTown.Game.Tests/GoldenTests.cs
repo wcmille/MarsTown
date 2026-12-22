@@ -137,7 +137,7 @@ public class GoldenTests
     [Fact]
     public void The_hovered_data_core_matches_the_approved_golden() => CompareWithGolden("hover-data-core", RenderWith("three-specs.json", "--hover", "data-core"));
 
-    [Fact]
+    [Fact(Skip = AwaitingApproval)] // 008 T055: the not-measured plot is hatched (FR-025)
     public void Us9_sc3_the_hovered_farm_matches_the_approved_golden() => CompareWithGolden("hover-farm", SceneImage.Png(FarmGoldenTests.Build().WithHover("farm")));
 
     [Fact]

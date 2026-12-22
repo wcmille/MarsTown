@@ -9,6 +9,9 @@ internal sealed class Shapes(string objectId, string kind)
     private Shapes(string objectId, string kind, List<Primitive> items)
         : this(objectId, kind) => Items = items;
 
+    private Shapes(string objectId, string kind, List<Primitive> items, List<Primitive> labels)
+        : this(objectId, kind, items) => Labels = labels;
+
     /// <summary>Pixels between the top of an object and the bottom of its label.</summary>
     public const int LabelGap = 16;
 
@@ -18,10 +21,13 @@ internal sealed class Shapes(string objectId, string kind)
     public List<Primitive> Items { get; private init; } = [];
 
     /// <summary>What is drawn only on hover (FR-020, FR-028): the label and a full progress bar; never in <see cref="Items"/>.</summary>
-    public List<Primitive> Labels { get; } = [];
+    public List<Primitive> Labels { get; private init; } = [];
 
     /// <summary>Shapes that write into <see cref="Labels"/>, for a part drawn only on hover.</summary>
     public Shapes HoverOnly => new(objectId, kind, Labels);
+
+    /// <summary>Shapes of a part of this object with its own id, a hover target of its own (008 FR-024), drawn in the same order.</summary>
+    public Shapes Part(string partId) => new(partId, kind, Items, Labels);
 
     /// <summary>The four corners of a screen rectangle, clockwise from the top left.</summary>
     public static Point2[] Rect(int left, int top, int width, int height) =>

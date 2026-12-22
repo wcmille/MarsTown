@@ -73,9 +73,25 @@ public sealed class FarmLayersTests
         var slab = Assert.Single(layer.Marks, m => m.Kind == FarmMarkKind.Pane);
         Assert.Equal([new UnitPoint(0, 0), new UnitPoint(1, 0), new UnitPoint(1, 1), new UnitPoint(0, 1)], slab.Points);
         Assert.True(slab.Color.R == slab.Color.G && slab.Color.G == slab.Color.B, $"{slab.Color} is not gray");
-        var label = Assert.Single(layer.Marks, m => m.Kind == FarmMarkKind.Label);
-        Assert.Equal(FarmDeriver.NoDataLabel, label.Text);
-        Assert.Equal(new UnitPoint(4.0 / area.Width, 4.0 / area.Height), label.Points[0]);
+        // 008 FR-024 (changed on purpose, T051): "no data" is no mark of its own; the map shows it on hover in the farm's title.
+        Assert.DoesNotContain(layer.Marks, m => m.Kind == FarmMarkKind.Label);
         Assert.Equal(FarmDeriver.NoDataLabel, layer.Label);
+        Assert.Null(slab.Plot);
+    }
+
+    [Fact]
+    public void T051_every_mark_of_a_plot_carries_the_plots_path()
+    {
+        // 008 FR-024: the map makes each plot a hover target of its own, with its own text.
+        var farm = Farm();
+        var layer = FarmLayers.From(farm);
+
+        Assert.All(layer.Marks, m => Assert.Contains(m.Plot, farm.Plots.Select(p => p.Path)));
+        foreach (var plot in farm.Plots)
+        {
+            var marks = layer.Marks.Where(m => m.Plot == plot.Path).ToList();
+            Assert.Single(marks, m => m.Kind == FarmMarkKind.Pane);
+            Assert.Contains(marks, m => m.Kind == FarmMarkKind.Label && m.Text == plot.Label);
+        }
     }
 }

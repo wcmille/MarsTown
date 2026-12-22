@@ -90,16 +90,18 @@ public sealed class FolderFarmTests : IDisposable
         return session;
     }
 
-    private static List<string> FarmTexts(MapSession session) =>
-        [.. session.Scene.WithHover("farm").Primitives.OfType<TextPrimitive>().Where(t => t.ObjectId == "farm").Select(t => t.Text)];
+    /// <summary>The farm's texts with <paramref name="hover"/> under the pointer: the farm, or a plot (008 FR-024).</summary>
+    private static List<string> FarmTexts(MapSession session, string hover = "farm") =>
+        [.. session.Scene.WithHover(hover).Primitives.OfType<TextPrimitive>().Where(t => t.Kind == "farm").Select(t => t.Text)];
 
     [Fact]
     public void With_no_report_the_farm_is_empty_and_says_no_data()
     {
         var session = Open(folder, clock);
 
-        Assert.Contains("Farm · no data", FarmTexts(session));
-        Assert.Contains("no data", FarmTexts(session));
+        // 008 FR-024 (changed on purpose, T051): "no data" is in the farm's hover title only.
+        Assert.Equal(["Farm · no data"], FarmTexts(session));
+        Assert.DoesNotContain(session.Scene.Primitives.OfType<TextPrimitive>(), t => t.Kind == "farm");
         Assert.Single(session.Scene.Primitives, p => p.Part == "farm_pane"); // 008 D5: one fallow slab
     }
 
@@ -111,7 +113,7 @@ public sealed class FolderFarmTests : IDisposable
         var session = Open(folder, clock);
 
         Assert.Contains("Farm", FarmTexts(session));
-        Assert.Contains("A.cs", FarmTexts(session));
+        Assert.Equal(["A.cs"], FarmTexts(session, "farm-plot:src/A.cs"));
         Assert.Single(session.Scene.Primitives, p => p.Part == "farm_pane");
     }
 
@@ -169,8 +171,9 @@ public sealed class FolderFarmTests : IDisposable
 
         var pane = Assert.IsType<PolygonPrimitive>(Assert.Single(session.Scene.Primitives, p => p.Part == "farm_pane"));
         Assert.Equal([At(0, 0, depth), At(1, 0, depth), At(1, 1, depth), At(0, 1, depth)], pane.Points);
-        var label = session.Scene.Primitives.OfType<TextPrimitive>().Single(t => t.Text == "A.cs");
-        Assert.Equal(At(4.0 / 400, 4.0 / (100 * depth), depth), label.Position);
+        // 008 FR-024 (changed on purpose, T051): the plot's name is its hover label, above the plot's top corner.
+        var label = session.Scene.WithHover("farm-plot:src/A.cs").Primitives.OfType<TextPrimitive>().Single(t => t.Text == "A.cs");
+        Assert.True(label.Position.Y < At(0, 0, depth).Y, "the label is above the plot");
     }
 
     [Fact]
