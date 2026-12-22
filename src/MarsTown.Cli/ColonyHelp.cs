@@ -11,7 +11,7 @@ internal static class ColonyHelp
     private static string Build()
     {
         var subcommands = string.Join('\n', ToolDefinitions.All.Select(d => $"  marstown {d.Subcommand,-16}  {d.Description}"));
-        var actions = string.Join('\n', ColonyCommands.Table().Actions.Select(a =>
+        var actions = string.Join('\n', Composition.ComposedFolder.PermissionTableOf().Actions.Select(a =>
             $"  `{a.Name}` ({string.Join(", ", a.Allowed.Select(actor => actor.Name()))}){(a.OwnedBy is { } owner && owner != "feature 6" ? $": unavailable, defined by {owner}" : string.Empty)}"));
         return $$"""
             The colony (options --root <folder> for another project folder, --pretty for indented JSON):

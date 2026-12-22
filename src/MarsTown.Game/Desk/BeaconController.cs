@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
-using MarsTown.Colony.Permissions;
 using MarsTown.Colony.Sources;
+using MarsTown.Composition;
 using MarsTown.Desk;
 using MarsTown.Desk.Beacons;
 using MarsTown.Scene;
@@ -43,9 +43,9 @@ public sealed class BeaconController
     private Func<string>? mapColony;
     private string? seenColony;
 
-    /// <summary>The controller over the game's beacon kinds (<see cref="Registry"/>).</summary>
+    /// <summary>The controller over the game's beacon kinds (<see cref="ComposedFolder.BeaconsOf"/>).</summary>
     public BeaconController(Func<JsonNode> read, DeskActions? actions)
-        : this(read, actions, new BeaconKinds(Registry()))
+        : this(read, actions, new BeaconKinds(ComposedFolder.BeaconsOf()))
     {
     }
 
@@ -67,31 +67,25 @@ public sealed class BeaconController
     /// <summary>What is open; <see cref="BeaconPanelState.Confirmation"/> is the session's pending question.</summary>
     public BeaconPanelState State => state with { Confirmation = session.Pending };
 
-    /// <summary>The game's beacon kinds: 006's three, then Xavier's suggestions and Scrooge's findings (014).</summary>
-    public static BeaconRegistry Registry()
-    {
-        var registry = DeskBeacons.Default();
-        registry.Register(new Workplaces.XavierSuggestionBeaconKind());
-        registry.Register(new Workplaces.ScroogeFindingBeaconKind());
-        return registry;
-    }
-
     /// <summary>The beacons of a project folder, acting as the commander; null when the folder is not a project (FR-009).</summary>
     public static BeaconController? ForFolder(string folder, IClock clock) =>
         ForFolder(folder, clock, FolderCheck.Check(folder, SpecLayout.HasSpecs) is null ? RepositoryLocator.TryLocate(folder) : null);
 
     /// <summary>As above with the folder's repository already located (null: none), so the caller locates it once.</summary>
-    public static BeaconController? ForFolder(string folder, IClock clock, RepositoryInfo? repository)
+    public static BeaconController? ForFolder(string folder, IClock clock, RepositoryInfo? repository) =>
+        ForFolder(ComposedFolder.Open(folder, clock, repository));
+
+    /// <summary>As above on a folder composed by the caller: its store, its desk actions and its one beacon registry.</summary>
+    public static BeaconController? ForFolder(ComposedFolder composed)
     {
-        if (FolderCheck.Check(folder, SpecLayout.HasSpecs) is not null)
+        ArgumentNullException.ThrowIfNull(composed);
+        if (FolderCheck.Check(composed.Folder, SpecLayout.HasSpecs) is not null)
         {
             return null;
         }
 
-        var store = repository is null ? null : new ColonyStore(repository, clock);
-        var actions = store is null ? null : new DeskActions(folder, store, DeskPermissions.Register(PermissionTable.Default), clock);
-        var registry = Registry();
-        return new BeaconController(() => DeskView.Section(registry, DeskContext.Open(folder, store)), actions, new BeaconKinds(registry));
+        var registry = composed.Registry;
+        return new BeaconController(() => DeskView.Section(registry, DeskContext.Open(composed.Folder, composed.Store)), composed.Actions, new BeaconKinds(registry));
     }
 
     /// <summary>Takes the periodic refresh from the desk section of <paramref name="map"/>'s colony reads.</summary>

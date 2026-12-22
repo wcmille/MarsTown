@@ -32,6 +32,7 @@ public sealed class Us3ToolsTests : IDisposable
 
     private static JsonObject Json(string output) => JsonNode.Parse(output)!.AsObject();
 
+    /// <summary>The colony as the game derives it, every later feature's contributor included (005 P5, 009, 014, 006).</summary>
     [Fact]
     public void Query_colony_prints_the_colony_json_and_exits_0()
     {
@@ -41,7 +42,7 @@ public sealed class Us3ToolsTests : IDisposable
         var json = Json(output);
         Assert.Equal(("ok", "colony"), (json["status"]!.GetValue<string>(), json["query"]!.GetValue<string>()));
         Assert.Equal(
-            JsonNode.Parse(ColonyJson.Write(ColonyOpener.Open(fixture.Folder, store: null)))!.ToJsonString(),
+            JsonNode.Parse(ColonyJson.Write(Composition.ComposedFolder.Open(fixture.Folder, clock).Colony()))!.ToJsonString(),
             json["colony"]!.ToJsonString());
     }
 
@@ -55,7 +56,7 @@ public sealed class Us3ToolsTests : IDisposable
         var (exit, output) = Run(null, "query", part);
 
         Assert.Equal(0, exit);
-        var colony = JsonNode.Parse(ColonyJson.Write(ColonyOpener.Open(fixture.Folder, store: null)))!;
+        var colony = JsonNode.Parse(ColonyJson.Write(Composition.ComposedFolder.Open(fixture.Folder, clock).Colony()))!;
         Assert.Equal(colony[part]!.ToJsonString(), Json(output)[part]!.ToJsonString());
         Assert.Equal(part, Json(output)["query"]!.GetValue<string>());
     }

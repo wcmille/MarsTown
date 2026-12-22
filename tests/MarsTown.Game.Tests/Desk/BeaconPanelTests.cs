@@ -32,7 +32,7 @@ public class BeaconPanelTests
     internal const string Empty = """{"nothing_waiting":true,"notes":[],"beacons":[]}""";
 
     /// <summary>The game's beacon kinds, whose actions the selected item's buttons show.</summary>
-    internal static readonly BeaconKinds Kinds = new(BeaconController.Registry());
+    internal static readonly BeaconKinds Kinds = new(Composition.ComposedFolder.BeaconsOf());
 
     internal static Scene.Scene Build(string desk, BeaconPanelState? state = null, SceneSize? size = null) =>
         BeaconPanel.Build(JsonNode.Parse(desk)!, state ?? new BeaconPanelState(), size ?? SceneSize.Default, Kinds);

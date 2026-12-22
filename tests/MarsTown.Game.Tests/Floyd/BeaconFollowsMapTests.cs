@@ -47,7 +47,7 @@ public sealed class BeaconFollowsMapTests : IDisposable
             () =>
             {
                 reads++;
-                return DeskView.Section(BeaconController.Registry(), DeskContext.Open(repo.MainPath, Store));
+                return DeskView.Section(Composition.ComposedFolder.BeaconsOf(), DeskContext.Open(repo.MainPath, Store));
             },
             actions: null);
         controller.Follow(map);

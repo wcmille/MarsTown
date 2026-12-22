@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
 using MarsTown.Aliens;
 using MarsTown.Colony;
-using MarsTown.Colony.Sources;
+using MarsTown.Composition;
 using MarsTown.Farm.Days;
 using MarsTown.Farm.Report;
 using MarsTown.Presence;
@@ -17,17 +17,15 @@ namespace MarsTown.Game;
 /// </summary>
 public sealed class FolderSource
 {
+    private readonly ComposedFolder composed;
     private readonly string folder;
     private readonly ColonyStore? store;
-    private readonly StoreReader? reader;
     private readonly PresenceContributor? presence;
-    private readonly AlienContributor? aliens;
-    private readonly Workplaces.WorkplaceContributor? workplaces;
     private readonly IClock clock;
 
     /// <summary>The folder's colony; a dead alien's body leaves when its fix is on the folder's main (009 US6).</summary>
     public FolderSource(string folder, IClock clock)
-        : this(folder, clock, new GitMainHistory(folder))
+        : this(ComposedFolder.Open(folder, clock))
     {
     }
 
@@ -39,18 +37,19 @@ public sealed class FolderSource
 
     /// <summary>As above with the folder's repository already located (null: none), so it is not located again (performance).</summary>
     public FolderSource(string folder, IClock clock, RepositoryInfo? repository, IMainHistory? main)
+        : this(ComposedFolder.Open(folder, clock, repository, main))
     {
-        ArgumentNullException.ThrowIfNull(clock);
-        this.folder = folder;
-        this.clock = clock;
-        if (repository is not null)
-        {
-            store = new ColonyStore(repository, clock);
-            reader = new StoreReader(store);
-            presence = new PresenceContributor(store, clock);
-            aliens = new AlienContributor(store, main, Directory.Exists);
-            workplaces = new Workplaces.WorkplaceContributor(store);
-        }
+    }
+
+    /// <summary>The colony of a folder composed by the caller, whose beacons share its store and beacon registry.</summary>
+    public FolderSource(ComposedFolder composed)
+    {
+        ArgumentNullException.ThrowIfNull(composed);
+        this.composed = composed;
+        folder = composed.Folder;
+        clock = composed.Clock;
+        store = composed.Store;
+        presence = composed.Presence;
     }
 
     /// <summary>How many rows the folder's store has read for this source, for its callers' bounds (performance); 0 without a store.</summary>
@@ -63,11 +62,7 @@ public sealed class FolderSource
     {
         try
         {
-            var desk = new MarsTown.Desk.DeskContributor(Desk.BeaconController.Registry(), folder, store);
-            var colony = store is null
-                ? ColonyOpener.Open(folder, store: null, [desk])
-                : ColonyOpener.Open(folder, reader, [presence!, aliens!, workplaces!, desk]);
-            var snapshot = new ColonySnapshot(ColonyJson.Write(colony), HistoryJson());
+            var snapshot = new ColonySnapshot(ColonyJson.Write(composed.Colony()), HistoryJson());
             return snapshot with { Farm = Farm(Scene.SceneBuilder.FarmTiles(snapshot.View)) };
         }
         catch (NoSpecsException)

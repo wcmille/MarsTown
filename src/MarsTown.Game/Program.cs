@@ -171,11 +171,12 @@ public static class Program
     public static Menu.ProjectSession Parts(string folder, Store.IClock clock) =>
         Parts(folder, clock, FolderCheck.Check(folder, Colony.Sources.SpecLayout.HasSpecs) is null ? Store.RepositoryLocator.TryLocate(folder) : null);
 
-    /// <summary>As above with the folder's repository already located (null: none).</summary>
+    /// <summary>As above with the folder's repository already located (null: none). The folder is composed once: the map and the beacons share its store and beacon registry.</summary>
     public static Menu.ProjectSession Parts(string folder, Store.IClock clock, Store.RepositoryInfo? repository)
     {
-        var map = MapSession.ForFolder(folder, clock, repository);
-        var beacons = Desk.BeaconController.ForFolder(folder, clock, repository);
+        var composed = Composition.ComposedFolder.Open(folder, clock, repository);
+        var map = MapSession.ForFolder(composed);
+        var beacons = Desk.BeaconController.ForFolder(composed);
         beacons?.Follow(map);
         return new Menu.ProjectSession(map, beacons);
     }

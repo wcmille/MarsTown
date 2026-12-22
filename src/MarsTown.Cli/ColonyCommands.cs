@@ -5,6 +5,7 @@ using MarsTown.Colony;
 using MarsTown.Colony.Permissions;
 using MarsTown.Colony.Sources;
 using MarsTown.Colony.Tools;
+using MarsTown.Composition;
 using MarsTown.Desk;
 using MarsTown.Store;
 
@@ -29,7 +30,7 @@ internal static class ColonyCommands
         var part = args[0];
         var options = Options.Parse(args.Skip(1), valueOptions: ["--root"], flagOptions: ["--pretty"]);
         var root = options.Value("--root") ?? currentDirectory;
-        var colony = JsonNode.Parse(ColonyJson.Write(ColonyOpener.Open(root, ReaderAt(root, clock))))!.AsObject();
+        var colony = JsonNode.Parse(ColonyJson.Write(ComposedFolder.Open(root, clock).Colony()))!.AsObject();
         var answer = new JsonObject { ["status"] = "ok", ["query"] = part, [part] = part == "colony" ? colony : colony[part]!.DeepClone() };
         Write(stdout, answer, options.Has("--pretty"));
         return MarsTownCommand.Ok;
@@ -41,13 +42,7 @@ internal static class ColonyCommands
         var root = options.Value("--root") ?? currentDirectory;
         var input = options.Value("--json") ?? stdin.ReadToEnd().TrimStart('﻿');
         var request = RequestOf(input);
-        var store = new ColonyStore(RepositoryLocator.Locate(root), clock);
-        var table = Table();
-        var service = new ActionService(table, root, new StoreReader(store), new StoreWriter(store), clock)
-        {
-            Handlers = DeskActHandlers.For(new DeskActions(root, store, table, clock)),
-        };
-        var result = service.Act(request);
+        var result = Located(root, clock).Service!.Act(request);
         Write(stdout, result.ToJson(), options.Has("--pretty"));
         return result.Status is ActionResult.Refused or DeskResult.Rejected ? MarsTownCommand.Rejected : MarsTownCommand.Ok;
     }
@@ -61,8 +56,7 @@ internal static class ColonyCommands
             throw new NoSpecsException(root);
         }
 
-        var store = new ColonyStore(RepositoryLocator.Locate(root), clock);
-        var result = new StatusSync(root, new StoreReader(store), new StoreWriter(store), clock).Run();
+        var result = Located(root, clock).Sync()!.Run();
         Write(stdout, result.ToJson(), options.Has("--pretty"));
         return MarsTownCommand.Ok;
     }
@@ -70,13 +64,13 @@ internal static class ColonyCommands
     public static int Tools(IEnumerable<string> args, TextWriter stdout)
     {
         var options = Options.Parse(args, valueOptions: [], flagOptions: ["--pretty"]);
-        Write(stdout, ToolDefinitions.ToMcp(Table()), options.Has("--pretty"));
+        Write(stdout, ToolDefinitions.ToMcp(ComposedFolder.PermissionTableOf()), options.Has("--pretty"));
         return MarsTownCommand.Ok;
     }
 
-    /// <summary>The store of the folder's repository, or null outside a repository (the colony is then smaller, FR-019).</summary>
-    private static StoreReader? ReaderAt(string root, IClock clock) =>
-        RepositoryLocator.TryLocate(root) is { } repository ? new StoreReader(new ColonyStore(repository, clock)) : null;
+    /// <summary>The folder composed in its repository, so it has a store.</summary>
+    /// <exception cref="StoreException">The folder is not in a git repository.</exception>
+    private static ComposedFolder Located(string root, IClock clock) => ComposedFolder.Open(root, clock, RepositoryLocator.Locate(root));
 
     private static ActionRequest RequestOf(string input)
     {
@@ -98,9 +92,6 @@ internal static class ColonyCommands
             Text("text"),
             json);
     }
-
-    /// <summary>003's table with the desk's rows (feature 6), as <c>act</c> and the help use it.</summary>
-    public static PermissionTable Table() => DeskPermissions.Register(PermissionTable.Default);
 
     private static void Write(TextWriter stdout, JsonNode json, bool pretty) =>
         stdout.WriteLine(json.ToJsonString(pretty ? Pretty : Compact).Replace("\r\n", "\n", StringComparison.Ordinal));
