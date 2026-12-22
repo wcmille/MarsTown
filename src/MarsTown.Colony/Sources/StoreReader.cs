@@ -46,21 +46,29 @@ public sealed class StoreReader(ColonyStore store) : IStoreReader
         ];
     }
 
-    /// <summary>The <c>v_spec_status</c> rows; for a copy written by the status sync, its <c>detail.from</c> from the history.</summary>
-    public IReadOnlyList<SpecStatusCopy> SpecStatuses() =>
-    [
-        .. store.SpecStatus(null).Rows.Select(r =>
-        {
-            var feature = Text(r, "feature") ?? string.Empty;
-            var agent = Text(r, "agent") ?? string.Empty;
-            return new SpecStatusCopy(feature, Text(r, "status") ?? string.Empty, Text(r, "changed_by"), agent,
-                agent == StatusSync.AgentName ? FromOf(feature, r["event_id"]!.GetValue<long>()) : null);
-        }),
-    ];
-
-    private string? FromOf(string feature, long eventId) =>
-        store.History(new HistoryFilter { Feature = feature, EventIds = [eventId] }).Rows
-            .FirstOrDefault()?["detail"]?["from"]?.GetValue<string>();
+    /// <summary>
+    /// The <c>v_spec_status</c> rows; for a copy written by the status sync, its <c>detail.from</c> from the history, read
+    /// in one query for all of them.
+    /// </summary>
+    public IReadOnlyList<SpecStatusCopy> SpecStatuses()
+    {
+        var rows = store.SpecStatus(null).Rows;
+        var synced = rows.Where(r => Text(r, "agent") == StatusSync.AgentName).Select(r => r["event_id"]!.GetValue<long>()).ToList();
+        var from = synced.Count == 0
+            ? []
+            : store.History(new HistoryFilter { EventIds = synced }).Rows
+                .ToDictionary(r => r["event_id"]!.GetValue<long>(), r => r["detail"]?["from"]?.GetValue<string>());
+        return
+        [
+            .. rows.Select(r =>
+            {
+                var feature = Text(r, "feature") ?? string.Empty;
+                var agent = Text(r, "agent") ?? string.Empty;
+                return new SpecStatusCopy(feature, Text(r, "status") ?? string.Empty, Text(r, "changed_by"), agent,
+                    agent == StatusSync.AgentName ? from.GetValueOrDefault(r["event_id"]!.GetValue<long>()) : null);
+            }),
+        ];
+    }
 
     public IReadOnlyList<StoreEvent> WatneyMessages() =>
     [
@@ -83,10 +91,19 @@ public sealed class StoreReader(ColonyStore store) : IStoreReader
             .Where(r => Text(r, "feature") is not null)
             .ToList();
         var liveIds = onFeature.Select(r => r["event_id"]!.GetValue<long>()).ToHashSet();
+        if (liveIds.Count == 0)
+        {
+            return [];
+        }
+
+        // One query for all features, in the order the features were first listed, oldest first within each.
+        var order = onFeature.Select(r => Text(r, "feature")!).Distinct(StringComparer.Ordinal)
+            .Select((feature, i) => (feature, i)).ToDictionary(f => f.feature, f => f.i, StringComparer.Ordinal);
         return
         [
-            .. onFeature.Select(r => Text(r, "feature")!).Distinct(StringComparer.Ordinal)
-                .SelectMany(feature => store.History(new HistoryFilter { Feature = feature, Kind = "progress", EventIds = liveIds }).Rows)
+            .. store.History(new HistoryFilter { Kind = "progress", EventIds = liveIds }).Rows
+                .Where(r => Text(r, "feature") is { } feature && order.ContainsKey(feature))
+                .OrderBy(r => order[Text(r, "feature")!])
                 .Select(r => EventOf(r, live: true)),
         ];
     }
