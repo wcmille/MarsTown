@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json.Nodes;
 using MarsTown.Colony.Permissions;
 using MarsTown.Desk;
@@ -32,6 +31,9 @@ public sealed class BeaconController
     public static readonly TimeSpan RefreshEvery = TimeSpan.FromSeconds(2);
 
     private static readonly string[] Targets = ["strip_beacon", "close_box", "item_box", "item_button_box", "dialog_button_box"];
+
+    /// <summary>The game's beacon kinds, whose declared actions the panel's buttons name and run.</summary>
+    private static readonly IReadOnlyList<IBeaconKind> Kinds = Registry().Kinds;
 
     private readonly Func<JsonNode> read;
     private readonly DeskActions? actions;
@@ -67,6 +69,9 @@ public sealed class BeaconController
         registry.Register(new Workplaces.ScroogeFindingBeaconKind());
         return registry;
     }
+
+    /// <summary>The actions a kind declares for its selected items, in button order; none for an unknown kind.</summary>
+    public static IReadOnlyList<BeaconAction> ActionsOf(string kind) => Kinds.FirstOrDefault(k => k.Name == kind)?.Actions ?? [];
 
     /// <summary>The beacons of a project folder, acting as the commander; null when the folder is not a project (FR-009).</summary>
     public static BeaconController? ForFolder(string folder, IClock clock) =>
@@ -289,19 +294,14 @@ public sealed class BeaconController
 
         var parts = objectId.Split(':', 3);
         var (verb, itemRef) = (parts[1], parts[2]);
-        var commander = DeskActor.Commander;
-        Func<bool, DeskResult> action = verb switch
+        if (Kinds.SelectMany(k => k.Actions).FirstOrDefault(a => a.Verb == verb) is not { } action)
         {
-            "mark-planned" => c => actions.MarkPlanned(commander, itemRef, c),
-            "approve" => c => actions.ApproveMerge(commander, Id(itemRef), null, c),
-            "reject" => c => actions.RejectMerge(commander, Id(itemRef), null, c),
-            _ => c => actions.DeferMerge(commander, Id(itemRef), null, c),
-        };
-        if (session.Request(action).Status != DeskResult.NeedsConfirmation)
+            return;
+        }
+
+        if (session.Request(c => action.Run(actions, DeskActor.Commander, itemRef, c)).Status != DeskResult.NeedsConfirmation)
         {
             ReadFolder();
         }
     }
-
-    private static long Id(string itemRef) => long.Parse(itemRef, CultureInfo.InvariantCulture);
 }

@@ -18,6 +18,9 @@ public sealed class DraftSpecBeacon : IBeaconKind
 
     public string Label => "Draft specs awaiting Planned";
 
+    public IReadOnlyList<BeaconAction> Actions { get; } =
+        [new("mark-planned", "Mark Planned", (desk, actor, feature, confirmed) => desk.MarkPlanned(actor, feature, confirmed))];
+
     public IReadOnlyList<BeaconItem> List(DeskContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
