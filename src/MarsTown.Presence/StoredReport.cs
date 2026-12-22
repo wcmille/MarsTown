@@ -16,6 +16,12 @@ internal sealed record StoredReport(
     string? PlaceType,
     bool IsTypedRequest)
 {
+    /// <summary>The report's <c>detail.file</c> when it is a string (017 data-model); data only, never opened.</summary>
+    public string? File { get; init; }
+
+    /// <summary>The report's <c>detail.agent_id</c> when it is 1 to 64 characters of <c>[A-Za-z0-9_-]</c> (017 D1).</summary>
+    public string? InstanceId { get; init; }
+
     public const string Done = "done";
     public const string Question = "question";
     public const string Answer = "answer";
@@ -55,7 +61,7 @@ internal sealed record StoredReport(
         return answers;
     }
 
-    private static StoredReport From(JsonObject row) => new(
+    private static StoredReport From(JsonObject row) => new StoredReport(
         (long)row["event_id"]!,
         ParseTime((string)row["recorded_at"]!),
         (string)row["worktree_path"]!,
@@ -64,5 +70,17 @@ internal sealed record StoredReport(
         (string)row["kind"]!,
         (string?)row["feature"],
         (string?)row["place_type"],
-        row["detail"] is JsonObject detail && detail.ContainsKey("request"));
+        row["detail"] is JsonObject detail && detail.ContainsKey("request"))
+    {
+        File = Text(row["detail"], "file"),
+        InstanceId = Text(row["detail"], "agent_id") is { } id && IsInstanceId(id) ? id : null,
+    };
+
+    /// <summary>The string at <paramref name="key"/> of a <c>detail</c> object; null when it is absent or not a string.</summary>
+    private static string? Text(JsonNode? detail, string key) =>
+        detail is JsonObject o && o[key] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+
+    /// <summary>1 to 64 characters of <c>[A-Za-z0-9_-]</c> (017 contract).</summary>
+    private static bool IsInstanceId(string id) =>
+        id.Length is > 0 and <= 64 && id.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-');
 }

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="marstown-source-sha256" content="eaf21720916c4b04cddd87f6a151b34afa2f87b1fbd75dad9e9315e0c04e3935">
+<meta name="marstown-source-sha256" content="23a70cf3b04a3484ce9e3527698e7c6de5ffed01e0eb3f5e7f89cf6639788137">
 <title>Make a project ready for MarsTown</title>
 <style>
 body { font-family: "Segoe UI", sans-serif; max-width: 48em; margin: 2em auto; padding: 0 1em; line-height: 1.5; color: #222; }
@@ -30,7 +30,7 @@ pre { padding: 0.5em; overflow-x: auto; }
 | How agents report to MarsTown | `.marstown/docs/Agent_Project.md`, `.marstown/docs/colony-report-template.md` |
 | The reporting command for agents | `.marstown/tools/marstown.ps1` |
 | The quota log tool | `.marstown/tools/log-quota.ps1` |
-| The hook script that reports when one of the project's agents starts or stops | `.marstown/tools/marstown-hook.ps1` |
+| The hook script that reports when one of the project's agents starts or stops; a subagent with no definition file (an unnamed helper) is reported too, with `detail.agent_id`, and is drawn as a red figure | `.marstown/tools/marstown-hook.ps1` |
 | The hook settings that make Claude Code run it (only if the project has no such file; otherwise the result is `needs-manual` with the JSON to add by hand) | `.claude/settings.local.json` |
 | The Gemini / Antigravity orchestration skill that reuses `.claude/agents/` (only if the project has none) | `.agents/skills/picard-orchestration/SKILL.md` |
 | Gemini / Antigravity project instructions pointing to the skill (only if the project has none) | `GEMINI.md` |

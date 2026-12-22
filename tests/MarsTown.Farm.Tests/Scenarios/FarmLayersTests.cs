@@ -94,4 +94,24 @@ public sealed class FarmLayersTests
             Assert.Contains(marks, m => m.Kind == FarmMarkKind.Label && m.Text == plot.Label);
         }
     }
+
+    [Fact]
+    public void A_grouped_plot_lists_its_member_files_for_the_map_017()
+    {
+        var area = new PlotRect(0, 0, 100, 100);
+        var farm = new FarmView(
+            FarmState.Fresh,
+            null,
+            null,
+            [
+                new Plot("src/A.cs", "A.cs", 1, PlotState.Healthy, new PlotRect(0, 0, 50, 100), []),
+                new Plot("group:1", "3 small files", 1, PlotState.Healthy, new PlotRect(50, 0, 50, 100), ["src/x.cs", "src/y.cs"]),
+            ],
+            [])
+        { Area = area };
+
+        var layer = FarmLayers.From(farm);
+
+        Assert.Equal([new FarmPlotMember("group:1", "src/x.cs"), new FarmPlotMember("group:1", "src/y.cs")], layer.Members);
+    }
 }

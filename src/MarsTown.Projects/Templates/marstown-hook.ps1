@@ -4,10 +4,12 @@
 
 .DESCRIPTION
   Claude Code runs it from the SubagentStart and SubagentStop hooks in .claude/settings.local.json, with the hook's
-  JSON on standard input. It reports only for an agent that has a definition file .claude/agents/<name>.md in this
-  project, through .marstown/tools/marstown.ps1, from the folder the agent works in (the hook's cwd), so the report
-  reaches that folder's own colony store. It never blocks the agent: it always exits 0 and writes nothing to
-  standard output. Without MarsTown on the machine the report tool fails and nothing happens.
+  JSON on standard input. It reports through .marstown/tools/marstown.ps1, from the folder the agent works in (the
+  hook's cwd), so the report reaches that folder's own colony store. An agent with a definition file
+  .claude/agents/<name>.md in this project reports under its lower-cased name. Any other subagent is an anonymous
+  helper (MarsTown spec 017): it reports under its lower-cased name, or under "anonymous" when the name is not a
+  plain name, with detail.agent_id when the input has a usable agent_id; the raw name is never sent. It never blocks
+  the agent: it always exits 0 and writes nothing to standard output. Without MarsTown on the machine the report tool fails and nothing happens.
 
 .EXAMPLE
   '{"agent_type":"picard","cwd":"C:\\work"}' | powershell -NoProfile -File .marstown/tools/marstown-hook.ps1 started
@@ -25,10 +27,11 @@ try {
     if ($null -eq $hook -or $hook -is [array]) { exit 0 }
 
     $name = $hook.agent_type
-    if (-not ($name -is [string]) -or $name -notmatch '^[A-Za-z0-9][A-Za-z0-9_-]*$') { exit 0 }
+    if (-not ($name -is [string])) { exit 0 }
+    if ($name -cnotmatch '^[A-Za-z0-9][A-Za-z0-9_-]*$') { $name = 'anonymous' }
 
     $project = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-    if (-not (Test-Path -LiteralPath (Join-Path $project ".claude\agents\$name.md") -PathType Leaf)) { exit 0 }
+    $named = Test-Path -LiteralPath (Join-Path $project ".claude\agents\$name.md") -PathType Leaf
 
     $shim = Join-Path $PSScriptRoot 'marstown.ps1'
     if (-not (Test-Path -LiteralPath $shim -PathType Leaf)) { exit 0 }
@@ -43,7 +46,12 @@ try {
         agent            = $agent
         kind             = $Kind
         message          = "$agent $Kind (reported by the MarsTown hook)"
-    } | ConvertTo-Json -Compress
+    }
+    $id = $hook.agent_id
+    if (-not $named -and $id -is [string] -and $id -cmatch '^[A-Za-z0-9_-]{1,64}$') {
+        $report.detail = [ordered]@{ agent_id = $id }
+    }
+    $report = $report | ConvertTo-Json -Compress
 
     Push-Location -LiteralPath $folder
     try {

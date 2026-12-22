@@ -1,0 +1,37 @@
+{
+  "model_version": 1,
+  "presence_at": "2026-12-22T07:00:05.000Z",
+  "features": [
+    { "id": "004-map-ui-shell", "number": 4, "name": "Map and UI shell", "status": "Planned", "status_synced": true, "stage": "solid",
+      "tasks_done": 20, "tasks_remaining": 10, "placeholder_height": false, "progress": 0.6667 },
+    { "id": "017-anonymous-agents", "number": 17, "name": "Anonymous agents", "status": "Planned", "status_synced": true, "stage": "solid",
+      "tasks_done": 10, "tasks_remaining": 16, "placeholder_height": false, "progress": 0.3846 }
+  ],
+  "agents": [
+    { "name": "Hodor", "known": true, "house": "house:hodor", "workplace_types": ["construction-site"], "place": "construction-site:004-map-ui-shell",
+      "presence": [
+        { "agent": "Hodor", "worktree_path": "C:/w/1", "branch": "b1", "state": "working", "animation": "welding",
+          "place": "construction-site:004-map-ui-shell", "at_house": false, "inside_building": true, "walk": null,
+          "since": "2026-12-22T06:40:10.000Z", "live": true, "note": null, "label": "Hodor" } ] },
+    { "name": "Picard", "known": true, "house": "house:picard", "workplace_types": ["colony-center"], "place": "colony-center",
+      "presence": [
+        { "agent": "Picard", "worktree_path": null, "branch": null, "state": "working", "animation": "welding",
+          "place": "colony-center", "at_house": false, "inside_building": false, "walk": null,
+          "since": null, "live": false, "note": null, "label": "Picard" } ] }
+  ],
+  "anonymous_presence": [
+    { "agent": "general-purpose", "worktree_path": "C:/w/2", "branch": "b2", "state": "working", "animation": "welding",
+      "place": "colony-center", "at_house": false, "inside_building": false, "walk": null,
+      "since": "2026-12-22T06:59:00.000Z", "live": true, "note": null, "label": "general-purpose", "anonymous": true, "name": "general-purpose" },
+    { "agent": "explore", "worktree_path": "C:/w/3", "branch": "b3", "state": "working", "animation": "welding",
+      "place": "construction-site:004-map-ui-shell", "at_house": false, "inside_building": true, "walk": null,
+      "since": "2026-12-22T06:59:00.000Z", "live": true, "note": null, "label": "explore", "anonymous": true, "name": "explore" },
+    { "agent": "anonymous", "worktree_path": "C:/w/4", "branch": "b4", "state": "walking", "animation": "walking",
+      "place": "construction-site:017-anonymous-agents", "at_house": false, "inside_building": false,
+      "walk": { "from": "colony-center", "to": "construction-site:017-anonymous-agents", "started_at": "2026-12-22T07:00:00.000Z", "ends_at": "2026-12-22T07:00:10.000Z", "reason": "arrival" },
+      "since": "2026-12-22T07:00:00.000Z", "live": true, "note": null, "label": "Anonymous", "anonymous": true, "name": null },
+    { "agent": "explore", "worktree_path": "C:/w/5", "branch": "b5", "state": "waiting_for_decision", "animation": "standing_with_question_mark",
+      "place": "farm", "at_house": false, "inside_building": false, "walk": null,
+      "since": "2026-12-22T06:59:00.000Z", "live": true, "note": null, "label": "explore", "anonymous": true, "name": "explore", "file": "src/A.cs" }
+  ]
+}

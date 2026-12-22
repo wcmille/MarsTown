@@ -16,6 +16,9 @@ public static class SceneBuilder
     public const string WeldingTag = PresenceDrawing.WeldingTag;
     public const string WaitingTag = PresenceDrawing.WaitingTag;
     public const int WalkFrames = PresenceDrawing.WalkFrames;
+
+    /// <summary>The widest an anonymous figure's hover text is drawn, in pixels; longer text is cut by <see cref="TextFit"/> (017 FR-009).</summary>
+    public const int AnonymousLabelWidth = 480;
     public const string FarmTitle = FarmDrawing.Title;
     public const string EmptyColonyBanner = ColonyView.EmptyColonyText;
 
@@ -83,7 +86,7 @@ public static class SceneBuilder
         }
 
         var places = AgentDrawing.AgentPlaces(view, housed, features);
-        var spots = AgentSpots.Of(view, frame, housed, features, places);
+        var spots = AgentSpots.Of(view, frame, housed, features, places, farm);
         var agentsStale = Staleness.AgentsStale(view);
         var objects = new List<MapObject> { ColonyCenterDrawing.Center(view, frame), DataCore(frame) };
         var unreadable = Staleness.UnreadableHouses(view);

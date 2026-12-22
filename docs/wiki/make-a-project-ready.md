@@ -25,7 +25,7 @@ Running it twice is safe: the second run finds everything present and writes not
 | How agents report to MarsTown | `.marstown/docs/Agent_Project.md`, `.marstown/docs/colony-report-template.md` |
 | The reporting command for agents | `.marstown/tools/marstown.ps1` |
 | The quota log tool | `.marstown/tools/log-quota.ps1` |
-| The hook script that reports when one of the project's agents starts or stops | `.marstown/tools/marstown-hook.ps1` |
+| The hook script that reports when one of the project's agents starts or stops; a subagent with no definition file (an unnamed helper) is reported too, with `detail.agent_id`, and is drawn as a red figure | `.marstown/tools/marstown-hook.ps1` |
 | The hook settings that make Claude Code run it (only if the project has no such file; otherwise the result is `needs-manual` with the JSON to add by hand) | `.claude/settings.local.json` |
 | The Gemini / Antigravity orchestration skill that reuses `.claude/agents/` (only if the project has none) | `.agents/skills/picard-orchestration/SKILL.md` |
 | Gemini / Antigravity project instructions pointing to the skill (only if the project has none) | `GEMINI.md` |

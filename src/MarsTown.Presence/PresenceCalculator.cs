@@ -22,7 +22,8 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
     /// <summary>
     /// One row per agent per worktree where it is awake (working, walking or waiting), ordered by agent then worktree
     /// path; the worktrees that went home have no row while another is awake (FR-020, amended 2026-12-16). An agent
-    /// awake nowhere has one sleeping row at its house, with no worktree.
+    /// awake nowhere has one sleeping row at its house, with no worktree. The anonymous agents (017) follow, in the
+    /// farm's row order, while they are present.
     /// </summary>
     public PresenceSnapshot Snapshot()
     {
@@ -33,12 +34,15 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
         }
 
         PresenceRules rules;
+        AnonymousRules anonymous;
         ILookup<string?, StoredReport> reports;
         try
         {
             var settings = PresenceSettings.Read(store);
             var readFrom = PresenceRules.ReadStart(settings, now);
-            rules = new PresenceRules(settings, places, now) { Answers = StoredReport.Answers(store, readFrom) };
+            var answers = StoredReport.Answers(store, readFrom);
+            rules = new PresenceRules(settings, places, now) { Answers = answers };
+            anonymous = new AnonymousRules(settings, places, now) { Answers = answers };
             reports = StoredReport.ReadAll(store, new HistoryFilter { Since = readFrom })
                 .ToLookup(r => agents.Find(r.Agent)?.Name);
         }
@@ -66,7 +70,8 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
             }
         }
 
-        return new PresenceSnapshot(now, Labeled(rows), UnknownAgents(reports[null]));
+        var anonymousRows = AnonymousAgents.Groups(reports[null]).Select(anonymous.Row).OfType<PresenceRow>();
+        return new PresenceSnapshot(now, [.. Labeled(rows), .. anonymousRows], UnknownAgents(reports[null]));
     }
 
     /// <summary>One warning per reporting name that has no definition file and is not reserved (US5.2).</summary>

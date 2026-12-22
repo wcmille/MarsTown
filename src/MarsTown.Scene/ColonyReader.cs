@@ -14,6 +14,7 @@ public static class ColonyReader
     /// <summary>The newest colony model version this map reads.</summary>
     public const int KnownModelVersion = 1;
 
+    /// <summary>003's reserved names (<c>Colony.Registry.ReservedNames</c>, pinned by a test); the scene does not reference the colony model.</summary>
     private static readonly HashSet<string> ReservedNames = new(StringComparer.OrdinalIgnoreCase)
     {
         "Watney", "Commander", "StatusSync", "MarsTown",
@@ -48,6 +49,7 @@ public static class ColonyReader
             Alien = Child(root, "aliens") is JsonElement aliens ? ReadAlienSites(aliens) : null,
             Findings = [.. Objects(root, "places").Select(ReadPlaceFindings).OfType<PlaceFindingsView>()],
             Beacons = Child(root, "desk") is JsonElement desk ? [.. Objects(desk, "beacons").Select(ReadBeacon).OfType<BeaconView>()] : [],
+            Anonymous = [.. Objects(root, "anonymous_presence").Select(ReadAnonymous).OfType<PresenceView>()],
         };
     }
 
@@ -152,7 +154,7 @@ public static class ColonyReader
     private static AgentView? ReadAgent(JsonElement a)
     {
         var name = Str(a, "name");
-        return string.IsNullOrWhiteSpace(name) || ReservedNames.Contains(name)
+        return string.IsNullOrWhiteSpace(name) || ReservedNames.Contains(name.Trim())
             ? null
             : new AgentView(name, Str(a, "house"), Str(a, "place"))
             {
@@ -178,7 +180,7 @@ public static class ColonyReader
         }
 
         var walk = Child(p, "walk") is JsonElement w && Str(w, "started_at") is string started && Str(w, "ends_at") is string ends
-            ? new WalkView(Str(w, "from"), Str(w, "to"), started, ends)
+            ? new WalkView(Str(w, "from"), Str(w, "to"), started, ends) { FromFile = Str(w, "from_file"), ToFile = Str(w, "to_file") }
             : null;
         return new PresenceView(state, animation, Str(p, "place"), Bool(p, "inside_building") ?? false, walk, Str(p, "label"))
         {
@@ -186,4 +188,13 @@ public static class ColonyReader
             Branch = Str(p, "branch"),
         };
     }
+
+    /// <summary>
+    /// An anonymous agent's row (017): a presence row plus its name and file. A row that sleeps or is at a house is
+    /// dropped, since an anonymous agent has no house and is never drawn in one.
+    /// </summary>
+    private static PresenceView? ReadAnonymous(JsonElement p) =>
+        ReadPresence(p) is { } row && row.State != "sleeping" && row.Animation != "sleeping" && Bool(p, "at_house") != true
+            ? row with { Name = Str(p, "name"), File = Str(p, "file") }
+            : null;
 }

@@ -6,7 +6,8 @@ namespace MarsTown.Store.Tests.Scenarios.Presence;
 
 /// <summary>
 /// The agents of the presence scenarios: Hodor builds features, Picard has only the colony center, Wright has the
-/// farm and the research facility, Floyd's alien attack site is not on the map yet. Any other name has no file.
+/// farm and the research facility, Floyd's alien attack site is not on the map yet. Any other name has no file and
+/// reports as an anonymous agent (017). Names match ignoring case, as <see cref="ColonyAgentDirectory"/> matches them.
 /// </summary>
 public sealed class FakeAgentDirectory : IAgentDirectory
 {
@@ -22,7 +23,7 @@ public sealed class FakeAgentDirectory : IAgentDirectory
         this.agents = agents.Length > 0 ? [.. agents] : [Floyd, Hodor, Picard, Wright];
 
     public AgentDefinition? Find(string agentName) =>
-        agents.FirstOrDefault(a => string.Equals(a.Name, agentName, StringComparison.Ordinal));
+        agents.FirstOrDefault(a => string.Equals(a.Name, agentName, StringComparison.OrdinalIgnoreCase));
 
     public IReadOnlyList<AgentDefinition> All() => agents;
 }

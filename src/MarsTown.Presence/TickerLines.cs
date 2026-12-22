@@ -27,7 +27,8 @@ public static class TickerLines
     /// <summary>
     /// For each agent and worktree: leaving a place gives a departure, or an expiry when the agent walks home
     /// because it went quiet; reaching a place gives an arrival. Text is built from fixed templates, the agent's
-    /// label and the place id, never from report text (FR-011).
+    /// label and the place id, never from report text (FR-011). An anonymous agent's line starts with "Helper", and
+    /// more than three anonymous arrivals in one refresh fold into one line (017 FR-013, D7).
     /// </summary>
     public static IReadOnlyList<TickerLine> Diff(PresenceSnapshot previous, PresenceSnapshot next)
     {
@@ -46,27 +47,47 @@ public static class TickerLines
             var now = after.GetValueOrDefault(key);
             if (At(row) is { } place && At(now) != place)
             {
-                leaving.Add(now?.Walk?.Reason == WalkReason.Expiry
-                    ? new TickerLine(row.Agent, TickerKind.Expiry, $"{Label(row, now)} went quiet and walks home from {place}")
-                    : new TickerLine(row.Agent, TickerKind.Departure, $"{Label(row, now)} left {place}"));
+                leaving.Add((now?.Walk?.Reason == WalkReason.Expiry, row.Anonymous) switch
+                {
+                    (true, false) => new TickerLine(row.Agent, TickerKind.Expiry, $"{Label(row, now)} went quiet and walks home from {place}"),
+                    (true, true) => new TickerLine(row.Agent, TickerKind.Expiry, $"{Helper}{Label(row, now)} went quiet and leaves {place}"),
+                    _ => new TickerLine(row.Agent, TickerKind.Departure, $"{(row.Anonymous ? Helper : "")}{Label(row, now)} left {place}"),
+                });
             }
         }
 
-        var arriving = next.Rows
+        var arrived = next.Rows
             .Where(row => !skipNext.Contains(Key(row)))
             .Where(row => At(row) is { } place && At(before.GetValueOrDefault(Key(row))) != place)
-            .Select(row => new TickerLine(row.Agent, TickerKind.Arrival, $"{row.Label} arrived at {At(row)}"));
+            .ToList();
+        var helpers = arrived.Count(row => row.Anonymous);
+        var fold = helpers > MaxHelperArrivalLines;
+        var arriving = arrived
+            .Where(row => !(fold && row.Anonymous))
+            .Select(row => new TickerLine(row.Agent, TickerKind.Arrival, $"{(row.Anonymous ? Helper : "")}{row.Label} arrived at {At(row)}"))
+            .ToList();
+        if (fold)
+        {
+            arriving.Add(new TickerLine(AnonymousAgents.NoName, TickerKind.Arrival, $"{helpers} helpers arrived"));
+        }
+
         return [.. leaving, .. arriving];
     }
 
-    private static (HashSet<(string Agent, string? Worktree)> Previous, HashSet<(string Agent, string? Worktree)> Next) IdleWorktreeSwaps(
+    /// <summary>The start of every anonymous agent's line (017 FR-013), so a helper never reads as a named agent.</summary>
+    public const string Helper = "Helper ";
+
+    /// <summary>More anonymous arrivals than this in one refresh fold into one line (017 D7).</summary>
+    public const int MaxHelperArrivalLines = 3;
+
+    private static (HashSet<(string Agent, string? Worktree, string? Instance)> Previous, HashSet<(string Agent, string? Worktree, string? Instance)> Next) IdleWorktreeSwaps(
         IReadOnlyList<PresenceRow> previous,
         IReadOnlyList<PresenceRow> next,
-        Dictionary<(string Agent, string? Worktree), PresenceRow> before,
-        Dictionary<(string Agent, string? Worktree), PresenceRow> after)
+        Dictionary<(string Agent, string? Worktree, string? Instance), PresenceRow> before,
+        Dictionary<(string Agent, string? Worktree, string? Instance), PresenceRow> after)
     {
-        var skipPrevious = new HashSet<(string Agent, string? Worktree)>();
-        var skipNext = new HashSet<(string Agent, string? Worktree)>();
+        var skipPrevious = new HashSet<(string Agent, string? Worktree, string? Instance)>();
+        var skipNext = new HashSet<(string Agent, string? Worktree, string? Instance)>();
         foreach (var row in previous)
         {
             var prevKey = Key(row);
@@ -91,7 +112,7 @@ public static class TickerLines
         return (skipPrevious, skipNext);
     }
 
-    private static (string Agent, string? Worktree) Key(PresenceRow row) => (row.Agent, row.WorktreePath?.ToUpperInvariant());
+    private static (string Agent, string? Worktree, string? Instance) Key(PresenceRow row) => (row.Agent, row.WorktreePath?.ToUpperInvariant(), row.InstanceId);
 
     /// <summary>The place where the row's agent is, working or waiting; null when it is walking or at its house.</summary>
     private static string? At(PresenceRow? row) =>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MarsTown mockup: anonymous agents (spec 017, T013)</title>
+<style>
+  body { margin: 0; padding: 16px; background: #0b0e1a; color: #e8eef6; font: 13px/1.4 Consolas, monospace; width: 1240px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 12px; color: #9aa3b2; }
+  .grid { display: grid; grid-template-columns: repeat(4, 300px); gap: 10px; }
+  .panel { background: #12172a; border: 1px solid #2a3150; padding: 6px; }
+  .panel h2 { font-size: 13px; margin: 0 0 4px; color: #ffe9a6; }
+  .panel p { margin: 4px 0 0; color: #c8cfdc; font-size: 12px; }
+  .gray svg { filter: grayscale(1); }
+  .legend { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .legend div { background: #12172a; border: 1px solid #2a3150; padding: 8px; }
+  .sw { display: inline-block; width: 14px; height: 14px; vertical-align: middle; border: 1px solid #000; margin-right: 4px; }
+  .g { color: #ffcf3d; }
+</style>
+</head>
+<body>
+<h1>Anonymous agents (spec 017): the bright red helper</h1>
+<p class="sub">Board for T013, made 2026-12-22 by Hodor. Drawn by a script at 2x the map's pixel size, Watney coordinates. Awaiting the developer's approval. It covers the concept and layout, not golden images.</p>
+<div class="grid" id="grid"></div>
+<div class="legend">
+  <div>
+    <b>The figure</b><br>
+    <span class="sw" style="background:#FF2A2A"></span>body <b>#FF2A2A</b> (D5), one value in <code>Palette.Anonymous</code>; no other object uses it.<br>
+    <span class="sw" style="background:#E84A4A"></span>the wounded alien's disc and the red test lines (#E84A4A) stay a darker red.<br>
+    <span class="sw" style="background:#ff7a59"></span>Floyd's orange (#FF7A59) stays as it is.<br>
+    Not by color alone (004 FR-016): no initial letter on the body; a white <b>chevron</b> (an upside-down V) on the chest instead; no house, never asleep, no <code>zZZ</code>.
+  </div>
+  <div>
+    <b>Rules shown</b><br>
+    Created at the colony center, walks to the plot of its file, the building of its feature, or stays at the center; walks back to the center and vanishes on done or expiry (no house).<br>
+    State tags as for named agents: <code>*</code> working, <code>&gt;&gt;</code> walking, <code>?</code> waiting.<br>
+    Hover only: "Anonymous · &lt;name&gt; · &lt;branch&gt; at &lt;place&gt;"; "Anonymous" with no name.<br>
+    <span class="g">G1</span> the chevron as the mark. <span class="g">G2</span> anonymous figures stand after the named ones at a place. <span class="g">G3</span> the hover names the place type (farm, building, colony center).
+  </div>
+</div>
+<script>
+const S = 2;
+function svg(w, h, body) { return `<svg width="${w*S}" height="${h*S}" viewBox="0 0 ${w} ${h}">${body}</svg>`; }
+function ground(w, h) { return `<rect width="${w}" height="${h}" fill="#0b0e1a"/><polygon points="${w/2},10 ${w-6},${h/2} ${w/2},${h-6} 6,${h/2}" fill="#a35a40" stroke="#5a2a20"/>`; }
+function tag(x, y, t) { return `<text x="${x}" y="${y-37}" font-size="7" fill="#fff" text-anchor="middle" font-family="Consolas">${t}</text>`; }
+function figure(x, y, color, initial, opts = {}) {
+  const lift = opts.lift || 0;
+  let s = `<ellipse cx="${x}" cy="${y}" rx="8" ry="3" fill="#00000066"/>`;
+  const fy = y - lift;
+  s += `<rect x="${x-6}" y="${fy-15}" width="12" height="13" fill="${color}" stroke="#00000088"/>`;
+  s += `<circle cx="${x}" cy="${fy-20}" r="6" fill="#e8eef6" stroke="#00000088"/>`;
+  s += `<ellipse cx="${x+1}" cy="${fy-20}" rx="4" ry="3" fill="#1b2a44"/>`;
+  if (initial) s += `<text x="${x}" y="${fy-5}" font-size="7" fill="#1b2a44" text-anchor="middle" font-family="Consolas" font-weight="bold">${initial}</text>`;
+  else s += `<polyline points="${x-4},${fy-5} ${x},${fy-10} ${x+4},${fy-5}" fill="none" stroke="#ffffff" stroke-width="2"/>`;
+  if (opts.tag) s += tag(x, fy, opts.tag);
+  return s;
+}
+const RED = '#FF2A2A', HODOR = '#8aa1ff', PICARD = '#e8c547', WRIGHT = '#6fd3a8';
+function center(x, y) { return `<polygon points="${x},${y-18} ${x+36},${y} ${x},${y+18} ${x-36},${y}" fill="#464b54" stroke="#00000088"/><polygon points="${x-30},${y-2} ${x},${y-30} ${x+30},${y-2}" fill="#d8c4a0" stroke="#6b5a40"/>`; }
+function building(x, y) { return `<polygon points="${x},${y-20} ${x+40},${y} ${x},${y+20} ${x-40},${y}" fill="#9e5c42" stroke="#5a2a20"/><polygon points="${x-40},${y} ${x},${y-20} ${x},${y-70} ${x-40},${y-50}" fill="#d8c4a0" stroke="#6b5a40"/><polygon points="${x},${y-20} ${x+40},${y} ${x+40},${y-50} ${x},${y-70}" fill="#c4b08c" stroke="#6b5a40"/><polyline points="${x-40},${y-50} ${x},${y-70} ${x+40},${y-50}" fill="none" stroke="#ff9a3d" stroke-dasharray="3 2"/>`; }
+function plots(x, y) { let s=''; const c=['#5dd6a2','#ffcf3d','#8aa1ff','#5dd6a2']; for (let i=0;i<4;i++){const px=x-30+(i%2)*30, py=y-15+Math.floor(i/2)*15; s+=`<polygon points="${px},${py-8} ${px+16},${py} ${px},${py+8} ${px-16},${py}" fill="${c[i]}" stroke="#00000088"/>`;} return s; }
+function label(x, y, t) { const w = t.length * 4.4 + 8; return `<rect x="${x-w/2}" y="${y-10}" width="${w}" height="12" fill="#0d1020e0" stroke="#9aa3b2"/><text x="${x}" y="${y-1}" font-size="7" fill="#fff" text-anchor="middle" font-family="Consolas">${t}</text>`; }
+const panels = [
+  ['1 At the colony center', 'Picard, Hodor and a helper with no place; red body, white chevron, no letter.',
+    svg(140, 100, ground(140,100) + center(70, 70) + figure(48, 76, PICARD, 'P', {tag:'*'}) + figure(70, 82, HODOR, 'H', {tag:'*'}) + figure(94, 76, RED, null, {tag:'*'}))],
+  ['2 At its feature\'s building', 'Cutaway as for a named agent at work (005 FR-003).',
+    svg(140, 100, ground(140,100) + building(70, 76) + figure(62, 80, HODOR, 'H', {tag:'*'}) + figure(80, 84, RED, null, {tag:'*'}))],
+  ['3 On the plot of its file', 'Stands at the middle of the plot of detail.file; a file with no plot stands at the farm\'s own spot.',
+    svg(140, 100, ground(140,100) + plots(70, 64) + figure(70, 66, RED, null, {tag:'*'}) + figure(104, 82, WRIGHT, 'W', {tag:'*'}))],
+  ['4 Walking', 'From the center to its place and back; footprints and >> as for named agents.',
+    svg(140, 100, ground(140,100) + center(36, 78) + building(100, 84) + `<circle cx="58" cy="76" r="1.2" fill="#000"/><circle cx="52" cy="78" r="1.2" fill="#000"/><circle cx="46" cy="80" r="1.2" fill="#000"/>` + figure(70, 72, RED, null, {tag:'&gt;&gt;', lift:1}))],
+  ['5 Hovered', 'Hover only; nothing is drawn while the mouse is elsewhere.',
+    svg(140, 100, ground(140,100) + plots(70, 64) + figure(70, 66, RED, null, {tag:'*'}) + label(70, 26, 'Anonymous · explore · b1 at farm'))],
+  ['6 Waiting for the developer', 'The waiting ring and ? as for a named agent; still red.',
+    svg(140, 100, ground(140,100) + building(70, 76) + `<ellipse cx="78" cy="84" rx="11" ry="4" fill="none" stroke="#ff9a3d" stroke-dasharray="2 2"/>` + figure(78, 84, RED, null, {tag:'?'}))],
+  ['7 Grayscale', 'Told apart without color: chevron, no letter (beside Hodor and Floyd).',
+    `<div class="gray">` + svg(140, 100, ground(140,100) + center(70, 70) + figure(46, 78, HODOR, 'H') + figure(70, 82, RED, null) + figure(94, 78, '#ff7a59', 'F')) + `</div>`],
+  ['8 Twelve at one place', 'Every helper on its own spot (005 FR-025, SC-005); the ticker folds more than 3 arrivals into "N helpers arrived" (D7).',
+    svg(140, 100, ground(140,100) + center(70, 66) + Array.from({length:12}, (_, k) => { const a = k / 12 * Math.PI * 2; return [Math.round(70 + Math.cos(a) * 34), Math.round(74 + Math.sin(a) * 14)]; }).sort((p, q) => p[1] - q[1]).map(([x, y]) => figure(x, y, RED, null)).join(''))],
+];
+document.getElementById('grid').innerHTML = panels.map(([t, p, s]) => `<div class="panel"><h2>${t}</h2>${s}<p>${p}</p></div>`).join('');
+</script>
+</body>
+</html>

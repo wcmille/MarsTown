@@ -24,9 +24,14 @@ public static class FarmLayers
             return new FarmLayer(farm.Label, [Mark(slab)]);
         }
 
-        // 008 FR-024: every mark carries its plot, so the map makes each plot a hover target with its own text.
+        // 008 FR-024: every mark carries its plot, so the map makes each plot a hover target with its own text; the files
+        // of the grouped plots are listed so an anonymous agent's file finds its group's plot (017).
         var marks = farm.Plots.SelectMany(plot => FarmDrawList.ForPlot(plot).Select(item => Mark(item) with { Plot = plot.Path }));
-        return new FarmLayer(farm.Label, [.. marks]) { Stale = farm.State == FarmState.Stale };
+        return new FarmLayer(farm.Label, [.. marks])
+        {
+            Stale = farm.State == FarmState.Stale,
+            Members = [.. farm.Plots.SelectMany(plot => plot.Members.Select(file => new FarmPlotMember(plot.Path, file)))],
+        };
 
         FarmMark Mark(DrawItem item) => item switch
         {

@@ -75,6 +75,12 @@ public static class Palette
     /// <summary>The floor inside a cutaway building: the lot's ground tone, slightly lighter (012 FR-021).</summary>
     public static readonly Rgba CutawayFloor = new(0x9e, 0x5c, 0x42);
 
+    /// <summary>
+    /// The one bright red of an anonymous agent's body (017 FR-006, D5; docs/mockups/2026-12-22/Anonymous.html); no
+    /// named agent, object or state uses it.
+    /// </summary>
+    public static readonly Rgba Anonymous = new(0xff, 0x2a, 0x2a);
+
     private static readonly Dictionary<string, Rgba> AgentColors = new(StringComparer.OrdinalIgnoreCase)
     {
         ["Hodor"] = new(0x8a, 0xa1, 0xff),

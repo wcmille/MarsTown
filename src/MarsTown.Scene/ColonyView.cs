@@ -68,6 +68,9 @@ public sealed record ColonyView(
     /// <summary>The beacons of things waiting on the developer (006 <c>desk.beacons[]</c>), in registration order; empty when none.</summary>
     public EquatableArray<BeaconView> Beacons { get; init; } = [];
 
+    /// <summary>The anonymous agents' rows (017 <c>anonymous_presence</c>), drawn as red figures with no house; empty when absent.</summary>
+    public EquatableArray<PresenceView> Anonymous { get; init; } = [];
+
     /// <summary>No features and no agents: only the data core is drawn.</summary>
     public bool IsEmptyColony => Features.Count == 0 && Agents.Count == 0;
 }

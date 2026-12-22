@@ -7,7 +7,7 @@ internal sealed record AgentSpot(Tile Tile, Point2 Feet, int Size);
 /// The spots of the agents outside the houses (005 US9, FR-025 to FR-027): the rows standing at one place share it,
 /// ordered by worktree path (a row with no path first), then agent name. A walking row starts and ends on the spot it
 /// has standing there with them, without moving them. Farm rows keep their own tiles (014 research R13) and sleepers lie
-/// inside their houses.
+/// inside their houses. Anonymous agents (017) stand after the named ones at a place, and on the plot of their file.
 /// </summary>
 internal sealed class AgentSpots
 {
@@ -17,9 +17,11 @@ internal sealed class AgentSpots
     /// <summary>A place's lone spot, the footprint it lies on, and how far from its middle others may stand, in tiles.</summary>
     private sealed record Anchor(string Key, AgentSpot Lone, Tile Middle, int MiddleSize, double Reach);
 
-    private sealed record Stand(int Agent, int Row, string? Path, string Name, Anchor Anchor, bool Walking = false);
+    private sealed record Stand(int Agent, int Row, string? Path, string Name, Anchor Anchor, bool Walking = false, bool Anonymous = false);
 
     private readonly ColonyView view;
+    private readonly List<AgentView> agents;
+    private readonly FarmLayer? farm;
     private readonly MapFrame frame;
     private readonly List<AgentView> housed;
     private readonly Dictionary<string, int> features;
@@ -27,18 +29,19 @@ internal sealed class AgentSpots
     private readonly Dictionary<(int Agent, int Row, string Key), (int K, int Count)> turns = [];
     private readonly Dictionary<int, AgentSpot> unreported = [];
 
-    private AgentSpots(ColonyView view, MapFrame frame, List<AgentView> housed, Dictionary<string, int> features)
+    private AgentSpots(ColonyView view, MapFrame frame, List<AgentView> housed, Dictionary<string, int> features, FarmLayer? farm)
     {
-        (this.view, this.frame, this.housed, this.features) = (view, frame, housed, features);
-        farmSlots = FarmSlots(view);
+        (this.view, this.frame, this.housed, this.features, this.farm) = (view, frame, housed, features, farm);
+        agents = AnonymousFigures.WithAnonymous(view);
+        farmSlots = FarmSlots(view, agents);
     }
 
     /// <summary>Gives every figure its turn at its place; <paramref name="places"/> are the agents without presence rows.</summary>
-    internal static AgentSpots Of(ColonyView view, MapFrame frame, List<AgentView> housed, Dictionary<string, int> features, List<(int AgentIndex, int? Building, int HouseIndex)> places)
+    internal static AgentSpots Of(ColonyView view, MapFrame frame, List<AgentView> housed, Dictionary<string, int> features, List<(int AgentIndex, int? Building, int HouseIndex)> places, FarmLayer? farm = null)
     {
-        var spots = new AgentSpots(view, frame, housed, features);
+        var spots = new AgentSpots(view, frame, housed, features, farm);
         var rows = spots.Rows().ToList();
-        rows.AddRange(places.Select(p => new Stand(p.AgentIndex, -1, null, view.Agents[p.AgentIndex].Name,
+        rows.AddRange(places.Select(p => new Stand(p.AgentIndex, -1, null, spots.agents[p.AgentIndex].Name,
             p.Building is int b ? spots.Building(b) : spots.House(p.HouseIndex)!)));
         var standing = rows.Where(s => !s.Walking).ToLookup(s => s.Anchor.Key);
         foreach (var at in standing)
@@ -65,20 +68,20 @@ internal sealed class AgentSpots
     }
 
     private static IEnumerable<Stand> Ordered(IEnumerable<Stand> rows) =>
-        rows.OrderBy(s => s.Path is not null).ThenBy(s => s.Path, StringComparer.Ordinal).ThenBy(s => s.Name, StringComparer.Ordinal).ThenBy(s => s.Row);
+        rows.OrderBy(s => s.Anonymous).ThenBy(s => s.Path is not null).ThenBy(s => s.Path, StringComparer.Ordinal).ThenBy(s => s.Name, StringComparer.Ordinal).ThenBy(s => s.Row);
 
     /// <summary>The spot of an agent without presence rows.</summary>
     internal AgentSpot Unreported(int agentIndex) => unreported[agentIndex];
 
-    /// <summary>The spot of a row at <paramref name="place"/>; null when the place is not on the map.</summary>
-    internal AgentSpot? AtPlace(int agentIndex, int row, string? place) =>
-        PlaceAnchor(agentIndex, row, place) is { } anchor ? Placed(anchor, agentIndex, row) : null;
+    /// <summary>The spot of a row at <paramref name="place"/> (on the plot of <paramref name="file"/> at the farm); null when the place is not on the map.</summary>
+    internal AgentSpot? AtPlace(int agentIndex, int row, string? place, string? file = null) =>
+        PlaceAnchor(agentIndex, row, place, file) is { } anchor ? Placed(anchor, agentIndex, row) : null;
 
     /// <summary>The spot of a row in front of its agent's house; null for an agent without one.</summary>
     internal AgentSpot? AtHouse(int agentIndex, int row) =>
         House(HouseIndex(agentIndex)) is { } anchor ? Placed(anchor, agentIndex, row) : null;
 
-    internal int HouseIndex(int agentIndex) => housed.FindIndex(h => ReferenceEquals(h, view.Agents[agentIndex]));
+    internal int HouseIndex(int agentIndex) => housed.FindIndex(h => ReferenceEquals(h, agents[agentIndex]));
 
     private AgentSpot Placed(Anchor anchor, int agentIndex, int row)
     {
@@ -89,9 +92,9 @@ internal sealed class AgentSpots
     /// <summary>Each presence row once at each place it stands at or walks between.</summary>
     private IEnumerable<Stand> Rows()
     {
-        for (var a = 0; a < view.Agents.Count; a++)
+        for (var a = 0; a < agents.Count; a++)
         {
-            var agent = view.Agents[a];
+            var agent = agents[a];
             if (MapPlaces.NoHouse.Contains(agent.Name))
             {
                 continue;
@@ -105,11 +108,13 @@ internal sealed class AgentSpots
                     continue;
                 }
 
-                string?[] ends = row.Animation == "walking" ? [row.Walk?.From, row.Walk?.To ?? row.Place] : [row.Place];
+                (string? Place, string? File)[] ends = row.Animation == "walking"
+                    ? [(row.Walk?.From, row.Walk?.FromFile), (row.Walk?.To ?? row.Place, row.Walk?.ToFile ?? row.File)]
+                    : [(row.Place, row.File)];
                 var house = House(HouseIndex(a));
-                foreach (var anchor in ends.Select(place => PlaceAnchor(a, r, place) ?? house).OfType<Anchor>().DistinctBy(x => x.Key))
+                foreach (var anchor in ends.Select(end => PlaceAnchor(a, r, end.Place, end.File) ?? house).OfType<Anchor>().DistinctBy(x => x.Key))
                 {
-                    yield return new Stand(a, r, row.WorktreePath, agent.Name, anchor, row.Animation == "walking");
+                    yield return new Stand(a, r, row.WorktreePath, agent.Name, anchor, row.Animation == "walking", AnonymousFigures.IsAnonymous(view, a));
                 }
             }
         }
@@ -137,7 +142,7 @@ internal sealed class AgentSpots
     /// A drawn feature's building, a drawn office (014), the colony center, the row's farm tile (014) or its alien site;
     /// null for any other place.
     /// </summary>
-    private Anchor? PlaceAnchor(int agentIndex, int row, string? place)
+    private Anchor? PlaceAnchor(int agentIndex, int row, string? place, string? file)
     {
         if (MapPlaces.BuildingOf(place, features) is int b)
         {
@@ -155,13 +160,32 @@ internal sealed class AgentSpots
             return new Anchor(place, new(center, ColonyCenterDrawing.Spot(frame), Layout.ColonyCenterSize), center, Layout.ColonyCenterSize, 0.625);
         }
 
+        if (place == FarmPlace && PlotAnchor(file) is { } plot)
+        {
+            return plot;
+        }
+
         if (place == FarmPlace)
         {
             var tile = frame.FarmFigureTile(farmSlots.GetValueOrDefault((agentIndex, row)), view.Features.Count);
             return new Anchor($"farm:{tile.X},{tile.Y}", new(tile, frame.Center(tile, 1), 1), tile, 1, 0.25);
         }
 
-        return SiteAnchor(view.Agents[agentIndex].Presence[row], place);
+        return SiteAnchor(agents[agentIndex].Presence[row], place);
+    }
+
+    /// <summary>The middle of the farm plot of <paramref name="file"/> on the ground (017 FR-003); null when the farm has none.</summary>
+    private Anchor? PlotAnchor(string? file)
+    {
+        if (farm is null || AnonymousPlot.Find(file, farm) is not { } plot || AnonymousPlot.Middle(plot, farm) is not { } middle)
+        {
+            return null;
+        }
+
+        var x = frame.FarmTile.X + (middle.U * frame.FarmWidth);
+        var y = frame.FarmTile.Y + (middle.V * frame.FarmDepth(view.Features.Count));
+        var tile = new Tile((int)Math.Floor(x), (int)Math.Floor(y));
+        return new Anchor("plot:" + plot, new(tile, frame.Project(x, y), 1), tile, 1, 0.25);
     }
 
     /// <summary>
@@ -189,11 +213,12 @@ internal sealed class AgentSpots
     /// The farm tile of each row at the farm, working there or walking to or from it (014 research R13): rows in ordinal
     /// order of worktree path, a row with no path first, then by agent; the k-th row takes <see cref="Layout.FarmFigureTile"/> k.
     /// </summary>
-    private static Dictionary<(int Agent, int Row), int> FarmSlots(ColonyView view) =>
-        view.Agents
-            .SelectMany((a, i) => a.Presence.Select((row, r) => (Key: (i, r), Row: row, a.Name)))
+    private static Dictionary<(int Agent, int Row), int> FarmSlots(ColonyView view, List<AgentView> agents) =>
+        agents
+            .SelectMany((a, i) => a.Presence.Select((row, r) => (Key: (i, r), Row: row, a.Name, Anonymous: AnonymousFigures.IsAnonymous(view, i))))
             .Where(x => !MapPlaces.NoHouse.Contains(x.Name) && IsAtFarm(x.Row))
-            .OrderBy(x => x.Row.WorktreePath is not null)
+            .OrderBy(x => x.Anonymous)
+            .ThenBy(x => x.Row.WorktreePath is not null)
             .ThenBy(x => x.Row.WorktreePath, StringComparer.Ordinal)
             .ThenBy(x => x.Name, StringComparer.Ordinal)
             .Select((x, k) => (x.Key, k))

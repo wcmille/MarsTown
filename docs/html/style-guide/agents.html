@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="marstown-source-sha256" content="b58a5700db6566a8f06fd9a70198691a1afabc4ff520298ec1209c299c87a99b">
+<meta name="marstown-source-sha256" content="e8ae86e46946b7dfd57e57bd5419eaa9b4ca173a266c185d4c3e6c2fd9e23af6">
 <title>Agents</title>
 <style>
 body { font-family: "Segoe UI", sans-serif; max-width: 48em; margin: 2em auto; padding: 0 1em; line-height: 1.5; color: #222; }
@@ -42,6 +42,15 @@ pre { padding: 0.5em; overflow-x: auto; }
 <li>A walking figure moves with the clock at every draw and steps through a cycle of 4 frames, 8 a second: the plain figure, a step on the left foot with the body raised 1 pixel, both feet down, a step on the right foot. The footprints and the <code>&gt;&gt;</code> tag stay.</li>
 <li>Outside the houses no two agents at a place, or in front of one house, stand on the same point. They form a grid around the place's middle, ordered by worktree path (a row with no path first), then agent name; a lone agent stands in the middle as before. The spots are on the ground, so they turn with the view.</li>
 <li>A walk starts and ends on the agent's spot. A walking agent does not move the agents standing at either end.</li>
+</ul>
+<h2>Anonymous agents (spec 017; mockup not yet approved by the developer)</h2>
+<p>Board: <a href="../mockups/2026-12-22/Anonymous.html">Anonymous.html</a> (<a href="../mockups/2026-12-22/anonymous.png">picture</a>). An anonymous agent is a helper with no definition file, such as a general-purpose or search subagent, reported by the hook or under no usable name.</p>
+<ul>
+<li>The body is the one bright red <code>#FF2A2A</code> (<code>Palette.Anonymous</code>), used by nothing else on the map. The helmet and visor are the usual ones. A white chevron (two short strokes, part <code>anonymous_mark</code>) sits on the chest in place of the initial letter.</li>
+<li>It has no house and never sleeps. It appears at the colony center when its run starts, walks to the building of the feature it names (inside, with the cutaway, like Hodor), or to the plot of the file it names at the farm, and walks back to the colony center and vanishes when it is done or its report expires. A file with no plot puts it on the farm's own spot.</li>
+<li>It walks, works and waits with the same tags, walk cycle and spots as a named agent; at a place it stands after the named agents. Several helpers stand on a grid around the place's middle.</li>
+<li>Its hover text is <code>Anonymous · name · branch at place</code>, the place being its kind (<code>colony center</code>, <code>building</code> or <code>farm</code>), with no name when it has none and no place while it walks, cut with <code>...</code> at 480 pixels. Nothing is written at rest.</li>
+<li>The text log says <code>Helper explore arrived at construction-site:017-anonymous-agents</code>; more than three arrivals in one refresh fold into one line, <code>5 helpers arrived</code>.</li>
 </ul>
 </body>
 </html>

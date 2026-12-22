@@ -80,18 +80,74 @@ public sealed class HookScriptTests : IDisposable
         Assert.Equal("done", (string)JsonNode.Parse(Assert.Single(Calls).Split('|', 3)[2])!["kind"]!);
     }
 
+    // 017 T020 (D2) rewrote the 016 test An_agent_without_a_definition_file_sends_nothing: a subagent with no
+    // definition file is now an anonymous agent and is reported, under its lower-cased name or, when the name is
+    // unusable (path-like, illegal or blank), under "anonymous"; the raw text is never sent.
+    [Fact]
+    public void An_agent_without_a_definition_file_reports_started_and_done_under_its_lower_case_name_with_its_agent_id()
+    {
+        Assert.Equal((0, string.Empty), Pair(Run(Input("General-Purpose"), "started")));
+        Assert.Equal((0, string.Empty), Pair(Run(Input("General-Purpose", "SubagentStop"), "done")));
+
+        var reports = Calls.Select(c => JsonNode.Parse(c.Split('|', 3)[2])!.AsObject()).ToArray();
+        Assert.Equal(["started", "done"], reports.Select(r => (string)r["kind"]!));
+        foreach (var report in reports)
+        {
+            Assert.Equal((2, "agent", "general-purpose"), ((int)report["template_version"]!, (string)report["actor"]!, (string)report["agent"]!));
+            Assert.Equal("a1", (string?)report["detail"]!["agent_id"]);
+            Assert.StartsWith("general-purpose ", (string)report["message"]!, StringComparison.Ordinal);
+        }
+
+        Assert.Equal(work, Calls[0].Split('|', 3)[1].TrimEnd('\\'));
+    }
+
     [Theory]
-    [InlineData("general-purpose")]
     [InlineData("..\\..\\tester")]
     [InlineData("tester.md")]
     [InlineData("")]
-    public void An_agent_without_a_definition_file_sends_nothing(string agent)
+    [InlineData("   ")]
+    [InlineData("a b; rm -rf /")]
+    public void An_unusable_name_reports_as_anonymous_and_never_sends_the_raw_text(string agent)
     {
         var result = Run(Input(agent), "started");
 
-        Assert.Equal((0, string.Empty), (result.ExitCode, result.Output));
-        Assert.Empty(Calls);
+        Assert.Equal((0, string.Empty), Pair(result));
+        var line = Assert.Single(Calls);
+        var report = JsonNode.Parse(line.Split('|', 3)[2])!.AsObject();
+        Assert.Equal("anonymous", (string)report["agent"]!);
+        if (agent.Trim().Length > 0)
+        {
+            Assert.DoesNotContain(agent, line, StringComparison.Ordinal);
+        }
     }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("has space")]
+    [InlineData("../x")]
+    public void An_unusable_agent_id_is_left_out(string? agentId)
+    {
+        var stdin = new JsonObject { ["hook_event_name"] = "SubagentStart", ["agent_id"] = agentId, ["agent_type"] = "explore", ["cwd"] = work }.ToJsonString();
+
+        Run(stdin, "started");
+
+        var report = JsonNode.Parse(Assert.Single(Calls).Split('|', 3)[2])!.AsObject();
+        Assert.Equal("explore", (string)report["agent"]!);
+        Assert.False(report.ContainsKey("detail"));
+    }
+
+    [Fact]
+    public void A_named_agent_sends_no_detail_as_before()
+    {
+        Run(Input("tester"), "started");
+
+        var report = JsonNode.Parse(Assert.Single(Calls).Split('|', 3)[2])!.AsObject();
+        Assert.Equal(["template_version", "actor", "agent", "kind", "message"], report.Select(p => p.Key));
+        Assert.Equal("tester started (reported by the MarsTown hook)", (string)report["message"]!);
+    }
+
+    private static (int, string) Pair(PowerShell.Result result) => (result.ExitCode, result.Output);
 
     [Theory]
     [InlineData("not json")]

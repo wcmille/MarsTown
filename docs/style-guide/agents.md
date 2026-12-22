@@ -40,3 +40,13 @@ Board: [workplaces.png](../mockups/2026-12-16/workplaces.png). The same states a
 - A walking figure moves with the clock at every draw and steps through a cycle of 4 frames, 8 a second: the plain figure, a step on the left foot with the body raised 1 pixel, both feet down, a step on the right foot. The footprints and the `>>` tag stay.
 - Outside the houses no two agents at a place, or in front of one house, stand on the same point. They form a grid around the place's middle, ordered by worktree path (a row with no path first), then agent name; a lone agent stands in the middle as before. The spots are on the ground, so they turn with the view.
 - A walk starts and ends on the agent's spot. A walking agent does not move the agents standing at either end.
+
+## Anonymous agents (spec 017; mockup not yet approved by the developer)
+
+Board: [Anonymous.html](../mockups/2026-12-22/Anonymous.html) ([picture](../mockups/2026-12-22/anonymous.png)). An anonymous agent is a helper with no definition file, such as a general-purpose or search subagent, reported by the hook or under no usable name.
+
+- The body is the one bright red `#FF2A2A` (`Palette.Anonymous`), used by nothing else on the map. The helmet and visor are the usual ones. A white chevron (two short strokes, part `anonymous_mark`) sits on the chest in place of the initial letter.
+- It has no house and never sleeps. It appears at the colony center when its run starts, walks to the building of the feature it names (inside, with the cutaway, like Hodor), or to the plot of the file it names at the farm, and walks back to the colony center and vanishes when it is done or its report expires. A file with no plot puts it on the farm's own spot.
+- It walks, works and waits with the same tags, walk cycle and spots as a named agent; at a place it stands after the named agents. Several helpers stand on a grid around the place's middle.
+- Its hover text is `Anonymous · name · branch at place`, the place being its kind (`colony center`, `building` or `farm`), with no name when it has none and no place while it walks, cut with `...` at 480 pixels. Nothing is written at rest.
+- The text log says `Helper explore arrived at construction-site:017-anonymous-agents`; more than three arrivals in one refresh fold into one line, `5 helpers arrived`.

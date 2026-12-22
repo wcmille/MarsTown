@@ -234,7 +234,9 @@ The developer does not want to edit every helper. A helper's presence comes from
 | D5 | Which bright red? | DECIDED (developer, 2026-12-22): One value of the style guide (proposed `#FF2A2A`), distinct from the wounded alien's disc and the red test lines; the developer approves it in the mockup. | A named existing red of the palette. |
 | D6 | Do anonymous helpers make the 015 sounds? | No sound for them (they would double the sounds of the named agent that started them). | Same sounds as a named agent. |
 | D7 | Is there a limit on figures or ticker lines? | No limit on figures; more than 3 arrivals in one refresh give one ticker line "N helpers arrived". | A cap of 12 figures with a "+N" mark. |
+| D8 | Should the hook also send the file a helper works on? (research R8: only PostToolUse carries `tool_input.file_path`, absolute, on every tool call) | No for now: hook-reported helpers go by feature or stay at the center; `detail.file` comes from helpers that report it. | A new provisioned PostToolUse hook that reports the relative path of Edit and Write calls. |
 
 ## History
 
 - 2026-12-22: Drafted from the developer's request. Draft; the developer moves it to Planned.
+- 2026-12-22: Built by Hodor on branch worktree-agent-a326521e1ff3cdd78 (T001 to T026). The hook carries no file (research R8, D8); D1, D6 and D7 taken as recommended. Owed: approval of the mockup (docs/mockups/2026-12-22/Anonymous.html), the red and the five candidate images; a live Claude Code run with a subagent that has no definition file (with 016 T046).

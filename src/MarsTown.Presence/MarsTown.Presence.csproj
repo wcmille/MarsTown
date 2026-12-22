@@ -9,4 +9,8 @@
     <ProjectReference Include="..\MarsTown.Colony\MarsTown.Colony.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="MarsTown.Store.Tests" />
+  </ItemGroup>
+
 </Project>

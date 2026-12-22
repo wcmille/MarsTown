@@ -19,9 +19,15 @@ public sealed record FarmMark(FarmMarkKind Kind, EquatableArray<UnitPoint> Point
     public string? Plot { get; init; }
 }
 
+/// <summary>One file of a grouped plot (008 small files), so a file can be found on its group's plot (017 research R4).</summary>
+public sealed record FarmPlotMember(string Plot, string File);
+
 /// <summary>The farm drawn on the map (feature 8): its marks, and a state label such as "stale" or "no data".</summary>
 public sealed record FarmLayer(string? Label, EquatableArray<FarmMark> Marks)
 {
     /// <summary>True for a stale farm: the map shades its whole footprint and marks it STALE at the top (008 D5).</summary>
     public bool Stale { get; init; }
+
+    /// <summary>The files of the grouped plots (017); empty when there are none.</summary>
+    public EquatableArray<FarmPlotMember> Members { get; init; } = [];
 }
