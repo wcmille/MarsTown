@@ -72,7 +72,7 @@ public class FarmGoldenTests
         Assert.Equal(renders.Count, renders.Values.Select(Convert.ToBase64String).Distinct().Count());
     }
 
-    private static CodeReport Report() =>
+    internal static CodeReport Report() =>
         new(
             new DateTime(2026, 12, 16, 9, 10, 0),
             "abc1234",

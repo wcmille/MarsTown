@@ -47,7 +47,7 @@ Spec is Draft: only the developer moves it to Planned, and Hodor builds Planned 
 ## Phase 6: Whole path and images (US1 to US6)
 
 - [x] T023 [US1] Failing end-to-end test in `tests/MarsTown.Game.Tests/FolderAnonymousTests.cs` (as `FolderPresenceTests`): a temp git folder with a store, a report from an unnamed agent, then `MapSession.ForFolder` with a test clock: the scene has one red figure at the colony center, then at the building of its feature; after `done` and the walk it is gone; the ticker has the lines; no `agent-unknown` figure remains. A second test seeds a Starcross-like store (lowercase hook names, an unnamed helper, Picard) and checks only Picard stands at the center among named agents. Done 2026-12-22: written after T016 to T018, so shown able to fail by dropping the anonymous rows from the snapshot on purpose (both failed), reverted; 003 still lists the unnamed name as an unknown agent with no house or place, and no figure is drawn for it.
-- [ ] T024 [US6] Golden candidates `anonymous-center`, `anonymous-building`, `anonymous-plot`, `anonymous-crowd` and `anonymous-hover` in `tests/MarsTown.Game.Tests/Golden/candidates/` from fixture colony JSON files, their tests skipped by name in `AnonymousGoldenTests.cs`; no approved golden image changes (FR-016); Picard promotes under the optimistic image policy.
+- [x] T024 [US6] Golden candidates `anonymous-center`, `anonymous-building`, `anonymous-plot`, `anonymous-crowd` and `anonymous-hover` in `tests/MarsTown.Game.Tests/Golden/candidates/` from fixture colony JSON files, their tests skipped by name in `AnonymousGoldenTests.cs`; no approved golden image changes (FR-016); Picard promotes under the optimistic image policy.
 
 ## Phase 7: Documents and checks
 
