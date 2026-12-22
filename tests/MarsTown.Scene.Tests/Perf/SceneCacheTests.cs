@@ -27,6 +27,22 @@ public sealed class SceneCacheTests
     }
 
     [Fact]
+    public void Focusing_the_same_beacon_twice_gives_the_same_scene()
+    {
+        var gray = new Rgba(90, 90, 90);
+        var shape = new PolygonPrimitive("beacon:question", "beacon", "beacon", HoverAllocationTests.Square(10, 20, 28), Fill.Solid, gray, gray, false);
+        var farm = HoverAllocationTests.Farm(50);
+        var scene = farm with { Primitives = [.. farm.Primitives, shape] };
+
+        var first = Beacons.WithFocus(scene, "question");
+        var second = Beacons.WithFocus(scene, "question");
+
+        Assert.Same(first, second);
+        var ring = Assert.IsType<PolygonPrimitive>(first.Primitives[^1]);
+        Assert.Equal([new(5, 15), new(43, 15), new(43, 53), new(5, 53)], ring.Points);
+    }
+
+    [Fact]
     public void The_board_bounds_are_worked_out_once()
     {
         var scene = HoverAllocationTests.Farm(2000);

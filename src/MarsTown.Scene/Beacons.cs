@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 
 namespace MarsTown.Scene;
 
@@ -99,9 +100,33 @@ public static class Beacons
     }
 
     /// <summary>The scene with a dashed ring around the beacon of <paramref name="kind"/> (FR-020, not color alone); unchanged when it is not drawn.</summary>
+    /// <remarks>Asking again for the same kind on the same scene gives the same instance, so a frame copies nothing.</remarks>
     public static Scene WithFocus(Scene scene, string? kind)
     {
         ArgumentNullException.ThrowIfNull(scene);
+        if (kind is null)
+        {
+            return scene;
+        }
+
+        var last = Focused.GetValue(scene, static _ => new StrongBox<FocusResult?>());
+        if (last.Value is { } cached && cached.Kind == kind)
+        {
+            return cached.Scene;
+        }
+
+        var focused = Focus(scene, kind);
+        last.Value = new FocusResult(kind, focused);
+        return focused;
+    }
+
+    /// <summary>The last focused scene of each scene, kept beside it so value equality never sees it.</summary>
+    private static readonly ConditionalWeakTable<Scene, StrongBox<FocusResult?>> Focused = [];
+
+    private sealed record FocusResult(string Kind, Scene Scene);
+
+    private static Scene Focus(Scene scene, string kind)
+    {
         var shape = scene.Primitives.OfType<PolygonPrimitive>().FirstOrDefault(p => p.Kind == Kind && p.Part == ShapePart && p.ObjectId == Prefix + kind);
         if (shape is null)
         {
