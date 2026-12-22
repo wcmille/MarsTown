@@ -43,8 +43,9 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
             var answers = StoredReport.Answers(store, readFrom);
             rules = new PresenceRules(settings, places, now) { Answers = answers };
             anonymous = new AnonymousRules(settings, places, now) { Answers = answers };
+            var names = new Dictionary<string, string?>(StringComparer.Ordinal);
             reports = StoredReport.ReadAll(store, new HistoryFilter { Since = readFrom })
-                .ToLookup(r => agents.Find(r.Agent)?.Name);
+                .ToLookup(r => DefinedName(r.Agent, names));
         }
         catch (Exception ex) when (ex is SqliteException or StoreException)
         {
@@ -72,6 +73,18 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
 
         var anonymousRows = AnonymousAgents.Groups(reports[null]).Select(anonymous.Row).OfType<PresenceRow>();
         return new PresenceSnapshot(now, [.. Labeled(rows), .. anonymousRows], UnknownAgents(reports[null]));
+    }
+
+    /// <summary>The definition name of a reporting name, null for none; each spelling is looked up once in <paramref name="names"/>.</summary>
+    private string? DefinedName(string reported, Dictionary<string, string?> names)
+    {
+        if (!names.TryGetValue(reported, out var name))
+        {
+            name = agents.Find(reported)?.Name;
+            names[reported] = name;
+        }
+
+        return name;
     }
 
     /// <summary>One warning per reporting name that has no definition file and is not reserved (US5.2).</summary>
