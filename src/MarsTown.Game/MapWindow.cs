@@ -92,7 +92,7 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
 
         lastKeys = keys;
         UpdateMouse(gameTime.TotalGameTime);
-        menu.Show();
+        menu.Update();
 
         base.Update(gameTime);
     }

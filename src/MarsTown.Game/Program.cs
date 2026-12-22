@@ -143,7 +143,7 @@ public static class Program
         var host = new Menu.ProjectHost(decision.Folder, new Menu.ProjectSession(session, beacons));
         var steps = Menu.ProjectMenu.Steps(settings, environment.FileSystem, environment.Clock);
         var controller = new Menu.ProjectMenuController(new Menu.GameMenuSource(settings, environment.FileSystem, host, steps.Plan));
-        var menu = new Menu.ProjectMenu(host, controller, new Menu.ProjectSwitcher(host, settings, steps));
+        var menu = new Menu.ProjectMenu(host, controller, new Menu.ProjectSwitcher(host, settings, steps, environment.Work));
         menu.Show();
         environment.RunWindow(menu);
         return 0;
