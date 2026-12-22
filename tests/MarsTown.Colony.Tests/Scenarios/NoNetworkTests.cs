@@ -67,6 +67,15 @@ public sealed partial class NoNetworkTests
         Assert.DoesNotMatch(GitWrite(), string.Concat(ColonySource().Select(File.ReadAllText)));
     }
 
+    [Fact]
+    public void The_git_reader_starts_git_without_a_console_window()
+    {
+        // The game is a windowed app: a git started without CreateNoWindow flashes a console window on every read.
+        var reader = File.ReadAllText(Source(Path.Combine("src", "MarsTown.Colony", "Sources", "GitReader.cs")));
+
+        Assert.Contains("CreateNoWindow = true", reader);
+    }
+
     [GeneratedRegex(@"https?://|HttpClient|WebRequest|WebClient|Socket|System\.Net|api[_-]?key|ANTHROPIC|Anthropic|OpenAI|GetEnvironmentVariable", RegexOptions.IgnoreCase)]
     private static partial Regex NetworkOrAi();
 

@@ -101,6 +101,7 @@ public static class GitReader
             RedirectStandardError = true,
             UseShellExecute = false,
             StandardOutputEncoding = Encoding.UTF8,
+            CreateNoWindow = true,
         };
         foreach (var arg in args)
         {
