@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace MarsTown.Scene;
 
 /// <summary>A color with alpha, 0 to 255 per channel.</summary>
@@ -66,18 +68,58 @@ public sealed record Scene(int Width, int Height, EquatableArray<Primitive> Prim
     /// </summary>
     public EquatableArray<Primitive> Labels { get; init; } = [];
 
-    /// <summary>The scene as drawn with the mouse over <paramref name="objectId"/>: that object's hover parts drawn last, above everything.</summary>
-    public Scene WithHover(string? objectId) =>
-        objectId is null ? this : this with { Primitives = [.. Primitives, .. Labels.Where(p => p.ObjectId == objectId)] };
+    /// <summary>
+    /// What is worked out once per scene instance and read every frame. Kept beside the scene, not in it, so neither
+    /// value equality nor a <c>with</c> copy ever sees it.
+    /// </summary>
+    private static readonly ConditionalWeakTable<Scene, Derived> Cache = [];
 
-    /// <summary>The bounding box of the ground (the board), in map pixels; null for a scene with no ground (FR-018).</summary>
+    /// <summary>
+    /// The scene as drawn with the mouse over <paramref name="objectId"/>: that object's hover parts drawn last, above
+    /// everything. Asking again for the same object gives the same instance.
+    /// </summary>
+    public Scene WithHover(string? objectId)
+    {
+        if (objectId is null)
+        {
+            return this;
+        }
+
+        var derived = Cache.GetValue(this, static _ => new Derived());
+        if (derived.Hover is { } last && last.ObjectId == objectId)
+        {
+            return last.Scene;
+        }
+
+        var hovered = this with { Primitives = [.. Primitives, .. Labels.Where(p => p.ObjectId == objectId)] };
+        derived.Hover = new HoverResult(objectId, hovered);
+        return hovered;
+    }
+
+    /// <summary>The bounding box of the ground (the board), in map pixels; null for a scene with no ground (FR-018). Worked out once.</summary>
     public Bounds? BoardBounds
     {
         get
         {
-            var points = Primitives.OfType<PolygonPrimitive>().Where(p => p.Kind == "ground").SelectMany(p => p.Points).ToList();
-            return points.Count == 0 ? null : new Bounds(points.Min(p => p.X), points.Min(p => p.Y), points.Max(p => p.X), points.Max(p => p.Y));
+            var derived = Cache.GetValue(this, static _ => new Derived());
+            derived.Board ??= new StrongBox<Bounds?>(Board(Primitives));
+            return derived.Board.Value;
         }
+    }
+
+    private static Bounds? Board(EquatableArray<Primitive> primitives)
+    {
+        var points = primitives.OfType<PolygonPrimitive>().Where(p => p.Kind == "ground").SelectMany(p => p.Points).ToList();
+        return points.Count == 0 ? null : new Bounds(points.Min(p => p.X), points.Min(p => p.Y), points.Max(p => p.X), points.Max(p => p.Y));
+    }
+
+    private sealed record HoverResult(string ObjectId, Scene Scene);
+
+    private sealed class Derived
+    {
+        public HoverResult? Hover { get; set; }
+
+        public StrongBox<Bounds?>? Board { get; set; }
     }
 
     /// <summary>The part of the window the map is seen in: the scene above the ticker strip.</summary>
