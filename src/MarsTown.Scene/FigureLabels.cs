@@ -23,15 +23,13 @@ internal static class FigureLabels
 
     private static string Text(string objectId, ColonyView view)
     {
-        var parts = objectId.Split(':');
-        var agent = view.Agents.FirstOrDefault(a => string.Equals(a.Name, parts.ElementAtOrDefault(1), StringComparison.OrdinalIgnoreCase));
+        var agent = FigureId.Agent(view, objectId);
         if (agent is null)
         {
-            return parts.ElementAtOrDefault(1) ?? objectId;
+            return objectId.Split(':').ElementAtOrDefault(1) ?? objectId;
         }
 
-        var row = parts.Length > 2 && int.TryParse(parts[2], System.Globalization.CultureInfo.InvariantCulture, out var i) && i >= 0 && i < agent.Presence.Count ? agent.Presence[i]
-            : agent.Presence.Count > 0 ? agent.Presence[0] : null;
+        var row = FigureId.Row(agent, objectId) ?? (agent.Presence.Count > 0 ? agent.Presence[0] : null);
         return row is null || string.IsNullOrEmpty(row.State) ? agent.Name : $"{agent.Name} · {row.State}";
     }
 }
