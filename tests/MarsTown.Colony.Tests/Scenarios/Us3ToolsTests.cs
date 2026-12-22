@@ -171,6 +171,18 @@ public sealed class Us3ToolsTests : IDisposable
         JsonAssertions.Equal("""{"status":"ok","synced":[{"feature":"001-a","to":"Draft","flagged":false}],"unchanged":0}""", Json(output));
     }
 
+    [Fact]
+    public void Sync_status_in_a_repository_folder_without_specs_is_an_error_naming_it()
+    {
+        var docs = Path.Combine(fixture.Folder, "docs");
+        Directory.CreateDirectory(docs);
+
+        var (exit, output) = Run(docs, "sync-status");
+
+        Assert.Equal(2, exit);
+        Assert.Equal($"no specs/ directory found in {docs}", Json(output)["message"]!.GetValue<string>());
+    }
+
     [Theory]
     [InlineData("commit")]
     [InlineData("merge")]

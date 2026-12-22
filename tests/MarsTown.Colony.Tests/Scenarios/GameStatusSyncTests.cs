@@ -93,6 +93,16 @@ public sealed class GameStatusSyncTests : IDisposable
     }
 
     [Fact]
+    public void A_located_folder_without_specs_does_nothing()
+    {
+        CreateStore();
+        var repository = RepositoryLocator.Locate(repo.MainPath);
+        Directory.Delete(Path.Combine(repo.MainPath, "specs"), recursive: true);
+
+        Assert.Null(GameStatusSync.Run(repo.MainPath, repository, clock));
+    }
+
+    [Fact]
     public void A_store_that_refuses_the_copy_does_not_throw()
     {
         var reader = new FakeStore(clock) { State = StoreState.Available };
