@@ -18,7 +18,7 @@ public sealed class MapSession
     private readonly SessionTicker ticker = new();
     private readonly WindowSize window = new();
     private readonly SceneCache scenes = new();
-    private TimeSpan? lastBuilt;
+    private readonly ReadSchedule<(ColonySnapshot Snapshot, PresenceSnapshot? Presence)> schedule = new(RefreshEvery);
     private IReadOnlyList<Scene.TickerLine> lastTicker = [];
     private FarmLayer? lastFarm;
     private string? lastColony;
@@ -30,8 +30,6 @@ public sealed class MapSession
     private bool showRotateButtons;
     private bool resized;
     private DateTimeOffset drawnAt;
-    private Task<(ColonySnapshot Snapshot, PresenceSnapshot? Presence)>? pending;
-    private bool readWanted;
 
     public MapSession(Func<ColonySnapshot> source)
     {
@@ -101,8 +99,7 @@ public sealed class MapSession
     public bool Update(TimeSpan now, bool focused)
     {
         var applied = TakeRead();
-        readWanted |= focused;
-        if (pending is not null || (lastBuilt is TimeSpan last && now - last < RefreshEvery && !readWanted))
+        if (!schedule.BeginIfDue(now, focused))
         {
             // A new window size needs only a new scene, not a new read (git, SQLite).
             if (!applied && (resized || SceneBuilder.WalksAfter(View, drawnAt)))
@@ -113,8 +110,6 @@ public sealed class MapSession
             return applied;
         }
 
-        lastBuilt = now;
-        readWanted = false;
         if (source is null)
         {
             Reads++;
@@ -133,7 +128,7 @@ public sealed class MapSession
 
         var read = source;
         var readPresence = presence;
-        pending = Work.Run(() =>
+        schedule.Run(() =>
         {
             var snapshot = read();
             var next = readPresence?.Invoke();
@@ -149,14 +144,12 @@ public sealed class MapSession
     /// <summary>Applies the read in flight when it has finished; true when it did. A failed read throws here, on the game thread.</summary>
     private bool TakeRead()
     {
-        if (pending is not { IsCompleted: true } done)
+        if (!schedule.TryTake(out var read))
         {
             return false;
         }
 
-        pending = null;
-        var (snapshot, next) = done.GetAwaiter().GetResult();
-        Apply(snapshot, next);
+        Apply(read.Snapshot, read.Presence);
         return true;
     }
 
@@ -389,7 +382,7 @@ public sealed class MapSession
     }
 
     /// <summary>Runs the colony reads: at once by default; the window runs them in the background (performance).</summary>
-    public IWorkRunner Work { get; set; } = InlineWork.Instance;
+    public IWorkRunner Work { get => schedule.Work; set => schedule.Work = value; }
 
     /// <summary>How many times the colony was read; the sound code decides once per read (015).</summary>
     public int Reads { get; private set; }
