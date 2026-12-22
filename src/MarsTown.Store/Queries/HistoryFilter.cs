@@ -5,6 +5,8 @@ public sealed record HistoryFilter
 {
     public string? Agent { get; init; }
 
+    public string? Actor { get; init; }
+
     public string? Worktree { get; init; }
 
     public string? Branch { get; init; }

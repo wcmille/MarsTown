@@ -64,9 +64,7 @@ public sealed class StoreReader(ColonyStore store) : IStoreReader
 
     public IReadOnlyList<StoreEvent> WatneyMessages() =>
     [
-        .. store.History(new HistoryFilter { Agent = WatneyAgent }).Rows
-            .Where(r => Text(r, "actor") == "watney" && Text(r, "kind") == "narration")
-            .TakeLast(MessageLimit)
+        .. store.History(new HistoryFilter { Agent = WatneyAgent, Actor = "watney", Kind = "narration", Limit = MessageLimit }).Rows
             .Select(r => EventOf(r, live: false)),
     ];
 

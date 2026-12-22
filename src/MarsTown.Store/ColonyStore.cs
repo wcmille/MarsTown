@@ -15,12 +15,17 @@ public sealed partial class ColonyStore(RepositoryInfo repository, IClock clock)
     private const int SqliteConstraint = 19;
     private const int SqliteNotADatabase = 26;
 
+    private long rowsRead;
+
     public RepositoryInfo Repository { get; } = repository;
 
     public IClock Clock { get; } = clock;
 
     /// <summary>How long a write waits for another writer before it fails (research R7).</summary>
     public TimeSpan BusyTimeout { get; init; } = DefaultBusyTimeout;
+
+    /// <summary>How many rows this store's queries have read, skipped rows included: what a read costs, for its callers' bounds.</summary>
+    public long RowsRead => Interlocked.Read(ref rowsRead);
 
     /// <summary>The store's time format: UTC, ISO 8601, milliseconds (plan A7).</summary>
     public static string FormatTime(DateTimeOffset time) =>
@@ -151,7 +156,9 @@ public sealed partial class ColonyStore(RepositoryInfo repository, IClock clock)
         try
         {
             using var connection = ColonyDatabase.OpenForRead(Repository.DatabasePath, BusyTimeout);
-            return query(connection);
+            var result = query(connection);
+            Interlocked.Add(ref rowsRead, result.Rows.Count + result.Skipped.Count);
+            return result;
         }
         catch (SqliteException e)
         {

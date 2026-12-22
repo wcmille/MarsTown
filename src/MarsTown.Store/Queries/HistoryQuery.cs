@@ -26,6 +26,7 @@ internal static class HistoryQuery
         }
 
         Add("agent = $agent COLLATE NOCASE", "$agent", filter.Agent);
+        Add("actor = $actor", "$actor", filter.Actor);
         Add("worktree_path = $worktree COLLATE NOCASE", "$worktree", string.IsNullOrWhiteSpace(filter.Worktree) ? null : RepositoryLocator.NormalizePath(filter.Worktree));
         Add("branch = $branch", "$branch", filter.Branch);
         Add("feature = $feature", "$feature", filter.Feature);
