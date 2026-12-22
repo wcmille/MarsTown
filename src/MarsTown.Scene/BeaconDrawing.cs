@@ -41,20 +41,20 @@ internal static class BeaconDrawing
 
     private static void Beacon(Shapes s, BeaconView beacon, Point2 center, (Point2 From, Point2 To)? stem)
     {
-        var rx = Beacons.HalfWidth(beacon.Kind, beacon.Count);
-        var color = Beacons.Color(beacon.Kind);
+        var look = BeaconLook.Of(beacon.Kind);
+        var color = look.Color;
         if (stem is { } line)
         {
             s.Line("beacon_stem", line.From, line.To, color, dashed: true);
         }
 
-        var points = Beacons.Shape(beacon.Kind, center, rx, Beacons.Radius);
+        var points = look.Outline(center, look.HalfWidth(beacon.Count), Beacons.Radius);
         s.Polygon(Beacons.ShapePart, points, Fill.Solid, color, Palette.Edge);
         var count = beacon.Count.ToString(CultureInfo.InvariantCulture);
         var (width, height) = BitmapFont.Measure(count, 1);
-        var textY = center.Y - (height / 2) + (beacon.Kind == "scrooge-finding" ? 4 : 0);
+        var textY = center.Y - (height / 2) + look.CountDrop(Beacons.Radius);
         s.Text("beacon_count", count, new Point2(center.X - (width / 2), textY), 1, Palette.Background);
-        s.Label(Beacons.ShortName(beacon.Kind, beacon.Label), center.X, points.Min(p => p.Y) - 3, color, Palette.LabelText);
+        s.Label(look.Name(beacon.Label), center.X, points.Min(p => p.Y) - 3, color, Palette.LabelText);
     }
 
     /// <summary>The center of the <paramref name="index"/>-th of <paramref name="count"/> beacons at <paramref name="place"/>, and its stem.</summary>

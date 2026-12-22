@@ -75,7 +75,8 @@ public static class BeaconPanel
         {
             var kind = DeskTexts.Str(beacon, "kind") ?? string.Empty;
             var count = (int?)beacon["count"] ?? 0;
-            var rx = Math.Max(StripRadius, Beacons.HalfWidth(kind, count) - 2);
+            var look = BeaconLook.Of(kind);
+            var rx = Math.Max(StripRadius, look.HalfWidth(count) - 2);
             var center = new Point2(x + rx - StripRadius, y);
             var id = "strip:" + kind;
             if (ReferenceEquals(beacon, open))
@@ -83,10 +84,10 @@ public static class BeaconPanel
                 draw.Rect(id, "strip_selected", center.X - rx - 5, y - StripRadius - 5, (2 * rx) + 10, (2 * StripRadius) + 10, Fill.Outline, Palette.LabelText, Palette.LabelText);
             }
 
-            draw.Polygon(id, "strip_beacon", Beacons.Shape(kind, center, rx, StripRadius), Fill.Solid, Beacons.Color(kind), Palette.Edge);
+            draw.Polygon(id, "strip_beacon", look.Outline(center, rx, StripRadius), Fill.Solid, look.Color, Palette.Edge);
             var text = count.ToString(CultureInfo.InvariantCulture);
             var (width, height) = BitmapFont.Measure(text, 1);
-            draw.Text(id, "strip_count", text, new Point2(center.X - (width / 2), y - (height / 2) + (kind == "scrooge-finding" ? 3 : 0)), 1, Palette.Background);
+            draw.Text(id, "strip_count", text, new Point2(center.X - (width / 2), y - (height / 2) + look.CountDrop(StripRadius)), 1, Palette.Background);
             x += StripPitch + (2 * (rx - StripRadius));
         }
 
