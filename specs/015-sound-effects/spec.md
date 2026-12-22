@@ -4,9 +4,9 @@
 
 **Created**: 2026-12-16
 
-**Status**: Planned (2026-12-21)
+**Status**: Built (2026-12-21)
 
-**History**: 2026-12-16 Draft. 2026-12-21 the developer said "Build it", which moved the spec to Planned and took the spec's recommendation for each of D1 to D8 (recorded in "Decisions" below).
+**History**: 2026-12-16 Draft. 2026-12-21 the developer said "Build it", which moved the spec to Planned and took the spec's recommendation for each of D1 to D8 (recorded in "Decisions" below). The same day T001-T018 were built on worktree-agent-a3721547f61a83ec4: the MarsTown.Sound project (table, event reader, facts, decider, PCM bank, player, settings), the control in MarsTown.Scene, GameSound and the device adapter in MarsTown.Game, the mockup `docs/mockups/2026-12-21/Sound.html` (optimistic image policy) and `docs/style-guide/sound.md`. Taken here: row 11 (trash) has no event source yet, it is off; the volume line shows also when muted; the time-lapse replay rule is built in the decider and waits for 013 to be wired.
 
 **Input**: User description: "Can you make simple sound effects that play on certain events?" (the developer, 2026-12-16)
 
