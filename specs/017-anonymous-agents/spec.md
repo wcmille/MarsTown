@@ -239,3 +239,4 @@ The developer does not want to edit every helper. A helper's presence comes from
 ## History
 
 - 2026-12-22: Drafted from the developer's request. Draft; the developer moves it to Planned.
+- 2026-12-22: Built by Hodor on branch worktree-agent-a326521e1ff3cdd78 (T001 to T026). The hook carries no file (research R8, D8); D1, D6 and D7 taken as recommended. Owed: approval of the mockup (docs/mockups/2026-12-22/Anonymous.html), the red and the five candidate images; a live Claude Code run with a subagent that has no definition file (with 016 T046).

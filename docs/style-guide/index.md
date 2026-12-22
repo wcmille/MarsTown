@@ -6,7 +6,7 @@ This style guide is the definitive description of the look of MarsTown: when a s
 
 - [Map](map.md): the colony map and its layout.
 - [Buildings](buildings.md): how features appear as buildings.
-- [Agents](agents.md): how the named agents look and move.
+- [Agents](agents.md): how the named agents look and move, and the red anonymous helpers.
 - [Farm](farm.md): how the code quality farm looks.
 - [Aliens](aliens.md): how bugs appear as aliens.
 - [Trash](trash.md): how the trash area looks.

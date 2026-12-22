@@ -51,7 +51,7 @@ Spec is Draft: only the developer moves it to Planned, and Hodor builds Planned 
 
 ## Phase 7: Documents and checks
 
-- [ ] T025 [US6] `docs/style-guide/agents.md` section "Anonymous agents" (the red `#FF2A2A`, the mark, the walk, the hover text, no house), a link from `docs/style-guide/index.md`, the mockup linked, the HTML mirror regenerated; `docs/wiki/make-a-project-ready.md` and `docs/colony-report-template.md` say that unnamed helpers are reported by the hook and may carry `detail.file` and `detail.agent_id`; the spec's History and the README row updated.
+- [x] T025 [US6] `docs/style-guide/agents.md` section "Anonymous agents" (the red `#FF2A2A`, the mark, the walk, the hover text, no house), a link from `docs/style-guide/index.md`, the mockup linked, the HTML mirror regenerated; `docs/wiki/make-a-project-ready.md` and `docs/colony-report-template.md` say that unnamed helpers are reported by the hook and may carry `detail.file` and `detail.agent_id`; the spec's History and the README row updated. Done 2026-12-22, except the README row: its status cell says Draft on this branch's base and Hodor does not change Draft to Planned; Picard updates it.
 - [ ] T026 `tools/check.ps1`, `tools/tdd_check.ps1`, `node tools/check-md-links.mjs`, the slow tests of each changed project; the scene pin tests and every approved golden image unchanged; the presence scenario time stays about the same.
 
 Owed by the developer, not tasks: moving the spec to Planned; approving the mockup (T013) and the five candidates (T024) and the red; a live Claude Code run with a subagent that has no definition file (T022, with 016 T046); watching helpers walk in the real window.
