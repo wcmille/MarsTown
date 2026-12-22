@@ -84,6 +84,10 @@ All of them wait while a GPU lock file (`-GpuLock`, default `dev_tools\.gpu.lock
   a missing file skips the calibration phase.
 - Optional: `-ChildEnvironment @{ NAME = 'value' }` on `qwen-bva.ps1` for variables the project's tests need (Starcross:
   `STARCROSS_NO_GPU = '1'`, `STARCROSS_TEST_HANG_TIMEOUT = '2m'`).
+- Optional: `data/<project>/lab-project.psd1`, a hashtable of parameter name = value. `qwen-bva.ps1` takes from it each
+  parameter its caller left out (an argument given always wins) and prints which. Starcross's sets `-ChildEnvironment`,
+  `-ExcludeSource`, `-ExcludeTestProject` and `-ProjectDescription`, so a bva run on Starcross keeps the GPU shut even when the
+  command line forgets it. Other scripts do not read it yet.
 
 ## Rules
 
