@@ -185,7 +185,7 @@ Except in the agent houses, the developer sees how many agents are doing somethi
 - **FR-003**: An agent inside a building MUST be shown with the roof cutaway placeholder from 004. (Amended 2026-12-16: a house is a building for this rule; see FR-018.)
 - **FR-004**: An agent without a live report MUST be shown asleep in its house, drawn inside it (FR-017).
 - **FR-005**: A report MUST expire after an expiry time. After expiry the agent MUST be shown walking home and then asleep. Walking ends after a fixed walking time (default 10 seconds, one setting), after which the agent is asleep. A new report MUST restart the time.
-- **FR-006**: Picard MUST always be shown in the colony center and MUST NOT expire or go home.
+- **FR-006** (amended 2026-12-22): Picard, matched by name without regard to case, MUST always be shown in the colony center and MUST NOT expire or go home. Any other agent, even one whose Workplace list is only the colony center (Newton, Warhol, Braun), is a normal agent: at the colony center while it has a live report, then walking home, then asleep.
 - **FR-007**: One animation table MUST map every agent state to an animation. In this version the animations are placeholders drawn by code.
 - **FR-008**: Any agent MUST be able to ask whether another agent is on a given feature or worktree, and receive the agent names, worktrees and start times from live reports only.
 - **FR-009**: Malformed reports MUST be rejected with a reason and MUST NOT change the colony.

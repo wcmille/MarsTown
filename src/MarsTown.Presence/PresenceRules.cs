@@ -20,7 +20,7 @@ internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory p
     /// <summary>The row of <paramref name="agent"/> from its reports in one worktree, oldest first.</summary>
     public PresenceRow Row(AgentDefinition agent, IReadOnlyList<StoredReport> reports)
     {
-        if (IsCenterOnly(agent))
+        if (IsPicard(agent))
         {
             return AtCenter(agent, reports);
         }
@@ -29,8 +29,10 @@ internal sealed class PresenceRules(PresenceSettings settings, IPlaceDirectory p
         return latest.Kind == StoredReport.Done ? Finished(agent, reports) : Present(agent, reports);
     }
 
-    /// <summary>An agent whose only workplace is the colony center: Picard (research R5).</summary>
-    public static bool IsCenterOnly(AgentDefinition agent) => agent.WorkplaceTypes is [ColonyCenter];
+    public const string Picard = "Picard";
+
+    /// <summary>Picard, by name without regard to case (FR-006, research R5). Another agent whose workplace is the colony center is a normal agent.</summary>
+    public static bool IsPicard(AgentDefinition agent) => string.Equals(agent.Name, Picard, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Always at the colony center: never walks, sleeps or expires, and reports naming other places do not move

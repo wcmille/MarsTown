@@ -54,15 +54,15 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
                 .GroupBy(r => r.WorktreePath, StringComparer.OrdinalIgnoreCase)
                 .Select(byWorktree => rules.Row(agent, [.. byWorktree]))
                 .ToList();
-            var isCenterOnly = PresenceRules.IsCenterOnly(agent);
-            var awake = agentRows.Where(r => isCenterOnly ? r.Live : r.State != AgentState.Sleeping).ToList();
+            var isPicard = PresenceRules.IsPicard(agent);
+            var awake = agentRows.Where(r => isPicard ? r.Live : r.State != AgentState.Sleeping).ToList();
             if (awake.Count > 0)
             {
                 rows.AddRange(awake);
             }
             else
             {
-                rows.Add(isCenterOnly ? rules.AtCenter(agent, []) : Asleep(agent, agentRows.Max(r => r.Since)));
+                rows.Add(isPicard ? rules.AtCenter(agent, []) : Asleep(agent, agentRows.Max(r => r.Since)));
             }
         }
 
@@ -84,7 +84,7 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
     private PresenceSnapshot Missing(DateTimeOffset now)
     {
         var rules = new PresenceRules(new PresenceSettings(PresenceSettings.DefaultExpiry, PresenceSettings.DefaultWalk), places, now);
-        var rows = agents.All().Select(agent => PresenceRules.IsCenterOnly(agent) ? rules.AtCenter(agent, []) : Asleep(agent, null));
+        var rows = agents.All().Select(agent => PresenceRules.IsPicard(agent) ? rules.AtCenter(agent, []) : Asleep(agent, null));
         return new PresenceSnapshot(now, Labeled([.. rows]), [PresenceDataMissing]);
     }
 
