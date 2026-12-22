@@ -1,15 +1,19 @@
-using System.ComponentModel;
-using System.Diagnostics;
 using MarsTown.Farm.Runners;
+using MarsTown.Store;
 
 namespace MarsTown.Farm.Adapters;
 
 /// <summary>
 /// The real <see cref="IGitHead"/> of a folder (009 US6, D14). It only reads: <c>rev-parse HEAD</c> and
-/// <c>status --porcelain</c>. Null when the folder is not a repository or the tool cannot run.
+/// <c>status --porcelain</c>. Null when the folder is not a repository or git cannot start.
 /// </summary>
-public sealed class FolderGitHead(string folder) : IGitHead
+public sealed class FolderGitHead(string folder, IGitProcess git) : IGitHead
 {
+    public FolderGitHead(string folder)
+        : this(folder, GitProcess.Shared)
+    {
+    }
+
     public string Folder { get; } = folder;
 
     public GitHead? Read()
@@ -22,25 +26,6 @@ public sealed class FolderGitHead(string folder) : IGitHead
         return Run("status", "--porcelain") is { ExitCode: 0, Output: var changes } ? new GitHead(commit, changes.Length == 0) : null;
     }
 
-    private (int ExitCode, string Output)? Run(params string[] args)
-    {
-        try
-        {
-            using var process = Process.Start(ProcessRun.StartInfo("git", args, Folder));
-            if (process is null)
-            {
-                return null;
-            }
-
-            var errors = process.StandardError.ReadToEndAsync();
-            var output = process.StandardOutput.ReadToEnd();
-            process.WaitForExit();
-            _ = errors.Result;
-            return (process.ExitCode, output.Trim());
-        }
-        catch (Win32Exception)
-        {
-            return null;
-        }
-    }
+    private (int ExitCode, string Output)? Run(params string[] args) =>
+        git.Run(Folder, args) is { Started: true } result ? (result.ExitCode, result.Output.Trim()) : null;
 }
