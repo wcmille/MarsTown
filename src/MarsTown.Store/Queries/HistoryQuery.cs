@@ -35,7 +35,17 @@ internal static class HistoryQuery
         Add("recorded_at < $until", "$until", filter.Until is { } until ? ColonyStore.FormatTime(until) : null);
 
         var whereClause = where.Count > 0 ? "WHERE " + string.Join(" AND ", where) : string.Empty;
-        command.CommandText = $"SELECT {EventRows.Columns} FROM events {whereClause} ORDER BY id;";
+        if (filter.Limit is { } limit)
+        {
+            // The latest rows only: the database stops after the limit, newest first, and they are turned back to oldest first.
+            command.Parameters.AddWithValue("$limit", Math.Max(limit, 0));
+            command.CommandText = $"SELECT * FROM (SELECT {EventRows.Columns} FROM events {whereClause} ORDER BY id DESC LIMIT $limit) ORDER BY id;";
+        }
+        else
+        {
+            command.CommandText = $"SELECT {EventRows.Columns} FROM events {whereClause} ORDER BY id;";
+        }
+
         return EventRows.Query("history", command);
     }
 
