@@ -16,6 +16,7 @@ public sealed class MapSession
     private readonly string? notAProject;
     private readonly Func<PresenceSnapshot>? presence;
     private readonly SessionTicker ticker = new();
+    private readonly WindowSize window = new();
     private readonly SceneCache scenes = new();
     private TimeSpan? lastBuilt;
     private IReadOnlyList<Scene.TickerLine> lastTicker = [];
@@ -257,55 +258,44 @@ public sealed class MapSession
         }
     }
 
-    /// <summary>The smallest window the map is drawn in (US11, D8).</summary>
-    public static readonly SceneSize MinimumSize = new(640, 480);
-
     /// <summary>The window's size in back-buffer pixels; the scene is built at it (US11). Starts at 1280 by 720 (D10).</summary>
-    public SceneSize Size { get; private set; } = SceneSize.Default;
+    public SceneSize Size => window.Size;
 
     /// <summary>True while the window is full screen (F11, D9).</summary>
-    public bool FullScreen { get; private set; }
-
-    private SceneSize windowed = SceneSize.Default;
+    public bool FullScreen => window.FullScreen;
 
     /// <summary>The window became <paramref name="width"/> by <paramref name="height"/>: held at the minimum, a zero size (minimized) ignored; returns the size to use.</summary>
     public SceneSize Resize(int width, int height)
     {
-        if (width <= 0 || height <= 0)
-        {
-            return Size;
-        }
-
-        var size = new SceneSize(Math.Max(width, MinimumSize.Width), Math.Max(height, MinimumSize.Height));
-        if (size != Size)
-        {
-            Camera = Camera.Resize(Size.MapArea, size.MapArea);
-            Size = size;
-            resized = true;
-        }
-
-        if (!FullScreen)
-        {
-            windowed = size;
-        }
-
-        return size;
+        var before = window.Size;
+        return Sized(before, window.Resize(width, height));
     }
 
     /// <summary>F11: full screen at <paramref name="display"/>, or back to the remembered windowed size; returns the size to use.</summary>
     public SceneSize ToggleFullScreen(SceneSize display)
     {
-        var back = windowed;
-        FullScreen = !FullScreen;
-        return Resize(FullScreen ? display.Width : back.Width, FullScreen ? display.Height : back.Height);
+        var before = window.Size;
+        return Sized(before, window.ToggleFullScreen(display));
     }
 
-    /// <summary>Takes the window's size and full-screen state from the session this one replaces (016 switch); the camera stays at its default.</summary>
+    /// <summary>Takes the window's size and full-screen state from the session this one replaces (016 switch); the camera keeps its place in the map area.</summary>
     public void TakeWindowFrom(MapSession old)
     {
         ArgumentNullException.ThrowIfNull(old);
         Resize(old.Size.Width, old.Size.Height);
-        (FullScreen, windowed) = (old.FullScreen, old.windowed);
+        window.TakeModeFrom(old.window);
+    }
+
+    /// <summary>After the window went from <paramref name="before"/> to its size: a changed size moves the camera with the map area and asks for a new scene.</summary>
+    private SceneSize Sized(SceneSize before, bool changed)
+    {
+        if (changed)
+        {
+            Camera = Camera.Resize(before.MapArea, window.Size.MapArea);
+            resized = true;
+        }
+
+        return window.Size;
     }
 
     /// <summary>True while the colony center desk is open: the map ignores drags, the wheel and hover (D3).</summary>

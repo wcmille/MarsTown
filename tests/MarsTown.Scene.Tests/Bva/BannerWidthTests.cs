@@ -3,7 +3,7 @@ namespace MarsTown.Scene.Tests.Bva;
 public sealed class BannerWidthTests
 {
     // Boundary: the refusal banner (scale-2 text) in the smallest window the game allows, 640 by 480
-    // (MapSession.MinimumSize). FR-026 and the resize edge case: "the banner and tooltip stay inside the window".
+    // (WindowSize.Minimum). FR-026 and the resize edge case: "the banner and tooltip stay inside the window".
     [Fact]
     public void The_refusal_banner_stays_inside_the_smallest_window()
     {
