@@ -142,25 +142,38 @@ public sealed class DeskActions(string folder, ColonyStore store, PermissionTabl
 
     /// <summary>Records the commander's approval of Picard's merge request; Picard merges, the game never does (FR-004).</summary>
     public DeskResult ApproveMerge(DeskActor actor, long requestId, string? reason, bool confirmed) =>
-        DecideMerge(DeskPermissions.ApproveMerge, "approve", actor, requestId, reason, confirmed);
+        DecideMerge(MergeChoice.Approve, actor, requestId, reason, confirmed);
 
     /// <summary>Records a rejection; the reason, if any, is the decision's message, for Picard.</summary>
     public DeskResult RejectMerge(DeskActor actor, long requestId, string? reason, bool confirmed) =>
-        DecideMerge(DeskPermissions.RejectMerge, "reject", actor, requestId, reason, confirmed);
+        DecideMerge(MergeChoice.Reject, actor, requestId, reason, confirmed);
 
     /// <summary>Records a deferral: not actionable, the item stays on the beacon marked deferred.</summary>
     public DeskResult DeferMerge(DeskActor actor, long requestId, string? reason, bool confirmed) =>
-        DecideMerge(DeskPermissions.DeferMerge, "defer", actor, requestId, reason, confirmed);
+        DecideMerge(MergeChoice.Defer, actor, requestId, reason, confirmed);
+
+    /// <summary>
+    /// One merge choice: its row in the permission table, its <c>decision.choice</c>, and the words the ticker puts
+    /// between the actor and the branch.
+    /// </summary>
+    private sealed record MergeChoice(string Action, string Choice, string Done)
+    {
+        public static MergeChoice Approve { get; } = new(DeskPermissions.ApproveMerge, "approve", "approved merging");
+
+        public static MergeChoice Reject { get; } = new(DeskPermissions.RejectMerge, "reject", "rejected");
+
+        public static MergeChoice Defer { get; } = new(DeskPermissions.DeferMerge, "defer", "deferred");
+    }
 
     /// <summary>
     /// A merge choice (data-model.md <c>decision.choice</c>, <c>decision.request_id</c>): permission, the request must
     /// be a pending merge request, confirmation, then a <c>decision</c> event. Only a decision is stored; the desk runs
     /// no git (SC-004). The store's first-wins trigger refuses a second approve or reject (research R3).
     /// </summary>
-    private DeskResult DecideMerge(string action, string choice, DeskActor actor, long requestId, string? reason, bool confirmed)
+    private DeskResult DecideMerge(MergeChoice merge, DeskActor actor, long requestId, string? reason, bool confirmed)
     {
         ArgumentNullException.ThrowIfNull(actor);
-        if (Guard(action, actor, null, Request(requestId)) is { } refused)
+        if (Guard(merge.Action, actor, null, Request(requestId)) is { } refused)
         {
             return refused;
         }
@@ -180,17 +193,11 @@ public sealed class DeskActions(string folder, ColonyStore store, PermissionTabl
         var branch = (string?)request["detail"]?["subject"] ?? string.Empty;
         if (!confirmed)
         {
-            return Confirm(actor, $"{choice} the merge of {branch}? This records a decision for Picard to act on; the game never merges.");
+            return Confirm(actor, $"{merge.Choice} the merge of {branch}? This records a decision for Picard to act on; the game never merges.");
         }
 
-        var line = choice switch
-        {
-            "approve" => $"{actor.Name} approved merging {branch}",
-            "reject" => $"{actor.Name} rejected {branch}",
-            _ => $"{actor.Name} deferred {branch}",
-        };
-        var decision = Choice(null, new JsonObject { ["choice"] = choice, ["request_id"] = requestId }, reason);
-        return Record(actor, decision, "decision", Request(requestId), line);
+        var decision = Choice(null, new JsonObject { ["choice"] = merge.Choice, ["request_id"] = requestId }, reason);
+        return Record(actor, decision, "decision", Request(requestId), $"{actor.Name} {merge.Done} {branch}");
     }
 
     /// <summary>
