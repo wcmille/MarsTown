@@ -43,7 +43,7 @@ agents/data-core+hover d12dac047124b0a2
 agents/ground 2ff477ba48f1b40c
 agents/house a2df23792f250be5
 agents/house+hover d6cbf907cf5895ca
-aliens/alien f50dd0b079bf33bd
+aliens/alien 682ea92288da8c8c
 aliens/alien-site a1a350b9be7b0de8
 aliens/background 600e901ea54e8114
 aliens/banner e3b0c44298fc1c14
@@ -299,7 +299,7 @@ presence+ticker/house+hover b9f91adac6a2571a
 presence+ticker/ticker 914198428a83cb5b
 presence-0/agent d0fba8b3f5879e74
 presence-0/agent+hover bfc6dd154f52a5cd
-presence-0/alien f50dd0b079bf33bd
+presence-0/alien 682ea92288da8c8c
 presence-0/alien-site a1a350b9be7b0de8
 presence-0/background 600e901ea54e8114
 presence-0/banner e3b0c44298fc1c14
@@ -315,7 +315,7 @@ presence-0/house+hover 47ede2056de408ed
 presence-0/ticker 914198428a83cb5b
 presence-1/agent d0fba8b3f5879e74
 presence-1/agent+hover bfc6dd154f52a5cd
-presence-1/alien f50dd0b079bf33bd
+presence-1/alien 682ea92288da8c8c
 presence-1/alien-site a1a350b9be7b0de8
 presence-1/background 600e901ea54e8114
 presence-1/banner e3b0c44298fc1c14
@@ -331,7 +331,7 @@ presence-1/house+hover 47ede2056de408ed
 presence-1/ticker 914198428a83cb5b
 presence-2/agent d0fba8b3f5879e74
 presence-2/agent+hover bfc6dd154f52a5cd
-presence-2/alien f50dd0b079bf33bd
+presence-2/alien 682ea92288da8c8c
 presence-2/alien-site a1a350b9be7b0de8
 presence-2/background 600e901ea54e8114
 presence-2/banner e3b0c44298fc1c14
