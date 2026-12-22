@@ -55,7 +55,7 @@ public sealed partial class NoSideEffectsTests
         var verbs = GitVerb().Matches(File.ReadAllText(RepoPath(Path.Combine("src", "MarsTown.Aliens", "GitMainHistory.cs")))).Select(m => m.Groups[1].Value);
 
         Assert.Equal(["GitMainHistory.cs"], runners);
-        Assert.Equal(["rev-parse", "merge-base"], verbs);
+        Assert.Equal(["merge-base", "for-each-ref"], verbs);
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public sealed partial class NoSideEffectsTests
     [GeneratedRegex(@"ProcessStartInfo|Process\.Start|\bgit\b|HttpClient|System\.Net|Socket|GetEnvironmentVariable|File\.(Write|Delete|Move|Copy)|Directory\.(Delete|Move)", RegexOptions.IgnoreCase)]
     private static partial Regex Forbidden();
 
-    [GeneratedRegex(@"GitReader\.Run\(\s*Folder\s*,\s*""([a-z-]+)""")]
+    [GeneratedRegex(@"\brun\(\s*Folder\s*,\s*""([a-z-]+)""")]
     private static partial Regex GitVerb();
 
     [GeneratedRegex(@"\.Report\(")]
