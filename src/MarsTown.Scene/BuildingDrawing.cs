@@ -90,11 +90,12 @@ internal static partial class BuildingDrawing
         var features = view.Features;
         var names = features.Select(BuildingName).ToList();
         var labels = Layout.UniqueLabels(names);
+        var staleIds = Staleness.StaleFeatureIds(view);
         for (var i = 0; i < features.Count; i++)
         {
             // A roof drawn by a sprite carries no number (012 plan, roof number).
             var numbered = sprites.TryGet(Sprites.SpriteKey.Roof) is null;
-            var building = Building(frame, features[i], labels[i], i, occupied.Contains(i), Staleness.IsFeatureStale(view, features[i]), numbered);
+            var building = Building(frame, features[i], labels[i], i, occupied.Contains(i), Staleness.IsFeatureStale(staleIds, features[i]), numbered);
             Sprites.SpriteDrawing.Apply(building, sprites, BuildingFloors(features[i]));
             yield return building;
         }
