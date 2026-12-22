@@ -44,7 +44,7 @@ internal static class AnonymousFigures
     }
 
     /// <summary>
-    /// The hover text (FR-009): "Anonymous · name · branch at place", the name left out when there is none and the place
+    /// The hover text (FR-009): "Anonymous · name · branch at place-kind", the name left out when there is none and the place
     /// when it is walking; cut to <see cref="SceneBuilder.AnonymousLabelWidth"/> by the shared <see cref="TextFit"/> rule.
     /// </summary>
     internal static string Text(PresenceView row)
@@ -63,9 +63,17 @@ internal static class AnonymousFigures
         var text = string.Join(Separator, parts);
         if (row.Animation != "walking" && row.Place is { } place)
         {
-            text += " at " + place;
+            text += " at " + PlaceType(place);
         }
 
         return TextFit.Fit(text, SceneBuilder.AnonymousLabelWidth);
     }
+
+    /// <summary>The kind of place a hover text names (017 FR-009): "colony center", "farm" or "building"; another place type with spaces for hyphens.</summary>
+    internal static string PlaceType(string place) => place switch
+    {
+        "farm" => "farm",
+        _ when place.StartsWith("construction-site:", StringComparison.Ordinal) => "building",
+        _ => place.Split(':')[0].Replace('-', ' '),
+    };
 }

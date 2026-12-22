@@ -9,8 +9,8 @@ public sealed class AnonymousHoverTests
         scene.Labels.OfType<TextPrimitive>().SingleOrDefault(t => t.ObjectId == id && t.Part == "label")?.Text;
 
     [Theory]
-    [InlineData("colony-center", null, "Anonymous · explore · b0 at colony-center")]
-    [InlineData(Site, null, "Anonymous · explore · b0 at construction-site:004-map-ui-shell")]
+    [InlineData("colony-center", null, "Anonymous · explore · b0 at colony center")]
+    [InlineData(Site, null, "Anonymous · explore · b0 at building")]
     [InlineData("farm", PlotA, "Anonymous · explore · b0 at farm")]
     public void The_label_names_the_helper_its_branch_and_its_place(string place, string? file, string text)
     {
@@ -20,7 +20,7 @@ public sealed class AnonymousHoverTests
     [Fact]
     public void With_no_name_it_reads_Anonymous_and_walking_it_names_no_place()
     {
-        Assert.Equal("Anonymous · b0 at colony-center", LabelOf(Build([Row("colony-center", name: null)]), "anon:anonymous:0"));
+        Assert.Equal("Anonymous · b0 at colony center", LabelOf(Build([Row("colony-center", name: null)]), "anon:anonymous:0"));
 
         var walk = new WalkView("colony-center", Site, "2026-12-22T07:00:00.000Z", "2026-12-22T07:00:10.000Z");
         Assert.Equal("Anonymous · explore · b0", LabelOf(Build([Row(Site, animation: "walking", walk: walk)]), "anon:explore:0"));
@@ -51,6 +51,6 @@ public sealed class AnonymousHoverTests
         var feet = AnonymousFeet(scene)["anon:explore:0"];
 
         Assert.Equal("anon:explore:0", Hover.ObjectAt(scene, feet with { Y = feet.Y - 8 }));
-        Assert.Equal("Anonymous · explore · b0 at colony-center", Hover.At(scene, ColonyView.Empty with { Anonymous = [Row("colony-center")] }, feet with { Y = feet.Y - 8 }));
+        Assert.Equal("Anonymous · explore · b0 at colony center", Hover.At(scene, ColonyView.Empty with { Anonymous = [Row("colony-center")] }, feet with { Y = feet.Y - 8 }));
     }
 }

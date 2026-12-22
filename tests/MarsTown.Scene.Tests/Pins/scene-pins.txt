@@ -55,7 +55,7 @@ aliens/data-core 0a2f85eb681b39a1
 aliens/data-core+hover d12dac047124b0a2
 aliens/ground 1bef8cfd0f842fdb
 anonymous+somesprites/agent 4059bf763d2870de
-anonymous+somesprites/agent+hover 6d15180305a51215
+anonymous+somesprites/agent+hover 4971a6d55ab816a3
 anonymous+somesprites/background 600e901ea54e8114
 anonymous+somesprites/banner e3b0c44298fc1c14
 anonymous+somesprites/building b02e850919a41df5
@@ -68,7 +68,7 @@ anonymous+somesprites/ground 774bd193dd77e37e
 anonymous+somesprites/house 05e424545ab826a5
 anonymous+somesprites/house+hover d07bc27880e918d2
 anonymous+sprites/agent 4059bf763d2870de
-anonymous+sprites/agent+hover 6d15180305a51215
+anonymous+sprites/agent+hover 4971a6d55ab816a3
 anonymous+sprites/background 600e901ea54e8114
 anonymous+sprites/banner e3b0c44298fc1c14
 anonymous+sprites/building 2d81f70f5151342a
@@ -81,7 +81,7 @@ anonymous+sprites/ground 774bd193dd77e37e
 anonymous+sprites/house 05e424545ab826a5
 anonymous+sprites/house+hover d07bc27880e918d2
 anonymous+ticker/agent 4059bf763d2870de
-anonymous+ticker/agent+hover 6d15180305a51215
+anonymous+ticker/agent+hover 4971a6d55ab816a3
 anonymous+ticker/background 600e901ea54e8114
 anonymous+ticker/banner e3b0c44298fc1c14
 anonymous+ticker/building a4c738054cd0cd6c
@@ -95,7 +95,7 @@ anonymous+ticker/house 05e424545ab826a5
 anonymous+ticker/house+hover d07bc27880e918d2
 anonymous+ticker/ticker 914198428a83cb5b
 anonymous/agent 4059bf763d2870de
-anonymous/agent+hover 6d15180305a51215
+anonymous/agent+hover 4971a6d55ab816a3
 anonymous/background 600e901ea54e8114
 anonymous/banner e3b0c44298fc1c14
 anonymous/building a4c738054cd0cd6c
