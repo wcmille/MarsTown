@@ -118,6 +118,14 @@ public sealed class MenuDialogTests
     }
 
     [Fact]
+    public void A_message_with_a_line_break_is_drawn_on_one_line()
+    {
+        var scene = Build(List([], selected: -1, message: "No git projects\nwere found."));
+
+        Assert.Equal(["No git projects were found."], Texts(scene.Primitives.Where(p => p.Part == "menu_message")));
+    }
+
+    [Fact]
     public void An_empty_list_shows_the_message_and_a_dashed_ok()
     {
         var scene = Build(List([], selected: -1, message: @"No git projects were found in C:\GitProjects."));

@@ -166,13 +166,18 @@ public class BeaconPanelTests
         Assert.Equal(Build(Waiting), Build(Waiting));
     }
 
-    [Fact]
-    public void Fit_does_not_throw_when_width_is_smaller_than_three_characters()
+    [Theory]
+    [InlineData(29, "ab...")]
+    [InlineData(17, "abc")]
+    [InlineData(4, "")]
+    public void An_item_line_keeps_every_character_that_fits_its_width(int width, string subject)
     {
-        var narrow = DeskTexts.Fit("004-map-ui-shell", 12);
-        Assert.True(narrow.Length <= 12 / BitmapFont.Advance);
-        Assert.Equal(string.Empty, DeskTexts.Fit("004-map-ui-shell", 0));
-        Assert.Equal(string.Empty, DeskTexts.Fit(string.Empty, -6));
+        // Issue 13: the desk cuts by the shared rule; 5 characters measure 29 pixels, so 29 holds "ab...".
+        var item = JsonNode.Parse("""{"ref":"1","subject":"abcdefgh","raised_by":"Hodor","raised_at":null,"text":"t","note":null}""")!.AsObject();
+
+        var lines = DeskTexts.ItemLines(item, false, "question", width);
+
+        Assert.Equal(subject, lines.Single(l => l.Part == "item_subject").Text);
     }
 
     [Fact]

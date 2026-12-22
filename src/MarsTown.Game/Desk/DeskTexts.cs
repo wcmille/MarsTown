@@ -50,12 +50,12 @@ public static class DeskTexts
         var subject = (note == NeedsDecision ? "! " : string.Empty) + (Str(item, "subject") ?? string.Empty);
         List<(string, string, Rgba)> lines =
         [
-            ("item_subject", Fit(subject, width), Palette.LabelText),
-            ("item_meta", Fit(meta, width), Palette.Hologram),
+            ("item_subject", TextFit.Fit(subject, width), Palette.LabelText),
+            ("item_meta", TextFit.Fit(meta, width), Palette.Hologram),
         ];
         if (note is not null)
         {
-            lines.Add(("item_note", Fit("Note: " + note, width), Palette.Stale));
+            lines.Add(("item_note", TextFit.Fit("Note: " + note, width), Palette.Stale));
         }
 
         if (selected)
@@ -73,25 +73,6 @@ public static class DeskTexts
     /// <summary>"2026-12-16T09:00:00.000Z" as "2026-12-16 09:00"; null stays null.</summary>
     private static string? Time(string? iso) =>
         iso is { Length: >= 16 } && iso[10] == 'T' ? $"{iso[..10]} {iso[11..16]}" : iso;
-
-    /// <summary>One line of at most <paramref name="width"/> pixels, cut with "..." when longer.</summary>
-    public static string Fit(string text, int width)
-    {
-        ArgumentNullException.ThrowIfNull(text);
-        var max = width / BitmapFont.Advance;
-        if (max <= 0)
-        {
-            return string.Empty;
-        }
-
-        var line = text.ReplaceLineEndings(" ");
-        if (line.Length <= max)
-        {
-            return line;
-        }
-
-        return max <= 3 ? line[..max] : string.Concat(line.AsSpan(0, max - 3), "...");
-    }
 
     /// <summary>Word-wrapped lines of at most <paramref name="width"/> pixels; a word longer than a line is cut.</summary>
     public static List<string> Wrap(string text, int width)

@@ -15,10 +15,6 @@ internal sealed class MenuDraw
 
     public void Text(string id, string part, string text, Point2 at, int scale, Rgba color) =>
         Items.Add(new TextPrimitive(id, MenuLayout.Kind, part, text, at, scale, color));
-
-    /// <summary>Text cut to <paramref name="width"/> pixels, ending in "..." when longer.</summary>
-    public static string Fit(string text, int width, int scale = 1) =>
-        BitmapFont.Measure(text, scale).Width <= width ? text : Layout.Shorten(text, Math.Max(3, (width / scale) / BitmapFont.Advance)).Text;
 }
 
 /// <summary>The menu colors: the scene's palette, plus a selected-row fill and the dim backdrop.</summary>
@@ -115,7 +111,7 @@ public static class MenuDialogDrawing
         var above = state.Mode == MenuMode.List ? Math.Clamp(state.Scroll, 0, Math.Max(0, state.Rows.Count - 1)) : 0;
         var moreText = above > 0 ? Count(above) + " more above" : null;
         var moreWidth = moreText is null ? 0 : BitmapFont.Measure(moreText, 1).Width + 12;
-        draw.Text("menu:dialog", "menu_root", MenuDraw.Fit(state.Root, dialog.Right - MenuLayout.Inset - moreWidth - rootLeft), new Point2(rootLeft, dialog.Top + 18), 1, MenuColors.Gray);
+        draw.Text("menu:dialog", "menu_root", TextFit.Fit(state.Root, dialog.Right - MenuLayout.Inset - moreWidth - rootLeft), new Point2(rootLeft, dialog.Top + 18), 1, MenuColors.Gray);
         if (moreText is not null)
         {
             draw.Text("menu:scroll-up", "menu_more", moreText, new Point2(dialog.Right - MenuLayout.Inset - BitmapFont.Measure(moreText, 1).Width, dialog.Top + 18), 1, MenuColors.Text);
@@ -127,7 +123,7 @@ public static class MenuDialogDrawing
         var list = MenuLayout.List(size);
         if (state.Rows.Count == 0)
         {
-            var message = MenuDraw.Fit(state.Message ?? string.Empty, list.Width);
+            var message = TextFit.Fit(state.Message ?? string.Empty, list.Width);
             var width = BitmapFont.Measure(message, 1).Width;
             draw.Text("menu:dialog", "menu_message", message, new Point2(list.Left + ((list.Width - width) / 2), list.Top + ((list.Height - BitmapFont.GlyphHeight) / 2)), 1, MenuColors.Text);
         }
@@ -150,7 +146,7 @@ public static class MenuDialogDrawing
         if (state.Current is { } current && !state.Rows.Any(r => r.IsCurrent))
         {
             var room = MenuLayout.Ok(size).Left - 12 - dialog.Left - MenuLayout.Inset;
-            draw.Text("menu:dialog", "menu_current_path", MenuDraw.Fit("Current: " + current, room), new Point2(dialog.Left + MenuLayout.Inset, footerTop + 32), 1, MenuColors.Gray);
+            draw.Text("menu:dialog", "menu_current_path", TextFit.Fit("Current: " + current, room), new Point2(dialog.Left + MenuLayout.Inset, footerTop + 32), 1, MenuColors.Gray);
         }
     }
 
@@ -171,14 +167,14 @@ public static class MenuDialogDrawing
         {
             if (lines[i].Length > 0)
             {
-                draw.Text("menu:dialog", "menu_setup_list", MenuDraw.Fit(lines[i], list.Width), new Point2(list.Left, list.Top + 4 + (i * LineHeight)), 1, i == 0 ? MenuColors.Accent : MenuColors.Text);
+                draw.Text("menu:dialog", "menu_setup_list", TextFit.Fit(lines[i], list.Width), new Point2(list.Left, list.Top + 4 + (i * LineHeight)), 1, i == 0 ? MenuColors.Accent : MenuColors.Text);
             }
         }
 
         var dialog = MenuLayout.Dialog(size);
         var room = MenuLayout.Ok(size).Left - 12 - dialog.Left - MenuLayout.Inset;
-        draw.Text("menu:dialog", "menu_setup_note", MenuDraw.Fit("Nothing is committed.", room), new Point2(dialog.Left + MenuLayout.Inset, dialog.Bottom - MenuLayout.FooterHeight + 14), 1, MenuColors.Gray);
-        draw.Text("menu:dialog", "menu_setup_note", MenuDraw.Fit("Cancel adds nothing.", room), new Point2(dialog.Left + MenuLayout.Inset, dialog.Bottom - MenuLayout.FooterHeight + 30), 1, MenuColors.Gray);
+        draw.Text("menu:dialog", "menu_setup_note", TextFit.Fit("Nothing is committed.", room), new Point2(dialog.Left + MenuLayout.Inset, dialog.Bottom - MenuLayout.FooterHeight + 14), 1, MenuColors.Gray);
+        draw.Text("menu:dialog", "menu_setup_note", TextFit.Fit("Cancel adds nothing.", room), new Point2(dialog.Left + MenuLayout.Inset, dialog.Bottom - MenuLayout.FooterHeight + 30), 1, MenuColors.Gray);
     }
 
     private static void Buttons(MenuDraw draw, MenuState state, SceneSize size)
@@ -229,7 +225,7 @@ internal static class MenuRowDrawing
         var right = Words(draw, id, row, box, textTop, textColor);
         var name = row.IsWorktree ? row.Name + " (worktree)" : row.Name;
         var nameLeft = box.Left + NameLeft;
-        draw.Text(id, "menu_row_name", MenuDraw.Fit(name, right - Pad - nameLeft), new Point2(nameLeft, textTop), 1, textColor);
+        draw.Text(id, "menu_row_name", TextFit.Fit(name, right - Pad - nameLeft), new Point2(nameLeft, textTop), 1, textColor);
     }
 
     /// <summary>The words and the current marker at the right of the row, right to left; returns where they start.</summary>

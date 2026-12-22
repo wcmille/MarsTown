@@ -181,7 +181,8 @@ public static class SceneBuilder
             var source = shown[i].Source.ToUpperInvariant();
             s.Text("ticker_source", source, new Point2(left + 16, y), 1, shown[i].FromWatney || shown[i].Source == Ticker.Watney ? Palette.CoreLid : Palette.PercentText);
             var x = left + 16 + BitmapFont.Measure(source, 1).Width + 12;
-            s.Text("ticker_text", Fit(shown[i].Text, size.Width - x - 4), new Point2(x, y), 1, Palette.LabelText);
+            // A ticker line never wraps (US11): it is cut to the strip's width.
+            s.Text("ticker_text", TextFit.Fit(shown[i].Text, size.Width - x - 4), new Point2(x, y), 1, Palette.LabelText);
         }
 
         return s.Items;
@@ -252,8 +253,4 @@ public static class SceneBuilder
         background.Polygon("background", [new(0, 0), new(size.Width, 0), new(size.Width, size.Height), new(0, size.Height)], Fill.Solid, Palette.Background, Palette.Background);
         return background.Items;
     }
-
-    /// <summary>A ticker line cut to <paramref name="width"/> pixels, ending in "..." when it is longer; it never wraps (US11).</summary>
-    private static string Fit(string text, int width) =>
-        BitmapFont.Measure(text, 1).Width <= width ? text : Layout.Shorten(text, Math.Max(3, (width + 1) / BitmapFont.Advance)).Text;
 }

@@ -68,6 +68,16 @@ public sealed class Us11ResizeTests
     }
 
     [Fact]
+    public void A_ticker_line_with_a_line_break_is_drawn_on_one_line()
+    {
+        TickerLine[] lines = [new("Hodor", "t1", "built\na floor", false)];
+
+        var scene = SceneBuilder.Build(ColonyView.Empty, lines, SceneSize.Default);
+
+        Assert.Equal(["built a floor"], scene.Primitives.OfType<TextPrimitive>().Where(t => t.Part == "ticker_text").Select(t => t.Text));
+    }
+
+    [Fact]
     public void Us11_sc5_the_default_size_gives_todays_scene()
     {
         var view = ColonyReader.Read(Fixture.Text("three-specs.json"));
