@@ -43,7 +43,7 @@ Draft: the developer moves the spec to Planned before any of this is built. Desi
 ## Phase 7: Whole folder and images (FR-013, SC-003)
 
 - [x] T016 Failing end-to-end test in `tests/MarsTown.Game.Tests/FolderAlienTests.cs`: a Floyd report with priorities 1, 3 and none, stored through the real store in a fixture folder, reaches the scene as a big, a small and a normal dark green alien (US2, US1).
-- [ ] T017 Candidates in `tests/MarsTown.Game.Tests/Golden/candidates/`, their tests skipped by name: `triage-unknown`, `triage-three-sizes`, `triage-twelve-high`, `triage-twelve-low`, `triage-mixed-states`, and new renders of the seven approved scenes (`triage-alien-12-of-20`, `-3-open`, `-five-states`, `-floyd-at-site`, `-one-site`, `-three-sites`, `-two-sites`). Skip the seven approved-image tests in `AlienGoldenTests.cs` by name with the reason "018: awaiting approval of the triage candidates"; never edit an approved image. Picard promotes the candidates over them on the developer's word.
+- [x] T017 Candidates in `tests/MarsTown.Game.Tests/Golden/candidates/`, their tests skipped by name: `triage-unknown`, `triage-three-sizes`, `triage-twelve-high`, `triage-twelve-low`, `triage-mixed-states`, and new renders of the seven approved scenes (`triage-alien-12-of-20`, `-3-open`, `-five-states`, `-floyd-at-site`, `-one-site`, `-three-sites`, `-two-sites`). Skip the seven approved-image tests in `AlienGoldenTests.cs` by name with the reason "018: awaiting approval of the triage candidates"; never edit an approved image. Picard promotes the candidates over them on the developer's word.
 
 ## Phase 8: Documents
 
