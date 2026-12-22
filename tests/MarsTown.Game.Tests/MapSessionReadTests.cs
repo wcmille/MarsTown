@@ -1,3 +1,5 @@
+using MarsTown.Scene;
+
 namespace MarsTown.Game.Tests;
 
 /// <summary>Performance: the session reads the colony (git, SQLite) only when a read is due, never for a resize.</summary>
@@ -41,6 +43,36 @@ public sealed class MapSessionReadTests
         Assert.Equal(2, reads);
         Assert.Equal(2, session.Reads);
         Assert.Same(first, session.Scene);
+    }
+
+    [Theory]
+    [InlineData("colony")]
+    [InlineData("events")]
+    [InlineData("farm")]
+    public void A_read_that_finds_one_part_new_rebuilds_the_scene_and_keeps_the_colony_read(string part)
+    {
+        var snapshot = new ColonySnapshot(Colony, "[]");
+        var session = new MapSession(() => snapshot);
+        session.Update(TimeSpan.Zero, focused: false);
+        var first = session.Scene;
+
+        snapshot = part switch
+        {
+            "colony" => snapshot with { Colony = """{"features":[{"id":"a","tasks_done":3,"tasks_remaining":1}]}""" },
+            "events" => snapshot with { Events = """[{"event_id":1,"kind":"started","agent":"Hodor","recorded_at":"t"}]""" },
+            _ => snapshot with { Farm = new FarmLayer("farm", []) },
+        };
+        session.Update(MapSession.RefreshEvery, focused: false);
+
+        Assert.NotSame(first, session.Scene);
+        Assert.Equal(snapshot.Colony, session.LastColony);
+        Assert.Same(snapshot.History, session.LastHistory);
+    }
+
+    [Fact]
+    public void Before_any_read_the_last_colony_is_empty()
+    {
+        Assert.Equal("", NewSession().LastColony);
     }
 
     [Fact]
