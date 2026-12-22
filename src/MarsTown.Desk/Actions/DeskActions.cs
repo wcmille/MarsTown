@@ -101,10 +101,7 @@ public sealed class DeskActions(string folder, ColonyStore store, PermissionTabl
         }
 
         report["message"] = text;
-        var (id, rejected) = TryStore(report);
-        return id is null
-            ? Rejected(actor, $"the store refused the question: {rejected}")
-            : new DeskResult(DeskResult.Done, null, actor.Name, $"{actor.Name} asked the developer a question") { EventId = id };
+        return Record(actor, report, "question", null, $"{actor.Name} asked the developer a question");
     }
 
     /// <summary>
@@ -131,7 +128,7 @@ public sealed class DeskActions(string folder, ColonyStore store, PermissionTabl
             return Rejected(actor, "an answer needs text");
         }
 
-        var (id, rejected) = TryStore(new JsonObject
+        var answer = new JsonObject
         {
             ["template_version"] = 2,
             ["actor"] = "commander",
@@ -139,10 +136,8 @@ public sealed class DeskActions(string folder, ColonyStore store, PermissionTabl
             ["kind"] = "answer",
             ["message"] = text,
             ["detail"] = new JsonObject { ["question_id"] = questionId },
-        });
-        return id is null
-            ? Rejected(actor, Handled(rejected) ? $"{Question(questionId)} is already handled" : $"the store refused the answer: {rejected}")
-            : new DeskResult(DeskResult.Done, null, actor.Name, $"{actor.Name} answered {(string?)question["agent"]}'s question") { EventId = id };
+        };
+        return Record(actor, answer, "answer", Question(questionId), $"{actor.Name} answered {(string?)question["agent"]}'s question");
     }
 
     /// <summary>Records the commander's approval of Picard's merge request; Picard merges, the game never does (FR-004).</summary>
@@ -188,19 +183,31 @@ public sealed class DeskActions(string folder, ColonyStore store, PermissionTabl
             return Confirm(actor, $"{choice} the merge of {branch}? This records a decision for Picard to act on; the game never merges.");
         }
 
-        var (id, rejected) = TryStore(Choice(null, new JsonObject { ["choice"] = choice, ["request_id"] = requestId }, reason));
-        if (id is null)
-        {
-            return Rejected(actor, Handled(rejected) ? $"{Request(requestId)} is already handled" : $"the store refused the decision: {rejected}");
-        }
-
         var line = choice switch
         {
             "approve" => $"{actor.Name} approved merging {branch}",
             "reject" => $"{actor.Name} rejected {branch}",
             _ => $"{actor.Name} deferred {branch}",
         };
-        return new DeskResult(DeskResult.Done, null, actor.Name, line) { EventId = id };
+        var decision = Choice(null, new JsonObject { ["choice"] = choice, ["request_id"] = requestId }, reason);
+        return Record(actor, decision, "decision", Request(requestId), line);
+    }
+
+    /// <summary>
+    /// The last step of each deed that stores a report: when the store takes <paramref name="report"/> the deed is Done
+    /// with the ticker line <paramref name="done"/> and the stored event id. When the store refuses it, the reason is
+    /// "<paramref name="item"/> is already handled" if the store says so (first recorded wins; never for a null item),
+    /// else the store's reasons for refusing the <paramref name="what"/>.
+    /// </summary>
+    private DeskResult Record(DeskActor actor, JsonObject report, string what, string? item, string done)
+    {
+        var (id, rejected) = TryStore(report);
+        if (id is not null)
+        {
+            return new DeskResult(DeskResult.Done, null, actor.Name, done) { EventId = id };
+        }
+
+        return Rejected(actor, item is not null && Handled(rejected) ? $"{item} is already handled" : $"the store refused the {what}: {rejected}");
     }
 
     /// <summary>
