@@ -37,6 +37,20 @@ public static class SceneBuilder
     public static Scene Build(ColonyView view, IReadOnlyList<TickerLine> ticker, SceneSize size) =>
         Build(view, ticker, null, Sprites.EmptySpriteSet.Instance, size);
 
+    /// <summary>
+    /// The farm's size in tiles for <paramref name="view"/>: as wide as its buildings in a line need and as deep as its
+    /// building rows (008 FR-018, FR-022), so the treemap is laid out in the farm's own shape (FR-020).
+    /// </summary>
+    public static (int Width, int Depth) FarmTiles(ColonyView view)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        var frame = new MapFrame(Layout.BuildingsPerRow(Housed(view).Count));
+        return (frame.FarmWidth, frame.FarmDepth(view.Features.Count));
+    }
+
+    /// <summary>The agents with a house drawn on the map.</summary>
+    private static List<AgentView> Housed(ColonyView view) => [.. view.Agents.Where(a => a.House is not null && !MapPlaces.NoHouse.Contains(a.Name))];
+
     /// <summary>The scene with the ticker lines and, when given, feature 8's farm on its tiles (<see cref="Layout.FarmTile"/>).</summary>
     public static Scene Build(ColonyView view, IReadOnlyList<TickerLine> ticker, FarmLayer? farm) =>
         Build(view, ticker, farm, Sprites.EmptySpriteSet.Instance);
@@ -60,7 +74,7 @@ public static class SceneBuilder
         ArgumentNullException.ThrowIfNull(sprites);
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(ticker);
-        var housed = view.Agents.Where(a => a.House is not null && !MapPlaces.NoHouse.Contains(a.Name)).ToList();
+        var housed = Housed(view);
         var features = MapPlaces.FeatureIndex(view);
         var frame = new MapFrame(Layout.BuildingsPerRow(housed.Count), options.View & 7);
         if (frame.View != 0)

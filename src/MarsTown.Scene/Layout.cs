@@ -54,8 +54,17 @@ public static class Layout
     /// </summary>
     public static Tile FarmTile => new(FarmNearEdgeX - FarmWidth, FarmTopY);
 
-    /// <summary>The farm's width in tiles along tx (008 FR-018): fixed.</summary>
+    /// <summary>The farm's width in tiles along tx with the fewest buildings in a line (008 FR-018); see <see cref="FarmWidthFor"/>.</summary>
     public const int FarmWidth = 4;
+
+    /// <summary>
+    /// The farm's width with <paramref name="perRow"/> buildings in a line (008 FR-022): it gains as many tiles along tx as
+    /// the building line gains over <see cref="MinBuildingsPerRow"/>.
+    /// </summary>
+    public static int FarmWidthFor(int perRow) => FarmWidth + (BuildingPitch * (Math.Max(MinBuildingsPerRow, perRow) - MinBuildingsPerRow));
+
+    /// <summary>The farm's top tile with <paramref name="perRow"/> buildings in a line (008 FR-022): its near edge stays at tx -2.</summary>
+    public static Tile FarmTileFor(int perRow) => new(FarmNearEdgeX - FarmWidthFor(perRow), FarmTopY);
 
     /// <summary>The farm's depth with one row of buildings or none: the 4 by 4 farm.</summary>
     public const int FarmMinDepth = 4;
@@ -122,6 +131,23 @@ public static class Layout
         var tiles = FarmWidth * Math.Max(FarmMinDepth, depth);
         var slot = ((k % tiles) + tiles) % tiles;
         return new Tile(FarmTile.X + FarmWidth - 1 - (slot % FarmWidth), FarmTile.Y + (slot / FarmWidth));
+    }
+
+    /// <summary>As <see cref="FarmFigureTile(int, int)"/> on the farm as wide as <paramref name="perRow"/> buildings in a line (008 FR-023).</summary>
+    public static Tile FarmFigureTile(int k, int depth, int perRow)
+    {
+        depth = Math.Max(FarmMinDepth, depth);
+        var added = FarmWidthFor(perRow) - FarmWidth;
+        var near = FarmWidth * depth;
+        var tiles = near + (added * depth);
+        var slot = ((k % tiles) + tiles) % tiles;
+        if (slot < near)
+        {
+            return FarmFigureTile(slot, depth);
+        }
+
+        slot -= near;
+        return new Tile(FarmTile.X - 1 - (slot % added), FarmTopY + (slot / added));
     }
 
     /// <summary>The screen point of a tile's top corner.</summary>

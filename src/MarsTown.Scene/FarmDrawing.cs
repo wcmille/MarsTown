@@ -13,9 +13,9 @@ internal static class FarmDrawing
 
     internal static MapObject Field(FarmLayer farm, MapFrame frame, int buildings)
     {
-        var depth = frame.FarmDepth(buildings);
-        var o = new MapObject(frame, "farm", "farm", Layout.FarmTile, Layout.FarmWidth, sizeY: depth);
-        Point2 At(UnitPoint p) => frame.Project(Layout.FarmTile.X + (p.U * Layout.FarmWidth), Layout.FarmTile.Y + (p.V * depth));
+        var (tile, width, depth) = (frame.FarmTile, frame.FarmWidth, frame.FarmDepth(buildings));
+        var o = new MapObject(frame, "farm", "farm", tile, width, sizeY: depth);
+        Point2 At(UnitPoint p) => frame.Project(tile.X + (p.U * width), tile.Y + (p.V * depth));
         var top = MapFrame.Apex(o.Ground);
         foreach (var mark in farm.Marks)
         {

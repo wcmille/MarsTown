@@ -119,8 +119,8 @@ Dependencies for Phase 11: T038 to T040 first (the depth rule), then T041 to T04
 
 Depends on 004 T090 (buildings per line) and T095.
 
-- [ ] T049 [US5] Red: layout tests: width 4, 7, 13 for N 4, 5, 7; near edge tx -2; no overlap for 0 to 40 buildings and 0 to 20 houses; figure tiles keep the first 16, then fill the added columns, wrap after width x depth; treemap shape width : depth.
-- [ ] T050 [US5] Implement in `Layout.cs`, `FarmDrawing`, `PresenceDrawing` and the area passed to `FarmDeriver`; green.
+- [x] T049 [US5] (2026-12-21: `FarmWidthTests` (Scene) and `FolderFarmTests.T049_...`; `Layout.FarmWidthFor`, `FarmTileFor` and `FarmFigureTile(k, depth, perRow)` added, `FarmWidth` and `FarmTile` stay as the 4-building values.) Red: layout tests: width 4, 7, 13 for N 4, 5, 7; near edge tx -2; no overlap for 0 to 40 buildings and 0 to 20 houses; figure tiles keep the first 16, then fill the added columns, wrap after width x depth; treemap shape width : depth.
+- [x] T050 [US5] (2026-12-21: also `MapFrame.FarmWidth`, `FarmTile`, `FarmFigureTile`, and `SceneBuilder.FarmTiles(view)`, which `FolderSource` uses for the treemap area: it used 4 buildings per line before, so the area's shape was wrong with more than 6 houses.) Implement in `Layout.cs`, `FarmDrawing`, `PresenceDrawing` and the area passed to `FarmDeriver`; green.
 - [ ] T051 [US1] Red: with no hover the farm has no white text part; hover on a plot shows only that plot's text as the standard label, at all 8 views; "not measured" and "no data" only on hover; the STALE mark stays.
 - [ ] T052 [US1] Implement per-plot objects and labels through `Shapes.Label`; green; name any built test that changes.
 - [ ] T053 [US1] Red then green: the not-measured texture in `FarmDrawList`; it differs from every other state and from an empty slab with all colors set equal.
