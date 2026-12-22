@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; US7 and the amendment T055-T059 (no sleeper beside an awake sibling) built 2026-12-16 and awaiting the developer's acceptance; owed: T046 promote the US7 candidates, T048 walk in the game window; amendment US8 and US9 (FR-024 to FR-027) built 2026-12-18; owed: T067 the developer watches and accepts, approval of 5 candidate images
+**Status**: Done (2026-12-16): built; accepted by the developer 2026-12-16; US7 and the amendment T055-T059 (no sleeper beside an awake sibling) built 2026-12-16 and awaiting the developer's acceptance; amendment US8 and US9 (FR-024 to FR-027) built 2026-12-18; T054 checked 2026-12-21; owed: T046 the developer's approval (all candidates already promoted to Golden/ under the optimistic image policy), T048 walk in the game window, T067 the developer watches and accepts US8 and US9
 
 **Depends on**: 002 Colony store (report template, events, shared views); 003 Colony model (place registry, agent definition files, actors); 004 Map and UI shell (drawing, roof cutaway placeholder)
 
@@ -257,6 +257,7 @@ Except in the agent houses, the developer sees how many agents are doing somethi
 
 ## History
 
+- 2026-12-21: Converged by Hodor: no new tasks. T054 checked after 004 T081: the presence, sleeping, workplace-figure and spot scene tests pass from `Layout` unchanged, and the first-row renders were promoted in 891c92c; no golden test is skipped. Still owed: T046, T048, T067 (the developer's).
 - 2026-12-18: Amended after the developer's decisions (documents only, not built): smoother walking with a modest number of extra frames (US8, FR-024) and a separate spot for every agent outside the houses (US9, FR-025 to FR-027). Tasks T060 to T067.
 - 2026-12-18: T060 to T066 built. A walk starts and ends on the agent's spot and does not move the agents standing there. No agent is drawn at the data core (only Watney lives there). Candidates: presence, hover-agent, hover-colony-center (the walking figure starts beside the agent at the building), spots-crowd, walk-frames; their tests are skipped by name.
 - 2026-12-16: Planned. Built by Hodor in three rounds: T001-T025 (headless presence), then T016, T026, T027, T030 (ticker, placeholders, answer ends waiting), then T028, T031 (colony JSON contributor, folder presence source). Every acceptance scenario runs as a harness or scene test (SC-006); the presence golden image waits in `Golden/candidates/`.
