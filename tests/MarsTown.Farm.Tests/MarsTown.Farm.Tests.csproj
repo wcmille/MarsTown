@@ -29,6 +29,7 @@
     <Compile Include="..\MarsTown.Store.Tests\Harness\TestClock.cs" Link="Harness\Linked\TestClock.cs" />
     <Compile Include="..\MarsTown.Store.Tests\Harness\TempStore.cs" Link="Harness\Linked\TempStore.cs" />
     <Compile Include="..\MarsTown.Store.Tests\Harness\DirectSql.cs" Link="Harness\Linked\DirectSql.cs" />
+    <Compile Include="..\MarsTown.Store.Tests\Harness\RepoFiles.cs" Link="Harness\Linked\RepoFiles.cs" />
   </ItemGroup>
 
 </Project>

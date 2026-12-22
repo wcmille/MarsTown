@@ -1,7 +1,6 @@
 using MarsTown.Farm.Days;
 using MarsTown.Farm.Plots;
 using MarsTown.Farm.Report;
-using MarsTown.Scene;
 
 namespace MarsTown.Farm.Tests.Scenarios;
 
@@ -110,13 +109,13 @@ public sealed class Us5TreemapTests
     [InlineData(13)]
     public void A_plots_label_inset_is_as_long_along_ty_as_along_tx_on_the_map(int depth)
     {
-        // The map draws unit u over 4 tiles and unit v over the depth (FarmDrawing.FarmPoint), so a plot is not stretched.
-        var marks = FarmLayers.From(Derive(Twelve(), depth)).Marks.ToList();
-        var at = marks.FindIndex(m => m.Kind == FarmMarkKind.Pane);
-        var (pane, label) = (marks[at], marks[at + 1]);
+        // The map draws the farm area's width over 4 tiles and its height over the depth (FarmDrawing.FarmPoint), so a
+        // plot is not stretched.
+        var farm = Derive(Twelve(), depth);
+        var items = FarmDrawList.ForPlot(farm.Plots[0]);
+        var (pane, label) = (Assert.IsType<DrawRect>(items[0]), Assert.IsType<DrawLabel>(items[1]));
 
-        Assert.Equal(FarmMarkKind.Label, label.Kind);
-        Assert.Equal((label.Points[0].U - pane.Points[0].U) * 4, (label.Points[0].V - pane.Points[0].V) * depth, 9);
-        Assert.True(label.Points[0].U > pane.Points[0].U, "the label is inset");
+        Assert.Equal((label.X - pane.Rect.X) / farm.Area.Width * 4, (label.Y - pane.Rect.Y) / farm.Area.Height * depth, 9);
+        Assert.True(label.X > pane.Rect.X, "the label is inset");
     }
 }

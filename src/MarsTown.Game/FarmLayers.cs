@@ -1,10 +1,12 @@
+using MarsTown.Farm.Plots;
 using MarsTown.Scene;
 
-namespace MarsTown.Farm.Plots;
+namespace MarsTown.Game;
 
 /// <summary>
 /// The farm's draw list for the map (004's <see cref="FarmLayer"/>): every point scaled into the unit square of the
-/// farm area; the farm's own label (stale, no data) becomes the layer's label.
+/// farm area; the farm's own label (stale, no data) becomes the layer's label. It lives in the game, which joins the
+/// farm and the scene, so the farm does not reference the scene.
 /// </summary>
 public static class FarmLayers
 {
@@ -20,8 +22,7 @@ public static class FarmLayers
         {
             // 008 D5: an empty farm is one fallow slab over the whole area; its "no data" is the layer's label, which the map
             // shows on hover in the farm's title (FR-024).
-            var slab = new DrawRect(area, FarmDrawList.FallowPane, FarmDrawList.Fallow);
-            return new FarmLayer(farm.Label, [Mark(slab)]);
+            return new FarmLayer(farm.Label, [Mark(FarmDrawList.FallowSlab(area))]);
         }
 
         // 008 FR-024: every mark carries its plot, so the map makes each plot a hover target with its own text; the files

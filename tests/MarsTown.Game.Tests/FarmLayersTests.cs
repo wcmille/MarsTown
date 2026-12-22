@@ -1,17 +1,20 @@
 using MarsTown.Farm.Days;
 using MarsTown.Farm.Plots;
+using MarsTown.Farm.Report;
 using MarsTown.Scene;
 
-namespace MarsTown.Farm.Tests.Scenarios;
+namespace MarsTown.Game.Tests;
 
 public sealed class FarmLayersTests
 {
     private static readonly PlotRect Area = new(100, 50, 400, 400);
 
     private static FarmView Farm(FarmState state = FarmState.Fresh) => FarmDeriver.Derive(
-        Us1PlotTests.Report([Us1PlotTests.File("src/A.cs", 30, 90), Us1PlotTests.File("src/B.cs", 10, 30)]),
+        new CodeReport(new DateTime(2026, 12, 16, 9, 10, 0), "abc1234", false, [File("src/A.cs", 30, 90), File("src/B.cs", 10, 30)], []),
         state,
         Area);
+
+    private static ReportFile File(string path, int? cx, double? line) => new(path, 100, cx, line, 70, 60);
 
     [Fact]
     public void Every_draw_item_becomes_a_mark_in_the_unit_square()
