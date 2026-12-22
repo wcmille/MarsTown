@@ -13,3 +13,9 @@
 11. Moving code between assemblies breaks source-scanning constraint tests (`NoNetworkTests`); grep `tests/` for the scanned text before planning and update them in the same commit.
 12. Do a defect found during a refactor as its own `fix:` commit before the move, so the refactor commit stays behavior-preserving.
 13. When a file outside the brief calls the changed method by name, keep that signature and let it delegate; list copies left in other assemblies for a later round instead of widening the brief.
+14. A reference guard must check the project file, the built assembly and the source: the compiler drops unused references from the assembly, so an assembly-only check passes while the csproj still has the edge.
+15. Read the `ProjectReference` lines of both the source and the test project before planning a move between assemblies; report any new reference as a decision made.
+16. Moved code often reaches internal members of its old assembly: give the old assembly a small public factory rather than widening the member.
+17. When the sites merged into one table answer different questions (drawing, hover, timing), hash each facet apart per kind, and build the pin's view so each site has a case only it decides; rerun every break after changing the view.
+18. To inject a port into a static reader, add an overload that takes the port plus a factory that adapts it, and keep the old signatures as one-line defaults.
+19. Make deliberate breaks with the Edit tool: PowerShell 5.1 `Set-Content -Encoding utf8` adds a byte order mark.
