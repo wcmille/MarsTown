@@ -32,7 +32,8 @@ public sealed class ManifestTests
              ("P16", ".claude/agents/floyd.md", "Create"), ("P17", ".claude/agents/carol.md", "Create"),
              ("P18", ".claude/agents/scrooge.md", "Create"), ("P19", ".claude/agents/hodor.md", "Create"),
              ("P20", ".claude/agents/xavier.md", "Create"), ("P21", ".claude/agents/wright.md", "Create"),
-             ("P22", "docs/Agent_Workplaces.md", "Create")],
+             ("P22", "docs/Agent_Workplaces.md", "Create"), ("P23", "docs/Quality_CSharp.md", "Create"),
+             ("P24", "docs/Agent_Standard.md", "Create")],
             Entries(manifest));
         Assert.All(manifest["items"]!.AsArray().Where(i => i!["mode"]!.GetValue<string>() == "Create"), item =>
         {

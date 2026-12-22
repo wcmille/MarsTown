@@ -18,6 +18,8 @@
     <EmbeddedResource Include="..\..\.claude\agents\xavier.md" LogicalName="templates/xavier.md" />
     <EmbeddedResource Include="..\..\.claude\agents\wright.md" LogicalName="templates/wright.md" />
     <EmbeddedResource Include="..\..\docs\Agent_Workplaces.md" LogicalName="templates/Agent_Workplaces.md" />
+    <EmbeddedResource Include="..\..\docs\Quality_CSharp.md" LogicalName="templates/Quality_CSharp.md" />
+    <EmbeddedResource Include="..\..\docs\Agent_Standard.md" LogicalName="templates/Agent_Standard.md" />
     <EmbeddedResource Include="..\..\docs\colony-report-template.md" LogicalName="templates/colony-report-template.md" />
     <EmbeddedResource Include="..\..\tools\log-quota.ps1" LogicalName="templates/log-quota.ps1" />
     <EmbeddedResource Include="Templates\Characters.md" LogicalName="templates/Characters.md" />

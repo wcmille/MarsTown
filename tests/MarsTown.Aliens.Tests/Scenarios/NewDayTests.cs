@@ -81,17 +81,13 @@ public sealed class NewDayTests : IDisposable
     }
 
     [Fact]
-    public async Task D11_a_site_whose_aliens_died_in_a_day_stays_until_the_next_day_then_is_retired_and_the_next_site_moves_up()
+    public async Task D11_a_site_whose_aliens_died_in_a_day_is_retired_at_once_and_the_next_site_moves_up()
     {
         s.Report(Reports.BugFound(new Bug("A1", Test: "N.C.A")), "W1");
         s.Report(Reports.BugFound(new Bug("B1")), "W2");
         day.NextRun = [Red("N.C.A")];
         await day.Start();
         day.NextRun = [Green("N.C.A")];
-        await day.Start();
-
-        Assert.Equal([s.Worktree("W1").WorktreePath, s.Worktree("W2").WorktreePath], Colony().Sites.Select(x => x.WorktreePath));
-
         await day.Start();
 
         Assert.Equal([(s.Worktree("W2").WorktreePath, 0)], Colony().Sites.Select(x => (x.WorktreePath, x.Index)));

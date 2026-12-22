@@ -509,22 +509,18 @@ public sealed class ProjectorTests
     }
 
     [Fact]
-    public void Us5_sc5_a_site_with_only_dead_aliens_and_Floyd_home_is_retired_by_the_next_game_run_and_the_later_sites_move_up()
+    public void Us5_sc5_a_site_whose_aliens_are_all_gone_and_Floyd_home_is_retired_at_once_and_the_later_sites_move_up()
     {
         events.Add(Reports.BugFound(new Bug("A1", Test: "N.C.A")), W1);
         events.Add(Reports.BugFound(new Bug("B1")), W2);
         events.Add(Reports.AgentResults(new Result("N.C.A", "red")), W1);
         events.Add(Reports.AgentResults(new Result("N.C.A", "green")), W1);
 
-        var before = events.Project();
-        Assert.Equal(FloydState.Home, before.FloydOf(W1.WorktreePath));
-        Assert.Equal([(W1.WorktreePath, 0), (W2.WorktreePath, 1)], before.Sites.Select(s => (s.WorktreePath, s.Index)));
+        var colony = events.Project();
 
-        events.Add(Reports.GameResults(1), W2);
-
-        var after = events.Project();
-        Assert.Equal([(W2.WorktreePath, 0)], after.Sites.Select(s => (s.WorktreePath, s.Index)));
-        Assert.Equal(2, after.Aliens.Count);
+        Assert.Equal(FloydState.Home, colony.FloydOf(W1.WorktreePath));
+        Assert.Equal([(W2.WorktreePath, 0)], colony.Sites.Select(s => (s.WorktreePath, s.Index)));
+        Assert.Equal(2, colony.Aliens.Count);
     }
 
     [Fact]

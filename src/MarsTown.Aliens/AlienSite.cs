@@ -15,32 +15,31 @@ public sealed record AlienSite(string WorktreePath, string Branch, FloydState Fl
 
 /// <summary>
 /// Groups the aliens and the Floyds by worktree path into the listed sites (FR-017 to FR-019): a path is listed while
-/// it has an open or wounded alien or its Floyd is out, and with only dead or closed aliens until a game test run newer
-/// than its last alien event (D11); the run that killed them is not newer, so the site stays until the next day.
+/// it has an open or wounded alien or its Floyd is out. A site that had aliens and has none open or wounded now is
+/// retired at once (developer, 2026-12-22, replacing the next-game-run rule of D11); its bodies stay in the colony.
 /// Sites are ordered by path, ordinal (FR-018). Dead aliens whose fix commit is in <c>landed</c> are left out of the
 /// grouping (US6), so they take no slot and a path left with nothing to show is not listed.
 /// </summary>
 internal static class AlienSites
 {
     public static IReadOnlyList<AlienSite> List(
-        IReadOnlyList<Alien> all, IReadOnlyList<(FloydState State, long LastId, WorktreeKey Key)> floyds, long lastGameRun, IReadOnlySet<string>? landed = null)
+        IReadOnlyList<Alien> all, IReadOnlyList<(FloydState State, long LastId, WorktreeKey Key)> floyds, IReadOnlySet<string>? landed = null)
     {
         var hidden = all.Where(a => Landed(a, landed)).ToList();
         var aliens = all.Except(hidden).ToList();
         var paths = aliens.Select(a => a.Worktree.WorktreePath).Concat(floyds.Select(f => f.Key.WorktreePath)).Distinct(StringComparer.OrdinalIgnoreCase);
         return [.. paths
-            .Select(path => Site(path, aliens, floyds, lastGameRun))
+            .Select(path => Site(path, aliens, floyds))
             .OfType<AlienSite>()
             .OrderBy(s => s.WorktreePath, StringComparer.Ordinal)
             .Select((s, i) => s with { Index = i, LandedBodies = hidden.Count(a => WorktreeKey.SamePath(a.Worktree.WorktreePath, s.WorktreePath)) })];
     }
 
-    private static AlienSite? Site(string path, IReadOnlyList<Alien> aliens, IReadOnlyList<(FloydState State, long LastId, WorktreeKey Key)> floyds, long lastGameRun)
+    private static AlienSite? Site(string path, IReadOnlyList<Alien> aliens, IReadOnlyList<(FloydState State, long LastId, WorktreeKey Key)> floyds)
     {
         var own = aliens.Where(a => WorktreeKey.SamePath(a.Worktree.WorktreePath, path)).ToList();
         var floyd = floyds.Where(f => WorktreeKey.SamePath(f.Key.WorktreePath, path)).Select(f => ((FloydState State, long LastId, WorktreeKey Key)?)f).SingleOrDefault();
-        var lastAlienEvent = own.Count == 0 ? 0 : own.Max(a => a.History[^1].EventId);
-        var listed = own.Any(a => a.IsActive) || floyd?.State is FloydState.Hunting or FloydState.AtSite || (own.Count > 0 && lastGameRun <= lastAlienEvent);
+        var listed = own.Any(a => a.IsActive) || floyd?.State is FloydState.Hunting or FloydState.AtSite;
         if (!listed)
         {
             return null;

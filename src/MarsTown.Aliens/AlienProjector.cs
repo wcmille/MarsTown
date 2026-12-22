@@ -37,7 +37,6 @@ public static class AlienProjector
 
         // One Floyd per worktree path, compared ignoring case (FR-017, research R17).
         private readonly Dictionary<string, FloydMark> floyds = new(StringComparer.OrdinalIgnoreCase);
-        private long lastGameRun;
 
         public void Apply(EventRow row)
         {
@@ -100,7 +99,7 @@ public static class AlienProjector
             var states = floyds.ToDictionary(f => f.Key, f => f.Value.State, StringComparer.OrdinalIgnoreCase);
             return new AlienColony(built, states, [.. stale], tracked)
             {
-                Sites = AlienSites.List(built, [.. floyds.Values.Select(f => (f.State, f.LastId, f.Key))], lastGameRun, landed),
+                Sites = AlienSites.List(built, [.. floyds.Values.Select(f => (f.State, f.LastId, f.Key))], landed),
                 Warnings = [.. warnings],
             };
         }
@@ -163,10 +162,6 @@ public static class AlienProjector
             if (row.IsGameRun)
             {
                 MarkStale(key, unreadable);
-                if (!unreadable)
-                {
-                    lastGameRun = row.Id;
-                }
             }
 
             if (unreadable)

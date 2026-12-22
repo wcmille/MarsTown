@@ -24,6 +24,8 @@ public sealed partial class EmbeddedTemplateTests
     [InlineData("xavier.md", ".claude/agents/xavier.md")]
     [InlineData("wright.md", ".claude/agents/wright.md")]
     [InlineData("Agent_Workplaces.md", "docs/Agent_Workplaces.md")]
+    [InlineData("Quality_CSharp.md", "docs/Quality_CSharp.md")]
+    [InlineData("Agent_Standard.md", "docs/Agent_Standard.md")]
     [InlineData(Templates.ReportTemplate, "docs/colony-report-template.md")]
     [InlineData(Templates.LogQuota, "tools/log-quota.ps1")]
     public void The_linked_templates_are_the_repository_files(string template, string source) =>
@@ -115,6 +117,8 @@ public sealed partial class EmbeddedTemplateTests
     [InlineData("xavier.md")]
     [InlineData("wright.md")]
     [InlineData("Agent_Workplaces.md")]
+    [InlineData("Quality_CSharp.md")]
+    [InlineData("Agent_Standard.md")]
     [InlineData(Templates.Characters)]
     [InlineData(Templates.AgentProject)]
     [InlineData(Templates.ReportTemplate)]

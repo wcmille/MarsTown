@@ -60,7 +60,7 @@ public sealed class NewFilesOnlyTests
         Assert.Contains(("skipped", "P20", ".claude/agents/xavier.md", "exists"), results);
         Assert.Contains(("skipped", "P21", ".claude/agents/wright.md", "exists"), results);
         Assert.Contains(("skipped", "P2", "docs/Characters.md", "exists"), results);
-        Assert.All(report.Items.Where(i => i.Id is "P3" or "P4" or "P5" or "P6" or "P11" or "P9" or "P22"), i => Assert.Equal("created", i.Result));
+        Assert.All(report.Items.Where(i => i.Id is "P3" or "P4" or "P5" or "P6" or "P11" or "P9" or "P22" or "P23" or "P24"), i => Assert.Equal("created", i.Result));
         Assert.Equal([("skipped", "P7", ".gitignore", "ignored")], results.Where(r => r.Id == "P7"));
         Assert.DoesNotContain(results, r => r.Result == "needs-manual");
     }

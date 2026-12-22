@@ -22,9 +22,9 @@ public sealed class ProvisioningApplyTests
              ".agents/skills/picard-orchestration/SKILL.md", "GEMINI.md",
              ".claude/agents/floyd.md", ".claude/agents/carol.md", ".claude/agents/scrooge.md",
              ".claude/agents/hodor.md", ".claude/agents/xavier.md", ".claude/agents/wright.md",
-             "docs/Agent_Workplaces.md", ".marstown/manifest.json"],
+             "docs/Agent_Workplaces.md", "docs/Quality_CSharp.md", "docs/Agent_Standard.md", ".marstown/manifest.json"],
             f.Fs.Log.Where(e => e.Op == "move").Select(e => e.Path[(ProjectFixture.Project.Length + 1)..].Replace('\\', '/')));
-        Assert.Equal(18, report.FilesCreated);
+        Assert.Equal(20, report.FilesCreated);
         Assert.Equal(["ensure"], f.Store.Calls);
         Assert.Equal(DatabaseSchema.Current, f.Store.State);
     }
@@ -46,6 +46,8 @@ public sealed class ProvisioningApplyTests
     [InlineData(".claude/agents/xavier.md")]
     [InlineData(".claude/agents/wright.md")]
     [InlineData("docs/Agent_Workplaces.md")]
+    [InlineData("docs/Quality_CSharp.md")]
+    [InlineData("docs/Agent_Standard.md")]
     public void Standard_agents_and_agent_workplaces_are_the_repository_files_byte_for_byte(string relative)
     {
         f.Apply();
@@ -65,6 +67,8 @@ public sealed class ProvisioningApplyTests
             ("P20", ".claude/agents/xavier.md"),
             ("P21", ".claude/agents/wright.md"),
             ("P22", "docs/Agent_Workplaces.md"),
+            ("P23", "docs/Quality_CSharp.md"),
+            ("P24", "docs/Agent_Standard.md"),
         };
         var versions = new Dictionary<string, int>();
         foreach (var (_, path) in files)
