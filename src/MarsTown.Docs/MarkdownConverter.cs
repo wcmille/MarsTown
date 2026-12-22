@@ -197,11 +197,20 @@ internal sealed class InlineWriter(Func<string, string> rewriteHref, Func<string
         return -1;
     }
 
+    /// <summary>
+    /// The <c>](</c> after the bracketed text that starts at <paramref name="textStart"/> and the <c>)</c> that closes the
+    /// target, or null when either is missing.
+    /// </summary>
+    private static (int Middle, int End)? Bracketed(string text, int textStart)
+    {
+        var middle = TextEnd(text, textStart);
+        var end = middle < 0 ? -1 : TargetEnd(text, middle + 2);
+        return end < 0 ? null : (middle, end);
+    }
+
     private int Link(string text, int i, StringBuilder sb)
     {
-        var middle = TextEnd(text, i + 1);
-        var end = middle < 0 ? -1 : TargetEnd(text, middle + 2);
-        if (end < 0)
+        if (Bracketed(text, i + 1) is not (var middle, var end))
         {
             return Literal("[", i + 1, sb);
         }
@@ -216,9 +225,7 @@ internal sealed class InlineWriter(Func<string, string> rewriteHref, Func<string
     /// <summary><c>![alt](path)</c> as an <c>img</c>: the alt text is kept as plain text, the path goes through the image rewriter.</summary>
     private int Image(string text, int i, StringBuilder sb)
     {
-        var middle = TextEnd(text, i + 2);
-        var end = middle < 0 ? -1 : TargetEnd(text, middle + 2);
-        if (end < 0)
+        if (Bracketed(text, i + 2) is not (var middle, var end))
         {
             return Literal("!", i + 1, sb);
         }

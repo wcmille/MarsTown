@@ -76,17 +76,11 @@ public sealed class NewDay(string repoRoot, NewDayPorts ports, PlotRect farmArea
         return Directory.Exists(own) ? own : Path.Combine(main, FarmSettings.ReportFolder);
     }
 
-    private static string? FindReportFolder(string root)
-    {
-        var primary = Path.Combine(root, FarmSettings.ReportFolder);
-        if (File.Exists(Path.Combine(primary, "summary.md")))
-        {
-            return primary;
-        }
+    private static string? FindReportFolder(string root) =>
+        WithSummary(Path.Combine(root, FarmSettings.ReportFolder)) ?? WithSummary(Path.Combine(root, FarmSettings.FallbackReportFolder));
 
-        var fallback = Path.Combine(root, FarmSettings.FallbackReportFolder);
-        return File.Exists(Path.Combine(fallback, "summary.md")) ? fallback : null;
-    }
+    /// <summary><paramref name="folder"/> when it holds a <c>summary.md</c>; otherwise null.</summary>
+    private static string? WithSummary(string folder) => File.Exists(Path.Combine(folder, "summary.md")) ? folder : null;
 
     /// <summary>
     /// The farm as it stands: the current report, stale when it is flagged or old or the last Start new day failed,
@@ -234,28 +228,23 @@ public sealed class NewDay(string repoRoot, NewDayPorts ports, PlotRect farmArea
     }
 
     /// <summary>The CodeMetrics run; a throw, a timeout or a cancel is a failure, never an error.</summary>
-    private async Task<RunResult> RunCodeMetricsAsync(CancellationToken ct)
-    {
-        try
-        {
-            return await ports.CodeMetrics.RunAsync(repoRoot, ct);
-        }
-        catch (Exception e) when (e is not OutOfMemoryException)
-        {
-            return RunResult.Failure(e.Message);
-        }
-    }
+    private Task<RunResult> RunCodeMetricsAsync(CancellationToken ct) =>
+        Guarded(() => ports.CodeMetrics.RunAsync(repoRoot, ct), RunResult.Failure);
 
     /// <summary>The game's test run; a throw is an unreadable run (FR-016).</summary>
-    private async Task<TestRunResult> RunTestsAsync(CancellationToken ct)
+    private Task<TestRunResult> RunTestsAsync(CancellationToken ct) =>
+        Guarded(() => ports.Tests.RunAsync(repoRoot, ct), TestRunResult.Unreadable);
+
+    /// <summary>The answer of <paramref name="run"/>; any throw but running out of memory becomes <paramref name="failed"/> of its message.</summary>
+    private static async Task<T> Guarded<T>(Func<Task<T>> run, Func<string, T> failed)
     {
         try
         {
-            return await ports.Tests.RunAsync(repoRoot, ct);
+            return await run();
         }
         catch (Exception e) when (e is not OutOfMemoryException)
         {
-            return TestRunResult.Unreadable(e.Message);
+            return failed(e.Message);
         }
     }
 }

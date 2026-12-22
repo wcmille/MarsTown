@@ -56,7 +56,8 @@ public static class ReportValidator
 
     private static ReportValidation Rejected(string field, string message) => new([new Reason(field, message)], null);
 
-    private static string List(IEnumerable<string> values) => string.Join(", ", values);
+    /// <summary>The values in their order, separated by a comma and a space, as a reason names the allowed ones.</summary>
+    private static string List<T>(IEnumerable<T> values) => string.Join(", ", values);
 
     /// <summary>The string, or null when it holds an escape .NET cannot read, such as a lone surrogate (\ud83d).</summary>
     private static string? TextOf(JsonElement value)
@@ -70,8 +71,6 @@ public static class ReportValidator
             return null;
         }
     }
-
-    private static string List(IEnumerable<int> values) => string.Join(", ", values);
 
     private sealed class Checker(JsonElement root)
     {

@@ -79,11 +79,8 @@ public static class Hover
     /// </summary>
     private static string? Figure(ColonyView view, string objectId)
     {
-        var parts = objectId.Split(':');
-        var agent = parts.Length > 1 ? view.Agents.FirstOrDefault(a => string.Equals(a.Name, parts[1], StringComparison.OrdinalIgnoreCase)) : null;
-        var row = agent is null ? null
-            : parts.Length > 2 && int.TryParse(parts[2], System.Globalization.CultureInfo.InvariantCulture, out var i) && i >= 0 && i < agent.Presence.Count ? agent.Presence[i]
-            : agent.Presence.Count == 1 ? agent.Presence[0] : null;
+        var agent = FigureId.Agent(view, objectId);
+        var row = agent is null ? null : FigureId.Row(agent, objectId) ?? (agent.Presence.Count == 1 ? agent.Presence[0] : null);
         return row switch
         {
             { WorktreePath: string path } when row.Place == "farm" || row.Animation == "sleeping" => $"{agent!.Name} · {row.Branch ?? "?"} · {path}",

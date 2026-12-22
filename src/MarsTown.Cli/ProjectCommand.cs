@@ -116,10 +116,7 @@ public static class ProjectCommand
 
         try
         {
-            return string.Equals(
-                Path.TrimEndingDirectorySeparator(Path.GetFullPath(a)),
-                Path.TrimEndingDirectorySeparator(Path.GetFullPath(b)),
-                StringComparison.OrdinalIgnoreCase);
+            return FolderPaths.Same(a, b);
         }
         catch (Exception e) when (e is ArgumentException or NotSupportedException)
         {

@@ -25,26 +25,10 @@ public sealed class DeskActions(string folder, ColonyStore store, PermissionTabl
     public DeskResult MarkPlanned(DeskActor actor, string feature, bool confirmed)
     {
         ArgumentNullException.ThrowIfNull(actor);
-        if (Guard(DeskPermissions.MarkPlanned, actor, feature, feature) is { } refused)
+        var (id, early) = StatusChange(DeskPermissions.MarkPlanned, actor, feature, FeatureStatus.Planned, confirmed, spec => $"mark {spec} Planned");
+        if (early is not null)
         {
-            return refused;
-        }
-
-        if (SpecCheck(actor, feature) is { } invalid)
-        {
-            return invalid;
-        }
-
-        var (id, status) = Spec(feature)!.Value;
-
-        if (status == FeatureStatus.Planned)
-        {
-            return new DeskResult(DeskResult.Unchanged, $"{id} is already Planned", actor.Name, $"{id} was already Planned");
-        }
-
-        if (!confirmed)
-        {
-            return Confirm(actor, $"mark {id} Planned? Its status line changes to Planned; Picard commits it.");
+            return early;
         }
 
         var marked = Service().Act(new ActionRequest(DeskPermissions.MarkPlanned, actor.Kind.Name(), id));
@@ -63,26 +47,10 @@ public sealed class DeskActions(string folder, ColonyStore store, PermissionTabl
     public DeskResult BackToDraft(DeskActor actor, string feature, bool confirmed)
     {
         ArgumentNullException.ThrowIfNull(actor);
-        if (Guard(DeskPermissions.BackToDraft, actor, feature, feature) is { } refused)
+        var (id, early) = StatusChange(DeskPermissions.BackToDraft, actor, feature, FeatureStatus.Draft, confirmed, spec => $"move {spec} back to Draft");
+        if (early is not null)
         {
-            return refused;
-        }
-
-        if (SpecCheck(actor, feature) is { } invalid)
-        {
-            return invalid;
-        }
-
-        var (id, status) = Spec(feature)!.Value;
-
-        if (status == FeatureStatus.Draft)
-        {
-            return new DeskResult(DeskResult.Unchanged, $"{id} is already Draft", actor.Name, $"{id} was already Draft");
-        }
-
-        if (!confirmed)
-        {
-            return Confirm(actor, $"move {id} back to Draft? Its status line changes to Draft; Picard commits it.");
+            return early;
         }
 
         var edit = SpecStatusEditor.SetStatus(folder, id, actor.Kind, FeatureStatus.Draft);
@@ -250,6 +218,34 @@ public sealed class DeskActions(string folder, ColonyStore store, PermissionTabl
         var path = Path.Combine(folder, "specs", id, "spec.md");
         var line = SpecReader.ParseStatus(File.Exists(path) ? File.ReadAllText(path) : null);
         return (id, line.WarningCode == SpecReader.StatusMissing ? null : line.Status);
+    }
+
+    /// <summary>
+    /// The steps Mark Planned and Back to Draft share before either changes a spec: permission, the spec and its status
+    /// line must exist, the spec must not already be at <paramref name="target"/>, then confirmation, asked as
+    /// "<paramref name="ask"/>? Its status line changes to ...". The answer is the spec folder and, when the action stops
+    /// here, its result; a null result means go on.
+    /// </summary>
+    private (string Id, DeskResult? Early) StatusChange(string action, DeskActor actor, string feature, string target, bool confirmed, Func<string, string> ask)
+    {
+        if (Guard(action, actor, feature, feature) is { } refused)
+        {
+            return (feature, refused);
+        }
+
+        if (SpecCheck(actor, feature) is { } invalid)
+        {
+            return (feature, invalid);
+        }
+
+        var (id, status) = Spec(feature)!.Value;
+
+        if (status == target)
+        {
+            return (id, new DeskResult(DeskResult.Unchanged, $"{id} is already {target}", actor.Name, $"{id} was already {target}"));
+        }
+
+        return (id, confirmed ? null : Confirm(actor, $"{ask(id)}? Its status line changes to {target}; Picard commits it."));
     }
 
     /// <summary>The rejection for a spec that does not exist or has no status line; null when it can be edited.</summary>

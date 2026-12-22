@@ -1,3 +1,4 @@
+using MarsTown.Projects;
 using MarsTown.Projects.Settings;
 
 namespace MarsTown.Game.Menu;
@@ -59,10 +60,7 @@ public sealed class MenuSettings(ISettingsStore store, SettingsRead? initial, st
         return written;
     }
 
-    internal static bool SamePath(string? a, string? b) => a is not null && b is not null && SamePathOf(a, b);
-
-    private static bool SamePathOf(string a, string b) =>
-        string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(a)), Path.TrimEndingDirectorySeparator(Path.GetFullPath(b)), StringComparison.OrdinalIgnoreCase);
+    internal static bool SamePath(string? a, string? b) => a is not null && b is not null && FolderPaths.Same(a, b);
 }
 
 /// <summary>

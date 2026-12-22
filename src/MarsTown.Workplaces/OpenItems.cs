@@ -19,19 +19,7 @@ public static class OpenItems
     public static IReadOnlyList<OpenItem> Read(ColonyStore store)
     {
         ArgumentNullException.ThrowIfNull(store);
-        List<JsonObject> rows;
-        try
-        {
-            rows = [.. new[] { Suggestion, Finding, Resolved }
-                .SelectMany(kind => store.History(new HistoryFilter { Kind = kind }).Rows)
-                .OrderBy(r => r["event_id"]!.GetValue<long>())];
-        }
-        catch (StoreException)
-        {
-            return [];
-        }
-
-        return Derive(rows);
+        return Derive([.. MergedHistory.Read(store, new[] { Suggestion, Finding, Resolved }.Select(kind => new HistoryFilter { Kind = kind }))]);
     }
 
     private static List<OpenItem> Derive(List<JsonObject> rows)

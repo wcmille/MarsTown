@@ -30,6 +30,19 @@ public static class RepositoryLocator
             string.IsNullOrEmpty(branch) ? RepositoryInfo.DetachedBranch : branch);
     }
 
+    /// <summary>As <see cref="Locate"/>, but null when the directory is not in a git repository (or does not exist).</summary>
+    public static RepositoryInfo? TryLocate(string directory)
+    {
+        try
+        {
+            return Locate(directory);
+        }
+        catch (RepositoryNotFoundException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>An absolute path with the platform's separators and no trailing separator; surrounding whitespace is trimmed first.</summary>
     public static string NormalizePath(string path) => FullPath(path.Trim());
 

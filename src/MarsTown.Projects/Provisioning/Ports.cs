@@ -26,17 +26,7 @@ public interface IStoreProvisioner
 /// <summary>The real probe: <see cref="RepositoryLocator"/>.</summary>
 public sealed class GitRepositoryProbe : IRepositoryProbe
 {
-    public RepositoryInfo? Locate(string folder)
-    {
-        try
-        {
-            return RepositoryLocator.Locate(folder);
-        }
-        catch (RepositoryNotFoundException)
-        {
-            return null;
-        }
-    }
+    public RepositoryInfo? Locate(string folder) => RepositoryLocator.TryLocate(folder);
 }
 
 /// <summary>The real store: <see cref="ColonyStore"/>.</summary>
