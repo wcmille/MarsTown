@@ -19,26 +19,31 @@ public static class ColonyOpener
     /// </summary>
     public static ColonyModel Open(string folder, IStoreReader store, IStoreWriter writer, Store.IClock clock)
     {
-        if (Directory.Exists(Path.Combine(folder, "specs")) && GitReader.Read(folder).IsRepository && store.State == StoreState.Available)
+        var git = Directory.Exists(Path.Combine(folder, "specs")) ? GitReader.Read(folder) : null;
+        if (git is { IsRepository: true } && store.State == StoreState.Available)
         {
             new StatusSync(folder, store, writer, clock).Run();
         }
 
-        return Open(folder, store);
+        return Open(folder, store, null, git);
     }
 
     /// <summary>
     /// Opens <paramref name="folder"/> read-only; <paramref name="store"/> null means no store was found.
     /// <paramref name="contributors"/> add their parts after derivation, in order (research R17).
     /// </summary>
-    public static ColonyModel Open(string folder, IStoreReader? store, IReadOnlyList<Contributors.IColonyContributor>? contributors = null)
+    public static ColonyModel Open(string folder, IStoreReader? store, IReadOnlyList<Contributors.IColonyContributor>? contributors = null) =>
+        Open(folder, store, contributors, null);
+
+    /// <summary>As the public overload, with the git state already read (null: read it here).</summary>
+    private static ColonyModel Open(string folder, IStoreReader? store, IReadOnlyList<Contributors.IColonyContributor>? contributors, GitState? known)
     {
         if (!Directory.Exists(Path.Combine(folder, "specs")))
         {
             throw new NoSpecsException(folder);
         }
 
-        var git = GitReader.Read(folder);
+        var git = known ?? GitReader.Read(folder);
         var sources = new ColonySources(
             SpecReader.ReadAll(folder),
             AgentFileReader.ReadAll(folder),

@@ -4,40 +4,13 @@ using System.Text;
 
 namespace MarsTown.Colony.Sources;
 
-/// <summary>Reads the opened folder's git state by running <c>git</c>; never writes. Five git calls per read.</summary>
+/// <summary>Reads the opened folder's git state by running <c>git</c>; never writes. Five git calls per read, none while the repository's refs stand still (<see cref="GitStateReader"/>).</summary>
 public static class GitReader
 {
-    private static readonly string[] DefaultBranchNames = ["main", "master"];
+    private static readonly GitStateReader Shared = new(Run);
 
-    public static GitState Read(string folder)
-    {
-        var repo = Run(folder, "rev-parse", "--is-inside-work-tree", "--show-toplevel");
-        var lines = Lines(repo.Output);
-        if (repo.ExitCode != 0 || lines.Count < 2 || lines[0] != "true")
-        {
-            return GitState.NotARepository;
-        }
-
-        var current = Run(folder, "branch", "--show-current").Output;
-        var worktrees = ParseWorktrees(Run(folder, "worktree", "list", "--porcelain").Output);
-        var branches = Lines(Run(folder, "for-each-ref", "refs/heads", "--format=%(refname:short)%09%(objectname)").Output)
-            .Select(l => l.Split('\t'))
-            .Where(p => p.Length == 2)
-            .Select(p => new BranchEntry(p[0], p[1]))
-            .ToList();
-        var defaultBranch = DefaultBranchNames.FirstOrDefault(name => branches.Any(b => b.Name == name));
-        var merged = defaultBranch is null
-            ? new HashSet<string>(StringComparer.Ordinal)
-            : Lines(Run(folder, "branch", "--merged", defaultBranch, "--format=%(refname:short)").Output).ToHashSet(StringComparer.Ordinal);
-        return new GitState(
-            true,
-            NormalizePath(lines[1]),
-            current.Length == 0 ? null : current,
-            worktrees,
-            branches,
-            defaultBranch,
-            merged);
-    }
+    /// <summary>The git state of <paramref name="folder"/>, through one reader shared by the whole app.</summary>
+    public static GitState Read(string folder) => Shared.Read(folder);
 
     /// <summary>
     /// Who last changed the status line of <paramref name="relativePath"/> (<c>git blame</c>): the author name, or
