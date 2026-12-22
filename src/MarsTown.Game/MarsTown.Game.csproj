@@ -28,6 +28,7 @@
     <ProjectReference Include="..\MarsTown.Aliens\MarsTown.Aliens.csproj" />
     <ProjectReference Include="..\MarsTown.Workplaces\MarsTown.Workplaces.csproj" />
     <ProjectReference Include="..\MarsTown.Projects\MarsTown.Projects.csproj" />
+    <ProjectReference Include="..\MarsTown.Sound\MarsTown.Sound.csproj" />
     <!-- The marstown CLI beside the game, for the report shim's cli path (016 D5). -->
     <ProjectReference Include="..\MarsTown.Cli\MarsTown.Cli.csproj" />
   </ItemGroup>

@@ -41,7 +41,7 @@ Planned by the developer 2026-12-21 ("Build it"; D1 to D8 as recommended). Desig
 
 ## Phase 7: Game wiring (US1 to US4)
 
-- [ ] T015 Failing tests, then `GameSound` in `src/MarsTown.Game/GameSound.cs` and `MapSession.Reads`, `LastEvents`, `Sound`: opening a folder is silent, a new event then sounds once when unmuted; muted sounds nothing and unmuting does not replay; `M` toggles and the file keeps it; a click on the control toggles and is taken, a click elsewhere is not; the wheel over the control steps the volume and is taken; nothing while the project dialog or the beacon panel is open; a new session (project switch) is silent for its history; a throwing port adds one ticker note; the control's state is drawn on the session.
+- [x] T015 Failing tests, then `GameSound` in `src/MarsTown.Game/GameSound.cs` and `MapSession.Reads`, `LastEvents`, `Sound`: opening a folder is silent, a new event then sounds once when unmuted; muted sounds nothing and unmuting does not replay; `M` toggles and the file keeps it; a click on the control toggles and is taken, a click elsewhere is not; the wheel over the control steps the volume and is taken; nothing while the project dialog or the beacon panel is open; a new session (project switch) is silent for its history; a throwing port adds one ticker note; the control's state is drawn on the session.
 - [ ] T016 `MonoGameAudio` (the device adapter, no logic, no test) and `MapWindow` wiring: `GameSound.Update` each frame, key `M`, click and wheel routed through `GameSound` first.
 
 ## Phase 8: Documents and checks

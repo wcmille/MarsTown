@@ -101,6 +101,7 @@ public sealed class MapSession
         }
 
         lastBuilt = now;
+        Reads++;
         if (source is null)
         {
             View = ColonyView.Empty with { Refusal = notAProject };
@@ -116,6 +117,7 @@ public sealed class MapSession
         }
 
         var snapshot = source();
+        LastEvents = snapshot.Events;
         View = ColonyReader.Read(snapshot.Colony);
         ReadPresence();
         (lastTicker, lastFarm) = (Ticker.Compose(View, Ticker.Read(snapshot.Events)), snapshot.Farm);
@@ -137,7 +139,7 @@ public sealed class MapSession
     private void Rebuild()
     {
         drawnAt = clock.UtcNow;
-        Scene = SceneBuilder.Build(View, WithPresence(lastTicker), lastFarm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size, new SceneOptions { ProjectMenu = menu, View = Heading, RotateButtons = ShowRotateButtons, At = drawnAt });
+        Scene = SceneBuilder.Build(View, WithPresence(lastTicker), lastFarm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size, new SceneOptions { ProjectMenu = menu, View = Heading, RotateButtons = ShowRotateButtons, At = drawnAt, Sound = sound });
     }
 
     /// <summary>
@@ -326,6 +328,11 @@ public sealed class MapSession
     /// </summary>
     public Scene.Scene SceneAt(Point2 mouse)
     {
+        if (sound is not null && !IsDragging && !DeskOpen && !MenuOpen && SoundControl.Box(Size).Contains(mouse))
+        {
+            return Scene with { Primitives = [.. Scene.Primitives, .. SoundControl.Draw(sound, Size, hover: true)] };
+        }
+
         if (IsDragging || DeskOpen || MenuOpen || !Scene.MapArea.Contains(mouse))
         {
             return Scene;
@@ -371,6 +378,28 @@ public sealed class MapSession
 
         Rebuild();
     }
+
+    /// <summary>How many times the colony was read; the sound code decides once per read (015).</summary>
+    public int Reads { get; private set; }
+
+    /// <summary>The history events JSON of the last read, for the sound code (015); empty before any.</summary>
+    public string LastEvents { get; private set; } = "";
+
+    /// <summary>The sound control drawn at the right end of the ticker (015 D5); null draws none. A new value redraws the scene.</summary>
+    public SoundControlState? Sound
+    {
+        get => sound;
+        set
+        {
+            if (!Equals(sound, value))
+            {
+                sound = value;
+                Rebuild();
+            }
+        }
+    }
+
+    private SoundControlState? sound;
 
     /// <summary>The full name under a screen point, for the tooltip.</summary>
     public string? HoverAt(Point2 screen) =>
