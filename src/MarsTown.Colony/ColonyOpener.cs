@@ -5,7 +5,7 @@ namespace MarsTown.Colony;
 
 /// <summary>The folder has no <c>specs/</c> directory, so it is not a project the model can open (FR-015).</summary>
 public sealed class NoSpecsException(string folder)
-    : Exception($"no specs/ directory found in {folder}")
+    : Exception($"no {SpecLayout.FolderName}/ directory found in {folder}")
 {
     public string Folder { get; } = folder;
 }
@@ -19,7 +19,7 @@ public static class ColonyOpener
     /// </summary>
     public static ColonyModel Open(string folder, IStoreReader store, IStoreWriter writer, Store.IClock clock)
     {
-        var git = Directory.Exists(Path.Combine(folder, "specs")) ? GitReader.Read(folder) : null;
+        var git = SpecLayout.HasSpecs(folder) ? GitReader.Read(folder) : null;
         if (git is { IsRepository: true } && store.State == StoreState.Available)
         {
             new StatusSync(folder, store, writer, clock).Run();
@@ -38,7 +38,7 @@ public static class ColonyOpener
     /// <summary>As the public overload, with the git state already read (null: read it here).</summary>
     private static ColonyModel Open(string folder, IStoreReader? store, IReadOnlyList<Contributors.IColonyContributor>? contributors, GitState? known)
     {
-        if (!Directory.Exists(Path.Combine(folder, "specs")))
+        if (!SpecLayout.HasSpecs(folder))
         {
             throw new NoSpecsException(folder);
         }

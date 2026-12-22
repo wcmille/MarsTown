@@ -15,7 +15,7 @@ public static class GameStatusSync
     public static SyncResult? Run(string folder, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(folder);
-        if (!Directory.Exists(Path.Combine(folder, "specs")))
+        if (!SpecLayout.HasSpecs(folder))
         {
             return null;
         }
@@ -37,7 +37,7 @@ public static class GameStatusSync
     public static SyncResult? Run(string folder, RepositoryInfo? repository, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(folder);
-        if (repository is null || !Directory.Exists(Path.Combine(folder, "specs")))
+        if (repository is null || !SpecLayout.HasSpecs(folder))
         {
             return null;
         }

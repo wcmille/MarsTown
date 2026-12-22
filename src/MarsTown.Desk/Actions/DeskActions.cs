@@ -215,8 +215,7 @@ public sealed class DeskActions(string folder, ColonyStore store, PermissionTabl
             return null;
         }
 
-        var path = Path.Combine(folder, "specs", id, "spec.md");
-        var line = SpecReader.ParseStatus(File.Exists(path) ? File.ReadAllText(path) : null);
+        var line = SpecReader.ParseStatus(SpecReader.ReadSpec(folder, id));
         return (id, line.WarningCode == SpecReader.StatusMissing ? null : line.Status);
     }
 
@@ -252,7 +251,7 @@ public sealed class DeskActions(string folder, ColonyStore store, PermissionTabl
     private DeskResult? SpecCheck(DeskActor actor, string feature) => Spec(feature) switch
     {
         null => Rejected(actor, $"spec {feature} does not exist"),
-        (var id, null) => Rejected(actor, $"specs/{id}/spec.md has no **Status**: line"),
+        (var id, null) => Rejected(actor, $"{SpecLayout.RelativeSpecFile(id)} has no **Status**: line"),
         _ => null,
     };
 

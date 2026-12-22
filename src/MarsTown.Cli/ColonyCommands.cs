@@ -56,7 +56,7 @@ internal static class ColonyCommands
     {
         var options = Options.Parse(args, valueOptions: ["--root"], flagOptions: ["--pretty"]);
         var root = options.Value("--root") ?? currentDirectory;
-        if (!Directory.Exists(Path.Combine(root, "specs")))
+        if (!SpecLayout.HasSpecs(root))
         {
             throw new NoSpecsException(root);
         }

@@ -66,7 +66,7 @@ public sealed class StatusSync(string folder, IStoreReader reader, IStoreWriter 
             detail["from"] = from;
         }
 
-        detail["changed_by"] = GitReader.StatusLineAuthor(folder, $"specs/{feature}/spec.md");
+        detail["changed_by"] = GitReader.StatusLineAuthor(folder, SpecLayout.RelativeSpecFile(feature));
         detail["changed_at"] = ColonyStore.FormatTime(clock.UtcNow);
         var report = new JsonObject
         {

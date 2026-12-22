@@ -48,6 +48,33 @@ public sealed class SpecStatusActionPinTests : IDisposable
     }
 
     [Theory]
+    [InlineData("planned")]
+    [InlineData("draft")]
+    public void A_spec_folder_without_spec_md_is_rejected_as_having_no_status_line(string action)
+    {
+        Directory.CreateDirectory(Path.Combine(fixture.Folder, "specs", "007-pins"));
+
+        var result = Act(action, "7", confirmed: true);
+
+        Assert.Equal(DeskResult.Rejected, result.Status);
+        Assert.Equal("specs/007-pins/spec.md has no **Status**: line", result.Reason);
+        Assert.False(File.Exists(fixture.SpecPath("007-pins")));
+        Assert.Empty(fixture.Events());
+    }
+
+    [Theory]
+    [InlineData("planned", "Planned (2026-12-15)", "008-two words.v2 is already Planned")]
+    [InlineData("draft", "Draft", "008-two words.v2 is already Draft")]
+    public void A_spec_with_an_odd_folder_name_is_read_by_its_number(string action, string status, string reason)
+    {
+        fixture.WriteSpec("008-two words.v2", status);
+
+        var result = Act(action, "8", confirmed: false);
+
+        Assert.Equal((DeskResult.Unchanged, reason), (result.Status, result.Reason));
+    }
+
+    [Theory]
     [InlineData("planned", "Planned (2026-12-15)", "007-pins is already Planned", "007-pins was already Planned")]
     [InlineData("draft", "Draft", "007-pins is already Draft", "007-pins was already Draft")]
     public void A_spec_already_at_the_target_is_unchanged_by_its_number(string action, string status, string reason, string ticker)
