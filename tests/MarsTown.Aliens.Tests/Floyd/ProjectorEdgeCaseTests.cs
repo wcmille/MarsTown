@@ -54,14 +54,11 @@ public sealed class ProjectorEdgeCaseTests
     }
 
     [Fact]
-    public void Unreadable_game_run_does_not_retire_closed_site()
+    public void A_site_whose_only_alien_was_closed_as_lost_is_retired_at_once()
     {
         var report = events.Add(Reports.BugFound(new Bug("B1")), W1);
         events.Add(Reports.AlienClosed($"{report}-0"), W1);
-        events.Add(Reports.GameUnreadable(1), W1);
 
-        var site = Assert.Single(events.Project().Sites);
-
-        Assert.Equal(W1.WorktreePath, site.WorktreePath);
+        Assert.Empty(events.Project().Sites);
     }
 }

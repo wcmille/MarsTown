@@ -112,7 +112,7 @@ Several Floyds can work at once, like several Hodors: one shared house, one agen
 2. **Given** two sites, **When** the scene is rendered, **Then** site 1 stands at tile (15, 8) and site 2 at tile (15, 13), down and left of site 1, and both match the golden image candidates.
 3. **Given** three Floyds in three worktrees, **When** the colony is read, **Then** the sites are in worktree path order (the order 005 uses for its rows), the same input always gives the same order, and there is still one Floyd house.
 4. **Given** a Floyd who has started a hunt and found nothing yet, **When** the colony is read, **Then** his site is listed with no shapes and no alien, and he is shown hunting.
-5. **Given** two sites and Floyd in W1 with all his aliens dead and Floyd home, **When** the next Start new day has run, **Then** site 1 is retired and W2's site moves up to tile (15, 8).
+5. **Given** two sites and Floyd in W1 with all his aliens dead and Floyd home, **When** the colony is read, **Then** site 1 is retired at once (no wait for a Start new day) and W2's site moves up to tile (15, 8).
 6. **Given** more than six worktrees with aliens, **When** the scene is rendered, **Then** six sites are drawn and the sixth shows a label giving how many more sites there are and how many open and wounded aliens they hold; the data holds all of them.
 
 ---
@@ -127,7 +127,7 @@ Added 2026-12-16 (developer decision: "bug bodies disappear when those bugs have
 
 **How an alien is tied to its fix**: by the `commit` on the green result that killed it (`detail.results[].commit` of the `test_result` that moved it from wounded to dead; research R18). That commit holds the fix. An alien that died without a commit gets one from a later green result with a `commit` for the same test in the same worktree, while it is that test's most recent alien there; until then it has no fix to look up and keeps its body (until the site is retired by the existing rule). Open, wounded, closed and stale aliens have no fix and are never touched.
 
-**Already built**: the dead state and its flat posture, the rule that dead aliens are not counted, and the retire rule for a site with only dead or closed aliens. **Not built**: the `commit` field, the alien's link to it, the port that asks whether a commit is on main, and the hiding.
+**Already built**: the dead state and its flat posture, the rule that dead aliens are not counted, and the retire rule for a site with no open or wounded alien (at once, 2026-12-22). **Not built**: the `commit` field, the alien's link to it, the port that asks whether a commit is on main, and the hiding.
 
 **Acceptance Scenarios**:
 
@@ -136,7 +136,7 @@ Added 2026-12-16 (developer decision: "bug bodies disappear when those bugs have
 3. **Given** a dead alien whose fix is not on main, and an open, a wounded, a stale and a closed alien, **When** main is read, **Then** every one of them is still drawn and the count label is unchanged.
 4. **Given** a dead alien that died without a commit, **When** the colony is read, **Then** its body stays.
 5. **Given** main cannot be read (no `main` or `master` branch, git missing, an error), **When** the colony is read, **Then** every body stays and nothing is reported as an error or a warning.
-6. **Given** a site whose last bodies all left and its Floyd home, **When** the colony is read, **Then** the site is no longer listed (the retire rule of FR-019: no alien is left at it).
+6. **Given** a site whose last bodies all left and its Floyd home, **When** the colony is read, **Then** the site is no longer listed (the retire rule of FR-019: no open or wounded alien is left at it).
 7. **Given** a dead alien whose test fails again, **When** the colony is read, **Then** the new wounded alien is drawn; the dead one's body follows its own fix.
 8. **Given** a dead alien that died without a commit and a later green result for its test in its worktree with a commit on main, **When** the colony is read, **Then** its body is not drawn.
 
@@ -152,7 +152,7 @@ Added 2026-12-16 (developer decision: "bug bodies disappear when those bugs have
 - Floyd is already out hunting when asked to hunt again: the second hunt is ignored; one hunt at a time, per worktree.
 - Several Floyds: one Floyd is one worktree path, compared ignoring case as 005 compares them; the branch only labels him, "Floyd (branch)", as 005 labels several Hodors. Sites are ordered by worktree path, ordinal, the order 005 uses for its rows. A site changes tile only when a site before it appears (a path that sorts earlier) or is retired. DECIDED by the developer (2026-12-16): each Floyd has his own attack site, down and left of the first; "multiple Floyds is like multiple Hodors".
 - More sites than the cap: at most 6 sites are drawn (a proposal, D10), the first six in order; the sixth shows a label such as "+2 more sites (7 aliens)", the number of open and wounded aliens in the hidden sites; the data holds every alien.
-- A Floyd with no alien and not hunting has no site. A site with only dead or closed aliens and its Floyd home is drawn at rest until the next Start new day after its last alien event, then retired (a proposal, D11); a hunting Floyd with no alien yet has a site with no shapes.
+- A Floyd with no alien and not hunting has no site. A site that had aliens and now has none open or wounded, with its Floyd home, is retired at once (D11, decided by the developer 2026-12-22); its dead and closed aliens stay in the colony data; a hunting Floyd with no alien yet has a site with no shapes.
 - A stale Floyd (a worktree whose presence has expired): 005 sends him home and asleep; his open and wounded aliens stay, so his site stays drawn with no figure until the aliens die or are closed. A worktree removed from disk keeps its site until its aliens are closed or dead and a Start new day has passed.
 - Failing-test aliens recorded by the game's own run belong to the game's worktree path and get a site of their own, with no Floyd figure unless a Floyd presence row exists for that worktree.
 - Two branches in one worktree path share one site (the branch shows in each alien's tooltip).
@@ -179,7 +179,7 @@ Added 2026-12-16 (developer decision: "bug bodies disappear when those bugs have
 - **FR-016**: Each alien attack site MUST show at most 12 alien shapes, with a count label giving the exact number of open and wounded aliens of that site; the data MUST hold every alien.
 - **FR-017**: Each Floyd MUST have his own alien attack site. One Floyd is one worktree path (compared ignoring case); aliens and the hunt state are grouped by it. Several Floyds share one house and the name Floyd, as several Hodors do (005, 003).
 - **FR-018**: Sites MUST be ordered by worktree path (ordinal, as 005 orders its rows), the same input always giving the same order. Site k stands at tile (15, `Layout.AlienSiteFirstY` + 5k) = (15, 8 + 5k) (4 by 4 tiles and a 1 tile gap), so each next site is down and left of the one before. The first site's row is level with the first building row (`AlienSiteFirstY` equals `Layout.BuildingFirstY`); the developer's decision of 2026-12-16 ("The feature buildings should move +2 in the ty direction...") moves both from ty 6 to ty 8, so the first site's tile is (15, 8) (it was (15, 6); before the Watney coordinates it was (15, 0)); the change is the one constant task 004 T081. Sites stay at tx 15 and up, right of the buildings (tx 14 at most), so nothing meets; the cap of 6 sites reaches ty 36 at most (site 5: ty 33 to 36). Tiles are in Watney coordinates (2026-12-16; before that, every ty was 6 less: (15, 5k)). Amended 2026-12-18: the tx of every site is 3N + 3, N being the buildings per line of 004 FR-029 (15 while there are 6 agent houses or fewer), so tile (15, ...) here and in the scenarios holds for N = 4. Built under 004.
-- **FR-019**: A site MUST be listed while its worktree has an open or wounded alien or its Floyd is hunting or at the site; with only dead or closed aliens and Floyd home it MUST be listed until the next Start new day after its last alien event, then retired (D11). A colony with no site MUST draw nothing of the sites (R15 still holds).
+- **FR-019**: A site MUST be listed while its worktree has an open or wounded alien or its Floyd is hunting or at the site; with no open or wounded alien and Floyd home it MUST NOT be listed: it is retired at once, with no wait for a Start new day or a game test run (D11, developer decision 2026-12-22). Dead and closed aliens MUST stay in the colony data (`AlienColony.Aliens`) and the history but no longer keep a site listed. A colony with no site MUST draw nothing of the sites (R15 still holds).
 - **FR-020**: At most 6 sites MUST be drawn (D10); the sixth MUST show the number of hidden sites and their open and wounded aliens; the data MUST hold every site and alien.
 - **FR-021**: A Floyd MUST be drawn at his own site, found by matching his presence row's worktree to the site's worktree, not by a place id of his own; 003's place type `alien-attack-site` and 005's place id stay as they are. A Floyd whose worktree has no listed site is drawn at his house.
 - **FR-022**: The lost-alien closer stays per worktree: it closes only the open aliens of the worktree whose store runs Start new day.
@@ -235,6 +235,7 @@ Added 2026-12-16 (developer decision: "bug bodies disappear when those bugs have
 
 ## History
 
+- 2026-12-22: Developer decision: "an alien site that had aliens and now has none disappears". A site with no open or wounded alien and no Floyd out (hunting or at the site) is retired at once, replacing the D11 rule "retired after the next Start new day / game test run" (FR-019, US5 scenario 5, edge cases, data-model, plan D11, research). Built in `AlienSite.cs` and `AlienProjector.cs` (`lastGameRun` removed); the five landed-bodies tests that used a dead-only site now keep the site listed with an open alien.
 - 2026-12-21: Converged. Every task but T073 is built; T073 (a) to (c) checked after 004 T081 (Scene and Game fast suites green, the seven alien goldens already re-approved at the first row ty 8 by 004). Owed: T073 (d), the quickstart 4b walk in the game window; the developer's acceptance of US6 and the 2026-12-20 amendment.
 - 2026-12-18: Recorded the developer's decision that buildings per line grow with the number of agents; the alien sites move to stay one tile past the last building column (FR-018). Built under 004 T089 and T090; no task here. The second task numbered T071 is now T073.
 - 2026-12-16: Created (Draft).

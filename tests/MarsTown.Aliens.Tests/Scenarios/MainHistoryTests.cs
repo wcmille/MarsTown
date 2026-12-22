@@ -92,6 +92,7 @@ public sealed class MainHistoryTests : IDisposable
     {
         Killed("B1", "N.C.A", "aaa1111");
         Killed("B2", "N.C.B", "bbb2222");
+        Report(Reports.BugFound(new Bug("O1")));
         main.Answer = new HashSet<string>(["aaa1111"]);
         var before = Colony(null);
 
@@ -99,10 +100,10 @@ public sealed class MainHistoryTests : IDisposable
 
         var kept = Shapes(before).Except(Shapes(colony)).ToList();
         Assert.Single(kept);
-        Assert.Single(Shapes(colony));
+        Assert.Equal(2, Shapes(colony).Count);
         Assert.Equal(before["aliens"]!["count"]!.GetValue<int>(), colony["aliens"]!["count"]!.GetValue<int>());
         Assert.Equal(before["aliens"]!["sites"]![0]!["count"]!.GetValue<int>(), colony["aliens"]!["sites"]![0]!["count"]!.GetValue<int>());
-        Assert.Equal(Shapes(colony).Select(id => "alien:" + id), colony["objects"]!.AsArray().Where(o => (string)o!["kind"]! == "alien").Select(o => (string)o!["id"]!));
+        Assert.Equal(Shapes(colony).Select(id => "alien:" + id).Order(StringComparer.Ordinal), colony["objects"]!.AsArray().Where(o => (string)o!["kind"]! == "alien").Select(o => (string)o!["id"]!).Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -127,8 +128,9 @@ public sealed class MainHistoryTests : IDisposable
     public void Without_a_port_nothing_is_hidden()
     {
         Killed("B1", "N.C.A", "aaa1111");
+        Report(Reports.BugFound(new Bug("O1")));
 
-        Assert.Single(Shapes(Colony(null)));
+        Assert.Equal(2, Shapes(Colony(null)).Count);
     }
 
     [Fact]
