@@ -15,10 +15,8 @@ public sealed class MapSession
     private readonly Func<ColonySnapshot>? source;
     private readonly string? notAProject;
     private readonly Func<PresenceSnapshot>? presence;
-    private readonly List<Scene.TickerLine> presenceLines = [];
-    private readonly List<Scene.TickerLine> notes = [];
+    private readonly SessionTicker ticker = new();
     private readonly SceneCache scenes = new();
-    private PresenceSnapshot? previousPresence;
     private TimeSpan? lastBuilt;
     private IReadOnlyList<Scene.TickerLine> lastTicker = [];
     private FarmLayer? lastFarm;
@@ -164,7 +162,7 @@ public sealed class MapSession
     private void Apply(ColonySnapshot snapshot, PresenceSnapshot? next)
     {
         Reads++;
-        var presenceChanged = next is not null && ReadPresence(next);
+        var presenceChanged = next is not null && ticker.ReadPresence(next);
         if (lastColony == snapshot.Colony && lastEvents == snapshot.Events && Equals(lastFarm, snapshot.Farm)
             && !presenceChanged && !resized && !SceneBuilder.WalksAfter(View, drawnAt))
         {
@@ -194,35 +192,8 @@ public sealed class MapSession
     {
         resized = false;
         drawnAt = clock.UtcNow;
-        Scene = scenes.Build(View, WithPresence(lastTicker), lastFarm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size, new SceneOptions { ProjectMenu = menu, View = Heading, RotateButtons = ShowRotateButtons, At = drawnAt, Sound = sound });
+        Scene = scenes.Build(View, ticker.Merge(lastTicker), lastFarm, MarsTown.Scene.Sprites.EmptySpriteSet.Instance, Size, new SceneOptions { ProjectMenu = menu, View = Heading, RotateButtons = ShowRotateButtons, At = drawnAt, Sound = sound });
     }
-
-    /// <summary>
-    /// Diffs the new presence snapshot with the previous one and keeps the lines (FR-014). The previous snapshot is
-    /// kept here, in the UI, not in the presence library (research R8).
-    /// </summary>
-    private bool ReadPresence(PresenceSnapshot next)
-    {
-        var added = false;
-        if (previousPresence is not null)
-        {
-            var at = Store.ColonyStore.FormatTime(next.At);
-            var count = presenceLines.Count;
-            presenceLines.AddRange(TickerLines.Diff(previousPresence, next).Select(l => new Scene.TickerLine(l.Source, at, l.Text, false)));
-            added = presenceLines.Count > count;
-            if (presenceLines.Count > Ticker.MaxLines)
-            {
-                presenceLines.RemoveRange(0, presenceLines.Count - Ticker.MaxLines);
-            }
-        }
-
-        previousPresence = next;
-        return added;
-    }
-
-    /// <summary>The ticker lines with the presence lines among them by time; lines without a time (warnings) stay first.</summary>
-    private IReadOnlyList<Scene.TickerLine> WithPresence(IReadOnlyList<Scene.TickerLine> lines) =>
-        presenceLines.Count + notes.Count == 0 ? lines : [.. lines.Concat(presenceLines).Concat(notes).OrderBy(l => l.Time, StringComparer.Ordinal).TakeLast(Ticker.MaxLines)];
 
     /// <summary>The view the map is drawn in, 0 to 7 (FR-031); not remembered between launches.</summary>
     public int Heading { get; private set; }
@@ -423,12 +394,7 @@ public sealed class MapSession
     /// <summary>Adds a line from Watney to the ticker, at the clock's time (016 FR-023), and redraws.</summary>
     public void AddNote(string text)
     {
-        notes.Add(new Scene.TickerLine(Ticker.Watney, Store.ColonyStore.FormatTime(clock.UtcNow), text, true));
-        if (notes.Count > Ticker.MaxLines)
-        {
-            notes.RemoveAt(0);
-        }
-
+        ticker.AddNote(text, clock.UtcNow);
         Rebuild();
     }
 
