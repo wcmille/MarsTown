@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft
+**Status**: Planned (2026-12-22, by the developer)
 
 **Input**: User description: "We need a new speckit feature for anonymous agents that aren't named. They should be bright red. If we know what file they are working on, they should go to the farm. If we know what feature they are working on, they should go to that building. If we don't know what they are working on, they should go to the Colony center. They appear in the Colony Center when created, and go to the Colony center to disappear." (the developer, 2026-12-22)
 
