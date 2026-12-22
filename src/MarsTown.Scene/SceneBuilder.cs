@@ -71,15 +71,26 @@ public static class SceneBuilder
     /// project menu the scene is exactly as before; with one, the menu button, the ticker shifted by its width and, when
     /// the menu is open, the backdrop and the dialog as the topmost primitives.
     /// </summary>
-    public static Scene Build(ColonyView view, IReadOnlyList<TickerLine> ticker, FarmLayer? farm, Sprites.ISpriteSet sprites, SceneSize size, Menu.SceneOptions options)
+    public static Scene Build(ColonyView view, IReadOnlyList<TickerLine> ticker, FarmLayer? farm, Sprites.ISpriteSet sprites, SceneSize size, Menu.SceneOptions options) =>
+        new SceneCache().Build(view, ticker, farm, sprites, size, options);
+
+    /// <summary>The parts of the map that do not depend on the time the scene is drawn at: all but the presence figures.</summary>
+    internal sealed record World(
+        MapFrame Frame,
+        List<AgentView> Housed,
+        AgentSpots Spots,
+        IReadOnlySet<string> Unreadable,
+        IReadOnlyList<MapObject> Objects,
+        MapObject? Field,
+        (List<Primitive> Items, List<Primitive> Labels) Beacons,
+        string? Banner);
+
+    /// <summary>The map of <paramref name="view"/> in view <paramref name="turn"/>, without the presence figures.</summary>
+    internal static World WorldOf(ColonyView view, FarmLayer? farm, Sprites.ISpriteSet sprites, int turn)
     {
-        ArgumentNullException.ThrowIfNull(options);
-        ArgumentNullException.ThrowIfNull(sprites);
-        ArgumentNullException.ThrowIfNull(view);
-        ArgumentNullException.ThrowIfNull(ticker);
         var housed = Housed(view);
         var features = MapPlaces.FeatureIndex(view);
-        var frame = new MapFrame(Layout.BuildingsPerRow(housed.Count), options.View & 7);
+        var frame = new MapFrame(Layout.BuildingsPerRow(housed.Count), turn & 7);
         if (frame.View != 0)
         {
             sprites = Sprites.EmptySpriteSet.Instance; // Sprites are drawn for one view (012 US5).
@@ -95,13 +106,19 @@ public static class SceneBuilder
         objects.AddRange(AlienDrawing.Sites(view, frame));
         objects.AddRange(WorkplaceDrawing.Drawn(view, frame));
         objects.AddRange(places.Select(p => AgentDrawing.AgentFigure(frame, view.Agents[p.AgentIndex], p.AgentIndex, spots.Unreported(p.AgentIndex))));
-        objects.AddRange(PresenceDrawing.Figures(view, frame, housed, spots, unreadable, options.At));
-
         FigureLabels.Add(objects, view);
-        var ordered = DrawOrder(frame, objects);
         var banner = view.Refusal ?? (view.IsEmptyColony ? EmptyColonyBanner : null);
         var field = farm is null ? null : FarmDrawing.Field(farm, frame, view.Features.Count);
-        var beacons = BeaconDrawing.Draw(view, frame);
+        return new World(frame, housed, spots, unreadable, objects, field, BeaconDrawing.Draw(view, frame), banner);
+    }
+
+    /// <summary>The scene of <paramref name="world"/> with the presence figures at <see cref="Menu.SceneOptions.At"/>, the ground under all, and the strip, controls and menu.</summary>
+    internal static Scene Compose(World world, ColonyView view, IReadOnlyList<TickerLine> ticker, SceneSize size, Menu.SceneOptions options)
+    {
+        var (frame, field, beacons, banner) = (world.Frame, world.Field, world.Beacons, world.Banner);
+        var figures = PresenceDrawing.Figures(view, frame, world.Housed, world.Spots, world.Unreadable, options.At).ToList();
+        FigureLabels.Add(figures, view);
+        var ordered = DrawOrder(frame, [.. world.Objects, .. figures]);
         List<Primitive> primitives =
         [
             .. Background(size),
