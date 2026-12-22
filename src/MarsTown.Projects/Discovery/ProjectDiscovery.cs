@@ -1,4 +1,5 @@
 using System.Text;
+using MarsTown.Colony.Sources;
 
 namespace MarsTown.Projects.Discovery;
 
@@ -117,7 +118,7 @@ public static class ProjectDiscovery
 
     private static ProjectSetup SetupOf(string folder, string commonDir, IProjectFileSystem fs)
     {
-        if (!fs.DirectoryExists(Path.Combine(folder, "specs")))
+        if (!SpecLayout.HasSpecs(folder, fs.DirectoryExists))
         {
             return ProjectSetup.NoSpecs;
         }
