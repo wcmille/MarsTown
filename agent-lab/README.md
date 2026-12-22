@@ -57,7 +57,7 @@ powershell -NoProfile -File scripts/qwen-pipeline.ps1 -Harness claude -RepoRoot 
 # There the check of a finished test runs in the background while the next model run goes on (one model run and one check at a time; qwen-pipeline-check.ps1 runs it).
 # A test is recorded when its check ends (check_end, overlapped_minutes); the stop file lets a running check finish, and after Ctrl+C that test is made again on resume.
 # Boundary value tests from existing fast tests; -SelectOnly picks seeds without a model
-powershell -NoProfile -File scripts/qwen-bva.ps1 -RepoRoot $repo -Harness claude -SelectOnly -ExcludeSource 'src/Starcross.App/*','src/Starcross.Compute.Gpu/*' -ExcludeTestProject Starcross.App.Tests
+powershell -NoProfile -File scripts/qwen-bva.ps1 -RepoRoot $repo -Harness claude -SelectOnly -ExcludeSource 'src/Starcross.App/*','src/Starcross.Compute.Gpu/*' -ExcludeTestProject Starcross.App.Tests -ChildEnvironment @{ STARCROSS_NO_GPU = '1'; STARCROSS_TEST_HANG_TIMEOUT = '2m' }
 # Real-versus-not-real rates by area and priority from the triage file (no repository needed with -Triage)
 powershell -NoProfile -File scripts/qwen-priors.ps1 -RepoRoot $repo -From 98 -Out data/starcross/Qwen_Check/priors.md
 # Qwen's double check against Floyd's verdicts (files and folders named explicitly)
@@ -93,10 +93,14 @@ for the find-and-test pipeline is `data/starcross/Qwen_Experiment_Plan_Find_And_
 
 ## Moved from Starcross
 
-On 2026-12-21 the Qwen Bug Hunt moved here from the Starcross repository: agent-lab is now the only home of its scripts and
-of its process documents (`Qwen_Rules.md`, `Qwen_Timing.md`, `Qwen_Notes_*.md`, `Qwen_Experiment_Plan_Find_And_Test.md`).
-Picard keeps `Qwen_Timing.md` and the daily `Qwen_Notes_<date>.md` in `data/starcross/`. In the documents written before the
-move, `docs/`, `src/`, `tests/` and `dev_tools/` paths are in the Starcross repository; `tools/qwen-*.ps1` and
-`tools/qwen-calibration.json` are now `scripts/` here, and `docs/Qwen_Rules.md`, `docs/Qwen_Timing.md`, `docs/Qwen_Notes_*.md`
-and `docs/Qwen_Experiment_Plan_*.md` are in `data/starcross/`. Starcross keeps the documents about its own code and findings:
-`docs/Qwen_Triage.md`, `docs/Qwen_Findings_*.md`, `docs/Qwen_Check_Report_*.md` and `docs/Qwen_Check/`.
+On 2026-12-21 the Qwen Bug Hunt moved here from the Starcross repository: agent-lab is now the only home of its scripts
+(`local-agent*.ps1` and `log-quota.ps1` included) and of all its Starcross data: the process documents (`Qwen_Rules.md`,
+`Qwen_Timing.md`, `Qwen_Notes_*.md`, `Qwen_Experiment_Plan_Find_And_Test.md`) and the findings, triage and checks
+(`Qwen_Findings_*.md`, `Qwen_Triage.md`, `Qwen_Check_Report_*.md`, `Qwen_Check/`). Starcross keeps none of them. Picard keeps
+`Qwen_Timing.md`, the daily `Qwen_Notes_<date>.md` and `Qwen_Triage.md` in `data/starcross/`. In the documents written before
+the move, `src/`, `tests/` and `dev_tools/` paths are in the Starcross repository; `tools/qwen-*.ps1` and
+`tools/qwen-calibration.json` are now `scripts/` here, and `docs/Qwen_*` files are in `data/starcross/`. Starcross's quota log
+stays its own: Picard writes it with `.marstown/tools/log-quota.ps1` to Starcross's `dev_tools/quota.csv`.
+
+The `-HidePaths` defaults still name `docs/Qwen_*` and `tools/qwen-calibration.json`: the calibration runs on old Starcross
+commits, which hold those files.

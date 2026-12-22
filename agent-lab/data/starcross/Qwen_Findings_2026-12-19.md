@@ -1,6 +1,6 @@
 # Qwen findings
 
-Reports from a local model (tools/qwen-hunt.ps1). None is true until reproduced. Set each Status to confirmed, false or fixed.
+Reports from a local model (Qwen Bug Hunt, Starcross tools/qwen-hunt.ps1, now agent-lab qwen-hunt.ps1; moved from Starcross docs/ on 2026-12-21). None is true until reproduced. Set each Status to confirmed, false or fixed.
 
 ## src/Starcross.App.Core/ShellViewModel.cs lines 1-300
 
