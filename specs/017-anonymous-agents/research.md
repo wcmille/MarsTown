@@ -38,11 +38,21 @@ Facts read from the code at `main` 49050a0 (2026-12-22) and decisions taken from
 - `.marstown/tools/marstown-hook.ps1` is byte-identical to `src/MarsTown.Projects/Templates/marstown-hook.ps1`. It takes `$Kind` `started` or `done`, reads `agent_type` (regex `^[A-Za-z0-9][A-Za-z0-9_-]*$`) and `cwd`, exits 0 at line 33 when `.claude\agents\<name>.md` is missing, lowercases the name, and sends `{template_version 2, actor agent, agent, kind, message}` from the project folder. It sends no feature, place or detail.
 - Tests: `tests/MarsTown.Projects.Tests/HookScriptTests.cs` (shim `marstown.ps1` logging args, cwd and stdin); `An_agent_without_a_definition_file_sends_nothing` (general-purpose, `..\..\tester`, `tester.md`, "") must change: a plain name now reports, a path-like or blank-after-trim name still sends nothing or reports as `anonymous` (decision: unusable names report as `anonymous`; the path-like ones are the injection cases and send the name `anonymous`, never the raw text).
 - The provisioned `.claude/settings.local.json` already has SubagentStart and SubagentStop hooks (016 P13); no new event is provisioned in this feature.
-- Unverified: whether the hook input carries `agent_id` or a tool file path. 016 R15 documents only `agent_type` and `cwd` as read. Decision: read `agent_id` when present, a file only if T028's documentation check finds it.
+- Unverified: whether the hook input carries `agent_id` or a tool file path. 016 R15 documents only `agent_type` and `cwd` as read. Decision: read `agent_id` when present, a file only if T022's documentation check finds it (R8: it does not, for these events).
 
 ## R7 Tests and images
 
 - Presence scenario harness: `tests/MarsTown.Store.Tests/Scenarios/Presence/` with `Fakes.cs` (`FakeAgentDirectory`, `FakePlaceDirectory`), `PresenceScenario`, `TestClock`. Colony: `tests/MarsTown.Colony.Tests`. Scene: `tests/MarsTown.Scene.Tests` (Fixture, `ColonyReaderTests`). Goldens: `tests/MarsTown.Game.Tests` (`GoldenTests.AssertGolden`, candidates in `Golden/candidates/`, tests skipped by name until promoted).
+
+## R8 What the hook input carries (T022, documentation check, 2026-12-22)
+
+Read: the Claude Code hooks reference, https://code.claude.com/docs/en/hooks (sections SubagentStart, SubagentStop, PreToolUse, PostToolUse and the common input fields), on 2026-12-22. No live run.
+
+- SubagentStart: the common fields (`session_id`, `transcript_path`, `cwd`, `hook_event_name`) plus `agent_id` ("the unique identifier for the subagent") and `agent_type`. No file path.
+- SubagentStop: `stop_hook_active`, `agent_id`, `agent_type`, `agent_transcript_path`, `last_assistant_message` (and the parent session's background tasks). No file path of a tool; `last_assistant_message` is text and is never read.
+- PreToolUse and PostToolUse: `tool_name`, `tool_input`, `tool_use_id` (PostToolUse adds `tool_response`); `tool_input.file_path` is documented for Write, Edit and Read and is always absolute. Inside a subagent these events carry `agent_id` and `agent_type`.
+- Decision: the provisioned SubagentStart and SubagentStop hooks carry no file, so the hook sends no `detail.file`; hook-reported helpers go by feature or stay at the colony center, and `detail.file` comes only from helpers that report it (the spec's fallback, D3). A file from the hook would need a new PostToolUse hook (a report on every tool call, an absolute path made relative to the project); that is a new provisioned event, outside this feature's plan, and is left as decision D8 for the developer. `agent_id` is read (D1).
+- Owed: a live Claude Code run with a subagent that has no definition file (with 016 T046).
 
 ## Decisions taken (beyond the spec's D1 to D7)
 
