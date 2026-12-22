@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>MarsTown.Composition</RootNamespace>
+  </PropertyGroup>
+
+  <!-- Headless: builds one project folder's objects for the game and the command line; never Scene, Farm, Game or Cli. -->
+  <ItemGroup>
+    <ProjectReference Include="..\MarsTown.Store\MarsTown.Store.csproj" />
+    <ProjectReference Include="..\MarsTown.Colony\MarsTown.Colony.csproj" />
+    <ProjectReference Include="..\MarsTown.Desk\MarsTown.Desk.csproj" />
+    <ProjectReference Include="..\MarsTown.Presence\MarsTown.Presence.csproj" />
+    <ProjectReference Include="..\MarsTown.Aliens\MarsTown.Aliens.csproj" />
+    <ProjectReference Include="..\MarsTown.Workplaces\MarsTown.Workplaces.csproj" />
+  </ItemGroup>
+
+</Project>
