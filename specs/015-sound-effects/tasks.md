@@ -26,7 +26,7 @@ Planned by the developer 2026-12-21 ("Build it"; D1 to D8 as recommended). Desig
 
 ## Phase 4: Sound bank (FR-006, FR-007, FR-012, FR-013, D2, D8)
 
-- [ ] T009 Failing tests, then `SoundBank` in `src/MarsTown.Sound/SoundBank.cs`: for every row, mono 16-bit 22050 Hz PCM that is not silent, peaks under 60 percent of full scale, starts and ends at 0, is at most 0.5 s (sol rollover at most 1.5 s, at least 0.5 s), differs from every other kind and is the same on every call; green rises and red falls (pitch direction); bytes are little-endian.
+- [x] T009 Failing tests, then `SoundBank` in `src/MarsTown.Sound/SoundBank.cs`: for every row, mono 16-bit 22050 Hz PCM that is not silent, peaks under 60 percent of full scale, starts and ends at 0, is at most 0.5 s (sol rollover at most 1.5 s, at least 0.5 s), differs from every other kind and is the same on every call; green rises and red falls (pitch direction); bytes are little-endian.
 
 ## Phase 5: Port, player and settings (US3, US4, FR-008, FR-010)
 
