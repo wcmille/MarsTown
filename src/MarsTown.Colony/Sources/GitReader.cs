@@ -1,7 +1,3 @@
-using System.ComponentModel;
-using System.Diagnostics;
-using System.Text;
-
 namespace MarsTown.Colony.Sources;
 
 /// <summary>Reads the opened folder's git state by running <c>git</c>; never writes. Five git calls per read, none while the repository's refs stand still (<see cref="GitStateReader"/>).</summary>
@@ -91,42 +87,9 @@ public static class GitReader
         return entries;
     }
 
-    /// <summary>Runs git in <paramref name="folder"/>; a git that cannot start counts as a failed call.</summary>
-    internal static (int ExitCode, string Output) Run(string folder, params string[] args)
-    {
-        var psi = new ProcessStartInfo("git")
-        {
-            WorkingDirectory = folder,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            StandardOutputEncoding = Encoding.UTF8,
-            CreateNoWindow = true,
-        };
-        foreach (var arg in args)
-        {
-            psi.ArgumentList.Add(arg);
-        }
-
-        try
-        {
-            using var process = Process.Start(psi);
-            if (process is null)
-            {
-                return (-1, string.Empty);
-            }
-
-            var stderr = process.StandardError.ReadToEndAsync();
-            var stdout = process.StandardOutput.ReadToEnd();
-            process.WaitForExit();
-            _ = stderr.Result;
-            return (process.ExitCode, stdout.Trim());
-        }
-        catch (Win32Exception)
-        {
-            return (-1, string.Empty);
-        }
-    }
+    /// <summary>Runs git in <paramref name="folder"/> through the store's git process, output trimmed; a git that cannot start counts as a failed call.</summary>
+    internal static (int ExitCode, string Output) Run(string folder, params string[] args) =>
+        Store.GitProcess.Shared.Run(folder, args) is { Started: true } result ? (result.ExitCode, result.Output.Trim()) : (-1, string.Empty);
 
     /// <summary>The non-empty lines of git's output, each without a trailing carriage return. Carol's read-only git uses it too.</summary>
     internal static List<string> Lines(string output) =>
