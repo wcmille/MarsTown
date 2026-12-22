@@ -75,17 +75,8 @@ internal static class ColonyCommands
     }
 
     /// <summary>The store of the folder's repository, or null outside a repository (the colony is then smaller, FR-019).</summary>
-    private static StoreReader? ReaderAt(string root, IClock clock)
-    {
-        try
-        {
-            return new StoreReader(new ColonyStore(RepositoryLocator.Locate(root), clock));
-        }
-        catch (RepositoryNotFoundException)
-        {
-            return null;
-        }
-    }
+    private static StoreReader? ReaderAt(string root, IClock clock) =>
+        RepositoryLocator.TryLocate(root) is { } repository ? new StoreReader(new ColonyStore(repository, clock)) : null;
 
     private static ActionRequest RequestOf(string input)
     {

@@ -37,16 +37,12 @@ public sealed class FolderSource
         ArgumentNullException.ThrowIfNull(clock);
         this.folder = folder;
         this.clock = clock;
-        try
+        if (RepositoryLocator.TryLocate(folder) is { } repository)
         {
-            store = new ColonyStore(RepositoryLocator.Locate(folder), clock);
+            store = new ColonyStore(repository, clock);
             presence = new PresenceContributor(store, clock);
             aliens = new AlienContributor(store, main);
             workplaces = new Workplaces.WorkplaceContributor(store);
-        }
-        catch (RepositoryNotFoundException)
-        {
-            store = null;
         }
     }
 

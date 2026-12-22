@@ -73,16 +73,7 @@ public sealed class BeaconController
             return null;
         }
 
-        ColonyStore? store;
-        try
-        {
-            store = new ColonyStore(RepositoryLocator.Locate(folder), clock);
-        }
-        catch (RepositoryNotFoundException)
-        {
-            store = null;
-        }
-
+        var store = RepositoryLocator.TryLocate(folder) is { } repository ? new ColonyStore(repository, clock) : null;
         var actions = store is null ? null : new DeskActions(folder, store, DeskPermissions.Register(PermissionTable.Default), clock);
         return new BeaconController(() => DeskView.Section(Registry(), DeskContext.Open(folder, store)), actions);
     }
