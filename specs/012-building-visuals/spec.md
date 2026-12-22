@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: In progress (2026-12-16); US7 (the feature number on the roof) built 2026-12-18; owed: the developer's approval of the candidate images and of US7 (T094)
+**Status**: In progress (2026-12-21); every task an agent can build is built (US1 to US7); every image is in `Golden/` (no candidate left, the developer 2026-12-18: "the renders look good"); owed: the developer's choices (front-wall curb, interior colors and seams, hover where a front wall stood; T080, T089), his look at the roof number at several views and acceptance of US7 (T094), and the ticks of T033, T052, T062
 
 **Input**: Vision feature 12, "Building visuals" (`docs/MarsTown_Vision.md`). Approved concept mockup (sample data): https://claude.ai/artifact/DkUBT8DPP9PqUoTWC9ccbs and the boards in [docs/mockups/](../../docs/mockups/README.md) (boards in `2026-12-16/`) (`stages.png` is this feature's board; `agents.png` shows the roof cut away).
 
@@ -284,6 +284,7 @@ D4, amended 2026-12-18: the lot's center is the spot of a lone agent only (005 F
 
 ## History
 
+- 2026-12-21: Converge (Hodor): no unbuilt work an agent can do. Every FR and SC checked against the code and tests (`BuildingDrawing`, `CutawayDrawing`, `StageDrawing`, `FinishDrawing`, `RoofNumberDrawing`, `Shapes.BackWalls`/`BackStrips`, `AgentDrawing.House`, `WorkplaceDrawing.OpenOffice`, `ColonyCenterDrawing`, `Sprites/`, `--sprites`). `Golden/candidates/` no longer exists: the 012 candidates were promoted on 2026-12-16 (7b026df, optimistic policy) and the roof-number renders on 2026-12-18 (6f8aa33, the developer: "the renders look good"); no golden test is skipped. The status line said candidates were waiting; corrected. The STOP tasks stay open for the developer: T033, T052, T062 (image approvals, done in substance by the promotions; his tick), T080 and T089 (his choices, listed in `docs/Decisions_For_Developer.md` section 2), T094 (US7 acceptance).
 - 2026-12-18: Built T090 to T093 (US7, Hodor, Red-Green): `RoofNumberDrawing.cs`; no number on a sprite roof (the game window draws no sprites); the finished building's flag moves to the back top corner. Tests changed: `NotByColorAloneTests` (the number is a name, left out of the signature), `Us4RealCutawayTests` (flag place; the closed-building hashes leave out the roof number, the finished one is re-taken), scene pins (building kind only). 30 golden tests are skipped by name with candidates in `Golden/candidates/`, three of them already skipped since 005 T066.
 - 2026-12-18: Developer: "I would like the right and bottom margins to be equal" (of the roof): FR-024's panel stands 1/16 tile in from each of the two outer roof edges it sits by (it reaches 1/16 tile past the roof's middle to keep the digits' size).
 - 2026-12-18: Amended again (developer: "I only want the stencil to be in one of the four roof squares (the one with the highest tx and ty), not the whole room."): FR-024, FR-025; 3 by 5 digits in that quadrant, no stencil gaps. At 1x they are small (about 6 by 10 px) and only barely readable.
