@@ -9,12 +9,9 @@ namespace MarsTown.Game.Tests;
 /// </summary>
 public class AlienGoldenTests
 {
-    private const string Awaiting = "awaiting developer approval of the candidate image in Golden/candidates/";
 
     private static readonly ColonyView Base = ColonyReader.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "three-specs.json")));
 
-    /// <summary>018 FR-013: every existing alien is unknown and turns dark green, so the seven approved images wait for their triage candidates.</summary>
-    private const string Triage = "018: awaiting approval of the triage candidates in Golden/candidates/ (every existing alien is unknown and turns dark green)";
 
     private static AlienShapeView Shape(string id, string state, int slot, string worktree, bool stale = false, string priority = "unknown") =>
         new(id, state, state switch { "open" => "upright", "wounded" => "tilted", "dead" => "flat", _ => "outline" }, stale, "floyd_report", worktree, "fix", slot, priority);
@@ -133,61 +130,61 @@ public class AlienGoldenTests
 
     private static void CompareTriage(string name) => GoldenTests.CompareWithGolden(name, Render(TriageScenes[name]()));
 
-    [Fact(Skip = Triage)]
+    [Fact]
     public void One_site_three_open_aliens_and_Floyd_attacking_matches_the_approved_golden() => GoldenTests.CompareWithGolden("alien-one-site", Render(OneSite()));
 
-    [Fact(Skip = Triage)]
+    [Fact]
     public void Us1_sc4_three_open_aliens_match_the_approved_golden() => GoldenTests.CompareWithGolden("alien-3-open", Render(ThreeOpen()));
 
-    [Fact(Skip = Triage)]
+    [Fact]
     public void Us1_sc5_twelve_shapes_and_the_label_20_match_the_approved_golden() => GoldenTests.CompareWithGolden("alien-12-of-20", Render(TwelveOfTwenty()));
 
-    [Fact(Skip = Triage)]
+    [Fact]
     public void The_five_states_match_the_approved_golden() => GoldenTests.CompareWithGolden("alien-five-states", Render(FiveStates()));
 
-    [Fact(Skip = Triage)]
+    [Fact]
     public void Floyd_at_rest_at_his_site_matches_the_approved_golden() => GoldenTests.CompareWithGolden("alien-floyd-at-site", Render(FloydAtRest()));
 
-    [Fact(Skip = Triage)]
+    [Fact]
     public void Us5_sc2_two_sites_match_the_approved_golden() => GoldenTests.CompareWithGolden("alien-two-sites", Render(TwoSites()));
 
-    [Fact(Skip = Triage)]
+    [Fact]
     public void Three_sites_as_panel_8_match_the_approved_golden() => GoldenTests.CompareWithGolden("alien-three-sites", Render(ThreeSites()));
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void Triage_unknown_and_medium_side_by_side_match_the_approved_golden() => CompareTriage("triage-unknown");
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void Triage_three_sizes_in_three_states_match_the_approved_golden() => CompareTriage("triage-three-sizes");
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void Triage_twelve_high_aliens_match_the_approved_golden() => CompareTriage("triage-twelve-high");
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void Triage_twelve_low_aliens_match_the_approved_golden() => CompareTriage("triage-twelve-low");
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void Triage_mixed_states_and_priorities_match_the_approved_golden() => CompareTriage("triage-mixed-states");
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void Triage_twelve_of_twenty_matches_the_approved_golden() => CompareTriage("triage-alien-12-of-20");
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void Triage_three_open_match_the_approved_golden() => CompareTriage("triage-alien-3-open");
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void Triage_five_states_match_the_approved_golden() => CompareTriage("triage-alien-five-states");
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void Triage_Floyd_at_rest_matches_the_approved_golden() => CompareTriage("triage-alien-floyd-at-site");
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void Triage_one_site_matches_the_approved_golden() => CompareTriage("triage-alien-one-site");
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void Triage_three_sites_match_the_approved_golden() => CompareTriage("triage-alien-three-sites");
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void Triage_two_sites_match_the_approved_golden() => CompareTriage("triage-alien-two-sites");
 
     [Fact]

@@ -11,7 +11,6 @@ namespace MarsTown.Game.Tests;
 /// </summary>
 public class AnonymousGoldenTests
 {
-    private const string Awaiting = "awaiting developer approval of the candidate image in Golden/candidates/";
 
     private static readonly ColonyView Fixture =
         ColonyReader.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "anonymous.json")));
@@ -41,19 +40,19 @@ public class AnonymousGoldenTests
 
     private static void Compare(string name) => GoldenTests.CompareWithGolden(name, Images[name]());
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void A_helper_at_the_colony_center_matches_the_approved_golden() => Compare("anonymous-center");
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void A_helper_at_its_features_building_matches_the_approved_golden() => Compare("anonymous-building");
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void Helpers_on_a_plot_and_at_the_farms_spot_match_the_approved_golden() => Compare("anonymous-plot");
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void Twelve_helpers_at_the_colony_center_match_the_approved_golden() => Compare("anonymous-crowd");
 
-    [Fact(Skip = Awaiting)]
+    [Fact]
     public void A_hovered_helper_matches_the_approved_golden() => Compare("anonymous-hover");
 
     [Fact]
@@ -66,13 +65,13 @@ public class AnonymousGoldenTests
     }
 
     [Fact]
-    public void Every_candidate_on_disk_is_the_current_render()
+    public void Every_golden_on_disk_is_the_current_render()
     {
         foreach (var (name, render) in Images)
         {
-            var candidate = Path.Combine(AppContext.BaseDirectory, "Golden", "candidates", name + ".png");
-            Assert.True(File.Exists(candidate), name + " has no candidate");
-            Assert.True(File.ReadAllBytes(candidate).AsSpan().SequenceEqual(render()), name + " candidate is not the current render");
+            var candidate = Path.Combine(AppContext.BaseDirectory, "Golden", name + ".png");
+            Assert.True(File.Exists(candidate), name + " has no golden");
+            Assert.True(File.ReadAllBytes(candidate).AsSpan().SequenceEqual(render()), name + " golden is not the current render");
         }
     }
 }
