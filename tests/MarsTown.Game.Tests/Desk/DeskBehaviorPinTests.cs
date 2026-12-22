@@ -196,6 +196,23 @@ public abstract class PanelBehaviorPins : IDisposable
         Assert.Equal(("reject", "commander"), ((string)decision["detail"]!["choice"]!, (string)decision["actor"]!));
     }
 
+    [Theory]
+    [InlineData("approve")]
+    [InlineData("reject")]
+    [InlineData("defer")]
+    public void Each_merge_button_records_its_own_choice_after_Confirm(string verb)
+    {
+        var merge = Merge("hodor/001-a");
+        var driver = Driver();
+        driver.Open("merge");
+        driver.Select(Id(merge));
+
+        driver.Press(verb, Id(merge));
+        driver.Confirm();
+
+        Assert.Equal(verb, (string)Assert.Single(Store.Decisions().Rows)["detail"]!["choice"]!);
+    }
+
     [Fact]
     public void An_item_handled_elsewhere_is_not_recorded_twice()
     {
