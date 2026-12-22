@@ -4,16 +4,19 @@ using System.Text.Json.Nodes;
 namespace MarsTown.Aliens;
 
 /// <summary>Folds the stored events into aliens and Floyd's hunt state (data-model.md). Pure: the same rows give the same colony.</summary>
-public static class AlienProjector
+public static partial class AlienProjector
 {
     /// <summary>
     /// The colony of <paramref name="rows"/>. With <paramref name="landed"/>, the commits known to be on main, dead aliens
     /// whose fix commit is among them are left out of the sites; they stay in <see cref="AlienColony.Aliens"/> (US6).
     /// </summary>
-    public static AlienColony Project(IEnumerable<EventRow> rows, IReadOnlySet<string>? landed = null)
+    public static AlienColony Project(IEnumerable<EventRow> rows, IReadOnlySet<string>? landed = null) => Project(rows, landed, null);
+
+    /// <summary>As above, counting the fold's work in <paramref name="cost"/>.</summary>
+    internal static AlienColony Project(IEnumerable<EventRow> rows, IReadOnlySet<string>? landed, FoldCost? cost)
     {
         ArgumentNullException.ThrowIfNull(rows);
-        var fold = new Fold();
+        var fold = new Fold(cost);
         foreach (var row in rows.OrderBy(r => r.Id))
         {
             fold.Apply(row);
@@ -25,12 +28,26 @@ public static class AlienProjector
     /// <summary>One Floyd's hunt state with his latest event and its worktree, for the site's label.</summary>
     private sealed record FloydMark(FloydState State, long LastId, WorktreeKey Key);
 
-    /// <summary>The state of the fold: the aliens so far, in the order they appeared, and Floyd's hunt.</summary>
-    private sealed class Fold
+    /// <summary>
+    /// The state of the fold: the aliens so far, in the order they appeared, and Floyd's hunt. The aliens are also kept
+    /// by test, by bug and by id, each in the order they appeared, so a lookup never walks every alien (D7).
+    /// </summary>
+    private sealed class Fold(FoldCost? cost)
     {
         private readonly List<Builder> aliens = [];
         private readonly List<WorktreeKey> stale = [];
         private readonly List<string> warnings = [];
+
+        private readonly Index<(WorktreeKey Key, string Test)> byTest = new(cost);
+        private readonly Index<(WorktreeKey Key, string Bug)> byKeyBug = new(cost);
+        private readonly Index<string> byBug = new(cost);
+        private readonly Index<string> byId = new(cost);
+
+        // Open or wounded aliens with a bug, per worktree path compared ignoring case: Floyd stays at his site while any.
+        private readonly Dictionary<string, int> activeBugs = new(StringComparer.OrdinalIgnoreCase);
+
+        // The paths whose count above changed during the current event.
+        private readonly HashSet<string> touched = new(StringComparer.OrdinalIgnoreCase);
 
         // Fix commits of greens that arrived before any alien of their test: the next bug report of that test takes them.
         private readonly Dictionary<(WorktreeKey Key, string Test), string> orphanGreens = [];
@@ -58,7 +75,7 @@ public static class AlienProjector
                     var target = Text(row.Detail, "alien");
                     if (OpenToClose(new WorktreeKey(row.WorktreePath, row.Branch), target) is { } closed)
                     {
-                        closed.Enter(AlienState.ClosedLost, row);
+                        Enter(closed, AlienState.ClosedLost, row);
                     }
                     else
                     {
@@ -68,6 +85,7 @@ public static class AlienProjector
                     break;
             }
 
+            touched.Add(row.WorktreePath);
             SendHomeWithoutAliens();
         }
 
@@ -76,14 +94,74 @@ public static class AlienProjector
         private void SetFloyd(EventRow row, FloydState state) =>
             floyds[row.WorktreePath] = new FloydMark(state, row.Id, new WorktreeKey(row.WorktreePath, row.Branch));
 
-        /// <summary>A Floyd at his site goes home when none of his aliens is open or wounded (FR-005), per worktree path.</summary>
+        /// <summary>
+        /// A Floyd at his site goes home when none of his aliens is open or wounded (FR-005), per worktree path. Only the
+        /// paths the event touched can change: a Floyd reaches his site by his own event, and a count reaches 0 by a change.
+        /// </summary>
         private void SendHomeWithoutAliens()
         {
-            foreach (var (path, mark) in floyds.Where(f => f.Value.State == FloydState.AtSite).ToList())
+            foreach (var path in touched)
             {
-                if (!aliens.Any(a => a.BugId is not null && a.IsActive && WorktreeKey.SamePath(a.Worktree.WorktreePath, path)))
+                cost?.Visit();
+                if (floyds.TryGetValue(path, out var mark) && mark.State == FloydState.AtSite && activeBugs.GetValueOrDefault(path) == 0)
                 {
                     floyds[path] = mark with { State = FloydState.Home };
+                }
+            }
+
+            touched.Clear();
+        }
+
+        /// <summary>Adds a new alien, last in every order.</summary>
+        private void Add(Builder alien)
+        {
+            aliens.Add(alien);
+            Index(alien);
+        }
+
+        /// <summary>Moves <paramref name="alien"/> into <paramref name="state"/>, keeping the indexes in step.</summary>
+        private void Enter(Builder alien, AlienState state, EventRow row)
+        {
+            Unindex(alien);
+            alien.Enter(state, row);
+            Index(alien);
+        }
+
+        private void SetTest(Builder alien, string? test)
+        {
+            Unindex(alien);
+            alien.Test = test;
+            Index(alien);
+        }
+
+        private void SetBug(Builder alien, string? bug)
+        {
+            Unindex(alien);
+            alien.BugId = bug;
+            Index(alien);
+        }
+
+        private void Index(Builder alien) => Reindex(alien, add: true);
+
+        private void Unindex(Builder alien) => Reindex(alien, add: false);
+
+        private void Reindex(Builder alien, bool add)
+        {
+            byId.Update(alien.Id, alien, add);
+            if (alien.Test is { } test)
+            {
+                byTest.Update((alien.Worktree, test), alien, add);
+            }
+
+            if (alien.BugId is { } bug)
+            {
+                byKeyBug.Update((alien.Worktree, bug), alien, add);
+                byBug.Update(bug, alien, add);
+                if (alien.IsActive)
+                {
+                    var path = alien.Worktree.WorktreePath;
+                    activeBugs[path] = activeBugs.GetValueOrDefault(path) + (add ? 1 : -1);
+                    touched.Add(path);
                 }
             }
         }
@@ -91,7 +169,8 @@ public static class AlienProjector
         /// <summary>The colony; a failing-test alien is stale while its worktree's latest game run is unreadable (FR-014).</summary>
         public AlienColony Result(IReadOnlySet<string>? landed)
         {
-            var built = aliens.Select(a => a.Build(a.Source == AlienSource.FailingTest && a.IsActive && stale.Contains(a.Worktree))).ToList();
+            var staleKeys = stale.ToHashSet();
+            var built = aliens.Select(a => a.Build(a.Source == AlienSource.FailingTest && a.IsActive && staleKeys.Contains(a.Worktree))).ToList();
             var tracked = built
                 .Where(a => a.Test is not null && (a.IsActive || a.Stale))
                 .Select(a => a.Test!)
@@ -99,7 +178,7 @@ public static class AlienProjector
             var states = floyds.ToDictionary(f => f.Key, f => f.Value.State, StringComparer.OrdinalIgnoreCase);
             return new AlienColony(built, states, [.. stale], tracked)
             {
-                Sites = AlienSites.List(built, [.. floyds.Values.Select(f => (f.State, f.LastId, f.Key))], landed),
+                Sites = AlienSites.List(built, [.. floyds.Values.Select(f => (f.State, f.LastId, f.Key))], landed, cost),
                 Warnings = [.. warnings],
             };
         }
@@ -121,7 +200,7 @@ public static class AlienProjector
                 if (test is not null && Active(key, test) is { } same)
                 {
                     // One alien per test (FR-007): the bug names the test of an alien that is already fighting.
-                    same.BugId = Text(bug, "id");
+                    SetBug(same, Text(bug, "id"));
                     same.Description = Text(bug, "description");
 
                     // 018 FR-006: the latest report that gives a priority wins; one with none leaves it.
@@ -129,15 +208,15 @@ public static class AlienProjector
                     continue;
                 }
 
-                var alien = new Builder(Id(row, i.ToString(CultureInfo.InvariantCulture)), key, AlienSource.FloydReport)
+                var alien = new Builder(Id(row, i.ToString(CultureInfo.InvariantCulture)), key, AlienSource.FloydReport, aliens.Count)
                 {
                     BugId = Text(bug, "id"),
                     Description = Text(bug, "description"),
                     Test = test,
                     Priority = priority ?? AlienPriority.Unknown,
                 };
-                alien.Enter(AlienState.Open, row);
-                aliens.Add(alien);
+                Add(alien);
+                Enter(alien, AlienState.Open, row);
                 created.Add(alien);
             }
 
@@ -147,7 +226,7 @@ public static class AlienProjector
                 if (alien.Test is { } test && orphanGreens.Remove((key, test), out var commit))
                 {
                     alien.FixCommit = commit;
-                    alien.Enter(AlienState.Dead, row);
+                    Enter(alien, AlienState.Dead, row);
                 }
             }
 
@@ -207,7 +286,7 @@ public static class AlienProjector
                 if (active.State == AlienState.Wounded || commit is not null)
                 {
                     active.FixCommit = commit;
-                    active.Enter(AlienState.Dead, row);
+                    Enter(active, AlienState.Dead, row);
                 }
 
                 return;
@@ -231,15 +310,11 @@ public static class AlienProjector
         }
 
         /// <summary>The most recent alien of the test in the worktree, whatever its state.</summary>
-        private Builder? Latest(WorktreeKey key, string test) =>
-            aliens.LastOrDefault(a => a.Worktree == key && string.Equals(a.Test, test, StringComparison.Ordinal));
+        private Builder? Latest(WorktreeKey key, string test) => byTest[(key, test)]?.Last;
 
         /// <summary>The most recent alien of the bug, preferring the same worktree before falling back across worktrees.</summary>
         private Builder? LatestByBug(WorktreeKey key, string? bug) =>
-            bug is null
-                ? null
-                : aliens.LastOrDefault(a => a.Worktree == key && a.BugId == bug)
-                  ?? aliens.LastOrDefault(a => a.BugId == bug);
+            bug is null ? null : byKeyBug[(key, bug)]?.Last ?? byBug[bug]?.Last;
 
         /// <summary>
         /// Wounds the active alien of the test, or adopts an open alien of the named bug (preferring the same worktree,
@@ -255,20 +330,20 @@ public static class AlienProjector
             {
                 if (alien.State == AlienState.Open)
                 {
-                    alien.Enter(AlienState.Wounded, row);
+                    Enter(alien, AlienState.Wounded, row);
                 }
 
                 return;
             }
 
-            var dead = aliens.LastOrDefault(a => a.Worktree == key && a.Test == test && a.State == AlienState.Dead);
-            var created = new Builder(Id(row, "t" + index.ToString(CultureInfo.InvariantCulture)), key, AlienSource.FailingTest)
+            var dead = byTest[(key, test)]?.LastDead;
+            var created = new Builder(Id(row, "t" + index.ToString(CultureInfo.InvariantCulture)), key, AlienSource.FailingTest, aliens.Count)
             {
                 Test = test,
                 Previous = dead?.Id,
             };
-            created.Enter(AlienState.Wounded, row);
-            aliens.Add(created);
+            Add(created);
+            Enter(created, AlienState.Wounded, row);
         }
 
         /// <summary>The game's latest run of a worktree decides its stale mark: unreadable sets it, readable clears it.</summary>
@@ -281,22 +356,18 @@ public static class AlienProjector
             }
         }
 
-        private Builder? Active(WorktreeKey key, string test) =>
-            aliens.FirstOrDefault(a => a.Worktree == key && a.IsActive && string.Equals(a.Test, test, StringComparison.Ordinal));
+        private Builder? Active(WorktreeKey key, string test) => byTest[(key, test)]?.FirstActive;
 
         private Builder? ActiveByBug(WorktreeKey key, string? bug) =>
-            bug is null
-                ? null
-                : aliens.FirstOrDefault(a => a.Worktree == key && a.IsActive && a.BugId == bug)
-                  ?? aliens.FirstOrDefault(a => a.IsActive && a.BugId == bug);
+            bug is null ? null : byKeyBug[(key, bug)]?.FirstActive ?? byBug[bug]?.FirstActive;
 
         private Builder? OpenToClose(WorktreeKey key, string? id) =>
             id is null
                 ? null
-                : aliens.FirstOrDefault(a => a.Worktree == key && a.State == AlienState.Open && a.Id == id)
-                  ?? aliens.FirstOrDefault(a => a.Worktree == key && a.State == AlienState.Open && a.BugId == id)
-                  ?? aliens.FirstOrDefault(a => a.State == AlienState.Open && a.Id == id)
-                  ?? aliens.FirstOrDefault(a => a.State == AlienState.Open && a.BugId == id);
+                : byId[id]?.FirstOpenIn(key)
+                  ?? byKeyBug[(key, id)]?.FirstOpen
+                  ?? byId[id]?.FirstOpen
+                  ?? byBug[id]?.FirstOpen;
 
         private Builder? Adopt(WorktreeKey key, string? bug, string test)
         {
@@ -305,13 +376,17 @@ public static class AlienProjector
                 return null;
             }
 
-            var alien = aliens.FirstOrDefault(a => a.Worktree == key && a.State == AlienState.Open && a.BugId == bug);
-            if (alien is null && !aliens.Any(a => a.Worktree == key && a.IsActive && a.BugId == bug))
+            var alien = byKeyBug[(key, bug)]?.FirstOpen;
+            if (alien is null && byKeyBug[(key, bug)]?.FirstActive is null)
             {
-                alien = aliens.FirstOrDefault(a => a.State == AlienState.Open && a.BugId == bug);
+                alien = byBug[bug]?.FirstOpen;
             }
 
-            alien?.Test = test;
+            if (alien is not null)
+            {
+                SetTest(alien, test);
+            }
+
             return alien;
         }
 
@@ -335,12 +410,17 @@ public static class AlienProjector
         private static string? Text(JsonObject? node, string name) => EventRow.Text(node, name);
     }
 
-    /// <summary>One alien while the fold runs.</summary>
-    private sealed class Builder(string id, WorktreeKey worktree, AlienSource source)
+    /// <summary>
+    /// One alien while the fold runs; <paramref name="order"/> is its place among the aliens. Its test, bug and state
+    /// change only through the fold, which keeps its indexes in step.
+    /// </summary>
+    private sealed class Builder(string id, WorktreeKey worktree, AlienSource source, int order)
     {
         private readonly List<AlienEvent> history = [];
 
         public string Id { get; } = id;
+
+        public int Order { get; } = order;
 
         public WorktreeKey Worktree { get; } = worktree;
 

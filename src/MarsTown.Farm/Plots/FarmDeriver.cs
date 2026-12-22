@@ -20,9 +20,9 @@ public static class FarmDeriver
         }
 
         var exists = fileExists ?? (_ => true);
-        var candidates = Candidates(report);
-        var gone = candidates.Where(c => !exists(c.Path)).Select(c => c.Path).Order(StringComparer.Ordinal).ToList();
-        var plots = Group([.. candidates.Where(c => exists(c.Path))]);
+        var found = Candidates(report).ToLookup(c => exists(c.Path));
+        var gone = found[false].Select(c => c.Path).Order(StringComparer.Ordinal).ToList();
+        var plots = Group([.. found[true]]);
         var rects = Treemap.Layout([.. plots.Select(p => p.Weight)], area);
         return new FarmView(state, LabelOf(state), report, [.. plots.Select((p, i) => p with { Rect = rects[i] })], gone) { Area = area };
     }
