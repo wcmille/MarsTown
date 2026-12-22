@@ -15,6 +15,20 @@ public sealed record DeskContext(string Folder, ColonyModel Colony, ColonyStore?
     public static DeskContext Open(string folder, ColonyStore? store) =>
         new(folder, ColonyOpener.Open(folder, store is null ? null : new StoreReader(store)), store);
 
-    /// <summary>Whether the store can be read; questions and merge items need it.</summary>
-    public StoreState StoreState => Store is null ? StoreState.Missing : new StoreReader(Store).State;
+    private StoreState? storeState;
+
+    /// <summary>A copy made by <c>with</c> reads the state again: its store or <see cref="ReadState"/> may differ.</summary>
+    private DeskContext(DeskContext original)
+    {
+        Folder = original.Folder;
+        Colony = original.Colony;
+        Store = original.Store;
+        ReadState = original.ReadState;
+    }
+
+    /// <summary>How the store's state is read (a store query); tests count the reads.</summary>
+    public Func<ColonyStore, StoreState> ReadState { get; init; } = static store => new StoreReader(store).State;
+
+    /// <summary>Whether the store can be read; questions and merge items need it. Read once per context: every beacon kind and the notes ask.</summary>
+    public StoreState StoreState => storeState ??= Store is null ? StoreState.Missing : ReadState(Store);
 }

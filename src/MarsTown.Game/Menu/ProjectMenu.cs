@@ -131,7 +131,7 @@ public sealed class ProjectMenu(ProjectHost host, ProjectMenuController controll
             path => provisioner.Plan(path, fs, new GitRepositoryProbe(), store),
             plan => provisioner.Apply(plan, fs, store),
             path => Colony.GameStatusSync.Run(path, clock),
-            path => new ProjectSession(MapSession.ForFolder(path, clock), Desk.BeaconController.ForFolder(path, clock)));
+            path => Program.Parts(path, clock));
     }
 
     public void Do(MenuAction action)

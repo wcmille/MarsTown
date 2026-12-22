@@ -145,6 +145,7 @@ public sealed class MapSession
         }
 
         (lastColony, lastEvents) = (snapshot.Colony, snapshot.Events);
+        LastColony = snapshot.Colony;
         (View, LastHistory) = (snapshot.View, snapshot.History);
         (lastTicker, lastFarm) = (Ticker.Compose(View, LastHistory), snapshot.Farm);
         Rebuild();
@@ -415,6 +416,9 @@ public sealed class MapSession
 
     /// <summary>The history events of the last read, for the sound code (015); none before any.</summary>
     public IReadOnlyList<TickerEvent> LastHistory { get; private set; } = [];
+
+    /// <summary>The colony JSON of the last read, desk section included, for the open beacon panel (006 US6); empty before any.</summary>
+    public string LastColony { get; private set; } = "";
 
     /// <summary>The sound control drawn at the right end of the ticker (015 D5); null draws none. A new value redraws the scene.</summary>
     public SoundControlState? Sound
