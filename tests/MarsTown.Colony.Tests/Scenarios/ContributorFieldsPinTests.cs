@@ -74,4 +74,17 @@ public sealed class ContributorFieldsPinTests : IDisposable
         Assert.Contains("\"mood\":null,\"tags\":[\"a\",2]}", json);
         Assert.Contains("\"findings\":null}", json);
     }
+
+    [Fact]
+    public void A_top_level_array_of_row_objects_is_written_in_order_with_every_key_as_given()
+    {
+        // 017's anonymous_presence: a top-level array of presence rows.
+        var json = Derive(x => x.SetTopLevel("anonymous_presence", new JsonArray(
+            new JsonObject { ["agent"] = "explore", ["anonymous"] = true, ["name"] = null },
+            new JsonObject { ["agent"] = "anonymous", ["file"] = "src/A.cs" })));
+
+        Assert.EndsWith(
+            ",\"anonymous_presence\":[{\"agent\":\"explore\",\"anonymous\":true,\"name\":null},{\"agent\":\"anonymous\",\"file\":\"src/A.cs\"}]}\n",
+            json);
+    }
 }

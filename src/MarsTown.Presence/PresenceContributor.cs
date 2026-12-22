@@ -6,13 +6,15 @@ namespace MarsTown.Presence;
 
 /// <summary>
 /// Adds presence to 003's colony JSON through its contributor hook (research P5): <c>agents[].presence</c>, the
-/// agent's presence rows, and the top-level <c>presence_at</c>, the snapshot time (contracts/presence-library.md).
+/// agent's presence rows, and the top-level <c>presence_at</c>, the snapshot time (contracts/presence-library.md); and
+/// the anonymous agents' rows as the top-level <c>anonymous_presence</c>, absent when there are none (017 contracts/).
 /// 003's own <c>agents[].place</c> stays as it is.
 /// </summary>
 public sealed class PresenceContributor(ColonyStore store, IClock clock) : IColonyContributor
 {
     public const string PresenceField = "presence";
     public const string PresenceAtKey = "presence_at";
+    public const string AnonymousPresenceKey = "anonymous_presence";
 
     public string Name => "presence";
 
@@ -27,7 +29,7 @@ public sealed class PresenceContributor(ColonyStore store, IClock clock) : IColo
         var snapshot = new PresenceCalculator(store, agents, new ColonyPlaceDirectory(context.Colony), clock).Snapshot();
         foreach (var agent in agents.All())
         {
-            var rows = snapshot.Rows.Where(r => r.Agent == agent.Name).Select(r => (JsonNode)r.ToJson()).ToArray();
+            var rows = snapshot.Rows.Where(r => !r.Anonymous && r.Agent == agent.Name).Select(r => (JsonNode)r.ToJson()).ToArray();
             if (rows.Length > 0)
             {
                 extensions.SetAgentField(agent.Name, PresenceField, new JsonArray(rows));
@@ -35,6 +37,12 @@ public sealed class PresenceContributor(ColonyStore store, IClock clock) : IColo
         }
 
         extensions.SetTopLevel(PresenceAtKey, ColonyStore.FormatTime(snapshot.At));
+        var anonymous = snapshot.Rows.Where(r => r.Anonymous).Select(r => (JsonNode)r.ToJson()).ToArray();
+        if (anonymous.Length > 0)
+        {
+            extensions.SetTopLevel(AnonymousPresenceKey, new JsonArray(anonymous));
+        }
+
         LastSnapshot = snapshot;
     }
 }
