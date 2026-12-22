@@ -47,9 +47,9 @@ Describe 'log-quota default path' {
         $shown | Should Be 'E:\mine\quota.csv'
     }
 
-    It 'is quota.csv in data/<repository name in lower case> of the lab when only -RepoRoot is given' {
+    It 'is quota.csv in docs\agent-lab of the project when only -RepoRoot is given' {
         $shown = & $script -FiveHourPercent 1 -WeeklyPercent 2 -ContextTokens 3 -RepoRoot 'C:\Work\Starcross' -ShowPath
-        $shown | Should Be (Join-Path (Split-Path -Parent $PSScriptRoot) 'data\starcross\quota.csv')
+        $shown | Should Be 'C:\Work\Starcross\docs\agent-lab\quota.csv'
     }
 
     It 'asks for -Path, -DataRoot or -RepoRoot rather than guessing' {

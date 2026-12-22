@@ -19,6 +19,7 @@ These hold for every agent and every run unless the brief says otherwise; the br
 - Other agents may be building at the same time: one build or test chain at a time, one project at a time. Leave the whole suite to the orchestrator.
 - A refactor keeps the output identical. Pin the behavior first and show that the pin can fail, by breaking the old code on purpose and reverting it.
 - When several copies of you run at once, do not edit your notes file: write lessons to `docs/lessons/<your name>/<yyyy-mm-dd>-<topic>.md` (format in `docs/lessons/README.md`), one file per run. Picard or Xavier folds them into the notes.
+- A project that uses this code base keeps its own results. Nothing made for another project (findings, run reports, logs, quota rows) is stored in this repository: the agent-lab scripts write to `docs/agent-lab/` in the project they are pointed at.
 - Qwen (`agent-lab/`) takes 25 to 30 GB of video memory, so only one instance runs at a time, and nothing else uses the GPU while it runs.
 - Park questions in the report and keep working.
 - Report in about 30 lines: branch and commits, red and green evidence, checks run, what is owed, what you left and why, decisions needed, lessons. Give complexity figures from `tools/complexity.py`, not by hand.

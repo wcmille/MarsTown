@@ -1,12 +1,3 @@
-data/*/pipeline-runs/*/work/
-data/*/pipeline-runs/*/patches/
-data/*/pipeline-runs/*/logs/
-data/*/pipeline-runs/*/answers/
-data/*/bva-runs/*/work/
-data/*/bva-runs/*/patches/
-data/*/bva-runs/*/logs/
-data/*/bva-runs/*/answers/
+# The lab holds scripts only. A project's results are in that project's docs/agent-lab.
+data/
 *.db
-data/*/qwen-hunt.stop
-data/*/pipeline-runs/*/stop
-data/*/bva-runs/*/stop

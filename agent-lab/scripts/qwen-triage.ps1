@@ -20,7 +20,7 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lab-paths.ps1')
 if (-not ($ReportPath -and $IndexPath)) {
-    $DataRoot = Resolve-DataRoot -RepoRoot $RepoRoot -DataRoot $DataRoot -LabRoot (Split-Path -Parent $PSScriptRoot)
+    $DataRoot = Resolve-DataRoot -RepoRoot $RepoRoot -DataRoot $DataRoot
 }
 $reports = if ($ReportPath) { @($ReportPath) } else {
     @(Get-ChildItem (Join-Path $DataRoot 'Qwen_Findings*.md') | Sort-Object Name | ForEach-Object { $_.FullName })

@@ -215,7 +215,7 @@ $Body
         (Get-Command $script).Parameters['RepoRoot'].Attributes.Mandatory -contains $true | Should Be $true
     }
 
-    It 'writes findings and the stop file under data/<repository name in lower case> of the lab by default' {
+    It 'writes findings under docs\agent-lab of the project by default, and nothing in the lab' {
         $lab = Join-Path $dir 'lab'
         New-Item -ItemType Directory -Path (Join-Path $lab 'scripts') -Force | Out-Null
         Copy-Item $script (Join-Path $lab 'scripts\qwen-hunt.ps1')
@@ -223,9 +223,9 @@ $Body
         $named = Join-Path $dir 'MyProject'
         Move-Item $repo $named
         powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $lab 'scripts\qwen-hunt.ps1') -Model some:7b -Harness claude -RepoRoot $named -Runner $runner *> (Join-Path $dir 'out.txt')
-        (Join-Path $lab "data\myproject\Qwen_Findings_$(Get-Date -Format yyyy-MM-dd).md") | Should Exist
+        (Join-Path $named "docs\agent-lab\Qwen_Findings_$(Get-Date -Format yyyy-MM-dd).md") | Should Exist
         @(Get-Calls).Count | Should Be 2
-        (Join-Path $named 'docs') | Should Not Exist
+        (Join-Path $lab 'data') | Should Not Exist
     }
     It 'checks the files of a list in the order given, however little they changed' {
         Save-Change 'Old.cs'

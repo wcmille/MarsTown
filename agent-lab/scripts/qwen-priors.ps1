@@ -17,7 +17,7 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lab-paths.ps1')
 if (-not $Triage) {
-    $Triage = Join-Path (Resolve-DataRoot -RepoRoot $RepoRoot -DataRoot $DataRoot -LabRoot (Split-Path -Parent $PSScriptRoot)) 'Qwen_Triage.md'
+    $Triage = Join-Path (Resolve-DataRoot -RepoRoot $RepoRoot -DataRoot $DataRoot) 'Qwen_Triage.md'
 }
 
 $rows = foreach ($line in Get-Content $Triage -Encoding UTF8) {

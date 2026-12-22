@@ -2,18 +2,44 @@
 . (Join-Path $PSScriptRoot 'lab-paths.ps1')
 
 Describe 'Resolve-DataRoot' {
-    It 'maps a repository to data/<leaf name in lower case> in the lab' {
-        Resolve-DataRoot -RepoRoot 'C:\Work\Starcross' -LabRoot 'D:\agent-lab' | Should Be 'D:\agent-lab\data\starcross'
+    It 'keeps a project''s results in the project: docs\agent-lab of its repository, never in the lab' {
+        Resolve-DataRoot -RepoRoot 'C:\Work\Starcross' | Should Be 'C:\Work\Starcross\docs\agent-lab'
     }
     It 'ignores a trailing slash on the repository' {
-        Resolve-DataRoot -RepoRoot 'C:\Work\MarsTown\' -LabRoot 'D:\agent-lab' | Should Be 'D:\agent-lab\data\marstown'
+        Resolve-DataRoot -RepoRoot 'C:\Work\MarsTown\' | Should Be 'C:\Work\MarsTown\docs\agent-lab'
     }
-    It 'takes an explicit data folder over the repository name' {
-        Resolve-DataRoot -RepoRoot 'C:\Work\Starcross' -DataRoot 'E:\mine' -LabRoot 'D:\agent-lab' | Should Be 'E:\mine'
+    It 'takes an explicit data folder over the repository' {
+        Resolve-DataRoot -RepoRoot 'C:\Work\Starcross' -DataRoot 'E:\mine' | Should Be 'E:\mine'
     }
     It 'works from -DataRoot alone, and throws when given neither' {
-        Resolve-DataRoot -DataRoot 'E:\mine' -LabRoot 'D:\agent-lab' | Should Be 'E:\mine'
-        { Resolve-DataRoot -LabRoot 'D:\agent-lab' } | Should Throw 'DataRoot'
+        Resolve-DataRoot -DataRoot 'E:\mine' | Should Be 'E:\mine'
+        { Resolve-DataRoot } | Should Throw 'DataRoot'
+    }
+    It 'sends a worktree''s results to the main checkout of its repository' {
+        $dir = Join-Path ([IO.Path]::GetTempPath()) ("lab-paths-test-" + [guid]::NewGuid().ToString('N'))
+        $main = Join-Path $dir 'Main'
+        $tree = Join-Path $dir 'tree'
+        New-Item -ItemType Directory -Path $main -Force | Out-Null
+        try {
+            git -C $main init -q 2>&1 | Out-Null
+            git -C $main -c user.name=t -c user.email=t@example.invalid commit -q --allow-empty -m first 2>&1 | Out-Null
+            git -C $main worktree add -q $tree 2>&1 | Out-Null
+            $expected = Join-Path (Get-Item $main).FullName 'docs\agent-lab'
+            Resolve-DataRoot -RepoRoot $tree | Should Be $expected
+            Resolve-DataRoot -RepoRoot $main | Should Be $expected
+        }
+        finally { Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+}
+
+Describe 'The default data folder and the model' {
+    # The results are in the project now, so a committed copy is in every worktree the model is given.
+    foreach ($name in 'qwen-pipeline.ps1', 'qwen-bva.ps1', 'qwen-check.ps1') {
+        It "hides docs/agent-lab from the model by default in $name" {
+            $ast = [Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot $name), [ref]$null, [ref]$null)
+            $hide = $ast.ParamBlock.Parameters | Where-Object { $_.Name.VariablePath.UserPath -eq 'HidePaths' }
+            $hide.DefaultValue.Extent.Text | Should Match "'docs/agent-lab/\*'"
+        }
     }
 }
 

@@ -1,11 +1,17 @@
 ﻿# Shared by the agent-lab scripts (dot-sourced): where a project's data lives.
-# Resolve-DataRoot returns -DataRoot if given, else <lab>\data\<leaf name of -RepoRoot, lower case>.
+# A project's results stay in the project, never in the lab or in the repository the lab came with.
+# Resolve-DataRoot returns -DataRoot if given, else docs\agent-lab in the main checkout of -RepoRoot (so a worktree's
+# results are not lost with the worktree).
 function Resolve-DataRoot {
-    param([string]$RepoRoot, [string]$DataRoot, [Parameter(Mandatory = $true)][string]$LabRoot)
+    param([string]$RepoRoot, [string]$DataRoot)
     if ($DataRoot) { return $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($DataRoot) }
     if (-not $RepoRoot) { throw 'agent-lab: name the project with -RepoRoot, or its data folder with -DataRoot.' }
-    $leaf = (Split-Path -Leaf $RepoRoot.TrimEnd('\', '/')).ToLowerInvariant()
-    Join-Path $LabRoot "data\$leaf"
+    $root = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($RepoRoot).TrimEnd('\', '/')
+    if (Test-Path (Join-Path $root '.git')) {
+        $common = & git -C $root rev-parse --path-format=absolute --git-common-dir
+        if ($LASTEXITCODE -eq 0 -and $common) { $root = [IO.Path]::GetFullPath((Split-Path -Parent "$common".Trim())) }
+    }
+    Join-Path $root 'docs\agent-lab'
 }
 
 # A project's own arguments, kept once in <DataRoot>\lab-project.psd1 (a hashtable of parameter name = value) so that no

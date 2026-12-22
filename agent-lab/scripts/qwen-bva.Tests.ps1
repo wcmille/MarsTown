@@ -301,13 +301,6 @@ Describe 'qwen-bva' {
         (Get-Calls)[0] | Should Be 'write||'
     }
 
-    It 'keeps the GPU shut and a hung row short on Starcross: data\starcross\lab-project.psd1 says so' {
-        . (Join-Path $PSScriptRoot 'lab-paths.ps1')
-        $settings = Get-LabProjectSettings -DataRoot (Join-Path (Split-Path -Parent $PSScriptRoot) 'data\starcross')
-        $settings.ChildEnvironment.STARCROSS_NO_GPU | Should Be '1'
-        $settings.ChildEnvironment.STARCROSS_TEST_HANG_TIMEOUT | Should Be '2m'
-    }
-
     It 'describes the project to the model with -ProjectDescription' {
         Invoke-Bva @{ ProjectDescription = 'a tiny compiler' }
         $all = (Get-ChildItem $dir -Filter '*-*.txt' | ForEach-Object { Get-Content $_.FullName -Raw }) -join "`n"

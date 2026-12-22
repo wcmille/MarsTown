@@ -81,15 +81,13 @@ Describe 'qwen-triage' {
         ($cells[5].Trim().Length -le 110) | Should Be $true
     }
 
-    It 'keeps the index in <DataRoot>\Qwen_Triage.md by default, with the data folder taken from the repository name' {
-        $lab = Join-Path $dir 'lab'
-        New-Item -ItemType Directory -Path (Join-Path $lab 'scripts'), (Join-Path $lab 'data\myproject') -Force | Out-Null
-        Copy-Item $script (Join-Path $lab 'scripts\qwen-triage.ps1')
-        Copy-Item (Join-Path $PSScriptRoot 'lab-paths.ps1') (Join-Path $lab 'scripts\lab-paths.ps1')
-        $report = Join-Path $lab 'data\myproject\Qwen_Findings_2026-01-01.md'
+    It 'keeps the index in <DataRoot>\Qwen_Triage.md by default, with the data folder in the project: docs\agent-lab' {
+        $project = Join-Path $dir 'MyProject'
+        New-Item -ItemType Directory -Path (Join-Path $project 'docs\agent-lab') -Force | Out-Null
+        $report = Join-Path $project 'docs\agent-lab\Qwen_Findings_2026-01-01.md'
         Add-Report 1 'src/A.cs' 'a'
-        & (Join-Path $lab 'scripts\qwen-triage.ps1') -RepoRoot 'C:\Work\MyProject' | Out-Null
-        (Join-Path $lab 'data\myproject\Qwen_Triage.md') | Should Exist
+        & $script -RepoRoot $project | Out-Null
+        (Join-Path $project 'docs\agent-lab\Qwen_Triage.md') | Should Exist
     }
 
     It 'asks for -DataRoot or -RepoRoot when a default location is needed and neither is given' {

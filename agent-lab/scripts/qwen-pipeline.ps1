@@ -58,14 +58,14 @@ param(
     [string]$ProjectDescription = 'a software program',
     [System.Collections.IDictionary]$TestProjectMap = @{},
     [string]$DefaultTestProject,
-    [string[]]$HidePaths = @('docs/Qwen_*', 'docs/Orchestration_*', 'docs/*_Notes_*', 'tools/qwen-calibration.json'),
+    [string[]]$HidePaths = @('docs/agent-lab/*', 'docs/Qwen_*', 'docs/Orchestration_*', 'docs/*_Notes_*', 'tools/qwen-calibration.json'),
     [string]$ClaudePath = '',
     [int]$WaitSeconds = 60
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lab-paths.ps1')
 . (Join-Path $PSScriptRoot 'qwen-parts.ps1')
-$DataRoot = Resolve-DataRoot -RepoRoot $RepoRoot -DataRoot $DataRoot -LabRoot (Split-Path -Parent $PSScriptRoot)
+$DataRoot = Resolve-DataRoot -RepoRoot $RepoRoot -DataRoot $DataRoot
 if (-not $CheckScriptSource) { $CheckScriptSource = Join-Path $RepoRoot ($CheckScript -replace '/', '\') }
 if (-not $Runner) { $Runner = Join-Path $PSScriptRoot 'local-agent.ps1' }
 if (-not $Calibration) { $Calibration = Join-Path $PSScriptRoot 'qwen-calibration.json' }

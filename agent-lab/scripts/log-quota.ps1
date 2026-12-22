@@ -33,7 +33,7 @@ $ErrorActionPreference = 'Stop'
 
 if (-not $Path) {
     . (Join-Path $PSScriptRoot 'lab-paths.ps1')
-    $Path = Join-Path (Resolve-DataRoot -RepoRoot $RepoRoot -DataRoot $DataRoot -LabRoot (Split-Path -Parent $PSScriptRoot)) 'quota.csv'
+    $Path = Join-Path (Resolve-DataRoot -RepoRoot $RepoRoot -DataRoot $DataRoot) 'quota.csv'
 }
 
 if ($ShowPath) {

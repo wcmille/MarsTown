@@ -27,13 +27,13 @@ param(
     [Parameter(Mandatory = $true)][string]$RepoRoot,
     [string]$DataRoot,
     [string]$ProjectDescription = 'a software program',
-    [string[]]$HidePaths = @('docs/Qwen_*', 'docs/Orchestration_*', 'docs/*_Notes_*', 'docs/Qwen_Check/*'),
+    [string[]]$HidePaths = @('docs/agent-lab/*', 'docs/Qwen_*', 'docs/Orchestration_*', 'docs/*_Notes_*', 'docs/Qwen_Check/*'),
     [string]$Runner,
     [string]$ClaudePath = ''
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lab-paths.ps1')
-$DataRoot = Resolve-DataRoot -RepoRoot $RepoRoot -DataRoot $DataRoot -LabRoot (Split-Path -Parent $PSScriptRoot)
+$DataRoot = Resolve-DataRoot -RepoRoot $RepoRoot -DataRoot $DataRoot
 if (-not $Findings) {
     $newest = Get-ChildItem (Join-Path $DataRoot 'Qwen_Findings_*.md') -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -Last 1
     if (-not $newest) { throw "qwen-check: no Qwen_Findings_*.md in $DataRoot; name one with -Findings." }

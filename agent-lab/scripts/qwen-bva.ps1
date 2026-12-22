@@ -35,7 +35,7 @@ param(
     [string]$CheckScriptSource,
     [string]$GpuLock = 'dev_tools\.gpu.lock',
     [string]$ProjectDescription = 'a software program',
-    [string[]]$HidePaths = @('docs/Qwen_*', 'docs/Orchestration_*', 'docs/*_Notes_*', 'tools/qwen-calibration.json'),
+    [string[]]$HidePaths = @('docs/agent-lab/*', 'docs/Qwen_*', 'docs/Orchestration_*', 'docs/*_Notes_*', 'tools/qwen-calibration.json'),
     [string[]]$ExcludeSource = @(),
     [string[]]$ExcludeTestProject = @(),
     [System.Collections.IDictionary]$ChildEnvironment = @{},
@@ -45,7 +45,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lab-paths.ps1')
-$DataRoot = Resolve-DataRoot -RepoRoot $RepoRoot -DataRoot $DataRoot -LabRoot (Split-Path -Parent $PSScriptRoot)
+$DataRoot = Resolve-DataRoot -RepoRoot $RepoRoot -DataRoot $DataRoot
 $fromSettings = @(Set-LabProjectDefaults -Settings (Get-LabProjectSettings -DataRoot $DataRoot) -BoundParameters $PSBoundParameters -Parameters $MyInvocation.MyCommand.Parameters)
 if ($fromSettings.Count) { Write-Host "qwen-bva: from $DataRoot\lab-project.psd1: $($fromSettings -join ', ')" }
 if (-not $CheckScriptSource) { $CheckScriptSource = Join-Path $RepoRoot ($CheckScript -replace '/', '\') }

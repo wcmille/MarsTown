@@ -86,7 +86,7 @@ No agent changes work from Draft to Planned. Scrooge is the one exception: only 
 
 ### Running Qwen (Picard)
 
-The scripts are in `agent-lab/scripts/`; `agent-lab/README.md` has their parameters. For this project pass `-RepoRoot` the main checkout, so the data goes to `agent-lab/data/marstown/`.
+The scripts are in `agent-lab/scripts/`; `agent-lab/README.md` has their parameters. A project's results stay in that project: the data folder is `docs/agent-lab/` in the main checkout of `-RepoRoot`, and no other project's results are kept in this repository.
 
 - Always pass `-Harness claude`; there is no default.
 - Begin the description of every command that runs Qwen with `Qwen:` (for example `Qwen: find bug 1 of 10`), and tell the developer when it is running.

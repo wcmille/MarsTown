@@ -43,7 +43,7 @@ param(
 $ErrorActionPreference = 'Stop'
 # Not defaults of the parameters: with powershell -File, Windows PowerShell has no $PSScriptRoot there.
 . (Join-Path $PSScriptRoot 'lab-paths.ps1')
-$DataRoot = Resolve-DataRoot -RepoRoot $RepoRoot -DataRoot $DataRoot -LabRoot (Split-Path -Parent $PSScriptRoot)
+$DataRoot = Resolve-DataRoot -RepoRoot $RepoRoot -DataRoot $DataRoot
 if (-not $StopFile) { $StopFile = Join-Path $DataRoot 'qwen-hunt.stop' }
 # No rules unless named: with them and tighter wording the model found fewer known bugs (Qwen notes 2026-12-19).
 if (-not $Runner) { $Runner = Join-Path $PSScriptRoot 'local-agent.ps1' }

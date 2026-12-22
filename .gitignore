@@ -7,5 +7,5 @@ TestResults/
 # Code metrics reports and the local quota log
 dev_tools/
 
-# Local agent-lab pipeline run artifacts
-agent-lab/data/starcross/pipeline-runs/
+# Results belong to the project the agent-lab scripts ran on (its docs/agent-lab), never here
+agent-lab/data/
