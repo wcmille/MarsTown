@@ -131,7 +131,7 @@ Triage changes size, never the counts, the order of states or the 12-shape cap. 
 - **FR-010**: The colony JSON for aliens MUST carry each alien's priority, and an older colony JSON without it MUST read as all unknown.
 - **FR-011**: The color of high, medium and low aliens MUST stay what it is today for each state; only unknown aliens MUST use the one dark green, set in one place of the style guide, never in two.
 - **FR-012**: The game MUST NOT triage bugs by itself, run Floyd or fix bugs (009 FR-013); it shows what Floyd reports. There is no control in the game to set a priority.
-- **FR-013**: No approved golden image may change: every existing alien is unknown, so the dark green and the new shapes appear as candidates for the developer's approval.
+- **FR-013**: No approved golden image may be edited by an agent. Every existing alien is unknown and so turns dark green, which changes the seven approved alien images by design; their new renders are candidates for the developer's approval, and the images stay as they are until he approves (plan, Candidates).
 - **FR-014**: Nothing in this feature commits, merges, pushes or marks a spec Planned.
 
 ### Key Entities
@@ -146,7 +146,7 @@ Triage changes size, never the counts, the order of states or the 12-shape cap. 
 
 - **SC-001**: In 100 percent of the scenarios, the sizes of high, medium or unknown, and low aliens are in the order high > medium = unknown > low, at all 8 views.
 - **SC-002**: A site of 12 aliens of the largest size draws all 12 inside the site's ground with no overlap, at all 8 views.
-- **SC-003**: Every existing alien, with no priority, draws unknown (dark green, normal size), and no approved golden image changes.
+- **SC-003**: Every existing alien, with no priority, draws unknown (dark green, normal size), and no approved golden image is edited before the developer approves its candidate.
 - **SC-004**: 100 percent of the reports with a priority other than 1, 2 or 3 are rejected with the field named and leave the colony unchanged.
 - **SC-005**: A developer can sort an unknown, a low and a high alien by size alone, without text: checked at the developer's walk.
 - **SC-006**: Every acceptance scenario runs as a harness or scene test with no manual step except SC-005.
@@ -163,4 +163,5 @@ Triage changes size, never the counts, the order of states or the 12-shape cap. 
 
 ## History
 
+- 2026-12-22: Planned on paper (plan.md, tasks.md T001 to T021, all unbuilt); the plan found that the seven approved alien images change by design (FR-013 and SC-003 reworded) and that a high alien touches the one behind it by up to 1.2 px in the grid (plan, Risks). Still Draft.
 - 2026-12-22: Drafted from the developer's request, then clarified (3 answers). Draft; the developer moves it to Planned.
