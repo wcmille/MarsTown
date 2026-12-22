@@ -1,5 +1,7 @@
 # Qwen experiment plan: find a bug, write a failing test, nothing more
 
+Part of the Qwen Bug Hunt; moved here from Starcross `docs/` on 2026-12-21 (see `../../README.md`, Moved from Starcross).
+
 Drafted 2026-12-20. Nothing here has been run. The metrics figures come from `dev_tools/hotspots.md` and `dev_tools/tests.md` as they stood at "Run 2026-12-20 03:21, commit `840018cf`", with fast-suite coverage measured 2026-12-20 02:56. Both reports are being refreshed, so the file list in section 3 is to be re-derived from the new reports before the run.
 
 ## 1. Purpose and the three questions
@@ -67,32 +69,28 @@ From `hotspots.md` (measured files, fast-suite figures) pick a file when all of 
 
 Order by `score = churn x (100 - br%) / 100`, then move to the end, in this order of priority (the developer's decision, 2026-12-20): first the files that already have reports in `docs/Qwen_Triage.md` (the file is named in a Triage row), then, within each group, the areas with the lowest real-bug rate in `docs/Qwen_Check/priors.md`. Files with no Triage report come first, so the early hours go to code nobody has hunted. The refreshed report may contain more qualifying files below its top 40; the same rule applies to them. Most of the 18 candidates below are in Triage, so the new order has to be derived from the refreshed report and Triage together before the run.
 
-### Candidates found in the 2026-12-20 top 40 (18 files; the top 40 holds no other file that qualifies)
+### Candidates from the 2026-12-20 18:46 `--fast` report (14 files, in run order)
 
-| # | File | Churn | Branch % | LOC | Parts of 300 lines | Area real rate (priors) |
-|---|---|---|---|---|---|---|
-| 1 | `src/Starcross.Cli/Program.Project.cs` | 1267 | 0 | 992 | 4 | Cli 59% (23 of 39) |
-| 2 | `src/Starcross.Cli/Program.Run.cs` | 1223 | 0 | 582 | 2 | Cli |
-| 3 | `src/Starcross.Cli/Program.cs` | 977 | 0 | 346 | 2 | Cli |
-| 4 | `src/Starcross.Cli/Program.Stack.cs` | 863 | 0 | 272 | 1 | Cli |
-| 5 | `src/Starcross.Cli/Program.Export.cs` | 861 | 0 | 546 | 2 | Cli |
-| 6 | `src/Starcross.Cli/Program.Color.cs` | 599 | 0 | 302 | 2 | Cli |
-| 7 | `src/Starcross.Cli/Program.Quality.cs` | 554 | 0 | 273 | 1 | Cli |
-| 8 | `src/Starcross.Cli/Program.Histogram.cs` | 494 | 0 | 327 | 2 | Cli |
-| 9 | `src/Starcross.Cli/Program.Calibrate.cs` | 492 | 0 | 201 | 1 | Cli |
-| 10 | `src/Starcross.Cli/Program.Settings.cs` | 481 | 0 | 430 | 2 | Cli |
-| 11 | `src/Starcross.Cli/Program.Solve.cs` | 423 | 0 | 306 | 2 | Cli |
-| 12 | `src/Starcross.Pipeline/CpuEstimator.cs` | 447 | 10 | 396 | 2 | Pipeline 69% (9 of 13) |
-| 13 | `src/Starcross.Pipeline/MosaicPanelRunner.cs` | 455 | 16 | 319 | 2 | Pipeline |
-| 14 | `src/Starcross.Cli/Program.Adjust.cs` | 374 | 0 | 349 | 2 | Cli |
-| 15 | `src/Starcross.Cli/Program.Backend.cs` | 346 | 0 | 297 | 1 | Cli |
-| 16 | `src/Starcross.Cli/Program.Diagnostics.cs` | 256 | 0 | 253 | 1 | Cli |
-| 17 | `src/Starcross.Mosaic/MosaicBuilder.cs` | 777 | 5 | 564 | 2 | Mosaic 30% (3 of 10), last |
-| 18 | `src/Starcross.Mosaic/PanelPairing.cs` | 248 | 2 | 245 | 1 | Mosaic, last |
+Rule applied to every row of `dev_tools/hotspots.md` (1012 measured files): branch coverage under 60%, churn 200 or more, not `Starcross.Compute.Gpu`, not `Starcross.App`. Order: files with no report in `docs/Qwen_Triage.md` first, by score; then files with Triage reports, by score, with Sharpen and Mosaic (the lowest real-bug rates in `docs/Qwen_Check/priors.md`) at the end.
 
-The score order puts `MosaicBuilder.cs` (score 738) in sixth place; it is moved to 17 because Mosaic has the lowest rate among the areas with candidates (Compute, Sharpen and Solve rates are also low but those files are excluded or not candidates). The rates rest on 10 or fewer checked reports for Mosaic, so this is a weak reason; it only sets the order. The two remaining slots of a list of 20 come from the refreshed report. `tests.md` agrees on the low end: its lowest-coverage table lists the same Cli, Mosaic and window files.
+| # | File | Churn | Branch % | LOC | Parts of 300 lines | Triage reports | Area real rate (priors) |
+|---|---|---|---|---|---|---|---|
+| 1 | `src/Starcross.Cli/Program.Stack.cs` | 863 | 25 | 272 | 1 | 0 | Cli 59% (23 of 39) |
+| 2 | `src/Starcross.Cli/Program.Gradient.cs` | 383 | 0 | 194 | 1 | 0 | Cli |
+| 3 | `src/Starcross.Cli/Program.Solve.cs` | 423 | 18 | 306 | 2 | 0 | Cli |
+| 4 | `src/Starcross.Cli/Program.Adjust.cs` | 374 | 8 | 349 | 2 | 0 | Cli |
+| 5 | `src/Starcross.Cli/Program.Run.cs` | 1223 | 47 | 582 | 2 | 5 | Cli |
+| 6 | `src/Starcross.Cli/Program.Color.cs` | 599 | 4 | 302 | 2 | 1 | Cli |
+| 7 | `src/Starcross.Cli/Program.Calibrate.cs` | 493 | 0 | 202 | 1 | 1 | Cli |
+| 8 | `src/Starcross.Cli/Program.Quality.cs` | 554 | 27 | 273 | 1 | 1 | Cli |
+| 9 | `src/Starcross.Pipeline/MosaicPanelRunner.cs` | 456 | 30 | 320 | 2 | 3 | Pipeline 69% (9 of 13) |
+| 10 | `src/Starcross.Stretch/StarMaskBuilder.cs` | 335 | 56 | 470 | 2 | 1 | Stretch |
+| 11 | `src/Starcross.App.Core/Playback/PlaybackCoordinator.cs` | 216 | 57 | 371 | 2 | 1 | App.Core |
+| 12 | `src/Starcross.Sharpen/WaveletSharpener.Run.cs` | 534 | 25 | 223 | 1 | 2 | Sharpen, low |
+| 13 | `src/Starcross.Mosaic/MosaicBuilder.cs` | 777 | 5 | 564 | 2 | 2 | Mosaic 30% (3 of 10), last |
+| 14 | `src/Starcross.Mosaic/PanelPairing.cs` | 248 | 2 | 245 | 1 | 1 | Mosaic, last |
 
-Cautions: coverage here is fast-suite only (`hotspots.md` says 1007 of 1007 files have no full-suite figure), so a Cli file at 0% may be reached by a slow test. Almost all these files were already hunted in the 2026-12-20 low-coverage run and 116 of its reports were triaged by Floyd (see risks).
+That is 22 parts of 300 lines. The 2026-12-20 03:21 list had 18 files; six Cli files (Project, Export, Settings, Histogram, Backend, Diagnostics) and CpuEstimator no longer qualify, because the fixes since then added tests, and four files are new (Gradient, Sharpen, StarMaskBuilder, PlaybackCoordinator). Coverage is fast-suite only (`hotspots.md`: all 1012 files have no full-suite figure), so a file at 0% may be reached by a slow test. Most of these files were hunted on 2026-12-20 and Floyd triaged 116 of its reports (see risks).
 
 ## 4. What to measure and how
 
@@ -146,14 +144,12 @@ Past actuals (`docs/Qwen_Timing.md`, `dev_tools/qwen-pipeline/run-1/report.md`):
 - find: 5 minutes a run in the 2026-12-20 hunt (121 runs, 10 h 26 min, 119 reports, so about 1 report a run); 6.0 minutes in `run-1` (101.9 min over 17 runs). Use 5.5.
 - test: `run-1` live, 5 attempts, 44.6 model minutes plus 6.0 check minutes, so 10.1 a test attempt including one 15-minute timeout; median 7.8 plus about 1.2 for the check.
 
-For the first 12 files of the order in section 3 without Mosaic (files 1 to 12, 23 parts), about 23 reports:
+For all 14 files of the order in section 3 (22 parts), about 22 reports:
 
-- find: 23 x 5.5 = 126.5 min
-- test, first attempt: 23 x 10 = 230 min
+- find: 22 x 5.5 = 121 min
+- test, first attempt: 22 x 10 = 220 min
 - retries: about 5 (no retry for a passing test) x 10 = 50 min
-- total 406 min, about 6.8 hours.
-
-All 18 files (32 parts): 32 x 5.5 = 176; 32 x 10 = 320; about 7 retries x 10 = 70; total 566 min, about 9.4 hours, which is why the first run is cut at 12 files.
+- total 391 min, about 6.5 hours, so the whole list fits in one overnight run.
 
 Proposal for `docs/Qwen_Timing.md`: estimate 7 h, limit 8 h (`-Hours 8`, the script's default; it stops starting stages after 8 hours and a stage under way finishes, up to 15 minutes over). The remaining files carry over to round 2. Picard adds the row before the run and the actual after, and writes `docs/Qwen_Notes_<date>.md`.
 
@@ -169,5 +165,5 @@ Run command (for Picard; description begins `Qwen:`): `powershell -NoProfile -Fi
 6. Permission for the GPU sampler and the run. `nvidia-smi` only reads the driver, but the project rule is to ask first. Recommendation: ask once for both the sampler and the Qwen run, and stop the sampler by process id.
 7. Arm sizes are about 5 and 5, which cannot show a small effect. Recommendation: run the comparison as written, report it as descriptive, and add rounds if the direction is unclear rather than lengthening round 1.
 8. A hunt runs beside Floyd, and Floyd's `dotnet` builds take CPU. Floyd's non-GPU tests do not hold `.gpu.lock`, so they do not pause Qwen, but they can slow the check windows and bias the GPU idle share. Recommendation: note in the report which hours Floyd was running; do not stop him.
-9. Order of the hours: should the run be cut at 12 files or run all 18 with a longer limit? Recommendation: 12 files, limit 8 h, because 9.4 h is not a brief experiment.
+9. Length of the run: all 14 files (about 6.5 h) with limit 8 h. Recommendation: run all 14; the limit stops it if the model runs slower than estimated.
 10. Mosaic last is based on 10 checked reports. Recommendation: use it only as the order, and drop it in round 2 if the new data disagrees.

@@ -57,7 +57,7 @@ powershell -NoProfile -File scripts/qwen-pipeline.ps1 -Harness claude -RepoRoot 
 # There the check of a finished test runs in the background while the next model run goes on (one model run and one check at a time; qwen-pipeline-check.ps1 runs it).
 # A test is recorded when its check ends (check_end, overlapped_minutes); the stop file lets a running check finish, and after Ctrl+C that test is made again on resume.
 # Boundary value tests from existing fast tests; -SelectOnly picks seeds without a model
-powershell -NoProfile -File scripts/qwen-bva.ps1 -RepoRoot $repo -Harness claude -SelectOnly -ExcludeSource 'src/Starcross.App/*','src/Starcross.Compute.Gpu/*' -ExcludeTestProject Starcross.App.Tests
+powershell -NoProfile -File scripts/qwen-bva.ps1 -RepoRoot $repo -Harness claude -SelectOnly -ExcludeSource 'src/Starcross.App/*','src/Starcross.Compute.Gpu/*' -ExcludeTestProject Starcross.App.Tests -ChildEnvironment @{ STARCROSS_NO_GPU = '1'; STARCROSS_TEST_HANG_TIMEOUT = '2m' }
 # Real-versus-not-real rates by area and priority from the triage file (no repository needed with -Triage)
 powershell -NoProfile -File scripts/qwen-priors.ps1 -RepoRoot $repo -From 98 -Out data/starcross/Qwen_Check/priors.md
 # Qwen's double check against Floyd's verdicts (files and folders named explicitly)
@@ -84,9 +84,27 @@ All of them wait while a GPU lock file (`-GpuLock`, default `dev_tools\.gpu.lock
   a missing file skips the calibration phase.
 - Optional: `-ChildEnvironment @{ NAME = 'value' }` on `qwen-bva.ps1` for variables the project's tests need (Starcross:
   `STARCROSS_NO_GPU = '1'`, `STARCROSS_TEST_HANG_TIMEOUT = '2m'`).
+- Optional: `data/<project>/lab-project.psd1`, a hashtable of parameter name = value. `qwen-bva.ps1` takes from it each
+  parameter its caller left out (an argument given always wins) and prints which. Starcross's sets `-ChildEnvironment`,
+  `-ExcludeSource`, `-ExcludeTestProject` and `-ProjectDescription`, so a bva run on Starcross keeps the GPU shut even when the
+  command line forgets it. Other scripts do not read it yet.
 
 ## Rules
 
 The rules the model is given for each Starcross file are `data/starcross/Qwen_Rules.md`; what was learned about prompts,
 timing and mistakes is in `data/starcross/Qwen_Notes_*.md` and `Qwen_Timing.md`. They are not repeated here. The experiment plan
 for the find-and-test pipeline is `data/starcross/Qwen_Experiment_Plan_Find_And_Test.md`.
+
+## Moved from Starcross
+
+On 2026-12-21 the Qwen Bug Hunt moved here from the Starcross repository: agent-lab is now the only home of its scripts
+(`local-agent*.ps1` and `log-quota.ps1` included) and of all its Starcross data: the process documents (`Qwen_Rules.md`,
+`Qwen_Timing.md`, `Qwen_Notes_*.md`, `Qwen_Experiment_Plan_Find_And_Test.md`) and the findings, triage and checks
+(`Qwen_Findings_*.md`, `Qwen_Triage.md`, `Qwen_Check_Report_*.md`, `Qwen_Check/`). Starcross keeps none of them. Picard keeps
+`Qwen_Timing.md`, the daily `Qwen_Notes_<date>.md` and `Qwen_Triage.md` in `data/starcross/`. In the documents written before
+the move, `src/`, `tests/` and `dev_tools/` paths are in the Starcross repository; `tools/qwen-*.ps1` and
+`tools/qwen-calibration.json` are now `scripts/` here, and `docs/Qwen_*` files are in `data/starcross/`. Starcross's quota log
+stays its own: Picard writes it with `.marstown/tools/log-quota.ps1` to Starcross's `dev_tools/quota.csv`.
+
+The `-HidePaths` defaults still name `docs/Qwen_*` and `tools/qwen-calibration.json`: the calibration runs on old Starcross
+commits, which hold those files.

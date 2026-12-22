@@ -113,7 +113,7 @@ Describe 'qwen-bva' {
                 WaitSeconds = 1; Count = 1; ClaudePath = 'claude'
                 ExcludeSource = 'src/Starcross.App/*', 'src/Starcross.Compute.Gpu/*'; ExcludeTestProject = 'Starcross.App.Tests'
                 ChildEnvironment = @{ STARCROSS_NO_GPU = '1'; STARCROSS_TEST_HANG_TIMEOUT = '2m' } }
-            foreach ($key in $More.Keys) { $all[$key] = $More[$key] }
+            foreach ($key in $More.Keys) { if ($null -eq $More[$key]) { $all.Remove($key) } else { $all[$key] = $More[$key] } }
             & $script @all | Out-Null
         }
         function Get-Records {
@@ -283,6 +283,29 @@ Describe 'qwen-bva' {
         Invoke-Bva @{ ChildEnvironment = @{ LAB_TEST_VAR = 'on' } }
         (Get-Calls)[0] | Should Be 'write||'
         $env:LAB_TEST_VAR | Should BeNullOrEmpty
+    }
+
+    It 'takes what the caller leaves out from <DataRoot>\lab-project.psd1, so the GPU stays shut' {
+        New-Item -ItemType Directory -Path (Join-Path $dir 'data') -Force | Out-Null
+        Set-Content (Join-Path $dir 'data\lab-project.psd1') "@{ ChildEnvironment = @{ STARCROSS_NO_GPU = '1'; STARCROSS_TEST_HANG_TIMEOUT = '2m' } }"
+        Invoke-Bva @{ ChildEnvironment = $null }
+        (Get-Calls)[0] | Should Be 'write||1'
+        @(Get-Content (Join-Path $dir 'limits.txt') | Where-Object { $_ -ne '2m' }).Count | Should Be 0
+        $env:STARCROSS_NO_GPU | Should BeNullOrEmpty
+    }
+
+    It 'lets an argument the caller passes win over <DataRoot>\lab-project.psd1' {
+        New-Item -ItemType Directory -Path (Join-Path $dir 'data') -Force | Out-Null
+        Set-Content (Join-Path $dir 'data\lab-project.psd1') "@{ ChildEnvironment = @{ STARCROSS_NO_GPU = '1' } }"
+        Invoke-Bva @{ ChildEnvironment = @{ LAB_TEST_VAR = 'on' } }
+        (Get-Calls)[0] | Should Be 'write||'
+    }
+
+    It 'keeps the GPU shut and a hung row short on Starcross: data\starcross\lab-project.psd1 says so' {
+        . (Join-Path $PSScriptRoot 'lab-paths.ps1')
+        $settings = Get-LabProjectSettings -DataRoot (Join-Path (Split-Path -Parent $PSScriptRoot) 'data\starcross')
+        $settings.ChildEnvironment.STARCROSS_NO_GPU | Should Be '1'
+        $settings.ChildEnvironment.STARCROSS_TEST_HANG_TIMEOUT | Should Be '2m'
     }
 
     It 'describes the project to the model with -ProjectDescription' {

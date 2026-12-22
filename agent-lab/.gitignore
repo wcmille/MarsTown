@@ -7,3 +7,6 @@ data/*/bva-runs/*/patches/
 data/*/bva-runs/*/logs/
 data/*/bva-runs/*/answers/
 *.db
+data/*/qwen-hunt.stop
+data/*/pipeline-runs/*/stop
+data/*/bva-runs/*/stop

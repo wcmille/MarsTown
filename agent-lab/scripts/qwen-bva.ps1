@@ -15,6 +15,8 @@
   its tests are in tests/*/*.cs with [Fact] and [Theory]. -ExcludeSource (like patterns on src paths) and -ExcludeTestProject
   (like patterns on test project names) keep seeds out, for example GPU or UI projects. -ChildEnvironment (name = value) is set
   for the run and restored afterwards, for example variables that keep the GPU shut or end a hung test.
+  Any parameter left out is taken from <DataRoot>\lab-project.psd1 when that file names it (Starcross's sets -ChildEnvironment,
+  so a run on Starcross keeps the GPU shut even when the caller forgets it); an argument given always wins.
 #>
 param(
     [Parameter(Mandatory = $true)][ValidateSet('claude', 'gemini')][string]$Harness,
@@ -44,6 +46,8 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lab-paths.ps1')
 $DataRoot = Resolve-DataRoot -RepoRoot $RepoRoot -DataRoot $DataRoot -LabRoot (Split-Path -Parent $PSScriptRoot)
+$fromSettings = @(Set-LabProjectDefaults -Settings (Get-LabProjectSettings -DataRoot $DataRoot) -BoundParameters $PSBoundParameters -Parameters $MyInvocation.MyCommand.Parameters)
+if ($fromSettings.Count) { Write-Host "qwen-bva: from $DataRoot\lab-project.psd1: $($fromSettings -join ', ')" }
 if (-not $CheckScriptSource) { $CheckScriptSource = Join-Path $RepoRoot ($CheckScript -replace '/', '\') }
 if (-not $Runner) { $Runner = Join-Path $PSScriptRoot 'local-agent.ps1' }
 if (-not $Out) { $Out = Join-Path $DataRoot "bva-runs\$(Get-Date -Format 'yyyyMMdd-HHmmss')" }
