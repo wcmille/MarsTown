@@ -26,6 +26,7 @@ internal static class HistoryQuery
         }
 
         Add("agent = $agent COLLATE NOCASE", "$agent", filter.Agent);
+        Add("actor = $actor", "$actor", filter.Actor);
         Add("worktree_path = $worktree COLLATE NOCASE", "$worktree", string.IsNullOrWhiteSpace(filter.Worktree) ? null : RepositoryLocator.NormalizePath(filter.Worktree));
         Add("branch = $branch", "$branch", filter.Branch);
         Add("feature = $feature", "$feature", filter.Feature);
@@ -34,8 +35,28 @@ internal static class HistoryQuery
         Add("recorded_at >= $since", "$since", filter.Since is { } since ? ColonyStore.FormatTime(since) : null);
         Add("recorded_at < $until", "$until", filter.Until is { } until ? ColonyStore.FormatTime(until) : null);
 
+        if (filter.EventIds is { } ids)
+        {
+            var names = ids.Distinct().Select((id, i) =>
+            {
+                command.Parameters.AddWithValue($"$id{i}", id);
+                return $"$id{i}";
+            }).ToList();
+            where.Add(names.Count == 0 ? "0" : $"id IN ({string.Join(", ", names)})");
+        }
+
         var whereClause = where.Count > 0 ? "WHERE " + string.Join(" AND ", where) : string.Empty;
-        command.CommandText = $"SELECT {EventRows.Columns} FROM events {whereClause} ORDER BY id;";
+        if (filter.Limit is { } limit)
+        {
+            // The latest rows only: the database stops after the limit, newest first, and they are turned back to oldest first.
+            command.Parameters.AddWithValue("$limit", Math.Max(limit, 0));
+            command.CommandText = $"SELECT * FROM (SELECT {EventRows.Columns} FROM events {whereClause} ORDER BY id DESC LIMIT $limit) ORDER BY id;";
+        }
+        else
+        {
+            command.CommandText = $"SELECT {EventRows.Columns} FROM events {whereClause} ORDER BY id;";
+        }
+
         return EventRows.Query("history", command);
     }
 

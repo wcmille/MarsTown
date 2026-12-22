@@ -84,16 +84,28 @@ public sealed class StoreGameEvents(ColonyStore store, IGitHead? head = null) : 
         }
     }
 
+    /// <summary>
+    /// Reads the game's farm progress newest first, a page at a time, doubling the page until a new day is found or
+    /// the history runs out (perf D5): the usual case, a new day as the latest farm event, reads one row.
+    /// </summary>
     public GameEvent? LatestNewDay()
     {
-        var rows = Store.History(new HistoryFilter { Agent = FarmSettings.GameAgent, Kind = "progress", PlaceType = PlaceType }).Rows;
-        return rows
-            .Where(r => r["detail"]?["event"]?.GetValue<string>() is GameEvent.NewDayOk or GameEvent.NewDayFailed)
-            .Select(r => new GameEvent(
-                r["detail"]!["event"]!.GetValue<string>(),
-                r["detail"]!["sol"]?.GetValue<int>(),
-                r["detail"]!["reason"]?.GetValue<string>(),
-                r["message"]!.GetValue<string>()))
-            .LastOrDefault();
+        for (var limit = 1; ; limit = (int)Math.Min(2L * limit, int.MaxValue))
+        {
+            var rows = Store.History(new HistoryFilter { Agent = FarmSettings.GameAgent, Kind = "progress", PlaceType = PlaceType, Limit = limit }).Rows;
+            if (rows.LastOrDefault(r => r["detail"]?["event"]?.GetValue<string>() is GameEvent.NewDayOk or GameEvent.NewDayFailed) is { } row)
+            {
+                return new GameEvent(
+                    row["detail"]!["event"]!.GetValue<string>(),
+                    row["detail"]!["sol"]?.GetValue<int>(),
+                    row["detail"]!["reason"]?.GetValue<string>(),
+                    row["message"]!.GetValue<string>());
+            }
+
+            if (rows.Count < limit)
+            {
+                return null;
+            }
+        }
     }
 }

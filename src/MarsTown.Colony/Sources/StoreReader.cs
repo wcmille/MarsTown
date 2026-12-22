@@ -59,14 +59,12 @@ public sealed class StoreReader(ColonyStore store) : IStoreReader
     ];
 
     private string? FromOf(string feature, long eventId) =>
-        store.History(new HistoryFilter { Feature = feature }).Rows
-            .FirstOrDefault(r => r["event_id"]!.GetValue<long>() == eventId)?["detail"]?["from"]?.GetValue<string>();
+        store.History(new HistoryFilter { Feature = feature, EventIds = [eventId] }).Rows
+            .FirstOrDefault()?["detail"]?["from"]?.GetValue<string>();
 
     public IReadOnlyList<StoreEvent> WatneyMessages() =>
     [
-        .. store.History(new HistoryFilter { Agent = WatneyAgent }).Rows
-            .Where(r => Text(r, "actor") == "watney" && Text(r, "kind") == "narration")
-            .TakeLast(MessageLimit)
+        .. store.History(new HistoryFilter { Agent = WatneyAgent, Actor = "watney", Kind = "narration", Limit = MessageLimit }).Rows
             .Select(r => EventOf(r, live: false)),
     ];
 
@@ -88,8 +86,7 @@ public sealed class StoreReader(ColonyStore store) : IStoreReader
         return
         [
             .. onFeature.Select(r => Text(r, "feature")!).Distinct(StringComparer.Ordinal)
-                .SelectMany(feature => store.History(new HistoryFilter { Feature = feature }).Rows)
-                .Where(r => Text(r, "kind") == "progress" && liveIds.Contains(r["event_id"]!.GetValue<long>()))
+                .SelectMany(feature => store.History(new HistoryFilter { Feature = feature, Kind = "progress", EventIds = liveIds }).Rows)
                 .Select(r => EventOf(r, live: true)),
         ];
     }

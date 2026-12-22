@@ -15,6 +15,8 @@ public sealed partial class ColonyStore(RepositoryInfo repository, IClock clock)
     private const int SqliteConstraint = 19;
     private const int SqliteNotADatabase = 26;
 
+    private long rowsRead;
+
     public RepositoryInfo Repository { get; } = repository;
 
     public IClock Clock { get; } = clock;
@@ -26,6 +28,9 @@ public sealed partial class ColonyStore(RepositoryInfo repository, IClock clock)
 
     /// <summary>How many read-only connections this store has opened: each query opens one, <see cref="ReadTogether"/> one for all its reads.</summary>
     public int ReadConnections => Volatile.Read(ref readConnections);
+
+    /// <summary>How many rows this store's queries have read, skipped rows included: what a read costs, for its callers' bounds.</summary>
+    public long RowsRead => Interlocked.Read(ref rowsRead);
 
     /// <summary>The store's time format: UTC, ISO 8601, milliseconds (plan A7).</summary>
     public static string FormatTime(DateTimeOffset time) =>
@@ -159,7 +164,12 @@ public sealed partial class ColonyStore(RepositoryInfo repository, IClock clock)
     }
 
     /// <summary>Runs a query on a read-only connection, or on none when there is no database yet (plan A9).</summary>
-    private QueryResult Read(Func<SqliteConnection?, QueryResult> query) => OnOneConnection(query);
+    private QueryResult Read(Func<SqliteConnection?, QueryResult> query) => OnOneConnection(connection =>
+    {
+        var result = query(connection);
+        Interlocked.Add(ref rowsRead, result.Rows.Count + result.Skipped.Count);
+        return result;
+    });
 
     /// <summary>Runs <paramref name="read"/> on one read-only connection, or on none when there is no database yet; SQLite's errors become the store's.</summary>
     private T OnOneConnection<T>(Func<SqliteConnection?, T> read)
