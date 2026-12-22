@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: In progress (2026-12-16): slices 1 and 2 built with the hook items; owed: a live Claude Code check of the hooks (owed from T046), the developer's walk (T039), the menu image candidates (T041), the decision on the manifest update; amended 2026-12-18 (FR-034: a fast click on the menu button opens the dialog), not built: owed T055 to T057; amended 2026-12-20 (FR-035: Gemini / Antigravity provisioning, P14 and P15, built in T058)
+**Status**: In progress (2026-12-21): slices 1 and 2, FR-034 (fast click, T055, T056) and FR-035 (P14, P15) built; owed: a live Claude Code check of the hooks (owed from T046), the developer's walk (T039), the fast click by hand (T057), the menu image candidates (T041), the decision on the manifest update
 
 **Input**: The developer's request (2026-12-16): "I want a new spec called, 'Center Menu' We will add a large square 'hamburger button' to the left of the text log at the bottom of the screen. Pressing this button will bring up a centered dialog box of Projects in this directory: 'C:\GitProjects' that are 'MarsTown enabled'. Selecting one of those projects and choosing OK will start using that project as the MarsTown game data. MarsTown will remember which project is selected (this will be stored in Local AppData for MarsTown) and this will be the project that opens when MarsTown is launched." The developer's answers to the questions that followed are binding and are recorded in [research.md](research.md) R1; the open choices are the decisions D1 to D18 at the end of this file. Developer: "Accept, no mockup" for the dialog (answer 6); no mockup is made and none is awaited.
 
@@ -304,6 +304,7 @@ Only the developer moves this spec to Planned. For slice 1 the developer said on
 
 ## History
 
+- 2026-12-21: Hodor built FR-034 (T055, T056, T060): the window's left-click routing moved from `MapWindow` into `ProjectMenu.Click`, fed by 004's input queue; `MenuFastClickTests` shows a press and release between two updates opens the dialog, red on a stub and again with the queue path broken. T059 recorded the red evidence for P14 and P15 (entries removed: 6 tests red; template text changed: `EmbeddedTemplateTests` red). Owed: T057 (fast-click by hand in the window), T039, T041, the live hook check and the manifest decision.
 - 2026-12-20: Amended after the developer's request to also install the Gemini / Antigravity files following the Starcross pattern (no `.gemini/` folder; reuse `.claude/agents/`). Added FR-035, contract rows P14 (`.agents/skills/picard-orchestration/SKILL.md`) and P15 (`GEMINI.md`), parent folders `.agents`, `.agents/skills`, `.agents/skills/picard-orchestration` under P8, and task T058. Built and verified with `MarsTown.Projects.Tests` (`Category!=Slow`: 203 passed).
 - 2026-12-18: Amended after the developer's decision that the hamburger button must open the menu on a fast click (FR-034, US1 sc.7, tasks T055 to T057; documents only).
 - 2026-12-16: Created (Draft) from the developer's request and answers 1 to 9 (Hodor-style spec agent, docs only). No source or test changed. Nothing is built.

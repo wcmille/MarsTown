@@ -94,8 +94,8 @@ Slice 1 first and alone. In slice 2: T010 to T017 (startup, discovery) can be do
 
 Depends on 004 T093 (the input event queue).
 
-- [ ] T055 [US1] Red: in `tests/MarsTown.Game.Tests`, a press and release on the menu button between two updates opens the dialog (US1 sc.7). If 004's queue already makes it pass, break the queue path once to see it fail.
-- [ ] T056 [US1] Route the menu button through the queue if it is not already; green; run `tools/check.ps1`.
+- [x] T055 [US1] Red: in `tests/MarsTown.Game.Tests`, a press and release on the menu button between two updates opens the dialog (US1 sc.7). If 004's queue already makes it pass, break the queue path once to see it fail. (2026-12-21: `Menu/MenuFastClickTests.cs`, 3 tests, red on an empty `ProjectMenu.Click` stub; red again with `PointerInput.Apply` playing only the last event of each batch, reverted.)
+- [x] T056 [US1] Route the menu button through the queue if it is not already; green; run `tools/check.ps1`. (2026-12-21: the window already sent queued clicks to its own `Click`; the routing moved into `ProjectMenu.Click` so tests reach it, and `MapWindow` passes each queued click to it; `check.ps1 -Only Game` ok, 367 tests.)
 - [ ] T057 [US1] STOP, owed to the developer: fast-click the button in the window.
 
 ## Amendment 2026-12-20: Gemini / Antigravity provisioning (FR-035)
@@ -104,5 +104,5 @@ Depends on 004 T093 (the input event queue).
 
 ## Phase 1: Convergence
 
-- [ ] T059 CRITICAL: Verify `P14`/`P15` tests in `tests/MarsTown.Projects.Tests/` fail when the provisioning entry or template content is deliberately broken, then revert and confirm green (record the red/green evidence) per Constitution III (partial)
-- [ ] T060 Add a test in `tests/MarsTown.Game.Tests/` proving a fast left-button press and release between two updates on the menu button opens the project dialog (characterize `MapWindow`/`PointerInput` queue path) per FR-034 (partial)
+- [x] T059 CRITICAL: Verify `P14`/`P15` tests in `tests/MarsTown.Projects.Tests/` fail when the provisioning entry or template content is deliberately broken, then revert and confirm green (record the red/green evidence) per Constitution III (partial). (2026-12-21: removing the P14 and P15 rows from `ProjectProvisioner.Files` failed 6 tests: `ProvisioningPlanTests.An_empty_repository_has_every_item_missing_and_nothing_is_written`, `ProvisioningApplyTests.An_empty_repository_gets_every_item_in_the_contract_order` and `The_projects_own_Gemini_skill_and_instructions_are_skipped_and_never_opened_for_writing`, `ManifestTests.After_an_empty_repository_the_manifest_lists_every_created_item_with_its_hash_and_size`, two `ProvisioningRollbackTests` cases (the SKILL.md and GEMINI.md moves); `.claude/agents/` changed to `.gemini/agents/` in the GEMINI.md template, and `marstown.ps1 report` changed in the skill template, each failed `EmbeddedTemplateTests.The_gemini_skill_and_instructions_reuse_the_shared_agents_and_marstown_reporting`; reverted, 262 passed.)
+- [x] T060 Add a test in `tests/MarsTown.Game.Tests/` proving a fast left-button press and release between two updates on the menu button opens the project dialog (characterize `MapWindow`/`PointerInput` queue path) per FR-034 (partial). (Built with T055: `MenuFastClickTests` plays the queue through `PointerInput` into `ProjectMenu.Click`, the path `MapWindow` uses.)

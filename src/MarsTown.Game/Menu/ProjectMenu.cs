@@ -2,6 +2,8 @@ using MarsTown.Projects;
 using MarsTown.Projects.Discovery;
 using MarsTown.Projects.Provisioning;
 using MarsTown.Projects.Settings;
+using MarsTown.Scene;
+using MarsTown.Scene.Menu;
 using MarsTown.Store;
 using Microsoft.Xna.Framework.Input;
 
@@ -94,6 +96,10 @@ public sealed class GameMenuSource(MenuSettings settings, IProjectFileSystem fs,
 /// </summary>
 public sealed class ProjectMenu(ProjectHost host, ProjectMenuController controller, ProjectSwitcher switcher)
 {
+    private static readonly TimeSpan DoubleClickTime = TimeSpan.FromMilliseconds(400);
+
+    private (TimeSpan At, Point2 Where)? lastClick;
+
     public ProjectHost Host { get; } = host ?? throw new ArgumentNullException(nameof(host));
 
     public ProjectMenuController Controller { get; } = controller ?? throw new ArgumentNullException(nameof(controller));
@@ -145,6 +151,31 @@ public sealed class ProjectMenu(ProjectHost host, ProjectMenuController controll
                 Switcher.Switch(s.Path, s.Confirmed);
                 break;
         }
+    }
+
+    /// <summary>
+    /// One left click from the window's input queue (FR-034): on a rotate button it turns the map; on the menu button
+    /// or the open dialog it goes to the menu (a second one within 400 ms at the same place is a double-click);
+    /// otherwise to the beacons (006 FR-017).
+    /// </summary>
+    public void Click(Point2 at, TimeSpan now)
+    {
+        var map = Host.Session.Map;
+        var size = map.Size;
+        if (map.ClickRotate(at))
+        {
+            return;
+        }
+
+        if (!Controller.IsOpen && !MenuLayout.Button(size).Contains(at))
+        {
+            Host.Session.Beacons?.Click(map.Scene, map.Camera, at, size);
+            return;
+        }
+
+        var isDouble = lastClick is { } last && now - last.At <= DoubleClickTime && Beacons.IsClick(last.Where, at);
+        lastClick = isDouble ? null : (now, at);
+        Do(isDouble ? Controller.DoubleClick(at, size) : Controller.Click(at, size));
     }
 
     /// <summary>Gives the open session the controller's state to draw (the session redraws only when it changed).</summary>

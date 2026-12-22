@@ -14,8 +14,6 @@ namespace MarsTown.Game;
 /// </summary>
 public sealed class MapWindow : Microsoft.Xna.Framework.Game
 {
-    private static readonly TimeSpan DoubleClickTime = TimeSpan.FromMilliseconds(400);
-
     private readonly ProjectMenu menu;
     private KeyboardState lastKeys;
     private readonly InputQueue input = new();
@@ -23,7 +21,6 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
     private SdlPointerEvents? pointerEvents;
     private readonly WheelSteps wheelSteps = new();
     private bool wasActive;
-    private (TimeSpan At, Point2 Where)? lastClick;
 
     public MapWindow(ProjectMenu menu)
     {
@@ -154,7 +151,7 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
         Session.ShowRotateButtons = true;
         Session.DeskOpen = Beacons is { IsOpen: true };
         menu.Controller.Hover(at, Session.Size);
-        pointer.Apply(Session, point => Click(point, now), IsActive);
+        pointer.Apply(Session, point => menu.Click(point, now), IsActive);
         if (wheelSteps.Take(mouse.ScrollWheelValue) is not 0 and var steps)
         {
             if (menu.Controller.IsOpen)
@@ -166,26 +163,6 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
                 Session.Wheel(steps, at);
             }
         }
-    }
-
-    /// <summary>On the menu button or the open dialog a click goes to the menu (a second one within 400 ms at the same place is a double-click), otherwise to the beacons (006 FR-017).</summary>
-    private void Click(Point2 at, TimeSpan now)
-    {
-        var size = Session.Size;
-        if (Session.ClickRotate(at))
-        {
-            return;
-        }
-
-        if (!menu.Controller.IsOpen && !Scene.Menu.MenuLayout.Button(size).Contains(at))
-        {
-            Beacons?.Click(Session.Scene, Session.Camera, at, size);
-            return;
-        }
-
-        var isDouble = lastClick is { } last && now - last.At <= DoubleClickTime && Scene.Beacons.IsClick(last.Where, at);
-        lastClick = isDouble ? null : (now, at);
-        menu.Do(isDouble ? menu.Controller.DoubleClick(at, size) : menu.Controller.Click(at, size));
     }
 
     /// <summary>B, Shift+B, Enter and Escape go to the beacons (006 US6, FR-020).</summary>
