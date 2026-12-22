@@ -235,6 +235,7 @@ Added 2026-12-16 (developer decision: "bug bodies disappear when those bugs have
 
 ## History
 
+- 2026-12-21: Converged. Every task but T073 is built; T073 (a) to (c) checked after 004 T081 (Scene and Game fast suites green, the seven alien goldens already re-approved at the first row ty 8 by 004). Owed: T073 (d), the quickstart 4b walk in the game window; the developer's acceptance of US6 and the 2026-12-20 amendment.
 - 2026-12-18: Recorded the developer's decision that buildings per line grow with the number of agents; the alien sites move to stay one tile past the last building column (FR-018). Built under 004 T089 and T090; no task here. The second task numbered T071 is now T073.
 - 2026-12-16: Created (Draft).
 - 2026-12-16: Developer's decisions written into the spec as DECIDED lines.
