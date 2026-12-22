@@ -17,8 +17,24 @@ public sealed class SceneCache
         ArgumentNullException.ThrowIfNull(sprites);
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(ticker);
-        var world = SceneBuilder.WorldOf(view, farm, sprites, options.View);
-        WorldBuilds++;
+        var key = new WorldKey(view, farm, sprites, options.View & 7);
+        if (world is null || !key.Same(worldKey))
+        {
+            world = SceneBuilder.WorldOf(view, farm, sprites, options.View);
+            worldKey = key;
+            WorldBuilds++;
+        }
+
         return SceneBuilder.Compose(world, view, ticker, size, options);
+    }
+
+    private SceneBuilder.World? world;
+    private WorldKey worldKey;
+
+    /// <summary>What the world is built from; the inputs are immutable, so the same instances give the same world.</summary>
+    private readonly record struct WorldKey(ColonyView? View, FarmLayer? Farm, Sprites.ISpriteSet? Sprites, int Turn)
+    {
+        public bool Same(WorldKey other) =>
+            ReferenceEquals(View, other.View) && ReferenceEquals(Farm, other.Farm) && ReferenceEquals(Sprites, other.Sprites) && Turn == other.Turn;
     }
 }
