@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Planned (2026-12-16); in progress (2026-12-16): headless library, 003 and 006 hooks built (T001-T033, T039-T043); drawing waits for a detail mockup (T034)
+**Status**: Planned (2026-12-16); in progress (2026-12-16): headless library, 003 and 006 hooks built (T001-T033, T039-T043); drawing waits for a detail mockup (T034); converged again 2026-12-21: T045 (Carol's ticker lines in the game) added, waits for T044
 
 **Input**: Vision feature 10, "Carol and trash" (`docs/MarsTown_Vision.md`).
 

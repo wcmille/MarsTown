@@ -95,6 +95,10 @@
 - [x] T042 [P] Run `powershell -NoProfile -File tools/check.ps1`, `py tools/complexity.py src/MarsTown.Carol`, and `node tools/check-md-links.mjs specs/010-carol-and-trash`; fix findings.
 - [x] T043 Update `specs/010-carol-and-trash/quickstart.md` if any command or step changed during the build; do not change `Status` (the developer marks Planned).
 
+## Phase 10: Convergence
+
+- [ ] T045 (added by converge 2026-12-21) After T044: show Carol's ticker lines (data-model.md Ticker lines: list waiting, approved, waiting for `<names>`, sweep finished with the removed count, each `"Carol could not remove <name>: <reason>"`, the Watney-declining refusal) in the game's ticker, test-first through the game's ticker lines for the fixture of T018 sc.8 (US2 sc.8, FR-007, FR-013). `TrashSection` builds the lines (`TrashView.Ticker`), but nothing in `src/MarsTown.Game` or `src/MarsTown.Scene` reads them; the game's ticker gives Carol's `decision`, `started` and `done` events only the generic verbs. Needs the same game wiring as T044 (the game references `MarsTown.Carol`).
+
 ## Dependencies and order
 
 - Phase 1, then Phase 2, then Phases 3 to 7 in order (US3's last test waits for US2 and US5, T017/T025); Phase 8 needs features 003 and 004; Phase 9 last.
