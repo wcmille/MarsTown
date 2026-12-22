@@ -25,14 +25,7 @@ public static class StoreEventReader
     public static IReadOnlyList<EventRow> Read(ColonyStore store)
     {
         ArgumentNullException.ThrowIfNull(store);
-        try
-        {
-            return [.. Filters.SelectMany(f => store.History(f).Rows).Select(ToRow).OrderBy(r => r.Id)];
-        }
-        catch (StoreException)
-        {
-            return [];
-        }
+        return [.. MergedHistory.Read(store, Filters).Select(ToRow)];
     }
 
     private static EventRow ToRow(JsonObject row) => new(
