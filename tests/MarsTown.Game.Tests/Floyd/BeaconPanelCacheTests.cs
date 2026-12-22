@@ -16,6 +16,6 @@ public sealed class BeaconPanelCacheTests
         Assert.Same(first, controller.Panel(SceneSize.Default));
         var resized = controller.Panel(new SceneSize(800, 600));
         Assert.NotSame(first, resized);
-        Assert.Equal(BeaconPanel.Build(new JsonObject(), new BeaconPanelState(), new SceneSize(800, 600)), resized);
+        Assert.Equal(BeaconPanel.Build(new JsonObject(), new BeaconPanelState(), new SceneSize(800, 600), MarsTown.Game.Tests.Desk.BeaconPanelTests.Kinds), resized);
     }
 }

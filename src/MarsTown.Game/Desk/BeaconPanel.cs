@@ -31,12 +31,14 @@ public static class BeaconPanel
     private const int StripRadius = 12;
     private static readonly Rgba Dim = new(0x00, 0x00, 0x00, 0xa0);
 
-    public static Scene.Scene Build(JsonNode desk, BeaconPanelState state, SceneSize size)
+    /// <summary>The panel for <paramref name="desk"/> and <paramref name="state"/>; the selected item's buttons are the actions its kind declares in <paramref name="kinds"/>.</summary>
+    public static Scene.Scene Build(JsonNode desk, BeaconPanelState state, SceneSize size, BeaconKinds kinds)
     {
         ArgumentNullException.ThrowIfNull(desk);
         ArgumentNullException.ThrowIfNull(state);
-        var beacons = desk["beacons"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
-        var open = beacons.FirstOrDefault(b => DeskTexts.Str(b, "kind") == state.OpenKind) ?? beacons.FirstOrDefault();
+        ArgumentNullException.ThrowIfNull(kinds);
+        var beacons = BeaconsOf(desk);
+        var open = Open(beacons, state);
         var draw = new Draw();
         draw.Rect("panel:dim", "dim", 0, 0, size.Width, size.Height, Fill.Solid, Dim, Dim);
         var box = Box(size);
@@ -52,7 +54,7 @@ public static class BeaconPanel
         }
         else
         {
-            List(draw, box, y, open, state.SelectedRef);
+            List(draw, box, y, open, state.SelectedRef, kinds);
         }
 
         if (state.Confirmation is { } question)
@@ -67,6 +69,19 @@ public static class BeaconPanel
     public static Bounds Box(SceneSize size) =>
         size.Centered(Math.Min(MaxWidth, size.Width - (2 * Margin)), Math.Min(MaxHeight, size.Height - (2 * Margin)));
 
+    /// <summary>The kind whose list the panel shows: <see cref="BeaconPanelState.OpenKind"/> when the desk has it, else the first kind; null for none.</summary>
+    public static string? OpenKind(JsonNode desk, BeaconPanelState state)
+    {
+        ArgumentNullException.ThrowIfNull(desk);
+        ArgumentNullException.ThrowIfNull(state);
+        return Open(BeaconsOf(desk), state) is { } open ? DeskTexts.Str(open, "kind") : null;
+    }
+
+    private static List<JsonObject> BeaconsOf(JsonNode desk) => desk["beacons"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
+
+    private static JsonObject? Open(List<JsonObject> beacons, BeaconPanelState state) =>
+        beacons.FirstOrDefault(b => DeskTexts.Str(b, "kind") == state.OpenKind) ?? beacons.FirstOrDefault();
+
     private static void Strip(Draw draw, Bounds box, List<JsonObject> beacons, JsonObject? open)
     {
         var y = box.Top + 30;
@@ -78,13 +93,14 @@ public static class BeaconPanel
             var look = BeaconLook.Of(kind);
             var rx = Math.Max(StripRadius, look.HalfWidth(count) - 2);
             var center = new Point2(x + rx - StripRadius, y);
-            var id = "strip:" + kind;
+            var target = new PanelTarget.Strip(kind);
+            var id = target.Id;
             if (ReferenceEquals(beacon, open))
             {
                 draw.Rect(id, "strip_selected", center.X - rx - 5, y - StripRadius - 5, (2 * rx) + 10, (2 * StripRadius) + 10, Fill.Outline, Palette.LabelText, Palette.LabelText);
             }
 
-            draw.Polygon(id, "strip_beacon", look.Outline(center, rx, StripRadius), Fill.Solid, look.Color, Palette.Edge);
+            draw.Polygon(id, target.Part, look.Outline(center, rx, StripRadius), Fill.Solid, look.Color, Palette.Edge);
             var text = count.ToString(CultureInfo.InvariantCulture);
             var (width, height) = BitmapFont.Measure(text, 1);
             draw.Text(id, "strip_count", text, new Point2(center.X - (width / 2), y - (height / 2) + look.CountDrop(StripRadius)), 1, Palette.Background);
@@ -102,9 +118,10 @@ public static class BeaconPanel
         const int side = 20;
         var left = box.Right - Pad - side;
         var top = box.Top + Pad;
-        draw.Rect("panel:close", "close_box", left, top, side, side, Fill.Solid, Palette.Background, Palette.LabelBorder);
+        var close = new PanelTarget.Close();
+        draw.Rect(close.Id, close.Part, left, top, side, side, Fill.Solid, Palette.Background, Palette.LabelBorder);
         var (width, height) = BitmapFont.Measure("x", 1);
-        draw.Text("panel:close", "close_mark", "x", new Point2(left + ((side - width) / 2), top + ((side - height) / 2)), 1, Palette.LabelText);
+        draw.Text(close.Id, "close_mark", "x", new Point2(left + ((side - width) / 2), top + ((side - height) / 2)), 1, Palette.LabelText);
     }
 
     /// <summary>What the desk cannot show (a missing store), each line marked "!"; returns where the list starts.</summary>
@@ -126,7 +143,7 @@ public static class BeaconPanel
         return y;
     }
 
-    private static void List(Draw draw, Bounds box, int top, JsonObject beacon, string? selected)
+    private static void List(Draw draw, Bounds box, int top, JsonObject beacon, string? selected, BeaconKinds kinds)
     {
         var kind = DeskTexts.Str(beacon, "kind") ?? string.Empty;
         var left = box.Left + Inset;
@@ -140,7 +157,7 @@ public static class BeaconPanel
             var itemRef = DeskTexts.Str(item, "ref");
             var isSelected = itemRef is not null && itemRef == selected;
             var lines = DeskTexts.ItemLines(item, isSelected, kind, width - (2 * Pad));
-            var buttons = isSelected ? DeskTexts.Buttons(kind) : [];
+            var buttons = isSelected ? kinds.ActionsOf(kind) : [];
             var height = (lines.Count * LineHeight) + (2 * Pad) + (buttons.Count > 0 ? ButtonRow : 0);
             if (y + height > box.Bottom - Pad)
             {
@@ -148,9 +165,10 @@ public static class BeaconPanel
                 return;
             }
 
-            var id = $"item:{itemRef}";
+            var target = new PanelTarget.Item(itemRef);
+            var id = target.Id;
             var deferred = (bool?)item["deferred"] == true;
-            draw.Rect(id, "item_box", left, y, width, height, Fill.Solid, Palette.LabelBox, deferred ? Palette.InProgress : Palette.LabelBorder, deferred);
+            draw.Rect(id, target.Part, left, y, width, height, Fill.Solid, Palette.LabelBox, deferred ? Palette.InProgress : Palette.LabelBorder, deferred);
             var ty = y + Pad;
             foreach (var (part, text, color) in lines)
             {
@@ -159,12 +177,12 @@ public static class BeaconPanel
             }
 
             var bx = left + Pad;
-            foreach (var (verb, label) in buttons)
+            foreach (var (verb, label, _) in buttons)
             {
                 var buttonWidth = BitmapFont.Measure(label, 1).Width + 20;
-                var buttonId = $"action:{verb}:{itemRef}";
-                draw.Rect(buttonId, "item_button_box", bx, ty + 4, buttonWidth, 22, Fill.Solid, Palette.Background, Palette.InProgress);
-                draw.TextCentered(buttonId, "item_button", label, bx + (buttonWidth / 2), ty + 11, 1, Palette.LabelText);
+                var button = new PanelTarget.Button(verb, itemRef);
+                draw.Rect(button.Id, button.Part, bx, ty + 4, buttonWidth, 22, Fill.Solid, Palette.Background, Palette.InProgress);
+                draw.TextCentered(button.Id, "item_button", label, bx + (buttonWidth / 2), ty + 11, 1, Palette.LabelText);
                 bx += buttonWidth + Pad;
             }
 
@@ -189,14 +207,14 @@ public static class BeaconPanel
         }
 
         var buttonTop = top + ((height - 26) / 2);
-        Button(draw, "dialog:confirm", "Confirm", left + width - 228, buttonTop, Palette.InProgress);
-        Button(draw, "dialog:cancel", "Cancel", left + width - 116, buttonTop, Palette.LabelBorder);
+        Button(draw, new PanelTarget.Confirm(), "Confirm", left + width - 228, buttonTop, Palette.InProgress);
+        Button(draw, new PanelTarget.Cancel(), "Cancel", left + width - 116, buttonTop, Palette.LabelBorder);
     }
 
-    private static void Button(Draw draw, string id, string text, int left, int top, Rgba border)
+    private static void Button(Draw draw, PanelTarget target, string text, int left, int top, Rgba border)
     {
-        draw.Rect(id, "dialog_button_box", left, top, 100, 26, Fill.Solid, Palette.LabelBox, border);
-        draw.TextCentered(id, "dialog_button", text, left + 50, top + 9, 1, Palette.LabelText);
+        draw.Rect(target.Id, target.Part, left, top, 100, 26, Fill.Solid, Palette.LabelBox, border);
+        draw.TextCentered(target.Id, "dialog_button", text, left + 50, top + 9, 1, Palette.LabelText);
     }
 
     /// <summary>Collects primitives in painter's order.</summary>

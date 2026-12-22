@@ -5,8 +5,8 @@ namespace MarsTown.Game.Desk;
 
 /// <summary>
 /// The words of the list panel, kept from the approved desk images (desk-open-list, desk-confirmation, desk-empty):
-/// list headers, item lines, the actions a kind allows, the answer hint and "Nothing is waiting". All text from the
-/// desk JSON is drawn as text (FR-012).
+/// list headers, item lines, the answer hint and "Nothing is waiting". The buttons' labels are the kinds' own
+/// (<see cref="BeaconKinds"/>). All text from the desk JSON is drawn as text (FR-012).
 /// </summary>
 public static class DeskTexts
 {
@@ -26,10 +26,6 @@ public static class DeskTexts
     /// <summary>"Draft specs awaiting Planned (2)": the list's title and its count.</summary>
     public static string Header(string kind, string? label, int count) =>
         $"{ListTitles.GetValueOrDefault(kind) ?? label ?? kind} ({count})";
-
-    /// <summary>The commander's actions on a selected item of <paramref name="kind"/>: verb (for the click) and label.</summary>
-    public static IReadOnlyList<(string Verb, string Label)> Buttons(string kind) =>
-        [.. BeaconController.ActionsOf(kind).Select(a => (a.Verb, a.Label))];
 
     /// <summary>The lines of one item, at most <paramref name="width"/> pixels wide: subject, who and when, its note, and when selected its full text.</summary>
     public static IReadOnlyList<(string Part, string Text, Rgba Color)> ItemLines(JsonObject item, bool selected, string kind, int width)
