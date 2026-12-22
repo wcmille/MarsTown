@@ -31,12 +31,14 @@ public static class BeaconPanel
     private const int StripRadius = 12;
     private static readonly Rgba Dim = new(0x00, 0x00, 0x00, 0xa0);
 
-    public static Scene.Scene Build(JsonNode desk, BeaconPanelState state, SceneSize size)
+    /// <summary>The panel for <paramref name="desk"/> and <paramref name="state"/>; the selected item's buttons are the actions its kind declares in <paramref name="kinds"/>.</summary>
+    public static Scene.Scene Build(JsonNode desk, BeaconPanelState state, SceneSize size, BeaconKinds kinds)
     {
         ArgumentNullException.ThrowIfNull(desk);
         ArgumentNullException.ThrowIfNull(state);
-        var beacons = desk["beacons"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
-        var open = beacons.FirstOrDefault(b => DeskTexts.Str(b, "kind") == state.OpenKind) ?? beacons.FirstOrDefault();
+        ArgumentNullException.ThrowIfNull(kinds);
+        var beacons = BeaconsOf(desk);
+        var open = Open(beacons, state);
         var draw = new Draw();
         draw.Rect("panel:dim", "dim", 0, 0, size.Width, size.Height, Fill.Solid, Dim, Dim);
         var box = Box(size);
@@ -52,7 +54,7 @@ public static class BeaconPanel
         }
         else
         {
-            List(draw, box, y, open, state.SelectedRef);
+            List(draw, box, y, open, state.SelectedRef, kinds);
         }
 
         if (state.Confirmation is { } question)
@@ -66,6 +68,19 @@ public static class BeaconPanel
     /// <summary>The panel's box: centered, at most 760 by 560, 20 pixels inside the window.</summary>
     public static Bounds Box(SceneSize size) =>
         size.Centered(Math.Min(MaxWidth, size.Width - (2 * Margin)), Math.Min(MaxHeight, size.Height - (2 * Margin)));
+
+    /// <summary>The kind whose list the panel shows: <see cref="BeaconPanelState.OpenKind"/> when the desk has it, else the first kind; null for none.</summary>
+    public static string? OpenKind(JsonNode desk, BeaconPanelState state)
+    {
+        ArgumentNullException.ThrowIfNull(desk);
+        ArgumentNullException.ThrowIfNull(state);
+        return Open(BeaconsOf(desk), state) is { } open ? DeskTexts.Str(open, "kind") : null;
+    }
+
+    private static List<JsonObject> BeaconsOf(JsonNode desk) => desk["beacons"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
+
+    private static JsonObject? Open(List<JsonObject> beacons, BeaconPanelState state) =>
+        beacons.FirstOrDefault(b => DeskTexts.Str(b, "kind") == state.OpenKind) ?? beacons.FirstOrDefault();
 
     private static void Strip(Draw draw, Bounds box, List<JsonObject> beacons, JsonObject? open)
     {
@@ -126,7 +141,7 @@ public static class BeaconPanel
         return y;
     }
 
-    private static void List(Draw draw, Bounds box, int top, JsonObject beacon, string? selected)
+    private static void List(Draw draw, Bounds box, int top, JsonObject beacon, string? selected, BeaconKinds kinds)
     {
         var kind = DeskTexts.Str(beacon, "kind") ?? string.Empty;
         var left = box.Left + Inset;
@@ -140,7 +155,7 @@ public static class BeaconPanel
             var itemRef = DeskTexts.Str(item, "ref");
             var isSelected = itemRef is not null && itemRef == selected;
             var lines = DeskTexts.ItemLines(item, isSelected, kind, width - (2 * Pad));
-            var buttons = isSelected ? DeskTexts.Buttons(kind) : [];
+            var buttons = isSelected ? kinds.ActionsOf(kind) : [];
             var height = (lines.Count * LineHeight) + (2 * Pad) + (buttons.Count > 0 ? ButtonRow : 0);
             if (y + height > box.Bottom - Pad)
             {
@@ -159,7 +174,7 @@ public static class BeaconPanel
             }
 
             var bx = left + Pad;
-            foreach (var (verb, label) in buttons)
+            foreach (var (verb, label, _) in buttons)
             {
                 var buttonWidth = BitmapFont.Measure(label, 1).Width + 20;
                 var buttonId = $"action:{verb}:{itemRef}";

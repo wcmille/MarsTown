@@ -58,7 +58,7 @@ public class BeaconGoldenTests
     private static Scene.Scene Panel(string desk, BeaconPanelState state)
     {
         var map = Scene(Map(Scrooge, Xavier, Picard));
-        var panel = BeaconPanel.Build(JsonNode.Parse(desk)!, state, SceneSize.Default);
+        var panel = BeaconPanel.Build(JsonNode.Parse(desk)!, state, SceneSize.Default, BeaconPanelTests.Kinds);
         return map with { Primitives = [.. map.Primitives, .. panel.Primitives] };
     }
 

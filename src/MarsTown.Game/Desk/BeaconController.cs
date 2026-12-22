@@ -34,7 +34,7 @@ public sealed class BeaconController
     private static readonly string[] Targets = ["strip_beacon", "close_box", "item_box", "item_button_box", "dialog_button_box"];
 
     /// <summary>The game's beacon kinds, whose declared actions the panel's buttons name and run.</summary>
-    private static readonly IReadOnlyList<IBeaconKind> Kinds = Registry().Kinds;
+    private static readonly BeaconKinds Kinds = new(Registry());
 
     private readonly Func<JsonNode> read;
     private readonly DeskActions? actions;
@@ -70,9 +70,6 @@ public sealed class BeaconController
         registry.Register(new Workplaces.ScroogeFindingBeaconKind());
         return registry;
     }
-
-    /// <summary>The actions a kind declares for its selected items, in button order; none for an unknown kind.</summary>
-    public static IReadOnlyList<BeaconAction> ActionsOf(string kind) => Kinds.FirstOrDefault(k => k.Name == kind)?.Actions ?? [];
 
     /// <summary>The beacons of a project folder, acting as the commander; null when the folder is not a project (FR-009).</summary>
     public static BeaconController? ForFolder(string folder, IClock clock) =>
@@ -113,7 +110,7 @@ public sealed class BeaconController
         var state = State;
         if (panel is not { } built || !ReferenceEquals(built.Desk, current) || built.State != state || built.Size != size)
         {
-            panel = built = (current, state, size, BeaconPanel.Build(current, state, size));
+            panel = built = (current, state, size, BeaconPanel.Build(current, state, size, Kinds));
         }
 
         return built.Scene;
@@ -285,7 +282,10 @@ public sealed class BeaconController
         }
     }
 
-    /// <summary>Runs <c>action:{verb}:{ref}</c> as the commander; an action that needs no confirmation refreshes at once.</summary>
+    /// <summary>
+    /// Runs <c>action:{verb}:{ref}</c> as the commander, the action the open list's kind declares for the verb; an action
+    /// that needs no confirmation refreshes at once.
+    /// </summary>
     private void Run(string objectId)
     {
         if (actions is null)
@@ -295,7 +295,7 @@ public sealed class BeaconController
 
         var parts = objectId.Split(':', 3);
         var (verb, itemRef) = (parts[1], parts[2]);
-        if (Kinds.SelectMany(k => k.Actions).FirstOrDefault(a => a.Verb == verb) is not { } action)
+        if (Kinds.Action(BeaconPanel.OpenKind(current, state), verb) is not { } action)
         {
             return;
         }
