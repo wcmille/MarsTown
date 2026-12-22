@@ -24,12 +24,8 @@ public sealed class PresenceSnapshotCostTests
     public void A_snapshot_looks_up_each_reporting_name_once_however_many_reports_it_has()
     {
         using var s = new PresenceScenario("W1");
-        for (var i = 0; i < 6; i++)
-        {
-            s.Report("W1", "Hodor", kind: "progress", feature: PresenceScenario.Feature004);
-        }
-
-        s.Report("W1", "HODOR", kind: "progress", feature: PresenceScenario.Feature004);
+        s.Report("W1", "Hodor", kind: "progress", feature: PresenceScenario.Feature004);
+        s.Report("W1", "Hodor", kind: "progress", feature: PresenceScenario.Feature004);
         s.Report("W1", "HODOR", kind: "progress", feature: PresenceScenario.Feature004);
         s.Report("W1", "helper", kind: "progress", feature: PresenceScenario.Feature004);
         s.Report("W1", "helper", kind: "progress", feature: PresenceScenario.Feature004);
@@ -42,5 +38,23 @@ public sealed class PresenceSnapshotCostTests
         var hodor = Assert.Single(snapshot.Rows, r => r.Agent == "Hodor");
         Assert.Equal(AgentState.Working, hodor.State);
         Assert.Single(snapshot.Rows, r => r.Anonymous && r.Agent == "helper");
+    }
+
+    [Fact]
+    public void A_snapshot_opens_the_database_once()
+    {
+        using var s = new PresenceScenario("W1");
+        s.Report("W1", "Hodor", feature: PresenceScenario.Feature004);
+        s.Report("W1", "Hodor", kind: "question", feature: PresenceScenario.Feature004, message: "Which way?");
+        s.SetWalkSeconds("5");
+        s.Clock.Advance(TimeSpan.FromSeconds(7));
+        var store = s.Script.Store("main");
+
+        var snapshot = new PresenceCalculator(store, s.Agents, s.Places, s.Clock).Snapshot();
+
+        Assert.Equal(1, store.ReadConnections);
+
+        // The 5-second walk in was read with the rest: with the default 10 seconds Hodor would still be walking.
+        Assert.Equal(AgentState.WaitingForDecision, Assert.Single(snapshot.Rows, r => r.Agent == "Hodor").State);
     }
 }

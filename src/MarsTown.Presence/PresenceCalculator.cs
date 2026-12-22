@@ -33,24 +33,25 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
             return Missing(now);
         }
 
-        PresenceRules rules;
-        AnonymousRules anonymous;
-        ILookup<string?, StoredReport> reports;
+        Window? window;
         try
         {
-            var settings = PresenceSettings.Read(store);
-            var readFrom = PresenceRules.ReadStart(settings, now);
-            var answers = StoredReport.Answers(store, readFrom);
-            rules = new PresenceRules(settings, places, now) { Answers = answers };
-            anonymous = new AnonymousRules(settings, places, now) { Answers = answers };
-            var names = new Dictionary<string, string?>(StringComparer.Ordinal);
-            reports = StoredReport.ReadAll(store, new HistoryFilter { Since = readFrom })
-                .ToLookup(r => DefinedName(r.Agent, names));
+            window = store.ReadTogether(reads => ReadWindow(reads, now));
         }
         catch (Exception ex) when (ex is SqliteException or StoreException)
         {
             return Missing(now);
         }
+
+        if (window is not (var settings, var answers, var stored))
+        {
+            return Missing(now);
+        }
+
+        var rules = new PresenceRules(settings, places, now) { Answers = answers };
+        var anonymous = new AnonymousRules(settings, places, now) { Answers = answers };
+        var names = new Dictionary<string, string?>(StringComparer.Ordinal);
+        var reports = stored.ToLookup(r => DefinedName(r.Agent, names));
 
         var rows = new List<PresenceRow>();
         foreach (var agent in agents.All())
@@ -73,6 +74,25 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
 
         var anonymousRows = AnonymousAgents.Groups(reports[null]).Select(anonymous.Row).OfType<PresenceRow>();
         return new PresenceSnapshot(now, [.. Labeled(rows), .. anonymousRows], UnknownAgents(reports[null]));
+    }
+
+    /// <summary>What a snapshot reads from the store.</summary>
+    private sealed record Window(PresenceSettings Settings, IReadOnlyDictionary<long, DateTimeOffset> Answers, IReadOnlyList<StoredReport> Reports);
+
+    /// <summary>
+    /// The settings, then the answers and the reports of the window they give, all on one connection; null when the
+    /// file has no schema yet.
+    /// </summary>
+    private static Window? ReadWindow(StoreReads reads, DateTimeOffset now)
+    {
+        if (!reads.HasDatabase)
+        {
+            return null;
+        }
+
+        var settings = PresenceSettings.Read(reads);
+        var readFrom = PresenceRules.ReadStart(settings, now);
+        return new Window(settings, StoredReport.Answers(reads, readFrom), StoredReport.ReadAll(reads, new HistoryFilter { Since = readFrom }));
     }
 
     /// <summary>The definition name of a reporting name, null for none; each spelling is looked up once in <paramref name="names"/>.</summary>
