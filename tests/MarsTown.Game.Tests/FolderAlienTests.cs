@@ -122,6 +122,33 @@ public sealed class FolderAlienTests : IDisposable
     }
 
     [Fact]
+    public void Floyds_triage_of_1_3_and_none_reaches_the_scene_as_a_big_a_small_and_a_normal_dark_green_alien()
+    {
+        // 018 T016 (US1, US2): through the real store, the projection, the colony JSON and the scene.
+        var bugs = BugFound(3);
+        bugs["detail"]!["bugs"]![0]!["priority"] = 1;
+        bugs["detail"]!["bugs"]![1]!["priority"] = 3;
+        Report(bugs);
+        var bad = BugFound(1);
+        bad["detail"]!["bugs"]![0]!["priority"] = 4;
+        var rejected = Assert.IsType<ReportRejected>(new ColonyStore(RepositoryLocator.Locate(repo.MainPath), clock).Report(bad.ToJsonString()));
+
+        var source = new FolderSource(repo.MainPath, clock);
+        var shapes = Scene.ColonyReader.Read(source.Colony().Colony).Alien!.Sites.Single().Shapes;
+        var bodies = SceneOf(source).Primitives.OfType<Scene.PolygonPrimitive>().Where(p => p.Part == "alien_open").ToDictionary(p => p.ObjectId);
+
+        Assert.Equal("detail.bugs[0].priority", Assert.Single(rejected.Reasons).Field);
+        Assert.Equal(3, shapes.Count);
+        var byBug = shapes.ToDictionary(s => s.Id[^1], s => (s.Priority, Body: bodies["alien:" + s.Id]));
+        static int Height(Scene.PolygonPrimitive p) => p.Points.Max(q => q.Y) - p.Points.Min(q => q.Y);
+        Assert.Equal(("high", "low", "unknown"), (byBug['0'].Priority, byBug['1'].Priority, byBug['2'].Priority));
+        Assert.True(Height(byBug['0'].Body) > Height(byBug['2'].Body) && Height(byBug['2'].Body) > Height(byBug['1'].Body));
+        Assert.Equal(new Scene.Rgba(0x2a, 0x7f, 0x3a), byBug['2'].Body.Color);
+        Assert.Equal(new Scene.Rgba(0x5e, 0xe0, 0x6a), byBug['0'].Body.Color);
+        Assert.Equal(new Scene.Rgba(0x5e, 0xe0, 0x6a), byBug['1'].Body.Color);
+    }
+
+    [Fact]
     public void With_no_alien_the_folders_colony_has_no_aliens_section_and_the_view_no_site()
     {
         Report(new JsonObject { ["template_version"] = 1, ["actor"] = "agent", ["agent"] = "Hodor", ["kind"] = "started", ["feature"] = "004" });
