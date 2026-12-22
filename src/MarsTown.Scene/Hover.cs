@@ -125,8 +125,8 @@ public static class Hover
         var row = agent is null ? null : FigureId.Row(agent, objectId) ?? (agent.Presence.Count == 1 ? agent.Presence[0] : null);
         return row switch
         {
-            { WorktreePath: string path } when row.Place == "farm" || row.Animation == "sleeping" => $"{agent!.Name} · {row.Branch ?? "?"} · {path}",
-            { Animation: "sleeping" } => agent!.Name + Asleep,
+            { WorktreePath: string path } when row.Place == "farm" || row.AnimationLook.Sleeps => $"{agent!.Name} · {row.Branch ?? "?"} · {path}",
+            { AnimationLook.Sleeps: true } => agent!.Name + Asleep,
             _ => null,
         };
     }
@@ -162,7 +162,7 @@ public static class Hover
 
     /// <summary>A house reads its agent's name, and "Name · asleep" while a sleeper is inside it (005 FR-022).</summary>
     private static string HouseText(ColonyView view, AgentView agent) =>
-        agent.Presence.Any(r => r.Animation == "sleeping") && !Staleness.UnreadableHouses(view).Contains(agent.House!)
+        agent.Presence.Any(r => r.AnimationLook.Sleeps) && !Staleness.UnreadableHouses(view).Contains(agent.House!)
             ? agent.Name + Asleep
             : agent.Name;
 

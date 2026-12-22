@@ -61,7 +61,7 @@ internal static class AnonymousFigures
         }
 
         var text = string.Join(Separator, parts);
-        if (row.Animation != "walking" && row.Place is { } place)
+        if (!row.AnimationLook.Walks && row.Place is { } place)
         {
             text += " at " + PlaceType(place);
         }

@@ -11,10 +11,10 @@ public static class SceneBuilder
     public const int MaxLabelChars = BuildingDrawing.MaxLabelChars;
     public const int ProgressBarWidth = BuildingDrawing.ProgressBarWidth;
     public const string AlienAttackSite = AlienDrawing.AttackSite;
-    public const string SleepingTag = PresenceDrawing.SleepingTag;
-    public const string WalkingTag = PresenceDrawing.WalkingTag;
-    public const string WeldingTag = PresenceDrawing.WeldingTag;
-    public const string WaitingTag = PresenceDrawing.WaitingTag;
+    public const string SleepingTag = AnimationLook.SleepingTag;
+    public const string WalkingTag = AnimationLook.WalkingTag;
+    public const string WeldingTag = AnimationLook.WeldingTag;
+    public const string WaitingTag = AnimationLook.WaitingTag;
     public const int WalkFrames = PresenceDrawing.WalkFrames;
 
     /// <summary>The widest an anonymous figure's hover text is drawn, in pixels; longer text is cut by <see cref="TextFit"/> (017 FR-009).</summary>

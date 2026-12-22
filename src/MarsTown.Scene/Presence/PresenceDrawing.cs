@@ -3,19 +3,12 @@ using System.Globalization;
 namespace MarsTown.Scene;
 
 /// <summary>
-/// Agents with presence rows (feature 005): one placeholder figure per row, drawn by its animation name from 005's
-/// animation table. Each placeholder differs by shape and by a text tag, never by color alone (research R7). A
-/// walking figure is placed on the straight line between its two ends by the time (research R9).
+/// Agents with presence rows (feature 005): one placeholder figure per row, placed and posed by its animation's
+/// <see cref="AnimationLook"/>. A walking figure is placed on the straight line between its two ends by the time
+/// (research R9).
 /// </summary>
 internal static class PresenceDrawing
 {
-    internal const string SleepingTag = "zZZ";
-    internal const string WalkingTag = ">>";
-    internal const string WeldingTag = "*";
-    internal const string WaitingTag = "?";
-
-    private const int FootprintStep = 6;
-
     /// <summary>The frames of the walk cycle, as 005's animation table gives them, and the time each is shown.</summary>
     internal const int WalkFrames = 4;
     private const int FrameMilliseconds = 125;
@@ -40,13 +33,11 @@ internal static class PresenceDrawing
     internal static int? DrawnSleeper(AgentView agent) =>
         agent.Presence
             .Select((row, index) => (Row: row, Index: index))
-            .Where(x => x.Row.Animation == SleepingAnimation)
+            .Where(x => x.Row.AnimationLook.Sleeps)
             .OrderBy(x => x.Row.WorktreePath is not null)
             .ThenBy(x => x.Row.WorktreePath, StringComparer.Ordinal)
             .Select(x => (int?)x.Index)
             .FirstOrDefault();
-
-    private const string SleepingAnimation = "sleeping";
 
     internal static IEnumerable<MapObject> Figures(ColonyView view, MapFrame frame, List<AgentView> housed, AgentSpots spots, IReadOnlySet<string> unreadable, DateTimeOffset? drawAt)
     {
@@ -94,58 +85,24 @@ internal static class PresenceDrawing
 
     private static Figure? PresenceFigure(Ends at, Look look, PresenceView row, string id)
     {
-        var spot = row.Animation switch
-        {
-            SleepingAnimation => at.SleepsInside ? Inside(at) : null,
-            "walking" => WalkSpot(at, row),
-            _ => At(at, row.Place, row.File),
-        };
-        if (spot is not { } s)
+        var animation = row.AnimationLook;
+        if (Spot(animation, at, row) is not { } s)
         {
             return null;
         }
 
         var o = new MapObject(at.Frame, id, "agent", s.Tile, s.Size, rank: 1) { Front = s.Feet.Y };
-        var (color, name) = (look.Color, look.Name);
-        switch (row.Animation)
-        {
-            case SleepingAnimation when name is not null:
-                Sleeping(o, s.Feet, color, name);
-                break;
-            case "walking":
-                Walker(o, s.Feet, color, name, Frame(at.Now, row.Walk));
-                Footprints(o, s.Feet, WalkDirection(at, row));
-                Tag(o, WalkingTag, s.Feet);
-                break;
-            case "standing_with_question_mark":
-                o.Body.Polygon("wait_ring", Shapes.Ellipse(s.Feet, 11, 4), Fill.Outline, Palette.Cutaway, Palette.Cutaway, dashed: true);
-                AgentDrawing.Standing(o, s.Feet, color, name);
-                var (width, height) = BitmapFont.Measure(WaitingTag, 1);
-                o.Body.Polygon("bubble", Shapes.Rect(s.Feet.X - (width / 2) - 3, s.Feet.Y - 40, width + 6, height + 6), Fill.Solid, Palette.LabelBox, Palette.LabelText);
-                Tag(o, WaitingTag, s.Feet);
-                break;
-            default:
-                AgentDrawing.Standing(o, s.Feet, color, name);
-                o.Body.Polygon("spark", Spark(s.Feet.X + 9, s.Feet.Y - 10), Fill.Solid, Palette.InProgress, Palette.InProgress);
-                o.Body.Polygon("spark", Spark(s.Feet.X + 13, s.Feet.Y - 14), Fill.Solid, Palette.InProgress, Palette.InProgress);
-                Tag(o, WeldingTag, s.Feet);
-                break;
-        }
-
+        animation.Draw(new FigurePose(o, s.Feet, look.Color, look.Name, Frame(at.Now, row.Walk), () => WalkDirection(at, row)));
         return new Figure(o, s.Feet);
     }
 
-    /// <summary>Lying on the floor inside the house, with zZZ above the opening (005 FR-017).</summary>
-    private static void Sleeping(MapObject o, Point2 feet, Rgba color, string name)
+    /// <summary>A sleeper lies inside its house when it is the one drawn there, a walker is on its way, any other figure stands at its place.</summary>
+    private static AgentSpot? Spot(AnimationLook animation, Ends at, PresenceView row) => animation switch
     {
-        var eavesTop = MapFrame.Apex(o.Frame.Diamond(o.Tile, 1, AgentDrawing.HouseWallHeight));
-        o.Body.Polygon("agent_shadow", Shapes.Ellipse(feet with { Y = feet.Y - 1 }, 12, 3), Fill.Solid, Palette.Shadow, Palette.Shadow);
-        o.Body.Polygon("agent_lying", Shapes.Rect(feet.X - 8, feet.Y - 7, 16, 6), Fill.Solid, color, Palette.Edge);
-        o.Body.Polygon("agent_head", Shapes.Ellipse(new Point2(feet.X + 12, feet.Y - 4), 4, 4), Fill.Solid, Palette.Helmet, Palette.Edge);
-        o.Body.Text("agent_initial", name[..1].ToUpperInvariant(), new Point2(feet.X - 2, feet.Y - 7), 1, Palette.Visor);
-        var (width, _) = BitmapFont.Measure(SleepingTag, 1);
-        o.Overlay.Text("state_tag", SleepingTag, new Point2(eavesTop.X - (width / 2), eavesTop.Y - 30), 1, Palette.LabelText);
-    }
+        { Sleeps: true } => at.SleepsInside ? Inside(at) : null,
+        { Walks: true } => WalkSpot(at, row),
+        _ => At(at, row.Place, row.File),
+    };
 
     /// <summary>
     /// The frame of the walk cycle: from the time since the walk began, the first before it, after its end and when a
@@ -155,47 +112,6 @@ internal static class PresenceDrawing
         at is { } now && walk is not null && WalkTimes.Of(walk) is (DateTimeOffset start, DateTimeOffset end) && now > start && now < end
             ? (int)((long)(now - start).TotalMilliseconds / FrameMilliseconds % WalkFrames)
             : 0;
-
-    /// <summary>
-    /// A walking figure in one of its 4 frames: the plain figure, a step on one foot with the body raised, both feet down,
-    /// and a step on the other foot.
-    /// </summary>
-    private static void Walker(MapObject o, Point2 feet, Rgba color, string? name, int frame)
-    {
-        AgentDrawing.Standing(o, feet, color, name, lift: frame % 2);
-        if (frame is 1 or 2)
-        {
-            Leg(o, feet.X - 5, feet.Y);
-        }
-
-        if (frame is 2 or 3)
-        {
-            Leg(o, feet.X + 2, feet.Y);
-        }
-    }
-
-    private static void Leg(MapObject o, int x, int footY) =>
-        o.Body.Polygon("agent_leg", Shapes.Rect(x, footY - 3, 3, 3), Fill.Solid, Palette.Edge, Palette.Edge);
-
-    /// <summary>The state's text tag above the figure's head.</summary>
-    private static void Tag(MapObject o, string tag, Point2 feet)
-    {
-        var (width, _) = BitmapFont.Measure(tag, 1);
-        o.Body.Text("state_tag", tag, new Point2(feet.X - (width / 2), feet.Y - 37), 1, Palette.LabelText);
-    }
-
-    /// <summary>Three footprints behind a walking figure, against its direction of travel.</summary>
-    private static void Footprints(MapObject o, Point2 feet, (double X, double Y) direction)
-    {
-        for (var k = 1; k <= 3; k++)
-        {
-            var x = feet.X - (int)Math.Round(direction.X * FootprintStep * (k + 1), MidpointRounding.AwayFromZero);
-            var y = feet.Y - (int)Math.Round(direction.Y * FootprintStep * (k + 1), MidpointRounding.AwayFromZero);
-            o.Body.Polygon("footprint", [new(x - 2, y), new(x, y - 1), new(x + 2, y), new(x, y + 1)], Fill.Solid, Palette.Edge, Palette.Edge);
-        }
-    }
-
-    private static Point2[] Spark(int x, int y) => [new(x, y - 3), new(x + 2, y), new(x, y + 3), new(x - 2, y)];
 
     /// <summary>
     /// The walking figure's spot: from its start toward its end by the time. It takes the depth of the deeper end, so
@@ -245,7 +161,7 @@ internal static class PresenceDrawing
 
     /// <summary>True while a walking row of <paramref name="view"/> ends after <paramref name="time"/>.</summary>
     internal static bool WalksAfter(ColonyView view, DateTimeOffset time) =>
-        view.Agents.SelectMany(a => a.Presence).Concat(view.Anonymous).Any(r => r.Animation == "walking" && r.Walk is { } walk && WalkTimes.Of(walk).End is { } end && end > time);
+        view.Agents.SelectMany(a => a.Presence).Concat(view.Anonymous).Any(r => r.AnimationLook.Walks && r.Walk is { } walk && WalkTimes.Of(walk).End is { } end && end > time);
 
     /// <summary>How far along the walk the draw time is, 0 to 1; 0 when a time is missing or unreadable.</summary>
     private static double Fraction(DateTimeOffset? at, WalkView walk)

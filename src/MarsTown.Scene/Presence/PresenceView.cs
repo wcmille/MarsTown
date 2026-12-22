@@ -28,6 +28,9 @@ public sealed record PresenceView(string State, string Animation, string? Place,
     /// <summary>The file whose plot an anonymous agent stands on (017 <c>file</c>); null otherwise.</summary>
     public string? File { get; init; }
 
+    /// <summary>What the row's animation means on the map and how it is drawn.</summary>
+    internal AnimationLook AnimationLook => AnimationLook.Of(Animation);
+
     /// <summary>True when the row has its agent at work at <paramref name="place"/>: there, neither walking nor asleep.</summary>
-    internal bool IsAtWorkAt(string place) => Place == place && Animation is not ("walking" or "sleeping");
+    internal bool IsAtWorkAt(string place) => Place == place && AnimationLook.Stands;
 }
