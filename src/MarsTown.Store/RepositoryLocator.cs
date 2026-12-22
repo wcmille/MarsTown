@@ -17,16 +17,30 @@ public static class RepositoryLocator
             throw new RepositoryNotFoundException();
         }
 
-        var paths = RunGit(directory, "rev-parse", "--path-format=absolute", "--git-common-dir", "--show-toplevel");
-        if (paths is null || paths.Split('\n', StringSplitOptions.RemoveEmptyEntries) is not [var commonDir, var topLevel])
+        // One git process: HEAD's full name is refs/heads/<branch>, or HEAD when it is detached. Outside a
+        // repository it prints nothing; in one with no commit yet it prints the two paths and fails on HEAD.
+        var (ok, output) = RunGitOutput(directory, "rev-parse", "--path-format=absolute", "--git-common-dir", "--show-toplevel", "--symbolic-full-name", "HEAD");
+        var lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        if (lines.Length < 2)
         {
             throw new RepositoryNotFoundException();
         }
 
-        var branch = RunGit(directory, "symbolic-ref", "--short", "-q", "HEAD")?.Trim();
+        string? branch;
+        if (ok)
+        {
+            const string BranchPrefix = "refs/heads/";
+            var head = lines is [_, _, var name] ? name.Trim() : string.Empty;
+            branch = head.StartsWith(BranchPrefix, StringComparison.Ordinal) ? head[BranchPrefix.Length..] : null;
+        }
+        else
+        {
+            branch = RunGit(directory, "symbolic-ref", "--short", "-q", "HEAD")?.Trim();
+        }
+
         return new RepositoryInfo(
-            NormalizePath(commonDir),
-            NormalizePath(topLevel),
+            NormalizePath(lines[0]),
+            NormalizePath(lines[1]),
             string.IsNullOrEmpty(branch) ? RepositoryInfo.DetachedBranch : branch);
     }
 
@@ -79,7 +93,11 @@ public static class RepositoryLocator
     }
 
     /// <summary>Standard output of a read-only git command, or null when it fails.</summary>
-    private static string? RunGit(string directory, params string[] args)
+    private static string? RunGit(string directory, params string[] args) =>
+        RunGitOutput(directory, args) is (true, var output) ? output : null;
+
+    /// <summary>Whether a read-only git command succeeded, and its standard output either way.</summary>
+    private static (bool Ok, string Output) RunGitOutput(string directory, params string[] args)
     {
         var start = CreateGitStartInfo(directory, args);
 
@@ -90,7 +108,7 @@ public static class RepositoryLocator
             var output = process.StandardOutput.ReadToEnd();
             process.WaitForExit();
             _ = error.Result;
-            return process.ExitCode == 0 ? output.Replace("\r", string.Empty, StringComparison.Ordinal) : null;
+            return (process.ExitCode == 0, output.Replace("\r", string.Empty, StringComparison.Ordinal));
         }
         catch (Win32Exception e)
         {

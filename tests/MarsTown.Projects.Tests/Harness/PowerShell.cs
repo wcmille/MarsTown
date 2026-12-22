@@ -6,7 +6,7 @@ namespace MarsTown.Projects.Tests.Harness;
 /// <summary>Runs Windows PowerShell 5.1 (<c>powershell -NoProfile</c>) as an agent would, with its own standard input and environment.</summary>
 public static class PowerShell
 {
-    public sealed record Result(int ExitCode, string Output, string Error);
+    public sealed record Result(int ExitCode, string Output, string Error, int ProcessId);
 
     public static Result Run(string workingDirectory, string? stdin, Dictionary<string, string?>? environment, params string[] args)
     {
@@ -48,6 +48,6 @@ public static class PowerShell
             throw new TimeoutException("powershell did not finish in 120 s");
         }
 
-        return new Result(process.ExitCode, output.Result, error.Result);
+        return new Result(process.ExitCode, output.Result, error.Result, process.Id);
     }
 }

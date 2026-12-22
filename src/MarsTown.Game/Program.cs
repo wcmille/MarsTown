@@ -153,10 +153,16 @@ public static class Program
     /// through the store port (004 FR-015, 003 FR-014). It does nothing, and shows no error, without a repository, a
     /// store or a readable store; the render commands never call this.
     /// </summary>
-    public static (MapSession Session, Desk.BeaconController? Beacons) Launch(string folder, Store.IClock clock)
+    public static (MapSession Session, Desk.BeaconController? Beacons) Launch(string folder, Store.IClock clock) =>
+        Launch(folder, clock, Store.RepositoryLocator.TryLocate);
+
+    /// <summary>As above, finding the folder's repository through <paramref name="locate"/>.</summary>
+    public static (MapSession Session, Desk.BeaconController? Beacons) Launch(string folder, Store.IClock clock, Func<string, Store.RepositoryInfo?> locate)
     {
-        Colony.GameStatusSync.Run(folder, clock);
-        return (MapSession.ForFolder(folder, clock), Desk.BeaconController.ForFolder(folder, clock));
+        ArgumentNullException.ThrowIfNull(locate);
+        var repository = FolderCheck.Check(folder) is null ? locate(folder) : null;
+        Colony.GameStatusSync.Run(folder, repository, clock);
+        return (MapSession.ForFolder(folder, clock), Desk.BeaconController.ForFolder(folder, clock, repository));
     }
 
     private static bool TryWrite(string output, byte[] bytes, TextWriter error)

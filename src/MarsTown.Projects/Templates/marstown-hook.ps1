@@ -53,11 +53,15 @@ try {
     }
     $report = $report | ConvertTo-Json -Compress
 
+    # The shim runs in this PowerShell (no second process); its console error output is muted like its other streams.
+    $stderr = [Console]::Error
     Push-Location -LiteralPath $folder
     try {
-        $report | & powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $shim report *> $null
+        [Console]::SetError([IO.TextWriter]::Null)
+        $report | & $shim report *> $null
     }
     finally {
+        [Console]::SetError($stderr)
         Pop-Location
     }
 }

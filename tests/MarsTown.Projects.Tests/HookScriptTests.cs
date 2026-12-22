@@ -16,7 +16,8 @@ public sealed class HookScriptTests : IDisposable
         $log = Join-Path $PSScriptRoot 'shim.log'
         $stdin = (@($input) -join "`n")
         Add-Content -LiteralPath $log -Value ("{0}|{1}|{2}" -f ($args -join ' '), (Get-Location).Path, $stdin) -Encoding UTF8
-        if ($env:FAKE_SHIM_FAIL) { Write-Output 'noise on standard output'; exit 2 }
+        Set-Content -LiteralPath (Join-Path $PSScriptRoot 'shim.pid') -Value $PID
+        if ($env:FAKE_SHIM_FAIL) { Write-Output 'noise on standard output'; [Console]::Error.WriteLine('noise on standard error'); exit 2 }
         exit 0
         """;
 
@@ -69,6 +70,17 @@ public sealed class HookScriptTests : IDisposable
         Assert.Equal(work, call[1].TrimEnd('\\'));
         var report = JsonNode.Parse(call[2])!.AsObject();
         Assert.Equal((2, "agent", "tester", "started"), ((int)report["template_version"]!, (string)report["actor"]!, (string)report["agent"]!, (string)report["kind"]!));
+    }
+
+    // Performance: Claude Code waits for the hook on every subagent start and stop, so the hook calls the report
+    // shim inside its own PowerShell instead of starting a second one.
+    [Fact]
+    public void The_hook_runs_the_shim_in_its_own_PowerShell_process()
+    {
+        var result = Run(Input("tester"), "started");
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Equal(result.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture), File.ReadAllText(Path.Combine(project, ".marstown", "tools", "shim.pid")).Trim());
     }
 
     [Fact]
@@ -174,7 +186,7 @@ public sealed class HookScriptTests : IDisposable
     public void A_failing_shim_is_swallowed_and_a_missing_one_too()
     {
         var failing = Run(Input("tester"), "started", new() { ["CLAUDE_PROJECT_DIR"] = project, ["FAKE_SHIM_FAIL"] = "1" });
-        Assert.Equal((0, string.Empty), (failing.ExitCode, failing.Output));
+        Assert.Equal((0, string.Empty, string.Empty), (failing.ExitCode, failing.Output, failing.Error));
         Assert.Single(Calls);
 
         File.Delete(Path.Combine(project, ".marstown", "tools", "marstown.ps1"));
