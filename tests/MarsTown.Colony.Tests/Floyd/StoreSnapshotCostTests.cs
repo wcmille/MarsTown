@@ -19,7 +19,7 @@ public sealed class StoreSnapshotCostTests : IDisposable
 
     private static string Feature(int i) => $"{i:000}-feature";
 
-    private void SyncedStatus(int i) => temp.Report(new JsonObject
+    private static JsonObject SyncedStatus(int i) => new()
     {
         ["template_version"] = 1,
         ["actor"] = "watney",
@@ -27,9 +27,9 @@ public sealed class StoreSnapshotCostTests : IDisposable
         ["kind"] = "spec_status",
         ["feature"] = Feature(i),
         ["detail"] = new JsonObject { ["status"] = "Planned", ["from"] = "Draft" },
-    }.ToJsonString());
+    };
 
-    private void Progress(int i) => temp.Report(new JsonObject
+    private static JsonObject Progress(int i) => new()
     {
         ["template_version"] = 1,
         ["actor"] = "agent",
@@ -37,16 +37,28 @@ public sealed class StoreSnapshotCostTests : IDisposable
         ["kind"] = "progress",
         ["feature"] = Feature(i),
         ["message"] = $"on {i}",
-    }.ToJsonString());
+    };
+
+    private int seeded;
+
+    /// <summary>A synced status and a live progress report for each feature up to <paramref name="count"/>, in one transaction.</summary>
+    private void Seed(int count)
+    {
+        using var db = temp.OpenDatabase();
+        DirectSql.Execute(db, "BEGIN;");
+        for (var i = seeded + 1; i <= count; i++)
+        {
+            DirectSql.Insert(db, temp.WorktreePath, "b1", SyncedStatus(i).ToJsonString());
+            DirectSql.Insert(db, temp.WorktreePath, "b1", Progress(i).ToJsonString());
+        }
+
+        DirectSql.Execute(db, "COMMIT;");
+        seeded = count;
+    }
 
     private int ConnectionsFor(int count, Func<StoreReader, int> read)
     {
-        for (var i = 1; i <= count; i++)
-        {
-            SyncedStatus(i);
-            Progress(i);
-        }
-
+        Seed(count);
         var store = temp.Store();
         Assert.Equal(count, read(new StoreReader(store)));
         return store.ReadConnections;
@@ -56,17 +68,47 @@ public sealed class StoreSnapshotCostTests : IDisposable
     public void Synced_spec_statuses_read_their_from_status_in_one_query_for_the_set()
     {
         var two = ConnectionsFor(2, r => r.SpecStatuses().Count(s => s.From == "Draft"));
-        using var more = new StoreSnapshotCostTests();
 
-        Assert.Equal(two, more.ConnectionsFor(20, r => r.SpecStatuses().Count(s => s.From == "Draft")));
+        Assert.Equal(two, ConnectionsFor(20, r => r.SpecStatuses().Count(s => s.From == "Draft")));
     }
 
     [Fact]
     public void Live_progress_reads_the_events_of_all_features_in_one_query()
     {
         var two = ConnectionsFor(2, r => r.LiveProgress().Count);
-        using var more = new StoreSnapshotCostTests();
 
-        Assert.Equal(two, more.ConnectionsFor(20, r => r.LiveProgress().Count));
+        Assert.Equal(two, ConnectionsFor(20, r => r.LiveProgress().Count));
+    }
+
+    /// <summary>Rows each view gives when read once, each on a store of its own.</summary>
+    private long RowsOfEachViewOnce()
+    {
+        long Rows(Func<ColonyStore, QueryResult> query)
+        {
+            var store = temp.Store();
+            query(store);
+            return store.RowsRead;
+        }
+
+        var history = temp.Store().History(new HistoryFilter()).Rows;
+        return Rows(s => s.AgentsNow()) + Rows(s => s.InWorktree(null)) + Rows(s => s.OnFeature(null)) + Rows(s => s.SpecStatus(null))
+            + Rows(s => s.SubjectState())
+            + Rows(s => s.History(new HistoryFilter { Agent = "Watney", Actor = "watney", Kind = "narration", Limit = StoreReader.MessageLimit }))
+            + history.Count(r => r["kind"]?.GetValue<string>() == "progress") // live progress events, read by id
+            + history.Count(r => r["agent"]?.GetValue<string>() == StatusSync.AgentName); // synced statuses' events, read by id
+    }
+
+    [Fact]
+    public void A_snapshot_reads_each_view_once()
+    {
+        Seed(3);
+        var expected = RowsOfEachViewOnce();
+        var store = temp.Store();
+
+        var snapshot = StoreSnapshot.Read(new StoreReader(store));
+
+        Assert.Equal(StoreState.Available, snapshot.State);
+        Assert.Equal(3, snapshot.LatestPerAgent.Count(e => e.Live));
+        Assert.Equal(expected, store.RowsRead);
     }
 }

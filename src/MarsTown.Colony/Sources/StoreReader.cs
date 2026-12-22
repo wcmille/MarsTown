@@ -34,14 +34,42 @@ public sealed class StoreReader(ColonyStore store) : IStoreReader
         }
     }
 
-    public IReadOnlyList<StoreEvent> LatestPerAgent()
+    public IReadOnlyList<StoreEvent> LatestPerAgent() => LatestPerAgent(store.AgentsNow().Rows, store.InWorktree(null).Rows);
+
+    /// <summary>The store read once for the model: each view once (perf D2); anything but an available store gives an empty snapshot.</summary>
+    public StoreSnapshot Snapshot()
     {
-        var live = store.InWorktree(null).Rows
-            .Select(r => r["event_id"]!.GetValue<long>())
-            .ToHashSet();
+        if (!File.Exists(store.Repository.DatabasePath))
+        {
+            return StoreSnapshot.Empty(StoreState.Missing);
+        }
+
+        QueryResult agents;
+        try
+        {
+            agents = store.AgentsNow();
+        }
+        catch (StoreException)
+        {
+            return StoreSnapshot.Empty(StoreState.Unreadable);
+        }
+
+        if (agents.Skipped.Count != 0)
+        {
+            return StoreSnapshot.Empty(StoreState.Unreadable);
+        }
+
+        var inWorktree = store.InWorktree(null).Rows;
+        return new StoreSnapshot(StoreState.Available, LatestPerAgent(agents.Rows, inWorktree), SpecStatuses(), WatneyMessages(),
+            LiveWorktrees(inWorktree), SubjectStates(), LiveProgress());
+    }
+
+    private static IReadOnlyList<StoreEvent> LatestPerAgent(IReadOnlyList<JsonObject> agentsNow, IReadOnlyList<JsonObject> inWorktree)
+    {
+        var live = inWorktree.Select(r => r["event_id"]!.GetValue<long>()).ToHashSet();
         return
         [
-            .. store.AgentsNow().Rows.Select(r => EventOf(r, Text(r, "kind") != "done"
+            .. agentsNow.Select(r => EventOf(r, Text(r, "kind") != "done"
                 && live.Contains(r["event_id"]!.GetValue<long>()))),
         ];
     }
@@ -76,9 +104,11 @@ public sealed class StoreReader(ColonyStore store) : IStoreReader
             .Select(r => EventOf(r, live: false)),
     ];
 
-    public IReadOnlyCollection<string> LiveWorktrees() =>
+    public IReadOnlyCollection<string> LiveWorktrees() => LiveWorktrees(store.InWorktree(null).Rows);
+
+    private static IReadOnlyCollection<string> LiveWorktrees(IReadOnlyList<JsonObject> inWorktree) =>
     [
-        .. store.InWorktree(null).Rows.Select(r => Text(r, "worktree_path")).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase),
+        .. inWorktree.Select(r => Text(r, "worktree_path")).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase),
     ];
 
     /// <summary>
