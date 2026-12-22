@@ -99,7 +99,7 @@ public sealed class MapSession
     private static MapSession ForFolder(string folder, Store.IClock clock, Func<string, Store.RepositoryInfo?> locate)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        var message = FolderCheck.Check(folder);
+        var message = FolderCheck.Check(folder, Colony.Sources.SpecLayout.HasSpecs);
         if (message is not null)
         {
             return new MapSession(message) { clock = clock };
