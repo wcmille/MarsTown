@@ -33,10 +33,10 @@ public static partial class SpecStatusEditor
             throw new ActionInputException("status text must not contain newlines");
         }
 
-        var path = Path.Combine(folder, "specs", id, "spec.md");
+        var path = SpecLayout.SpecFile(folder, id);
         if (!File.Exists(path))
         {
-            throw new ActionInputException($"specs/{id} has no spec.md");
+            throw new ActionInputException($"{SpecLayout.RelativeFolder(id)} has no {SpecLayout.SpecFileName}");
         }
 
         var bytes = File.ReadAllBytes(path);
@@ -44,7 +44,7 @@ public static partial class SpecStatusEditor
         var text = new UTF8Encoding(false).GetString(bom ? bytes[3..] : bytes);
         if (!StatusLine().IsMatch(text))
         {
-            throw new ActionInputException($"specs/{id}/spec.md has no **Status**: line");
+            throw new ActionInputException($"{SpecLayout.RelativeSpecFile(id)} has no **Status**: line");
         }
 
         var edited = StatusLine().Replace(text, _ => $"**Status**: {statusText}", 1);

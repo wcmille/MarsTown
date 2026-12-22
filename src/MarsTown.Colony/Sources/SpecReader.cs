@@ -15,23 +15,25 @@ public static partial class SpecReader
 
     public static IReadOnlyList<SpecFolder> ReadAll(string folder)
     {
-        var specs = Path.Combine(folder, "specs");
-        if (!Directory.Exists(specs))
+        if (!SpecLayout.HasSpecs(folder))
         {
             return [];
         }
 
         return
         [
-            .. Directory.EnumerateDirectories(specs)
+            .. Directory.EnumerateDirectories(SpecLayout.SpecsFolder(folder))
                 .Select(dir => new SpecFolder(
                     Path.GetFileName(dir),
-                    ReadIfPresent(Path.Combine(dir, "spec.md")),
-                    File.Exists(Path.Combine(dir, "plan.md")),
-                    ReadIfPresent(Path.Combine(dir, "tasks.md"))))
+                    ReadIfPresent(Path.Combine(dir, SpecLayout.SpecFileName)),
+                    File.Exists(Path.Combine(dir, SpecLayout.PlanFileName)),
+                    ReadIfPresent(Path.Combine(dir, SpecLayout.TasksFileName))))
                 .OrderBy(s => s.Id, StringComparer.Ordinal),
         ];
     }
+
+    /// <summary>The text of spec folder <paramref name="id"/>'s <c>spec.md</c> in <paramref name="folder"/>, or null when it has none.</summary>
+    public static string? ReadSpec(string folder, string id) => ReadIfPresent(SpecLayout.SpecFile(folder, id));
 
     /// <summary>
     /// Status from the first <c>**Status**:</c> line (research R2): the first word, any case, optionally followed by a
