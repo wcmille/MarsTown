@@ -8,7 +8,7 @@ public sealed record ProjectSession(MapSession Map, Desk.BeaconController? Beaco
 
 /// <summary>
 /// The open project: its folder and its session. <see cref="Swap"/> replaces both in one step on the game thread
-/// (016 research R8); the new session takes the window's size and the menu, so a frame never mixes two projects.
+/// (016 research R8); the new session takes the window's size, the menu and the read runner, so a frame never mixes two projects.
 /// The old session holds no resource to dispose: the store opens a connection per call.
 /// </summary>
 public sealed class ProjectHost(string folder, ProjectSession session)
@@ -25,6 +25,7 @@ public sealed class ProjectHost(string folder, ProjectSession session)
         ArgumentNullException.ThrowIfNull(next);
         next.Map.TakeWindowFrom(Session.Map);
         next.Map.Menu = Session.Map.Menu;
+        next.Map.Work = Session.Map.Work;
         (Folder, Session) = (folder, next);
         Swaps++;
     }

@@ -21,6 +21,9 @@ public sealed record GameEnvironment(
     string? CliPath,
     Action<ProjectMenu> RunWindow)
 {
+    /// <summary>Runs the colony reads and the project switches; at once unless set, in the background on this machine (performance).</summary>
+    public IWorkRunner Work { get; init; } = InlineWork.Instance;
+
     /// <summary>This machine: %LOCALAPPDATA%\MarsTown, the disk, the current directory, the system clock and a real window.</summary>
     public static GameEnvironment ForMachine()
     {
@@ -35,7 +38,10 @@ public sealed record GameEnvironment(
             {
                 using var window = new MapWindow(menu);
                 window.Run();
-            });
+            })
+        {
+            Work = BackgroundWork.Instance,
+        };
     }
 }
 

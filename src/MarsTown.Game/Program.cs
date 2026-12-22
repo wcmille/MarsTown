@@ -134,6 +134,7 @@ public static class Program
 
         var settings = new Menu.MenuSettings(store, null, environment.CliPath);
         var (session, beacons) = Launch(decision.Folder, environment.Clock);
+        session.Work = environment.Work;
         if (decision.Note is { } note)
         {
             session.AddNote(note);
