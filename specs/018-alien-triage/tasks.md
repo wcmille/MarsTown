@@ -32,7 +32,7 @@ Draft: the developer moves the spec to Planned before any of this is built. Desi
 
 - [x] T010 [US1] Failing tests in `tests/MarsTown.Scene.Tests/AlienPriorityDrawingTests.cs`: from the dome polygon of an alien at the same slot, height and width ratios are high 1.4, low 0.7, medium and unknown 1.0 (feet unchanged); an unknown open, wounded and dead body is the one `AlienLook.Unknown` green and no other object uses it; high, medium and low keep today's colors; a closed alien keeps its outline; the factors and the green are defined only in `AlienLook` (a source-scan test that no other file in `src/MarsTown.Scene` holds `1.4`, `0.7` or the green literal).
 - [x] T011 [US1] `AlienLook` (`Scale`, `Unknown`) in `src/MarsTown.Scene/AlienLook.cs`; scale `AlienDrawing.Body` about the feet (dome, eyes, antennae, wound cross, flat ellipse, `xx` and tick, stale hatch) and Floyd's hit lines to the scaled mid-height; unknown body fill.
-- [ ] T012 [US4] Failing tests, then the fit: 12 high aliens at one site have all bodies inside the site's ground and pairwise body contact of at most 2 px (plan, Risks); one of each priority is ordered high > medium = unknown > low by size at all 8 views; a mix of states and priorities keeps the 009 slot order. If the developer decides the bound differently, only this task's number changes.
+- [ ] T012 [US4] Failing tests, then the fit: 12 high aliens at one site have all bodies inside the site's ground and pairwise body contact of at most 2 px (plan, Risks); one of each priority is ordered high > medium = unknown > low by size at all 8 views; a mix of states and priorities keeps the 009 slot order. If the developer decides the bound differently, only this task's number changes. Built 2026-12-22 except one case: domes touch by 1.0 px at all 8 views and every body stands on the ground, but twelve high dead bodies side by side touch by 2.7 px; that theory is skipped by name until the developer decides.
 - [x] T013 [US1] Extend `AlienNotByColorAloneTests`: at each priority the four states still give four signatures; high, normal and low differ by size alone in a color-free signature (US1 sc.6).
 - [x] T014 Re-record `aliens/alien` (and any other line that fails) in `tests/MarsTown.Scene.Tests/Pins/scene-pins.txt`: first run `SceneOutputPinTests` and see it fail for the new drawing only, review that no other object kind changed, then record, with the reason beside it.
 
@@ -53,6 +53,6 @@ Draft: the developer moves the spec to Planned before any of this is built. Desi
 
 ## Phase 9: Checks
 
-- [ ] T021 `tools/check.ps1`, `tools/tdd_check.ps1`, `node tools/check-md-links.mjs`, the slow tests of the changed projects; write the lesson file under `docs/lessons/<agent>/`.
+- [x] T021 `tools/check.ps1`, `tools/tdd_check.ps1`, `node tools/check-md-links.mjs`, the slow tests of the changed projects; write the lesson file under `docs/lessons/<agent>/`.
 
 Owed by the developer, not tasks: moving the spec to Planned; the mockup and the dark green value; re-approving the seven alien images; the 2 px contact bound (or a smaller high factor); accepting the feature; asking Floyd (his agent file) to give a priority in each bug of his reports.
