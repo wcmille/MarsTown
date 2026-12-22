@@ -87,7 +87,14 @@ public sealed class MapSession
     public static MapSession ForFolder(string folder) => ForFolder(folder, new Store.SystemClock());
 
     /// <summary>As <see cref="ForFolder(string)"/>, with the clock presence is measured by (feature 005).</summary>
-    public static MapSession ForFolder(string folder, Store.IClock clock)
+    public static MapSession ForFolder(string folder, Store.IClock clock) =>
+        ForFolder(folder, clock, locate: Store.RepositoryLocator.TryLocate);
+
+    /// <summary>As above with the folder's repository already located (null: none), so it is not located again (performance).</summary>
+    public static MapSession ForFolder(string folder, Store.IClock clock, Store.RepositoryInfo? repository) =>
+        ForFolder(folder, clock, locate: _ => repository);
+
+    private static MapSession ForFolder(string folder, Store.IClock clock, Func<string, Store.RepositoryInfo?> locate)
     {
         ArgumentNullException.ThrowIfNull(clock);
         var message = FolderCheck.Check(folder);
@@ -96,7 +103,7 @@ public sealed class MapSession
             return new MapSession(message) { clock = clock };
         }
 
-        var source = new FolderSource(folder, clock);
+        var source = new FolderSource(folder, clock, locate(folder), new Aliens.GitMainHistory(folder));
         var session = source.HasPresence ? new MapSession(source.Colony, source.Presence) : new MapSession(source.Colony);
         session.folder = folder;
         session.clock = clock;

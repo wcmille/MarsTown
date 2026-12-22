@@ -173,7 +173,7 @@ public static class Program
     /// <summary>As above with the folder's repository already located (null: none).</summary>
     public static Menu.ProjectSession Parts(string folder, Store.IClock clock, Store.RepositoryInfo? repository)
     {
-        var map = MapSession.ForFolder(folder, clock);
+        var map = MapSession.ForFolder(folder, clock, repository);
         var beacons = Desk.BeaconController.ForFolder(folder, clock, repository);
         beacons?.Follow(map);
         return new Menu.ProjectSession(map, beacons);
