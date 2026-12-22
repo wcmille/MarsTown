@@ -1,4 +1,4 @@
-﻿using MarsTown.Scene;
+using MarsTown.Scene;
 
 namespace MarsTown.Game.Tests;
 
