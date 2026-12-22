@@ -18,7 +18,17 @@ public sealed record TickerEvent(
     long? ReplacesEventId,
     bool? Refused,
     string? Action,
-    string? AskedBy);
+    string? AskedBy)
+{
+    /// <summary>The row's <c>detail.event</c>, such as 008's <c>new_day_ok</c>.</summary>
+    public string? Event { get; init; }
+
+    /// <summary>The row's <c>detail.status</c>, as a <c>spec_status</c> row gives it.</summary>
+    public string? Status { get; init; }
+
+    /// <summary>The <c>result</c> words of a test run's <c>detail.results</c> (template v2 section 4.2).</summary>
+    public EquatableArray<string> Results { get; init; }
+}
 
 /// <summary>
 /// Builds ticker lines from events with templates, without a Claude session (FR-010, FR-011). It keeps nothing:
@@ -159,6 +169,11 @@ public static class Ticker
             detail is JsonElement d ? Long(d, "replaces_event_id") : null,
             detail is JsonElement r ? Bool(r, "refused") : null,
             detail is JsonElement a ? Str(a, "action") : null,
-            detail is JsonElement b ? Str(b, "actor") : null);
+            detail is JsonElement b ? Str(b, "actor") : null)
+        {
+            Event = detail is JsonElement v ? Str(v, "event") : null,
+            Status = detail is JsonElement s ? Str(s, "status") : null,
+            Results = detail is JsonElement t ? [.. Objects(t, "results").Select(r => Str(r, "result")).OfType<string>()] : [],
+        };
     }
 }

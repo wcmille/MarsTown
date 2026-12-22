@@ -42,4 +42,16 @@ public sealed class MapSessionReadTests
         Assert.Equal(2, session.Reads);
         Assert.Same(first, session.Scene);
     }
+
+    [Fact]
+    public void A_read_parses_the_colony_and_the_history_once()
+    {
+        var snapshot = new ColonySnapshot(Colony, """[{"event_id":1,"kind":"started","agent":"Hodor","recorded_at":"t"}]""");
+        var session = new MapSession(() => snapshot);
+
+        session.Update(TimeSpan.Zero, focused: false);
+
+        Assert.Same(snapshot.View, session.View);
+        Assert.Same(snapshot.History, session.LastHistory);
+    }
 }

@@ -8,6 +8,21 @@ namespace MarsTown.Game;
 public sealed record ColonySnapshot(string Colony, string Events)
 {
     public FarmLayer? Farm { get; init; }
+
+    private (string Json, ColonyView View)? view;
+    private (string Json, IReadOnlyList<TickerEvent> Events)? history;
+
+    /// <summary>The colony JSON read, parsed once for the source's farm and the session (performance).</summary>
+    public ColonyView View => view is { } v && ReferenceEquals(v.Json, Colony) ? v.View : (view = (Colony, ColonyReader.Read(Colony))).Value.View;
+
+    /// <summary>The history events JSON read, parsed once for the ticker and the sound code (performance).</summary>
+    public IReadOnlyList<TickerEvent> History => history is { } h && ReferenceEquals(h.Json, Events) ? h.Events : (history = (Events, Ticker.Read(Events))).Value.Events;
+
+    /// <summary>Snapshots are equal by their JSON and farm; the parsed forms are only kept.</summary>
+    public bool Equals(ColonySnapshot? other) =>
+        other is not null && Colony == other.Colony && Events == other.Events && Equals(Farm, other.Farm);
+
+    public override int GetHashCode() => HashCode.Combine(Colony, Events, Farm);
 }
 
 /// <summary>
@@ -28,6 +43,7 @@ public sealed class MapSession
     private IReadOnlyList<Scene.TickerLine> lastTicker = [];
     private FarmLayer? lastFarm;
     private string? lastColony;
+    private string lastEvents = "";
     private MenuState? menu;
     private string? folder;
     private Store.IClock clock = new Store.SystemClock();
@@ -121,16 +137,16 @@ public sealed class MapSession
 
         var snapshot = source();
         var presenceChanged = ReadPresence();
-        if (lastColony == snapshot.Colony && LastEvents == snapshot.Events && Equals(lastFarm, snapshot.Farm)
+        if (lastColony == snapshot.Colony && lastEvents == snapshot.Events && Equals(lastFarm, snapshot.Farm)
             && !presenceChanged && !resized && !SceneBuilder.WalksAfter(View, drawnAt))
         {
             // Nothing new since the last read: the scene stays as it is.
             return true;
         }
 
-        (lastColony, LastEvents) = (snapshot.Colony, snapshot.Events);
-        View = ColonyReader.Read(snapshot.Colony);
-        (lastTicker, lastFarm) = (Ticker.Compose(View, Ticker.Read(snapshot.Events)), snapshot.Farm);
+        (lastColony, lastEvents) = (snapshot.Colony, snapshot.Events);
+        (View, LastHistory) = (snapshot.View, snapshot.History);
+        (lastTicker, lastFarm) = (Ticker.Compose(View, LastHistory), snapshot.Farm);
         Rebuild();
         return true;
     }
@@ -397,8 +413,8 @@ public sealed class MapSession
     /// <summary>How many times the colony was read; the sound code decides once per read (015).</summary>
     public int Reads { get; private set; }
 
-    /// <summary>The history events JSON of the last read, for the sound code (015); empty before any.</summary>
-    public string LastEvents { get; private set; } = "";
+    /// <summary>The history events of the last read, for the sound code (015); none before any.</summary>
+    public IReadOnlyList<TickerEvent> LastHistory { get; private set; } = [];
 
     /// <summary>The sound control drawn at the right end of the ticker (015 D5); null draws none. A new value redraws the scene.</summary>
     public SoundControlState? Sound

@@ -47,7 +47,7 @@ public sealed class GameSound
 
         reads = session.Reads;
         // Only the event ids and kinds and the colony's counts reach the decider, never agent-written text (015 edge cases).
-        var kinds = decider.Decide(new SoundFrame(SoundEvents.Read(session.LastEvents), SoundFacts.From(session.View)), now);
+        var kinds = decider.Decide(new SoundFrame(SoundEvents.From(session.LastHistory), SoundFacts.From(session.View)), now);
         if (player.Play(kinds, Settings) is { } note)
         {
             session.AddNote(note);
