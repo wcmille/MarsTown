@@ -79,10 +79,16 @@ public static class Beacons
     public static string? At(Scene scene, Point2 point)
     {
         ArgumentNullException.ThrowIfNull(scene);
-        return scene.Primitives.Reverse()
-            .OfType<PolygonPrimitive>()
-            .FirstOrDefault(p => p.Kind == Kind && p.Part == ShapePart && Near(p.Points, point))
-            ?.ObjectId[Prefix.Length..];
+        var primitives = scene.Primitives;
+        for (var i = primitives.Count - 1; i >= 0; i--)
+        {
+            if (primitives[i] is PolygonPrimitive { Kind: Kind, Part: ShapePart } p && Near(p.Points, point))
+            {
+                return p.ObjectId[Prefix.Length..];
+            }
+        }
+
+        return null;
     }
 
     /// <summary>The kinds drawn, in drawing order (the order B steps through).</summary>
@@ -116,9 +122,9 @@ public static class Beacons
     }
 
     /// <summary>Inside the convex polygon, or within <see cref="HitMargin"/> pixels of one of its edges.</summary>
-    private static bool Near(IReadOnlyList<Point2> polygon, Point2 p)
+    private static bool Near(EquatableArray<Point2> polygon, Point2 p)
     {
-        if (Hover.Contains(polygon, p))
+        if (Hover.Inside(polygon, p))
         {
             return true;
         }

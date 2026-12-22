@@ -15,12 +15,22 @@ public static class Hover
         return hit is null ? null : Name(view, hit.ObjectId);
     }
 
-    private static PolygonPrimitive? Hit(Scene scene, ColonyView view, Point2 point) =>
-        scene.Primitives.Reverse()
-            .OfType<PolygonPrimitive>()
-            .FirstOrDefault(p => (p.Kind is "building" or "house" or "alien" or "workplace" || (p.Kind == "agent" && Figure(view, p.ObjectId) is not null))
+    private static PolygonPrimitive? Hit(Scene scene, ColonyView view, Point2 point)
+    {
+        var primitives = scene.Primitives;
+        for (var i = primitives.Count - 1; i >= 0; i--)
+        {
+            if (primitives[i] is PolygonPrimitive p
+                && (p.Kind is "building" or "house" or "alien" or "workplace" || (p.Kind == "agent" && Figure(view, p.ObjectId) is not null))
                 && !Shapes.IsLabelPart(p.Part)
-                && Contains(p.Points, point));
+                && Inside(p.Points, point))
+            {
+                return p;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>
     /// The id of the topmost object whose body is under <paramref name="point"/> (map pixels), in painter's order; labels
@@ -34,11 +44,35 @@ public static class Hover
             return Beacons.Prefix + beacon;
         }
 
-        var hoverParts = scene.Labels.ToHashSet();
-        return scene.Primitives.Reverse()
-            .OfType<PolygonPrimitive>()
-            .FirstOrDefault(p => Targets.Contains(p.Kind) && !Shapes.IsLabelPart(p.Part) && p.Part != StaleShade && !hoverParts.Contains(p) && Contains(p.Points, point))
-            ?.ObjectId;
+        var primitives = scene.Primitives;
+        for (var i = primitives.Count - 1; i >= 0; i--)
+        {
+            if (primitives[i] is PolygonPrimitive p
+                && Inside(p.Points, point)
+                && Targets.Contains(p.Kind)
+                && !Shapes.IsLabelPart(p.Part)
+                && p.Part != StaleShade
+                && !IsHoverPart(scene, p))
+            {
+                return p.ObjectId;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>True when <paramref name="p"/> is one of the scene's hover parts, drawn in by <see cref="Scene.WithHover"/>.</summary>
+    private static bool IsHoverPart(Scene scene, PolygonPrimitive p)
+    {
+        foreach (var label in scene.Labels)
+        {
+            if (p.Equals(label))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>The stale hatch over an object: a shade, never a target, so the farm's plots stay targets under it (008 FR-024).</summary>
@@ -136,6 +170,13 @@ public static class Hover
     public static bool Contains(IReadOnlyList<Point2> polygon, Point2 p)
     {
         ArgumentNullException.ThrowIfNull(polygon);
+        return Inside(polygon, p);
+    }
+
+    /// <summary><see cref="Contains"/> for any list; generic so a struct list such as a primitive's points is never boxed.</summary>
+    internal static bool Inside<TList>(TList polygon, Point2 p)
+        where TList : IReadOnlyList<Point2>
+    {
         if (polygon.Count < 3)
         {
             return false;
