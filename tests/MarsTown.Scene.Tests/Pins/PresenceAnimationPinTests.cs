@@ -16,11 +16,11 @@ public sealed class PresenceAnimationPinTests
     private const string At = "2026-12-16T10:05:00Z";
 
     [Theory]
-    [InlineData("sleeping", "anontext:9D5CAFDD397E1661 atwork:E683002CDBED0C98 hover:E2F6B8BCF151B7D5 reader:5FECEB66FFC86F38 scene:80058338CCC43726 walks:033FD8B55FBE7406")]
-    [InlineData("walking", "anontext:6741923E8E82E406 atwork:E683002CDBED0C98 hover:7966479CA6F04599 reader:6B86B273FF34FCE1 scene:C1FBCA2C94496D3F walks:8F151F9444778AEB")]
-    [InlineData("standing_with_question_mark", "anontext:9D5CAFDD397E1661 atwork:E582C0E1A1180321 hover:183173A712B98A1F reader:6B86B273FF34FCE1 scene:1715C266B5BBDF34 walks:033FD8B55FBE7406")]
-    [InlineData("welding", "anontext:9D5CAFDD397E1661 atwork:E582C0E1A1180321 hover:81B35FC84AA59AA7 reader:6B86B273FF34FCE1 scene:D4DC0FCA13A8E816 walks:033FD8B55FBE7406")]
-    [InlineData("typing", "anontext:9D5CAFDD397E1661 atwork:E582C0E1A1180321 hover:81B35FC84AA59AA7 reader:6B86B273FF34FCE1 scene:D4DC0FCA13A8E816 walks:033FD8B55FBE7406")]
+    [InlineData("sleeping", "anontext:9D5CAFDD397E1661 atwork:52ECAC2C2FA32C0B hover:E551255CB1B5B0E9 reader:5FECEB66FFC86F38 scene:B3288E2D278C0522 walks:033FD8B55FBE7406")]
+    [InlineData("walking", "anontext:6741923E8E82E406 atwork:52ECAC2C2FA32C0B hover:11F32E8333B96E5F reader:6B86B273FF34FCE1 scene:A2A638AF45809863 walks:8F151F9444778AEB")]
+    [InlineData("standing_with_question_mark", "anontext:9D5CAFDD397E1661 atwork:DDC59E5C67C4CBDD hover:2513B8F62814EDD3 reader:6B86B273FF34FCE1 scene:1FFE2727672AB1D0 walks:033FD8B55FBE7406")]
+    [InlineData("welding", "anontext:9D5CAFDD397E1661 atwork:DDC59E5C67C4CBDD hover:6CED877639DD74CF reader:6B86B273FF34FCE1 scene:F87F809265E11D25 walks:033FD8B55FBE7406")]
+    [InlineData("typing", "anontext:9D5CAFDD397E1661 atwork:DDC59E5C67C4CBDD hover:6CED877639DD74CF reader:6B86B273FF34FCE1 scene:F87F809265E11D25 walks:033FD8B55FBE7406")]
     public void Each_animation_draws_and_reads_as_before(string animation, string digests)
     {
         var facets = Facets(animation);
@@ -70,7 +70,7 @@ public sealed class PresenceAnimationPinTests
                 ],
             },
             new("Floyd", "house:floyd", null) { Presence = [new PresenceView("s", a, "farm", false, null, null) { WorktreePath = "C:/w/3", Branch = "f" }] },
-            new("Picard", "house:picard", null) { Presence = [new PresenceView("s", a, null, false, null, null)] },
+            new("Picard", "house:picard", null) { Presence = [new PresenceView("s", a, null, false, null, null) { WorktreePath = "C:/w/5", Branch = "p" }] },
             new("Scrooge", "house:scrooge", null)
             {
                 WorkplaceTypes = [WorkplaceDrawing.AuditOffice],
@@ -80,7 +80,14 @@ public sealed class PresenceAnimationPinTests
                     new PresenceView("s", a, Building, false, null, "Scrooge (b)") { WorktreePath = "C:/w/4" },
                 ],
             },
-            new("Carol", "house:carol", null) { Presence = [new PresenceView("working", "welding", ColonyCenterDrawing.Place, false, null, null)] },
+            new("Carol", "house:carol", null)
+            {
+                Presence =
+                [
+                    new PresenceView("working", "welding", ColonyCenterDrawing.Place, false, null, null),
+                    new PresenceView("working", "welding", "farm", false, null, null) { WorktreePath = "C:/w/9" },
+                ],
+            },
         ],
         Anonymous =
         [
