@@ -43,13 +43,13 @@ public static class AlienProjector
         {
             switch (row.Kind)
             {
-                case "started" when row.Agent == StoreEventReader.Floyd && FloydOf(row.WorktreePath) == FloydState.Home:
+                case "started" when StoreEventReader.IsFloyd(row.Agent) && FloydOf(row.WorktreePath) == FloydState.Home:
                     SetFloyd(row, FloydState.Hunting);
                     break;
-                case "done" when row.Agent == StoreEventReader.Floyd:
+                case "done" when StoreEventReader.IsFloyd(row.Agent):
                     SetFloyd(row, FloydState.Home);
                     break;
-                case "bug_found" when row.Agent == StoreEventReader.Floyd && row.TemplateVersion >= 2:
+                case "bug_found" when StoreEventReader.IsFloyd(row.Agent) && row.TemplateVersion >= 2:
                     SetFloyd(row, BugFound(row) > 0 ? FloydState.AtSite : FloydState.Home);
                     break;
                 case "test_result":
