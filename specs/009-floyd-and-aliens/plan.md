@@ -146,12 +146,12 @@ Listed with a recommendation each in [research.md](research.md) and in the repor
 - **D7 Floyd's instructions**: Floyd's definition file must tell him to report (R12); not edited here.
 - **D9 One Floyd = one worktree path** (R17), sites in worktree path order at tiles (15, 8 + 5k) (first ty is `Layout.AlienSiteFirstY` = `BuildingFirstY`; 6 before 2026-12-16). (tx amended 2026-12-18: 3N + 3, 004 FR-030.)
 - **D10 Site cap**: 6 sites, the sixth with a "+N more sites" label.
-- **D11 Retire rule**: a site with only dead or closed aliens and Floyd home goes away after the next Start new day.
+- **D11 Retire rule** (amended 2026-12-22, developer: "an alien site that had aliens and now has none disappears"): a site with no open or wounded alien and Floyd not out (not hunting, not at the site) is retired at once, with no wait for a Start new day or a game test run. Dead and closed aliens stay in `AlienColony.Aliens` and in the history; they no longer keep a site listed. This replaces the earlier rule "goes away after the next Start new day"; `lastGameRun` is gone from the projector.
 - **D12 Order**: worktree path (as 005) or first appearance (R17 alternative b).
 - **D8 Adapters**: in `MarsTown.Farm` (008 T037) or in `MarsTown.Game` (R7).
 - **D13 Fix commit field**: the optional `commit` on a green result (R18), reported by Floyd after he commits the fix; the alternative is a branch-merged rule, which hides every dead alien of a merged branch and every body of a fresh branch at once (rejected).
-- **D14 Game run commit**: whether the game's own green results also carry `commit` (HEAD of a clean folder), so aliens killed by the game alone vanish too (008 edit, T067); without it they wait for the retire rule.
-- **D15 Squash merges**: a squash or rebase merge leaves the body until the site retires; patch-id matching is left out.
+- **D14 Game run commit**: whether the game's own green results also carry `commit` (HEAD of a clean folder), so aliens killed by the game alone have their bodies hidden too (008 edit, T067); without it the body stays in the data, but a site with no open or wounded alien is retired at once anyway (D11).
+- **D15 Squash merges**: a squash or rebase merge leaves the body in the data (it keeps no site listed once nothing is open or wounded, D11); patch-id matching is left out.
 - No download, no new package, no new technology.
 
 ## Complexity Tracking

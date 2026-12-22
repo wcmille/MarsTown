@@ -10,7 +10,7 @@ How the aliens look: the bugs that Floyd hunts (feature 009). The detail board w
 - A site is a dark crater on a 4 by 4 tile ground with a dashed orange edge. The first site stands at tile (15, 8) in Watney coordinates ([map.md](map.md)), down and right of the buildings and level with their first row (ty 6 before 2026-12-16). Site k stands at tile (15, 8 + 5k), each next site down and left of the one before.
 - Sites are ordered by worktree path, the order the agents' presence rows use.
 - At most 6 sites are drawn. When there are more, the sixth shows a chip such as "+2 more sites (7 aliens)": the hidden sites and their open and wounded aliens.
-- A site is drawn while it has an open or wounded alien or its Floyd is out. With only dead or closed aliens and Floyd home it stays until the next Start new day, then goes away, and the later sites move up one place.
+- A site is drawn while it has an open or wounded alien or its Floyd is out. With no open or wounded alien and Floyd home it goes away at once (developer, 2026-12-22), and the later sites move up one place. Dead and closed aliens stay in the colony data but keep no site listed.
 - With no site at all, nothing of the aliens is drawn.
 
 ## The shapes and the label

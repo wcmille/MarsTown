@@ -63,7 +63,7 @@ Wounded stays wounded on a repeated red. Dead and ClosedLost never change.
 
 ## Derived: AlienSite (new, 2026-12-16)
 
-One per worktree path that is listed: `WorktreePath`, `Branch` (the branch of its latest event, a label), `Floyd` (FloydState of the path), `Aliens` (the aliens of the path, ordered by first event) and `Index`. Listed while the path has an open or wounded alien or its Floyd is `Hunting` or `AtSite`; a path with only dead or closed aliens and Floyd `Home` is listed until a game test run (a `test_result` of source `game`, any worktree) newer than its last alien event, then retired (D11). `Index` is the 0-based rank of the listed sites in worktree path order (ordinal); the scene puts site `Index` at tile (15, 5 x `Index`). A retired site's aliens stay in `AlienColony.Aliens` and in the history.
+One per worktree path that is listed: `WorktreePath`, `Branch` (the branch of its latest event, a label), `Floyd` (FloydState of the path), `Aliens` (the aliens of the path, ordered by first event) and `Index`. Listed while the path has an open or wounded alien or its Floyd is `Hunting` or `AtSite`; a path with no open or wounded alien and Floyd `Home` is not listed: it is retired at once (D11, amended 2026-12-22 by the developer; it was "after the next game test run"). `Index` is the 0-based rank of the listed sites in worktree path order (ordinal); the scene puts site `Index` at tile (15, 5 x `Index`). A retired site's dead and closed aliens stay in `AlienColony.Aliens` and in the history.
 
 ## Derived: AlienSiteLayout
 

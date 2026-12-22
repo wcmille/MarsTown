@@ -30,13 +30,17 @@ public sealed class LandedBodiesTests
     {
         Killed("B1", "N.C.A", "aaa1111");
         Killed("B2", "N.C.B", "bbb2222");
-        var ids = events.Project().Aliens.Select(a => a.Id).ToList();
+        events.Add(Reports.BugFound(new Bug("O1")));
+        var all = events.Project().Aliens;
+        var ids = all.Where(a => a.BugId != "O1").Select(a => a.Id).ToList();
+        var open = all.Single(a => a.BugId == "O1").Id;
 
         var colony = AlienProjector.Project(events.Rows, Landed("aaa1111"));
 
-        Assert.Equal([ids[1]], Drawn(AlienSiteLayout.Build(colony)));
-        Assert.Equal(ids, colony.Aliens.Select(a => a.Id));
-        Assert.All(colony.Aliens, a => Assert.Equal(3, a.History.Count));
+        // The open alien keeps the site listed (a site with only dead aliens is retired at once, 2026-12-22).
+        Assert.Equal([open, ids[1]], Drawn(AlienSiteLayout.Build(colony)));
+        Assert.Equal(ids, colony.Aliens.Where(a => a.BugId != "O1").Select(a => a.Id));
+        Assert.All(colony.Aliens.Where(a => a.BugId != "O1"), a => Assert.Equal(3, a.History.Count));
     }
 
     [Fact]
@@ -89,13 +93,17 @@ public sealed class LandedBodiesTests
     [Fact]
     public void A_site_whose_only_aliens_have_landed_and_whose_Floyd_is_home_is_not_listed_and_the_next_site_moves_up()
     {
+        // W1 has only a landed body. W2 has an open alien and a landed body, so it stays listed.
         Killed("B1", "N.C.A", "aaa1111", W1);
-        events.Add(Reports.BugFound(new Bug("C1")), W2);
+        Killed("C1", "N.C.C", "ccc3333", W2);
+        events.Add(Reports.BugFound(new Bug("C2")), W2);
 
-        var view = Layout(Landed("aaa1111"));
+        var landed = Layout(Landed("aaa1111", "ccc3333"));
 
-        Assert.Equal([(W2.WorktreePath, 0)], view.Sites.Select(s => (s.WorktreePath, s.Index)));
-        Assert.Equal(2, Layout(null).Sites.Count);
+        Assert.Equal([(W2.WorktreePath, 0, 1)], landed.Sites.Select(s => (s.WorktreePath, s.Index, s.Shapes.Count)));
+        Assert.Equal(1, AlienProjector.Project(events.Rows, Landed("aaa1111", "ccc3333")).Sites.Single().LandedBodies);
+        // Without the landing, W1's dead-only site is retired at once all the same; W2 keeps its dead body as a shape.
+        Assert.Equal([(W2.WorktreePath, 0, 2)], Layout(null).Sites.Select(s => (s.WorktreePath, s.Index, s.Shapes.Count)));
     }
 
     [Fact]
@@ -127,12 +135,15 @@ public sealed class LandedBodiesTests
         Killed("B1", "N.C.A", null, W1);
         Killed("B2", "N.C.B", null, W1);
         Killed("C1", "N.C.A", null, W2);
+        // An open alien in each worktree keeps its site listed (dead-only sites are retired at once).
+        events.Add(Reports.BugFound(new Bug("O1")), W1);
+        events.Add(Reports.BugFound(new Bug("O2")), W2);
         events.Add(Reports.AgentResults(new Result("N.C.A", "green", Commit: "aaa1111"), new Result("N.C.B", "green", Commit: "bbb2222")), W1);
 
         var view = Layout(Landed("aaa1111"));
 
-        Assert.Equal([(W1.WorktreePath, 1), (W2.WorktreePath, 1)], view.Sites.Select(s => (s.WorktreePath, s.Shapes.Count)));
-        Assert.Equal(2, Layout(null).Sites[0].Shapes.Count);
+        Assert.Equal([(W1.WorktreePath, 2), (W2.WorktreePath, 2)], view.Sites.Select(s => (s.WorktreePath, s.Shapes.Count)));
+        Assert.Equal(3, Layout(null).Sites[0].Shapes.Count);
     }
 
     [Fact]
