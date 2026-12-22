@@ -119,18 +119,45 @@ public static class BitmapFont
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentOutOfRangeException.ThrowIfLessThan(scale, 1);
-        var rects = new List<PixelRect>();
+        var count = 0;
+        foreach (var c in text)
+        {
+            count += RunsOf(c).Length;
+        }
+
+        var rects = new List<PixelRect>(count);
         for (var i = 0; i < text.Length; i++)
         {
-            var rows = (Glyphs.GetValueOrDefault(text[i]) ?? Box).Split(' ');
             var left = origin.X + (i * Advance * scale);
-            for (var row = 0; row < GlyphHeight; row++)
+            foreach (var run in RunsOf(text[i]))
             {
-                AddRuns(rects, rows[row], left, origin.Y + (row * scale), scale);
+                rects.Add(new PixelRect(left + (run.Column * scale), origin.Y + (run.Row * scale), run.Length * scale, scale));
             }
         }
 
         return rects;
+    }
+
+    /// <summary>One horizontal run of lit pixels in a glyph, in glyph cells.</summary>
+    private readonly record struct Run(int Column, int Row, int Length);
+
+    /// <summary>Each glyph's runs, row by row and left to right, parsed once from <see cref="Glyphs"/>.</summary>
+    private static readonly Dictionary<char, Run[]> GlyphRuns = Glyphs.ToDictionary(g => g.Key, g => Parse(g.Value));
+
+    private static readonly Run[] BoxRuns = Parse(Box);
+
+    private static Run[] RunsOf(char c) => GlyphRuns.GetValueOrDefault(c) ?? BoxRuns;
+
+    private static Run[] Parse(string bits)
+    {
+        var runs = new List<Run>();
+        var rows = bits.Split(' ');
+        for (var row = 0; row < GlyphHeight; row++)
+        {
+            AddRuns(runs, rows[row], row);
+        }
+
+        return [.. runs];
     }
 
     /// <summary>The drawn size of <paramref name="text"/>, with no gap after the last character.</summary>
@@ -154,7 +181,7 @@ public static class BitmapFont
         return glyphs;
     }
 
-    private static void AddRuns(List<PixelRect> rects, string bits, int left, int top, int scale)
+    private static void AddRuns(List<Run> runs, string bits, int row)
     {
         var col = 0;
         while (col < GlyphWidth)
@@ -171,7 +198,7 @@ public static class BitmapFont
                 col++;
             }
 
-            rects.Add(new PixelRect(left + (start * scale), top, (col - start) * scale, scale));
+            runs.Add(new Run(start, row, col - start));
         }
     }
 }
