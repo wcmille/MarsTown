@@ -6,3 +6,10 @@
 4. Before refactoring drawing code whose exact output only skipped golden images pin, add a test hashing the serialized draw list per sample scene and per object kind; it fails on any one-pixel break and names the kind that changed.
 5. Keep a local, uncommitted dump of the full output (text and helper results) and compare it after each step; it is cheaper than re-reasoning that each move is identical.
 6. Split a partial class leaf-first (layers others call before the layers that call them), so every commit builds and each extracted class depends only on ones already out.
+7. When copies of a helper merge into one new class, a missing class is not a valid red: stub the new class with one old copy's body, record which pins fail, then write the rule. Pin it at every boundary its formula implies.
+8. `tools/complexity.py` scores a switch expression as 1, so moving kind switches into a table or into each type barely moves the figure; report the count of kind-branch sites removed instead.
+9. Before moving a switch into polymorphism, list its arms and find the test that pins each; the default arm is the one most often unpinned. Break it on purpose to see the pin fail.
+10. When one rule is copied into many callers, write a pin per caller, break every copy at once in a different way, and run all pins together. A guard repeated on a delegating overload is only observable on the inner one.
+11. Moving code between assemblies breaks source-scanning constraint tests (`NoNetworkTests`); grep `tests/` for the scanned text before planning and update them in the same commit.
+12. Do a defect found during a refactor as its own `fix:` commit before the move, so the refactor commit stays behavior-preserving.
+13. When a file outside the brief calls the changed method by name, keep that signature and let it delegate; list copies left in other assemblies for a later round instead of widening the brief.

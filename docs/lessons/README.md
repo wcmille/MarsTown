@@ -15,6 +15,6 @@ What you learned, why it matters, and how to apply it. A few lines.
 ```
 
 Rules:
-- Write your lessons here, not in the agent's notes file, when other agents of your name may be running. `LessonFilesTests` checks the shape.
+- Write your lessons here, not in the agent's notes file, when other agents of your name may be running.
 - Do not edit another run's file.
 - A consolidation pass (Picard or Xavier) folds lessons into the agent's notes file and deletes the folded files.
