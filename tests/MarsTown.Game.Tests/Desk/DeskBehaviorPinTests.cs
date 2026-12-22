@@ -167,6 +167,21 @@ public abstract class PanelBehaviorPins : IDisposable
     }
 
     [Fact]
+    public void An_action_in_the_list_opened_without_a_beacon_runs_for_the_first_kind_that_has_items()
+    {
+        Spec("001-a", "Draft");
+        Merge("hodor/001-a");
+        var driver = Driver();
+        driver.OpenFirst();
+        driver.Select("001-a");
+
+        driver.Press("mark-planned", "001-a");
+        driver.Confirm();
+
+        Assert.Contains("**Status**: Planned", SpecText("001-a"), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Cancel_closes_the_confirmation_and_records_nothing()
     {
         var merge = Merge("hodor/001-a");
