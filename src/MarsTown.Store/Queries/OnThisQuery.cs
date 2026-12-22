@@ -26,40 +26,32 @@ internal static class OnThisQuery
 
     private static QueryResult Run(SqliteConnection? connection, IClock clock, string name, string view, string? match, string? key)
     {
-        var rows = new List<JsonObject>();
-        var skipped = new List<JsonObject>();
-        if (connection is not null)
+        if (connection is null)
         {
-            using var command = connection.CreateCommand();
-            command.CommandText = $"""
-                SELECT id, template_version, agent, worktree_path, branch, feature, recorded_at FROM {view}
-                 WHERE {match ?? "1 = 1"} AND kind <> 'done' AND recorded_at > $threshold
-                 ORDER BY agent, worktree_path, feature;
-                """;
-            if (key is not null)
-            {
-                command.Parameters.AddWithValue("$key", key);
-            }
-
-            command.Parameters.AddWithValue("$threshold", ColonyStore.FormatTime(clock.UtcNow - Expiry(connection, clock.UtcNow)));
-            using var reader = command.ExecuteReader();
-            while (reader.Read())
-            {
-                if (!EventRows.Skip(reader, 0, 1, skipped))
-                {
-                    rows.Add(new JsonObject
-                    {
-                        ["event_id"] = reader.GetInt64(0),
-                        ["agent"] = reader.GetString(2),
-                        ["worktree_path"] = reader.GetString(3),
-                        ["branch"] = reader.GetString(4),
-                        ["feature"] = reader.IsDBNull(5) ? null : reader.GetString(5),
-                        ["last_report_at"] = reader.GetString(6),
-                    });
-                }
-            }
+            return new QueryResult(name, Nobody, [], []);
         }
 
+        using var command = connection.CreateCommand();
+        command.CommandText = $"""
+            SELECT id, template_version, agent, worktree_path, branch, feature, recorded_at FROM {view}
+             WHERE {match ?? "1 = 1"} AND kind <> 'done' AND recorded_at > $threshold
+             ORDER BY agent, worktree_path, feature;
+            """;
+        if (key is not null)
+        {
+            command.Parameters.AddWithValue("$key", key);
+        }
+
+        command.Parameters.AddWithValue("$threshold", ColonyStore.FormatTime(clock.UtcNow - Expiry(connection, clock.UtcNow)));
+        var (rows, skipped) = EventRows.ReadAll(command, 1, reader => new JsonObject
+        {
+            ["event_id"] = reader.GetInt64(0),
+            ["agent"] = reader.GetString(2),
+            ["worktree_path"] = reader.GetString(3),
+            ["branch"] = reader.GetString(4),
+            ["feature"] = EventRows.Text(reader, 5),
+            ["last_report_at"] = reader.GetString(6),
+        });
         return new QueryResult(name, rows.Count > 0 ? OnIt : Nobody, rows, skipped);
     }
 

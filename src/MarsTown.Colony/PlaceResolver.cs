@@ -81,6 +81,5 @@ internal sealed class PlaceResolver(IReadOnlyList<Feature> features, List<Warnin
     }
 
     /// <summary>A feature by its folder name, or by number (<c>002</c> or <c>2</c>).</summary>
-    private Feature? FindFeature(string feature) =>
-        features.FirstOrDefault(f => f.Id == feature) ?? features.FirstOrDefault(f => SpecReader.Names(f.Id, feature));
+    private Feature? FindFeature(string feature) => SpecReader.FindNamed(features, f => f.Id, feature);
 }

@@ -13,39 +13,31 @@ internal static class SpecStatusQuery
             throw new StoreException($"unknown status '{status}'; allowed statuses: {string.Join(", ", ReportTemplate.SpecStatuses)}");
         }
 
-        var rows = new List<JsonObject>();
-        var skipped = new List<JsonObject>();
-        if (connection is not null)
+        if (connection is null)
         {
-            using var command = connection.CreateCommand();
-            command.CommandText = """
-                SELECT event_id, template_version, feature, status, changed_by, changed_at, worktree_path, branch, agent, recorded_at
-                  FROM v_spec_status
-                 WHERE $status IS NULL OR status = $status
-                 ORDER BY feature;
-                """;
-            command.Parameters.AddWithValue("$status", (object?)status ?? DBNull.Value);
-            using var reader = command.ExecuteReader();
-            while (reader.Read())
-            {
-                if (!EventRows.Skip(reader, 0, 1, skipped))
-                {
-                    rows.Add(new JsonObject
-                    {
-                        ["feature"] = reader.GetString(2),
-                        ["status"] = reader.GetString(3),
-                        ["changed_by"] = reader.IsDBNull(4) ? null : reader.GetString(4),
-                        ["changed_at"] = reader.IsDBNull(5) ? null : reader.GetString(5),
-                        ["worktree_path"] = reader.GetString(6),
-                        ["branch"] = reader.GetString(7),
-                        ["agent"] = reader.GetString(8),
-                        ["recorded_at"] = reader.GetString(9),
-                        ["event_id"] = reader.GetInt64(0),
-                    });
-                }
-            }
+            return new QueryResult("spec-status", null, [], []);
         }
 
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT event_id, template_version, feature, status, changed_by, changed_at, worktree_path, branch, agent, recorded_at
+              FROM v_spec_status
+             WHERE $status IS NULL OR status = $status
+             ORDER BY feature;
+            """;
+        command.Parameters.AddWithValue("$status", (object?)status ?? DBNull.Value);
+        var (rows, skipped) = EventRows.ReadAll(command, 1, reader => new JsonObject
+        {
+            ["feature"] = reader.GetString(2),
+            ["status"] = reader.GetString(3),
+            ["changed_by"] = EventRows.Text(reader, 4),
+            ["changed_at"] = EventRows.Text(reader, 5),
+            ["worktree_path"] = reader.GetString(6),
+            ["branch"] = reader.GetString(7),
+            ["agent"] = reader.GetString(8),
+            ["recorded_at"] = reader.GetString(9),
+            ["event_id"] = reader.GetInt64(0),
+        });
         return new QueryResult("spec-status", null, rows, skipped);
     }
 }

@@ -110,3 +110,64 @@ public sealed class LinkRewriterTests
         Assert.Equal("WARN wiki/index.md: image file not found: gone.png", warning.Line);
     }
 }
+
+public sealed class LinkRewriterPathWalkTests
+{
+    private static readonly HashSet<PageId> Pages =
+    [
+        Page("wiki", "index"),
+        Page("wiki", "guides/setup"),
+        Page("style-guide", "map"),
+    ];
+
+    private static PageId Page(string tree, string path) => new(tree, new PagePath(path));
+
+    [Theory]
+    [InlineData("index", @"..\style-guide\map.md", @"..\style-guide\map.html")]
+    [InlineData("index", "guides//./setup.md", "guides//./setup.html")]
+    [InlineData("index", "guides/../guides/setup.md", "guides/../guides/setup.html")]
+    [InlineData("index", "%2E%2E/style-guide/map.md", "%2E%2E/style-guide/map.html")]
+    [InlineData("guides/setup", "../../style-guide/map.md", "../../style-guide/map.html")]
+    public void A_link_walks_dots_backslashes_and_escapes_to_an_existing_page(string page, string href, string expected)
+    {
+        var rewriter = new LinkRewriter(Page("wiki", page), Pages);
+
+        Assert.Equal(expected, rewriter.Rewrite(href));
+        Assert.Empty(rewriter.Warnings);
+    }
+
+    [Theory]
+    [InlineData("index", "../../wiki/index.md")]
+    [InlineData("index", "../../../a/../wiki/index.md")]
+    [InlineData("guides/setup", "../../../wiki/index.md")]
+    [InlineData("index", "../index.md")]
+    public void A_link_that_leaves_the_docs_folder_on_the_way_is_a_missing_page(string page, string href)
+    {
+        var rewriter = new LinkRewriter(Page("wiki", page), Pages);
+
+        rewriter.Rewrite(href);
+
+        Assert.Equal([new LinkWarning(Page("wiki", page), href)], rewriter.Warnings);
+    }
+
+    [Theory]
+    [InlineData("index", "../../../x.png", "../../../../x.png", "../../x.png")]
+    [InlineData("index", "../../a/../b.png", "../../../b.png", "../b.png")]
+    [InlineData("index", @"img\a.png", "../../wiki/img/a.png", "wiki/img/a.png")]
+    [InlineData("index", "img//./a.png", "../../wiki/img/a.png", "wiki/img/a.png")]
+    [InlineData("index", "%2E%2E/pic.png", "../../wiki/%2E%2E/pic.png", "wiki/../pic.png")]
+    [InlineData("guides/setup", "../../../../x.png", "../../../../../x.png", "../../x.png")]
+    public void An_image_path_walks_dots_and_backslashes_and_keeps_steps_above_the_docs_folder(
+        string page, string src, string expected, string docsRelativeFile)
+    {
+        var asked = new List<string>();
+        var rewriter = new LinkRewriter(Page("wiki", page), Pages, file =>
+        {
+            asked.Add(file);
+            return true;
+        });
+
+        Assert.Equal(expected, rewriter.RewriteImage(src));
+        Assert.Equal([docsRelativeFile], asked);
+    }
+}

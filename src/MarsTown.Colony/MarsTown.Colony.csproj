@@ -9,6 +9,8 @@
     <InternalsVisibleTo Include="MarsTown.Carol" />
     <!-- Feature 009 asks whether fix commits are on main through GitReader.Run (US6). -->
     <InternalsVisibleTo Include="MarsTown.Aliens" />
+    <!-- The desk writes its beacons' extra fields through ColonyJson.WriteExtra. -->
+    <InternalsVisibleTo Include="MarsTown.Desk" />
   </ItemGroup>
 
   <ItemGroup>

@@ -119,7 +119,7 @@ public static class AlienSiteLayout
             site.Floyd,
             site.Aliens.Count + site.LandedBodies,
             site.OpenWoundedCount,
-            stale.Any(k => string.Equals(k.WorktreePath, site.WorktreePath, StringComparison.OrdinalIgnoreCase)),
+            stale.Any(k => WorktreeKey.SamePath(k.WorktreePath, site.WorktreePath)),
             shapes,
             shapes.Count > 0 ? site.OpenWoundedCount : null);
     }

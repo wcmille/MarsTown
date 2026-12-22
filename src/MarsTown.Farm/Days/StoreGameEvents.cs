@@ -29,21 +29,13 @@ public sealed class StoreGameEvents(ColonyStore store, IGitHead? head = null) : 
             detail["reason"] = reason;
         }
 
-        var report = new JsonObject
-        {
-            ["template_version"] = 2,
-            ["actor"] = "commander",
-            ["agent"] = FarmSettings.GameAgent,
-            ["kind"] = "progress",
-            ["place_type"] = PlaceType,
-            ["message"] = gameEvent.Message,
-            ["detail"] = detail,
-        };
-        Write(report);
+        Write("progress", gameEvent.Message, detail);
     }
 
-    private void Write(JsonObject report)
+    /// <summary>Writes a template v2 report by the commander as the game's agent at the farm; throws when the store rejects it.</summary>
+    private void Write(string kind, string message, JsonObject detail)
     {
+        var report = GameReport.Envelope(kind, PlaceType, message, detail);
         if (Store.Report(report.ToJsonString()) is ReportRejected rejected)
         {
             throw new InvalidOperationException("the store rejected a game event: " + string.Join("; ", rejected.Reasons.Select(r => r.Message)));
@@ -65,24 +57,18 @@ public sealed class StoreGameEvents(ColonyStore store, IGitHead? head = null) : 
             return (JsonNode)result;
         })]);
         var red = testResult.Results.Count(r => r.Outcome == TestColor.Red);
-        Write(new JsonObject
-        {
-            ["template_version"] = 2,
-            ["actor"] = "commander",
-            ["agent"] = FarmSettings.GameAgent,
-            ["kind"] = "test_result",
-            ["place_type"] = PlaceType,
-            ["message"] = testResult.Readable
+        Write(
+            "test_result",
+            testResult.Readable
                 ? $"Sol {testResult.Sol} test run: {red} red, {testResult.Results.Count - red} green recorded."
                 : $"Sol {testResult.Sol} test run could not be read.",
-            ["detail"] = new JsonObject
+            new JsonObject
             {
                 ["source"] = "game",
                 ["outcome"] = testResult.Readable ? "ok" : "unreadable",
                 ["sol"] = testResult.Sol,
                 ["results"] = results,
-            },
-        });
+            });
     }
 
     /// <summary>The folder's HEAD when its tree is clean and it is a commit the store accepts (7 to 64 hex), else null (009 US6, D14).</summary>

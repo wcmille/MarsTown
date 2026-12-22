@@ -1,0 +1,28 @@
+using System.Security.Cryptography;
+using System.Text;
+using MarsTown.Store.Tests.Harness;
+
+namespace MarsTown.Store.Tests.Constraints;
+
+/// <summary>
+/// The insert triggers a new database gets, the detail rules among them, are exactly the SQL this pin recorded:
+/// a change to how the rules are written must leave the generated SQL byte for byte as it was.
+/// </summary>
+public sealed class TriggerSqlTests
+{
+    // SHA-256 of the triggers' SQL (line ends as LF), recorded on 2026-12-21 before DetailRules was refactored.
+    private const string RecordedSha256 = "5d2036475ffdbcd5dbd66c9b9e788748c712e5918b3a52491906ba55a9fb7f30";
+
+    [Fact]
+    public void The_triggers_of_a_new_database_are_the_recorded_sql()
+    {
+        using var s = new TempStore();
+        s.Store().EnsureDatabase();
+        using var db = s.OpenDatabase();
+
+        var sql = (string)DirectSql.Scalar(db, "SELECT group_concat(sql, char(10)) FROM (SELECT sql FROM sqlite_master WHERE type = 'trigger' ORDER BY name);")!;
+        var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(sql.Replace("\r\n", "\n", StringComparison.Ordinal))));
+
+        Assert.Equal(RecordedSha256, hash);
+    }
+}

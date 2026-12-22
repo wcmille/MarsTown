@@ -46,7 +46,7 @@ public static class ApprovalService
 
         if (view.ListState == ListState.Stale)
         {
-            return new(ApprovalOutcome.Stale, [], "Carol's list is out of date: a fresh list is needed");
+            return new(ApprovalOutcome.Stale, [], TrashSection.StaleLine);
         }
 
         if (view.Beacon is not { Approvable: true } beacon)
@@ -75,11 +75,11 @@ public static class ApprovalService
                 ["type"] = CarolEvents.ApprovalType,
                 ["list_id"] = listId,
                 ["remove_count"] = beacon.RemoveCount,
-                ["overrides_rest_rule"] = new JsonArray([.. beacon.RestRuleOverrides.Select(n => (JsonNode)JsonValue.Create(n))]),
+                ["overrides_rest_rule"] = CarolEvents.NamesJson(beacon.RestRuleOverrides),
             },
         };
         return store.Report(report.ToJsonString()) is ReportStored
-            ? new(ApprovalOutcome.Recorded, beacon.RestRuleOverrides, "The developer approved Carol's list")
+            ? new(ApprovalOutcome.Recorded, beacon.RestRuleOverrides, TrashSection.ApprovedLine)
             : throw new InvalidOperationException("the store rejected the approval");
     }
 }

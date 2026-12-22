@@ -12,7 +12,7 @@ namespace MarsTown.Aliens;
 /// </summary>
 public sealed class LostAlienCloser(ColonyStore store, IClock clock)
 {
-    public const string GameAgent = "MarsTown";
+    public const string GameAgent = GameReport.Agent;
 
     public ColonyStore Store { get; } = store;
 
@@ -24,7 +24,7 @@ public sealed class LostAlienCloser(ColonyStore store, IClock clock)
     {
         var rows = StoreEventReader.Read(Store);
         var key = new WorktreeKey(Store.Repository.WorktreePath, Store.Repository.Branch);
-        var run = rows.LastOrDefault(r => r.Kind == "test_result" && IsGame(r) && !IsUnreadable(r) && new WorktreeKey(r.WorktreePath, r.Branch) == key);
+        var run = rows.LastOrDefault(r => r.Kind == "test_result" && r.IsGameRun && !r.IsUnreadable && new WorktreeKey(r.WorktreePath, r.Branch) == key);
         if (run is null)
         {
             return [];
@@ -44,24 +44,13 @@ public sealed class LostAlienCloser(ColonyStore store, IClock clock)
         return lost;
     }
 
-    private static bool IsGame(EventRow row) =>
-        row.Detail?["source"] is JsonValue source && source.TryGetValue(out string? text) && text == "game";
-
-    private static bool IsUnreadable(EventRow row) =>
-        row.Detail?["outcome"] is JsonValue outcome && outcome.TryGetValue(out string? text) && text == "unreadable";
-
     private void Write(string alien)
     {
-        var report = new JsonObject
-        {
-            ["template_version"] = 2,
-            ["actor"] = "commander",
-            ["agent"] = GameAgent,
-            ["kind"] = "alien_closed",
-            ["place_type"] = Colony.Registry.PlaceTypes.AlienAttackSite,
-            ["message"] = $"Alien {alien} closed as lost: no test named it by Start new day.",
-            ["detail"] = new JsonObject { ["alien"] = alien, ["reason"] = "lost" },
-        };
+        var report = GameReport.Envelope(
+            "alien_closed",
+            Colony.Registry.PlaceTypes.AlienAttackSite,
+            $"Alien {alien} closed as lost: no test named it by Start new day.",
+            new JsonObject { ["alien"] = alien, ["reason"] = "lost" });
         if (Store.Report(report.ToJsonString()) is ReportRejected rejected)
         {
             throw new InvalidOperationException("the store rejected an alien close: " + string.Join("; ", rejected.Reasons.Select(r => r.Message)));

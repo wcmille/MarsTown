@@ -64,14 +64,8 @@ public static class BeaconPanel
     }
 
     /// <summary>The panel's box: centered, at most 760 by 560, 20 pixels inside the window.</summary>
-    public static Bounds Box(SceneSize size)
-    {
-        var width = Math.Min(MaxWidth, size.Width - (2 * Margin));
-        var height = Math.Min(MaxHeight, size.Height - (2 * Margin));
-        var left = (size.Width - width) / 2;
-        var top = (size.Height - height) / 2;
-        return new Bounds(left, top, left + width, top + height);
-    }
+    public static Bounds Box(SceneSize size) =>
+        size.Centered(Math.Min(MaxWidth, size.Width - (2 * Margin)), Math.Min(MaxHeight, size.Height - (2 * Margin)));
 
     private static void Strip(Draw draw, Bounds box, List<JsonObject> beacons, JsonObject? open)
     {

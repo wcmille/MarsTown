@@ -58,11 +58,7 @@ public static class GitReader
     }
 
     /// <summary>A full path without a trailing separator, with the platform's separators; a drive or filesystem root keeps its own.</summary>
-    public static string NormalizePath(string path)
-    {
-        var full = Path.GetFullPath(path);
-        return full.Length > Path.GetPathRoot(full)?.Length ? full.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) : full;
-    }
+    public static string NormalizePath(string path) => Store.RepositoryLocator.FullPath(path);
 
     /// <summary>
     /// Parses <c>git worktree list --porcelain</c>: blocks of <c>worktree</c>, <c>HEAD</c>, <c>branch</c>, <c>locked</c>,
@@ -158,6 +154,7 @@ public static class GitReader
         }
     }
 
-    private static List<string> Lines(string output) =>
+    /// <summary>The non-empty lines of git's output, each without a trailing carriage return. Carol's read-only git uses it too.</summary>
+    internal static List<string> Lines(string output) =>
         [.. output.Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Length > 0)];
 }

@@ -52,6 +52,9 @@ public static class CarolEvents
     internal static DateTimeOffset RecordedAt(JsonObject row) =>
         DateTimeOffset.Parse(row["recorded_at"]!.GetValue<string>(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal);
 
+    /// <summary>Names as a JSON array of strings, in order: the form of the name lists in Carol's events and beacon.</summary>
+    internal static JsonArray NamesJson(IEnumerable<string> names) => new([.. names.Select(n => (JsonNode)JsonValue.Create(n))]);
+
     internal static string Text(JsonNode? node) =>
         node is JsonValue value && value.TryGetValue<string>(out var text) ? text : string.Empty;
 
@@ -62,7 +65,7 @@ public static class CarolEvents
             .OfType<JsonObject>()
             .Select(i => new ListedEntry(Text(i["kind"]), Text(i["name"]), KnownClass(Text(i["class"])), Text(i["reason"])))
             .ToList();
-        return new CarolList(row["event_id"]!.GetValue<long>(), RecordedAt(row), Text(detail["fingerprint"]), items);
+        return new CarolList(Id(row), RecordedAt(row), Text(detail["fingerprint"]), items);
     }
 
     private static CarolSweep Sweep(JsonObject row, bool done)

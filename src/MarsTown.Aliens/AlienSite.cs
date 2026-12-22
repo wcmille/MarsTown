@@ -32,13 +32,13 @@ internal static class AlienSites
             .Select(path => Site(path, aliens, floyds, lastGameRun))
             .OfType<AlienSite>()
             .OrderBy(s => s.WorktreePath, StringComparer.Ordinal)
-            .Select((s, i) => s with { Index = i, LandedBodies = hidden.Count(a => Same(a.Worktree.WorktreePath, s.WorktreePath)) })];
+            .Select((s, i) => s with { Index = i, LandedBodies = hidden.Count(a => WorktreeKey.SamePath(a.Worktree.WorktreePath, s.WorktreePath)) })];
     }
 
     private static AlienSite? Site(string path, IReadOnlyList<Alien> aliens, IReadOnlyList<(FloydState State, long LastId, WorktreeKey Key)> floyds, long lastGameRun)
     {
-        var own = aliens.Where(a => Same(a.Worktree.WorktreePath, path)).ToList();
-        var floyd = floyds.Where(f => Same(f.Key.WorktreePath, path)).Select(f => ((FloydState State, long LastId, WorktreeKey Key)?)f).SingleOrDefault();
+        var own = aliens.Where(a => WorktreeKey.SamePath(a.Worktree.WorktreePath, path)).ToList();
+        var floyd = floyds.Where(f => WorktreeKey.SamePath(f.Key.WorktreePath, path)).Select(f => ((FloydState State, long LastId, WorktreeKey Key)?)f).SingleOrDefault();
         var lastAlienEvent = own.Count == 0 ? 0 : own.Max(a => a.History[^1].EventId);
         var listed = own.Any(a => a.IsActive) || floyd?.State is FloydState.Hunting or FloydState.AtSite || (own.Count > 0 && lastGameRun <= lastAlienEvent);
         if (!listed)
@@ -54,6 +54,4 @@ internal static class AlienSites
 
     private static bool Landed(Alien alien, IReadOnlySet<string>? landed) =>
         alien.State == AlienState.Dead && alien.FixCommit is string commit && landed is not null && landed.Contains(commit);
-
-    private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 }

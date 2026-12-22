@@ -14,4 +14,15 @@ public sealed record EventRow(
     string Kind,
     string? Feature,
     string? Message,
-    JsonObject? Detail);
+    JsonObject? Detail)
+{
+    /// <summary>A <c>test_result</c> of the game's own run (<c>detail.source</c> <c>game</c>).</summary>
+    internal bool IsGameRun => Text(Detail, "source") == "game";
+
+    /// <summary>A test run that could not be read (<c>detail.outcome</c> <c>unreadable</c>).</summary>
+    internal bool IsUnreadable => Text(Detail, "outcome") == "unreadable";
+
+    /// <summary>The field <paramref name="name"/> of <paramref name="node"/> when it is a JSON string; otherwise null.</summary>
+    internal static string? Text(JsonObject? node, string name) =>
+        node?[name] is JsonValue value && value.TryGetValue(out string? text) ? text : null;
+}

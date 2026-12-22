@@ -67,6 +67,27 @@ public sealed class GameEventsTests : IDisposable
         Assert.Equal("""{"source":"game","outcome":"unreadable","sol":2,"results":[]}""", row["detail"]!.ToJsonString());
     }
 
+    private static string Envelope(System.Text.Json.Nodes.JsonNode row) => string.Join(
+        " | ",
+        new[] { "template_version", "actor", "agent", "kind", "place_type", "message" }.Select(key => $"{key}={row[key]?.ToJsonString()}"));
+
+    [Fact]
+    public void A_day_and_a_test_run_share_the_game_reports_envelope_with_their_own_kind_and_message()
+    {
+        var events = new StoreGameEvents(Store());
+        events.Record(new GameEvent(GameEvent.NewDayFailed, null, "exit code 1", "The CodeMetrics run failed."));
+        events.RecordTestResult(new TestResultEvent(4, true, [new TestOutcome("T1", TestColor.Red), new TestOutcome("T3", TestColor.Green)]));
+        events.RecordTestResult(new TestResultEvent(5, false, []));
+
+        Assert.Equal(
+            [
+                "template_version=2 | actor=\"commander\" | agent=\"MarsTown\" | kind=\"progress\" | place_type=\"farm\" | message=\"The CodeMetrics run failed.\"",
+                "template_version=2 | actor=\"commander\" | agent=\"MarsTown\" | kind=\"test_result\" | place_type=\"farm\" | message=\"Sol 4 test run: 1 red, 1 green recorded.\"",
+                "template_version=2 | actor=\"commander\" | agent=\"MarsTown\" | kind=\"test_result\" | place_type=\"farm\" | message=\"Sol 5 test run could not be read.\"",
+            ],
+            Store().History(new HistoryFilter()).Rows.Select(Envelope));
+    }
+
     private sealed class FakeHead(GitHead? head) : IGitHead
     {
         public GitHead? Read() => head;

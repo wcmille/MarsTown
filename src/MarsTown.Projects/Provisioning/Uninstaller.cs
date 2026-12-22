@@ -41,7 +41,8 @@ internal static class Uninstaller
         {
             if (item.Action == UninstallAction.Remove)
             {
-                if (Attempt(leftBehind, ProjectProvisioner.Full(plan.Project, item.Path), fs.DeleteFile))
+                var path = ProjectProvisioner.Full(plan.Project, item.Path);
+                if (LeftBehind.Attempt(leftBehind, path, () => fs.DeleteFile(path)))
                 {
                     results.Add(item);
                 }
@@ -58,7 +59,8 @@ internal static class Uninstaller
 
         if (!deleteFailed)
         {
-            Attempt(leftBehind, ProjectProvisioner.Full(plan.Project, ProjectProvisioner.ManifestPath), fs.DeleteFile);
+            var manifest = ProjectProvisioner.Full(plan.Project, ProjectProvisioner.ManifestPath);
+            LeftBehind.Attempt(leftBehind, manifest, () => fs.DeleteFile(manifest));
         }
 
         foreach (var folder in plan.Items.Where(i => i.Mode == "Folder").Reverse())
@@ -120,20 +122,6 @@ internal static class Uninstaller
             return UninstallAction.KeepNotEmpty;
         }
 
-        return Attempt(leftBehind, path, fs.DeleteEmptyDirectory) ? UninstallAction.Remove : UninstallAction.KeepNotEmpty;
-    }
-
-    private static bool Attempt(List<string> leftBehind, string path, Action<string> action)
-    {
-        try
-        {
-            action(path);
-            return true;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            leftBehind.Add(path);
-            return false;
-        }
+        return LeftBehind.Attempt(leftBehind, path, () => fs.DeleteEmptyDirectory(path)) ? UninstallAction.Remove : UninstallAction.KeepNotEmpty;
     }
 }

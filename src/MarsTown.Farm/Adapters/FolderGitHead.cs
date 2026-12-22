@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using MarsTown.Farm.Runners;
 
 namespace MarsTown.Farm.Adapters;
 
@@ -23,22 +24,9 @@ public sealed class FolderGitHead(string folder) : IGitHead
 
     private (int ExitCode, string Output)? Run(params string[] args)
     {
-        var start = new ProcessStartInfo("git")
-        {
-            WorkingDirectory = Folder,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-        };
-        foreach (var arg in args)
-        {
-            start.ArgumentList.Add(arg);
-        }
-
         try
         {
-            using var process = Process.Start(start);
+            using var process = Process.Start(ProcessRun.StartInfo("git", args, Folder));
             if (process is null)
             {
                 return null;

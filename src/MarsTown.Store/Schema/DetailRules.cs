@@ -252,20 +252,25 @@ internal sealed class DetailRules
             $"FROM json_each({report}, '$.detail.{arrayName}') AS e",
             "e.key");
 
-    private void Required(Key key, string? missingFor)
+    /// <summary>When <paramref name="required"/>, the rule that the key is present (named for <paramref name="missingFor"/>, else the kind).</summary>
+    private void Required(Key key, bool required, string? missingFor)
     {
+        if (!required)
+        {
+            return;
+        }
+
         var what = missingFor ?? $"'kind ''' || {Kind} || ''''";
         Rule($"{key.Gate} AND {key.Type} IS NULL", key.Field, $"'required field ''' || {key.Field} || ''' is missing for ' || {what}", key.From, key.Sub);
     }
 
+    private void IsString(Key key) =>
+        Rule($"{key.Gate} AND {key.Type} <> 'text'", key.Field, Must(key, "must be a string"), key.From, key.Sub);
+
     private void Text(Key key, bool required, int max, bool nonBlank = true, string? missingFor = null)
     {
-        if (required)
-        {
-            Required(key, missingFor);
-        }
-
-        Rule($"{key.Gate} AND {key.Type} <> 'text'", key.Field, Must(key, "must be a string"), key.From, key.Sub);
+        Required(key, required, missingFor);
+        IsString(key);
         if (nonBlank)
         {
             Rule($"{key.Gate} AND {key.Type} = 'text' AND trim({key.Value}, ' ' || char(9, 10, 13)) = ''", key.Field, Must(key, "must not be blank"), key.From, key.Sub);
@@ -276,23 +281,15 @@ internal sealed class DetailRules
 
     private void Whole(Key key, bool required, int min, string? missingFor = null)
     {
-        if (required)
-        {
-            Required(key, missingFor);
-        }
-
+        Required(key, required, missingFor);
         var text = min == 0 ? "must be a whole number of 0 or more" : $"must be a whole number greater than {min - 1}";
         Rule($"{key.Gate} AND {key.Type} IS NOT NULL AND ({key.Type} <> 'integer' OR {key.Value} < {min})", key.Field, Must(key, text), key.From, key.Sub);
     }
 
     private void Enum(Key key, bool required, string? missingFor, params string[] values)
     {
-        if (required)
-        {
-            Required(key, missingFor);
-        }
-
-        Rule($"{key.Gate} AND {key.Type} <> 'text'", key.Field, Must(key, "must be a string"), key.From, key.Sub);
+        Required(key, required, missingFor);
+        IsString(key);
         Rule(
             $"{key.Gate} AND {key.Type} = 'text' AND {key.Value} NOT IN ({Quoted(values)})",
             key.Field,
@@ -303,11 +300,7 @@ internal sealed class DetailRules
 
     private void IsArray(Key key, bool required, string? missingFor = null)
     {
-        if (required)
-        {
-            Required(key, missingFor);
-        }
-
+        Required(key, required, missingFor);
         Rule($"{key.Gate} AND {key.Type} <> 'array'", key.Field, Must(key, "must be an array"), key.From, key.Sub);
     }
 

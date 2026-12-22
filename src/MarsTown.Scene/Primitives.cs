@@ -81,7 +81,7 @@ public sealed record Scene(int Width, int Height, EquatableArray<Primitive> Prim
     }
 
     /// <summary>The part of the window the map is seen in: the scene above the ticker strip.</summary>
-    public Bounds MapArea => new(0, 0, Width, Height - SceneBuilder.TickerStripHeight);
+    public Bounds MapArea => new SceneSize(Width, Height).MapArea;
 }
 
 /// <summary>The size of a scene in pixels: the window's back buffer, or the image of a headless render (004 US11).</summary>
@@ -89,6 +89,17 @@ public readonly record struct SceneSize(int Width, int Height)
 {
     /// <summary>The default and golden-image size, 1280 by 720 (FR-027).</summary>
     public static SceneSize Default => new(SceneBuilder.Width, SceneBuilder.Height);
+
+    /// <summary>The part of the window the map is seen in: above the ticker strip.</summary>
+    public Bounds MapArea => new(0, 0, Width, Height - SceneBuilder.TickerStripHeight);
+
+    /// <summary>A box <paramref name="width"/> by <paramref name="height"/> centered in the window, its halves rounded toward zero.</summary>
+    public Bounds Centered(int width, int height)
+    {
+        var left = (Width - width) / 2;
+        var top = (Height - height) / 2;
+        return new Bounds(left, top, left + width, top + height);
+    }
 }
 
 /// <summary>A rectangle in whole pixels; <see cref="Right"/> and <see cref="Bottom"/> are the far edges.</summary>

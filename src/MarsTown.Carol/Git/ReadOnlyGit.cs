@@ -27,6 +27,5 @@ internal static class ReadOnlyGit
         _ => false,
     };
 
-    public static List<string> Lines(string output) =>
-        [.. output.Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Length > 0)];
+    public static List<string> Lines(string output) => GitReader.Lines(output);
 }

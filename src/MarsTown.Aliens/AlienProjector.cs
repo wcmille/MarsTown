@@ -82,14 +82,12 @@ public static class AlienProjector
         {
             foreach (var (path, mark) in floyds.Where(f => f.Value.State == FloydState.AtSite).ToList())
             {
-                if (!aliens.Any(a => a.BugId is not null && a.IsActive && SamePath(a.Worktree.WorktreePath, path)))
+                if (!aliens.Any(a => a.BugId is not null && a.IsActive && WorktreeKey.SamePath(a.Worktree.WorktreePath, path)))
                 {
                     floyds[path] = mark with { State = FloydState.Home };
                 }
             }
         }
-
-        private static bool SamePath(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
         /// <summary>The colony; a failing-test alien is stale while its worktree's latest game run is unreadable (FR-014).</summary>
         public AlienColony Result(IReadOnlySet<string>? landed)
@@ -161,8 +159,8 @@ public static class AlienProjector
         {
             var results = row.Detail?["results"] as JsonArray ?? [];
             var key = new WorktreeKey(row.WorktreePath, row.Branch);
-            var unreadable = Text(row.Detail, "outcome") == "unreadable";
-            if (Text(row.Detail, "source") == "game")
+            var unreadable = row.IsUnreadable;
+            if (row.IsGameRun)
             {
                 MarkStale(key, unreadable);
                 if (!unreadable)
@@ -319,8 +317,7 @@ public static class AlienProjector
 
         private static string Id(EventRow row, string suffix) => $"{row.Id.ToString(CultureInfo.InvariantCulture)}-{suffix}";
 
-        private static string? Text(JsonObject? node, string name) =>
-            node?[name] is JsonValue value && value.TryGetValue(out string? text) ? text : null;
+        private static string? Text(JsonObject? node, string name) => EventRow.Text(node, name);
     }
 
     /// <summary>One alien while the fold runs.</summary>

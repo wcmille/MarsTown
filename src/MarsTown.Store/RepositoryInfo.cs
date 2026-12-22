@@ -11,5 +11,8 @@ public sealed record RepositoryInfo(string CommonDir, string WorktreePath, strin
     public const string DetachedBranch = "(detached)";
 
     /// <summary>The one colony database of the repository (plan A9).</summary>
-    public string DatabasePath => Path.Combine(CommonDir, "marstown", "colony.db");
+    public string DatabasePath => DatabasePathIn(CommonDir);
+
+    /// <summary>The colony database of the repository whose git common directory is <paramref name="commonDir"/>.</summary>
+    public static string DatabasePathIn(string commonDir) => Path.Combine(commonDir, "marstown", "colony.db");
 }

@@ -68,9 +68,9 @@ public sealed record CarolBeacon(string State, int RemoveCount, IReadOnlyList<st
         new("place", PlaceTypes.ColonyCenter),
         new("state", State),
         new("remove_count", RemoveCount),
-        new("waiting_for", new JsonArray([.. WaitingFor.Select(n => (JsonNode)JsonValue.Create(n))])),
+        new("waiting_for", CarolEvents.NamesJson(WaitingFor)),
         new("approvable", Approvable),
-        new("rest_rule_overrides", new JsonArray([.. RestRuleOverrides.Select(n => (JsonNode)JsonValue.Create(n))])),
+        new("rest_rule_overrides", CarolEvents.NamesJson(RestRuleOverrides)),
     ];
 }
 
@@ -79,6 +79,12 @@ public static class TrashSection
 {
     /// <summary>How long Carol rests between runs; a list made sooner overrides the rule (research R8, FR-015).</summary>
     public static readonly TimeSpan RestPeriod = TimeSpan.FromHours(48);
+
+    /// <summary>The ticker line of an approved list, also the approval's own message.</summary>
+    internal const string ApprovedLine = "The developer approved Carol's list";
+
+    /// <summary>The ticker line of a stale list, also the reason its approval is refused.</summary>
+    internal const string StaleLine = "Carol's list is out of date: a fresh list is needed";
 
     public static TrashView Build(string repoPath, ColonyStore store, IClock clock)
     {
@@ -134,14 +140,15 @@ public static class TrashSection
                 lines.Add($"Carol's list is waiting for approval: {beacon.RemoveCount} to remove");
                 break;
             case ListState.Stale:
-                lines.Add("Carol's list is out of date: a fresh list is needed");
+                lines.Add(StaleLine);
                 break;
-            case CarolBeacon.ApprovedReady:
-                lines.Add("The developer approved Carol's list");
-                break;
-            case CarolBeacon.ApprovedWaiting:
-                lines.Add("The developer approved Carol's list");
-                lines.Add("Carol is waiting for " + string.Join(", ", beacon.WaitingFor));
+            case CarolBeacon.ApprovedReady or CarolBeacon.ApprovedWaiting:
+                lines.Add(ApprovedLine);
+                if (beacon.State == CarolBeacon.ApprovedWaiting)
+                {
+                    lines.Add("Carol is waiting for " + string.Join(", ", beacon.WaitingFor));
+                }
+
                 break;
         }
 

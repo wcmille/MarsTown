@@ -23,7 +23,7 @@ public sealed record AlienColony(
 
     /// <summary>The hunt state of the Floyd of <paramref name="worktreePath"/> (compared ignoring case).</summary>
     public FloydState FloydOf(string worktreePath) =>
-        Floyds.FirstOrDefault(f => string.Equals(f.Key, worktreePath, StringComparison.OrdinalIgnoreCase)).Value;
+        Floyds.FirstOrDefault(f => WorktreeKey.SamePath(f.Key, worktreePath)).Value;
 
     /// <summary>The number the site's label shows: open and wounded aliens.</summary>
     public int OpenWoundedCount => Aliens.Count(a => a.IsActive);

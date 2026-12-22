@@ -160,7 +160,7 @@ public static class ProjectCommand
     }
 
     private static void WriteError(TextWriter stdout, bool json, string message) =>
-        stdout.WriteLine(json ? new JsonObject { ["status"] = "error", ["message"] = message }.ToJsonString() : $"error {message}");
+        stdout.WriteLine(json ? MarsTownCommand.ErrorJson(message) : $"error {message}");
 
     /// <summary>One optional folder and flags.</summary>
     private sealed class Arguments

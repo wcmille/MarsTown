@@ -15,9 +15,9 @@ public sealed class PresenceCalculator(ColonyStore store, IAgentDirectory agents
     /// <summary>The warning when the database is missing or unreadable (spec Edge Cases).</summary>
     public const string PresenceDataMissing = "presence data missing";
 
-    /// <summary>The names the game uses for itself and the developer: never agents, never warned about (002 template-v2.md 5).</summary>
+    /// <summary>The names the game uses for itself and the developer: never agents, never warned about (002 template-v2.md 5; 003's registry).</summary>
     public static readonly IReadOnlySet<string> ReservedNames =
-        new HashSet<string>(["Commander", "Watney", "StatusSync", "MarsTown"], StringComparer.OrdinalIgnoreCase);
+        new HashSet<string>(Colony.Registry.ReservedNames.All, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// One row per agent per worktree where it is awake (working, walking or waiting), ordered by agent then worktree

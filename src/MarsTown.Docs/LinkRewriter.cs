@@ -55,15 +55,33 @@ public sealed class LinkRewriter(PageId from, IReadOnlySet<PageId> pages, Func<s
         path.Length == 0 || path.StartsWith('/') || path.Contains(':', StringComparison.Ordinal);
 
     /// <summary>A path relative to the page's folder as a path relative to the docs folder; it may start with <c>..</c>.</summary>
-    private string DocsRelative(string relative)
+    private string DocsRelative(string relative) => string.Join('/', DocsSegments(relative, keepAbove: true)!);
+
+    /// <summary>The page a relative link points at, or null if it leaves the docs folder.</summary>
+    private PageId? Resolve(string relative) =>
+        DocsSegments(Uri.UnescapeDataString(relative), keepAbove: false) is not { Count: >= 2 } segments
+            || PagePath.FromSourceFile(string.Join('/', segments.Skip(1))) is not { } page
+            ? null
+            : new PageId(segments[0], page);
+
+    /// <summary>
+    /// The segments, from the docs folder down, of a path relative to the page's folder (<c>/</c> or <c>\</c>, with
+    /// <c>.</c> and empty parts skipped). A <c>..</c> above the docs folder is kept as a segment when
+    /// <paramref name="keepAbove"/>, else the path has no segments (null).
+    /// </summary>
+    private List<string>? DocsSegments(string relative, bool keepAbove)
     {
         var segments = new List<string> { from.Tree };
         segments.AddRange(from.Path.Value.Split('/')[..^1]);
         foreach (var part in relative.Replace('\\', '/').Split('/'))
         {
-            if (part == ".." && segments.Count > 0 && segments[^1] != "..")
+            if (part == ".." && segments.Count > 0 && !(keepAbove && segments[^1] == ".."))
             {
                 segments.RemoveAt(segments.Count - 1);
+            }
+            else if (part == ".." && !keepAbove)
+            {
+                return null;
             }
             else if (part is not ("." or ""))
             {
@@ -71,33 +89,6 @@ public sealed class LinkRewriter(PageId from, IReadOnlySet<PageId> pages, Func<s
             }
         }
 
-        return string.Join('/', segments);
-    }
-
-    /// <summary>The page a relative link points at, or null if it leaves the docs folder.</summary>
-    private PageId? Resolve(string relative)
-    {
-        var segments = new List<string> { from.Tree };
-        segments.AddRange(from.Path.Value.Split('/')[..^1]);
-        foreach (var part in Uri.UnescapeDataString(relative).Replace('\\', '/').Split('/'))
-        {
-            if (part == "..")
-            {
-                if (segments.Count == 0)
-                {
-                    return null;
-                }
-
-                segments.RemoveAt(segments.Count - 1);
-            }
-            else if (part is not ("." or ""))
-            {
-                segments.Add(part);
-            }
-        }
-
-        return segments.Count < 2 || PagePath.FromSourceFile(string.Join('/', segments.Skip(1))) is not { } page
-            ? null
-            : new PageId(segments[0], page);
+        return segments;
     }
 }

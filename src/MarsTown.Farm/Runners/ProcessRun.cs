@@ -9,7 +9,8 @@ internal sealed record ProcessEnd(int? ExitCode, bool TimedOut, string? StartErr
 /// <summary>Starts a program with arguments in a folder, discards its output, and kills it at the timeout.</summary>
 internal static class ProcessRun
 {
-    public static async Task<ProcessEnd> RunAsync(string program, IReadOnlyList<string> args, string folder, TimeSpan timeout, CancellationToken ct)
+    /// <summary>How the farm starts a program: in the folder, with each argument as given, both outputs redirected, no window.</summary>
+    public static ProcessStartInfo StartInfo(string program, IEnumerable<string> args, string folder)
     {
         var start = new ProcessStartInfo(program)
         {
@@ -24,6 +25,12 @@ internal static class ProcessRun
             start.ArgumentList.Add(arg);
         }
 
+        return start;
+    }
+
+    public static async Task<ProcessEnd> RunAsync(string program, IReadOnlyList<string> args, string folder, TimeSpan timeout, CancellationToken ct)
+    {
+        var start = StartInfo(program, args, folder);
         Process process;
         try
         {

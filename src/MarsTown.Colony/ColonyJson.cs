@@ -13,7 +13,14 @@ namespace MarsTown.Colony;
 /// </summary>
 public static class ColonyJson
 {
-    public static string Write(ColonyModel colony, bool pretty = false)
+    public static string Write(ColonyModel colony, bool pretty = false) =>
+        Document(writer => WriteColony(writer, colony.Ordered()), pretty);
+
+    /// <summary>
+    /// A JSON document as the colony writes it: LF only, text written as data, one final LF; compact unless
+    /// <paramref name="pretty"/>. The desk writes its section the same way.
+    /// </summary>
+    internal static string Document(Action<Utf8JsonWriter> write, bool pretty = false)
     {
         var options = new JsonWriterOptions
         {
@@ -24,7 +31,7 @@ public static class ColonyJson
         using var buffer = new MemoryStream();
         using (var writer = new Utf8JsonWriter(buffer, options))
         {
-            WriteColony(writer, colony.Ordered());
+            write(writer);
         }
 
         return Encoding.UTF8.GetString(buffer.ToArray()) + "\n";
@@ -89,8 +96,8 @@ public static class ColonyJson
         w.WriteEndObject();
     }
 
-    /// <summary>Contributor output (research R17): after the core properties, in the order written.</summary>
-    private static void WriteExtra(Utf8JsonWriter w, IEnumerable<KeyValuePair<string, JsonNode?>> fields)
+    /// <summary>Contributor output (research R17): after the core properties, in the order written. The desk writes its beacons' fields the same way.</summary>
+    internal static void WriteExtra(Utf8JsonWriter w, IEnumerable<KeyValuePair<string, JsonNode?>> fields)
     {
         foreach (var (name, value) in fields)
         {
@@ -151,7 +158,8 @@ public static class ColonyJson
         w.WriteEndObject();
     }
 
-    private static void WriteList<T>(Utf8JsonWriter w, string name, IReadOnlyList<T> items, Action<Utf8JsonWriter, T> writeItem)
+    /// <summary>An array <paramref name="name"/> of one object per item, each written by <paramref name="writeItem"/>.</summary>
+    internal static void WriteList<T>(Utf8JsonWriter w, string name, IReadOnlyList<T> items, Action<Utf8JsonWriter, T> writeItem)
     {
         w.WriteStartArray(name);
         foreach (var item in items)

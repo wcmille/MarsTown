@@ -119,11 +119,13 @@ public static partial class SpecReader
     }
 
     /// <summary>The spec folder <paramref name="feature"/> names in <paramref name="folder"/>: by full name first, then by number.</summary>
-    public static string? FindFolder(string folder, string feature)
-    {
-        var ids = ReadAll(folder).Select(s => s.Id).ToList();
-        return ids.FirstOrDefault(id => id == feature) ?? ids.FirstOrDefault(id => Names(id, feature));
-    }
+    public static string? FindFolder(string folder, string feature) =>
+        FindNamed([.. ReadAll(folder).Select(s => s.Id)], id => id, feature);
+
+    /// <summary>The item whose spec folder <paramref name="feature"/> names: by full name first, then by number (<see cref="Names"/>).</summary>
+    public static T? FindNamed<T>(IReadOnlyList<T> items, Func<T, string> idOf, string feature)
+        where T : class =>
+        items.FirstOrDefault(item => idOf(item) == feature) ?? items.FirstOrDefault(item => Names(idOf(item), feature));
 
     /// <summary>The title after <c># Feature Specification:</c>; else the folder name without its number prefix.</summary>
     public static string NameOf(SpecFolder spec)
