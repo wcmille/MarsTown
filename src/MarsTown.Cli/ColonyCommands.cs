@@ -30,7 +30,7 @@ internal static class ColonyCommands
         var part = args[0];
         var options = Options.Parse(args.Skip(1), valueOptions: ["--root"], flagOptions: ["--pretty"]);
         var root = options.Value("--root") ?? currentDirectory;
-        var colony = JsonNode.Parse(ColonyJson.Write(ColonyOpener.Open(root, ComposedFolder.Open(root, clock).Reader)))!.AsObject();
+        var colony = JsonNode.Parse(ColonyJson.Write(ComposedFolder.Open(root, clock).Colony()))!.AsObject();
         var answer = new JsonObject { ["status"] = "ok", ["query"] = part, [part] = part == "colony" ? colony : colony[part]!.DeepClone() };
         Write(stdout, answer, options.Has("--pretty"));
         return MarsTownCommand.Ok;

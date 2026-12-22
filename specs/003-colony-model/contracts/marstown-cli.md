@@ -4,7 +4,7 @@ Adds to [002's command](../../002-colony-store/contracts/marstown-cli.md). Outpu
 
 ## `marstown query colony|features|agents|places|trash`
 
-Prints `{"status":"ok","query":"colony", ...}` with the colony document merged in (`colony`) or the named list (`features`, and so on). Read-only: it never writes the store (a status difference shows as `status_synced: false` and a warning). No `specs/` folder gives exit 2 and `{"status":"error","message":"no specs/ directory found in <path>"}`. Other `query` options (`--view`, `--history` and so on) still go to 002's store query.
+Prints `{"status":"ok","query":"colony", ...}` with the colony document merged in (`colony`) or the named list (`features`, and so on). The colony is the one the game derives for the folder, with the later features' contributions (presence, aliens, findings, desk). Read-only: it never writes the store (a status difference shows as `status_synced: false` and a warning). No `specs/` folder gives exit 2 and `{"status":"error","message":"no specs/ directory found in <path>"}`. Other `query` options (`--view`, `--history` and so on) still go to 002's store query.
 
 ## `marstown sync-status`
 
