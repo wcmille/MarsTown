@@ -46,6 +46,6 @@ Planned by the developer 2026-12-21 ("Build it"; D1 to D8 as recommended). Desig
 
 ## Phase 8: Documents and checks
 
-- [ ] T017 `docs/style-guide/sound.md` (the control and the sound characters), a link from `docs/style-guide/index.md`, the HTML mirror regenerated.
+- [x] T017 `docs/style-guide/sound.md` (the control and the sound characters), a link from `docs/style-guide/index.md`, the HTML mirror regenerated.
 - [ ] T018 `tools/check.ps1`, `tools/tdd_check.ps1`, the slow tests of each changed project; the sound test set's time is under 2 seconds (SC-007).
 Owed by the developer, not tasks: hearing each enabled sound in the real window and judging it pleasant, looking at the mockup and the candidates, and accepting the feature.
