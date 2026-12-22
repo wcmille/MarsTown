@@ -30,8 +30,8 @@ Planned by the developer 2026-12-21 ("Build it"; D1 to D8 as recommended). Desig
 
 ## Phase 5: Port, player and settings (US3, US4, FR-008, FR-010)
 
-- [ ] T010 Failing tests, then `IAudioPort` and `SoundPlayer` in `src/MarsTown.Sound/SoundPlayer.cs`: a recording fake gets each kind at the volume (40 percent is 0.4); muted or volume 0 sends nothing and opens no port; a port that throws on opening or on play gives exactly one note "Sound is unavailable." and no later calls (US3 sc.1, 2, US4, SC-005, SC-006).
-- [ ] T011 Failing tests, then `SoundSettings` and `SoundSettingsFile` in `src/MarsTown.Sound/SoundSettings.cs`: muted at 50 percent by default (D4); toggle; wheel steps of 10 held to 0 to 100; a round trip through a temporary folder; a missing or bad file reads as the default without throwing; the folder is created; nothing is written outside it (US3 sc.3, D7).
+- [x] T010 Failing tests, then `IAudioPort` and `SoundPlayer` in `src/MarsTown.Sound/SoundPlayer.cs`: a recording fake gets each kind at the volume (40 percent is 0.4); muted or volume 0 sends nothing and opens no port; a port that throws on opening or on play gives exactly one note "Sound is unavailable." and no later calls (US3 sc.1, 2, US4, SC-005, SC-006).
+- [x] T011 Failing tests, then `SoundSettings` and `SoundSettingsFile` in `src/MarsTown.Sound/SoundSettings.cs`: muted at 50 percent by default (D4); toggle; wheel steps of 10 held to 0 to 100; a round trip through a temporary folder; a missing or bad file reads as the default without throwing; the folder is created; nothing is written outside it (US3 sc.3, D7).
 
 ## Phase 6: The control (FR-009, D5)
 
