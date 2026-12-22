@@ -118,11 +118,15 @@ public static class AlienProjector
             {
                 var bug = bugs[i] as JsonObject;
                 var test = Text(bug, "test");
+                var priority = PriorityOf(bug);
                 if (test is not null && Active(key, test) is { } same)
                 {
                     // One alien per test (FR-007): the bug names the test of an alien that is already fighting.
                     same.BugId = Text(bug, "id");
                     same.Description = Text(bug, "description");
+
+                    // 018 FR-006: the latest report that gives a priority wins; one with none leaves it.
+                    same.Priority = priority ?? same.Priority;
                     continue;
                 }
 
@@ -131,6 +135,7 @@ public static class AlienProjector
                     BugId = Text(bug, "id"),
                     Description = Text(bug, "description"),
                     Test = test,
+                    Priority = priority ?? AlienPriority.Unknown,
                 };
                 alien.Enter(AlienState.Open, row);
                 aliens.Add(alien);
@@ -315,6 +320,21 @@ public static class AlienProjector
             return alien;
         }
 
+        /// <summary>
+        /// The priority a bug gives (018 FR-005): 1 high, 2 medium, 3 low; null when it gives none or a value the store
+        /// would reject, read softly so an event written past the check never fails the projection.
+        /// </summary>
+        private static AlienPriority? PriorityOf(JsonObject? bug) =>
+            bug?["priority"] is JsonValue value && value.GetValueKind() == System.Text.Json.JsonValueKind.Number && int.TryParse(value.ToJsonString(), NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+                ? number switch
+                {
+                    1 => AlienPriority.High,
+                    2 => AlienPriority.Medium,
+                    3 => AlienPriority.Low,
+                    _ => null,
+                }
+                : null;
+
         private static string Id(EventRow row, string suffix) => $"{row.Id.ToString(CultureInfo.InvariantCulture)}-{suffix}";
 
         private static string? Text(JsonObject? node, string name) => EventRow.Text(node, name);
@@ -342,6 +362,9 @@ public static class AlienProjector
         /// <summary>The commit of the green result that killed it (US6), or null.</summary>
         public string? FixCommit { get; set; }
 
+        /// <summary>Floyd's triage of the bug (018); never changed by a state change.</summary>
+        public AlienPriority Priority { get; set; }
+
         public AlienState State { get; private set; }
 
         public bool IsActive => State is AlienState.Open or AlienState.Wounded;
@@ -352,6 +375,6 @@ public static class AlienProjector
             history.Add(new AlienEvent(state, row.Id, row.RecordedAt));
         }
 
-        public Alien Build(bool stale) => new(Id, Worktree, Source, BugId, Description, Test, State, Previous, stale, [.. history], FixCommit);
+        public Alien Build(bool stale) => new(Id, Worktree, Source, BugId, Description, Test, State, Previous, stale, [.. history], FixCommit, Priority);
     }
 }

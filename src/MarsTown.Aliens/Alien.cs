@@ -9,6 +9,15 @@ public enum AlienState
     ClosedLost,
 }
 
+/// <summary>Floyd's triage of an alien's bug (018): high (1), medium (2), low (3), or unknown when nobody has triaged it.</summary>
+public enum AlienPriority
+{
+    Unknown,
+    High,
+    Medium,
+    Low,
+}
+
 /// <summary>Where an alien came from: a bug in Floyd's report, or a failing test with no alien yet.</summary>
 public enum AlienSource
 {
@@ -31,7 +40,10 @@ public sealed record WorktreeKey(string WorktreePath, string Branch)
 /// <summary>One step of an alien's history: the state it entered, the event that moved it and when.</summary>
 public sealed record AlienEvent(AlienState State, long EventId, string RecordedAt);
 
-/// <summary>One open bug as the projection derives it (data-model.md Alien). <c>FixCommit</c> is the commit of the green result that killed it (US6).</summary>
+/// <summary>
+/// One open bug as the projection derives it (data-model.md Alien). <c>FixCommit</c> is the commit of the green result
+/// that killed it (US6); <c>Priority</c> is Floyd's triage of its bug (018), unknown until a report gives one.
+/// </summary>
 public sealed record Alien(
     string Id,
     WorktreeKey Worktree,
@@ -43,7 +55,8 @@ public sealed record Alien(
     string? Previous,
     bool Stale,
     IReadOnlyList<AlienEvent> History,
-    string? FixCommit = null)
+    string? FixCommit = null,
+    AlienPriority Priority = AlienPriority.Unknown)
 {
     /// <summary>Open or wounded: still fighting.</summary>
     public bool IsActive => State is AlienState.Open or AlienState.Wounded;

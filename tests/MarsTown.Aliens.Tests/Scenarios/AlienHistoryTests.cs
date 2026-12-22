@@ -28,13 +28,13 @@ public sealed class AlienHistoryTests : IDisposable
             $$"""
             {"floyds":[{"worktree":"{{w}}","floyd":"at_site"}],"stale_worktrees":[],"tracked_tests":[],
              "aliens":[
-              {"id":"{{report}}-0","worktree":"{{w}}","branch":"b1","source":"floyd_report","bug":"B1","description":"null name","test":"N.C.A","state":"dead","previous":null,"fix_commit":null,"stale":false,
+              {"id":"{{report}}-0","worktree":"{{w}}","branch":"b1","source":"floyd_report","bug":"B1","description":"null name","test":"N.C.A","state":"dead","previous":null,"fix_commit":null,"stale":false,"priority":"unknown",
                "history":[{"state":"open","event_id":{{report}},"recorded_at":"{{Time(report)}}"},
                           {"state":"wounded","event_id":{{red}},"recorded_at":"{{Time(red)}}"},
                           {"state":"dead","event_id":{{green}},"recorded_at":"{{Time(green)}}"}]},
-              {"id":"{{report}}-1","worktree":"{{w}}","branch":"b1","source":"floyd_report","bug":"B2","description":"off by one","test":null,"state":"open","previous":null,"fix_commit":null,"stale":false,
+              {"id":"{{report}}-1","worktree":"{{w}}","branch":"b1","source":"floyd_report","bug":"B2","description":"off by one","test":null,"state":"open","previous":null,"fix_commit":null,"stale":false,"priority":"unknown",
                "history":[{"state":"open","event_id":{{report}},"recorded_at":"{{Time(report)}}"}]},
-              {"id":"{{report}}-2","worktree":"{{w}}","branch":"b1","source":"floyd_report","bug":"B3","description":"race","test":null,"state":"open","previous":null,"fix_commit":null,"stale":false,
+              {"id":"{{report}}-2","worktree":"{{w}}","branch":"b1","source":"floyd_report","bug":"B3","description":"race","test":null,"state":"open","previous":null,"fix_commit":null,"stale":false,"priority":"unknown",
                "history":[{"state":"open","event_id":{{report}},"recorded_at":"{{Time(report)}}"}]}]}
             """,
             Colony().ToJson());

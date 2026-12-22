@@ -19,9 +19,9 @@ Draft: the developer moves the spec to Planned before any of this is built. Desi
 
 ## Phase 3: The projection (US2, FR-001, FR-006, FR-007, FR-010)
 
-- [ ] T005 [US2] Failing tests in `tests/MarsTown.Aliens.Tests/Floyd/ProjectorPriorityTests.cs`: a report with bugs 1, 2, 3 and none gives high, medium, low, unknown; a bad or text value reads unknown without an error; a version 1 report reads priority softly; a bug naming the test of an alien already fighting replaces its priority only when it gives one; a failing-test alien is unknown; an old report with no priority gives unknown.
-- [ ] T006 [US2] `AlienPriority` and `AlienNames.Of` in `src/MarsTown.Aliens`; `Alien.Priority` (default `Unknown`) and `Builder.Priority`; read it in `AlienProjector.BugFound`.
-- [ ] T007 [US2] Failing tests, then `AlienColony.ToJson` and `AlienShape.ToJson` (`src/MarsTown.Aliens/AlienSiteLayout.cs`): each alien and each shape carries `priority`; a pin test that two colonies differing only in priority give equal state, order, count label, site listing and retirement (FR-007, US4 sc.2 and 3), and that the shape order is still state then newest.
+- [x] T005 [US2] Failing tests in `tests/MarsTown.Aliens.Tests/Floyd/ProjectorPriorityTests.cs`: a report with bugs 1, 2, 3 and none gives high, medium, low, unknown; a bad or text value reads unknown without an error; a version 1 report reads priority softly; a bug naming the test of an alien already fighting replaces its priority only when it gives one; a failing-test alien is unknown; an old report with no priority gives unknown.
+- [x] T006 [US2] `AlienPriority` and `AlienNames.Of` in `src/MarsTown.Aliens`; `Alien.Priority` (default `Unknown`) and `Builder.Priority`; read it in `AlienProjector.BugFound`.
+- [x] T007 [US2] Failing tests, then `AlienColony.ToJson` and `AlienShape.ToJson` (`src/MarsTown.Aliens/AlienSiteLayout.cs`): each alien and each shape carries `priority`; a pin test that two colonies differing only in priority give equal state, order, count label, site listing and retirement (FR-007, US4 sc.2 and 3), and that the shape order is still state then newest.
 
 ## Phase 4: The scene reads it (FR-010)
 

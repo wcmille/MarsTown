@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace MarsTown.Aliens.Tests.Harness;
 
 /// <summary>One bug of a <c>bug_found</c> report.</summary>
-public sealed record Bug(string Id, string Description = "a bug", string? Test = null);
+public sealed record Bug(string Id, string Description = "a bug", string? Test = null, JsonNode? Priority = null);
 
 /// <summary>One entry of a <c>test_result</c> report.</summary>
 public sealed record Result(string Test, string Color, string? Bug = null, string? Commit = null);
@@ -30,6 +30,11 @@ public static class Reports
                 if (b.Test is not null)
                 {
                     bug["test"] = b.Test;
+                }
+
+                if (b.Priority is not null)
+                {
+                    bug["priority"] = b.Priority.DeepClone();
                 }
 
                 return (JsonNode)bug;
