@@ -18,13 +18,14 @@ public static class FarmLayers
 
         if (farm.State == FarmState.Empty)
         {
-            // 008 D5: an empty farm is one fallow slab over the whole area, labeled "no data" at its top corner.
+            // 008 D5: an empty farm is one fallow slab over the whole area; its "no data" is the layer's label, which the map
+            // shows on hover in the farm's title (FR-024).
             var slab = new DrawRect(area, FarmDrawList.FallowPane, FarmDrawList.Fallow);
-            var label = new DrawLabel(area.X + FarmDrawList.Inset, area.Y + FarmDrawList.Inset, FarmDeriver.NoDataLabel);
-            return new FarmLayer(farm.Label, [.. new DrawItem[] { slab, label }.Select(Mark)]);
+            return new FarmLayer(farm.Label, [Mark(slab)]);
         }
 
-        var marks = FarmDrawList.From(farm with { Label = null }).Select(Mark);
+        // 008 FR-024: every mark carries its plot, so the map makes each plot a hover target with its own text.
+        var marks = farm.Plots.SelectMany(plot => FarmDrawList.ForPlot(plot).Select(item => Mark(item) with { Plot = plot.Path }));
         return new FarmLayer(farm.Label, [.. marks]) { Stale = farm.State == FarmState.Stale };
 
         FarmMark Mark(DrawItem item) => item switch

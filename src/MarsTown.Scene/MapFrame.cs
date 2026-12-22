@@ -24,6 +24,15 @@ internal readonly record struct MapFrame(int PerRow, int View = 0)
 
     public int FarmDepth(int buildingCount) => Layout.FarmDepth(buildingCount, PerRow);
 
+    /// <summary>The farm's width along tx (008 FR-022).</summary>
+    public int FarmWidth => Layout.FarmWidthFor(PerRow);
+
+    /// <summary>The farm's top tile (008 FR-022).</summary>
+    public Tile FarmTile => Layout.FarmTileFor(PerRow);
+
+    /// <summary>The tile of the k-th figure at the farm of a colony of <paramref name="buildingCount"/> buildings (008 FR-023).</summary>
+    public Tile FarmFigureTile(int k, int buildingCount) => Layout.FarmFigureTile(k, FarmDepth(buildingCount), PerRow);
+
     /// <summary>The screen point of the ground point (<paramref name="tx"/>, <paramref name="ty"/>), in tiles; whole pixels.</summary>
     public Point2 Project(double tx, double ty)
     {

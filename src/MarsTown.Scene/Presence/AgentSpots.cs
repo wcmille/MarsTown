@@ -157,7 +157,7 @@ internal sealed class AgentSpots
 
         if (place == FarmPlace)
         {
-            var tile = Layout.FarmFigureTile(farmSlots.GetValueOrDefault((agentIndex, row)), frame.FarmDepth(view.Features.Count));
+            var tile = frame.FarmFigureTile(farmSlots.GetValueOrDefault((agentIndex, row)), view.Features.Count);
             return new Anchor($"farm:{tile.X},{tile.Y}", new(tile, frame.Center(tile, 1), 1), tile, 1, 0.25);
         }
 

@@ -90,16 +90,18 @@ public sealed class FolderFarmTests : IDisposable
         return session;
     }
 
-    private static List<string> FarmTexts(MapSession session) =>
-        [.. session.Scene.WithHover("farm").Primitives.OfType<TextPrimitive>().Where(t => t.ObjectId == "farm").Select(t => t.Text)];
+    /// <summary>The farm's texts with <paramref name="hover"/> under the pointer: the farm, or a plot (008 FR-024).</summary>
+    private static List<string> FarmTexts(MapSession session, string hover = "farm") =>
+        [.. session.Scene.WithHover(hover).Primitives.OfType<TextPrimitive>().Where(t => t.Kind == "farm").Select(t => t.Text)];
 
     [Fact]
     public void With_no_report_the_farm_is_empty_and_says_no_data()
     {
         var session = Open(folder, clock);
 
-        Assert.Contains("Farm · no data", FarmTexts(session));
-        Assert.Contains("no data", FarmTexts(session));
+        // 008 FR-024 (changed on purpose, T051): "no data" is in the farm's hover title only.
+        Assert.Equal(["Farm · no data"], FarmTexts(session));
+        Assert.DoesNotContain(session.Scene.Primitives.OfType<TextPrimitive>(), t => t.Kind == "farm");
         Assert.Single(session.Scene.Primitives, p => p.Part == "farm_pane"); // 008 D5: one fallow slab
     }
 
@@ -111,7 +113,7 @@ public sealed class FolderFarmTests : IDisposable
         var session = Open(folder, clock);
 
         Assert.Contains("Farm", FarmTexts(session));
-        Assert.Contains("A.cs", FarmTexts(session));
+        Assert.Equal(["A.cs"], FarmTexts(session, "farm-plot:src/A.cs"));
         Assert.Single(session.Scene.Primitives, p => p.Part == "farm_pane");
     }
 
@@ -169,8 +171,46 @@ public sealed class FolderFarmTests : IDisposable
 
         var pane = Assert.IsType<PolygonPrimitive>(Assert.Single(session.Scene.Primitives, p => p.Part == "farm_pane"));
         Assert.Equal([At(0, 0, depth), At(1, 0, depth), At(1, 1, depth), At(0, 1, depth)], pane.Points);
-        var label = session.Scene.Primitives.OfType<TextPrimitive>().Single(t => t.Text == "A.cs");
-        Assert.Equal(At(4.0 / 400, 4.0 / (100 * depth), depth), label.Position);
+        // 008 FR-024 (changed on purpose, T051): the plot's name is its hover label, above the plot's top corner.
+        var label = session.Scene.WithHover("farm-plot:src/A.cs").Primitives.OfType<TextPrimitive>().Single(t => t.Text == "A.cs");
+        Assert.True(label.Position.Y < At(0, 0, depth).Y, "the label is above the plot");
+    }
+
+    [Fact]
+    public void T049_with_seven_houses_the_plots_are_laid_out_in_the_wider_farms_shape()
+    {
+        // 008 T049, FR-022, FR-020: seven houses make five buildings in a line, so the farm is 7 wide; one spec is one row.
+        for (var i = 0; i < 7; i++)
+        {
+            Write($".claude/agents/a{i}.md", $"---\nname: a{i}\n---\n\nWorkplace: construction site\n");
+        }
+
+        Write("dev_tools/hotspots.md", """
+            # Hotspots
+
+            Run 2026-12-16 09:10, commit `abc1234` (2026-12-15), csharp.
+
+            ## Hotspots (top 40, measured files only)
+
+            | # | file | risk | LOC | cx | br% | line% | fast% | churn | Ca | Ce | LCOM4 | top fn | fns>=15 | flags |
+            |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+            | 1 | `src/A.cs` | 12 | 100 | 40 | 80 | 90 | 70 | 10 | 1 | 1 | 1 | 5 | 0 |  |
+            | 2 | `src/B.cs` | 12 | 100 | 40 | 80 | 90 | 70 | 10 | 1 | 1 | 1 | 5 | 0 |  |
+            """);
+        Write("dev_tools/summary.md", "# Code metrics summary\n\nRun 2026-12-16 09:10, commit `abc1234` (2026-12-15), csharp.\n");
+        Write("src/A.cs", "class A {}\n");
+        Write("src/B.cs", "class B {}\n");
+
+        var session = Open(folder, clock);
+
+        // Two equal plots split the 7 by 6 farm across its longer side, tx: each 3.5 wide and 6 deep.
+        var tile = Layout.FarmTileFor(5);
+        var depth = Layout.FarmDepth(1, 5);
+        var panes = session.Scene.Primitives.OfType<PolygonPrimitive>().Where(p => p.Part == "farm_pane").ToList();
+        Assert.Equal(2, panes.Count);
+        Assert.Equal(Layout.Project(tile.X, tile.Y), panes[0].Points[0]);
+        Assert.Equal(Layout.Project(tile.X + 7, tile.Y + depth), panes.Select(p => p.Points[2]).Single(p => p != panes[0].Points[2]));
+        Assert.Contains(panes, p => p.Points[1] == new Point2(Layout.OriginX + (int)((tile.X + 3.5 - tile.Y) * 32), Layout.OriginY + (int)((tile.X + 3.5 + tile.Y) * 16)));
     }
 
     [Fact]

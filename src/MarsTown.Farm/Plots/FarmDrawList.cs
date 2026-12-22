@@ -3,7 +3,7 @@ namespace MarsTown.Farm.Plots;
 /// <summary>
 /// Turns a farm into a draw list of plain shapes (research R3), so states differ by shape, not only color (FR-004):
 /// healthy plots have dense rows of upright stems with leaves, struggling plots sparse ones, broken plots weeds and
-/// diagonal cracks and no stems, not-measured plots nothing but a "not measured" label.
+/// diagonal cracks and no stems, not-measured plots a hatch of parallel diagonal lines and a "not measured" label.
 /// </summary>
 public static class FarmDrawList
 {
@@ -16,6 +16,7 @@ public static class FarmDrawList
     private const double DenseStep = 12;
     private const double StemHeight = 8;
     private const double LabelHeight = 14;
+    private const double HatchStep = 16;
 
     /// <summary>A label's inset from its plot's top corner, in area units.</summary>
     internal const double Inset = 4;
@@ -28,6 +29,7 @@ public static class FarmDrawList
     private static readonly DrawColor Weed = new(70, 15, 15);
     private static readonly DrawColor Crack = new(240, 220, 220);
     internal static readonly DrawColor FallowPane = new(120, 120, 120);
+    private static readonly DrawColor Hatch = new(170, 170, 170);
 
     public static IReadOnlyList<DrawItem> From(FarmView farm)
     {
@@ -39,14 +41,17 @@ public static class FarmDrawList
 
         foreach (var plot in farm.Plots)
         {
-            AddPlot(items, plot);
+            items.AddRange(ForPlot(plot));
         }
 
         return items;
     }
 
-    private static void AddPlot(List<DrawItem> items, Plot plot)
+    /// <summary>The items of one plot, in drawing order: its pane first, then its label and its pattern.</summary>
+    public static IReadOnlyList<DrawItem> ForPlot(Plot plot)
     {
+        ArgumentNullException.ThrowIfNull(plot);
+        var items = new List<DrawItem>();
         var r = plot.Rect;
         var (fill, pattern) = plot.State switch
         {
@@ -70,10 +75,14 @@ public static class FarmDrawList
                 AddWeedsAndCracks(items, field);
                 break;
             default:
+                AddHatch(items, field);
+
                 // At the plot's far corner (the lowest point on the map), so it never sits on the file name at the top corner.
                 items.Add(new DrawLabel(r.X + Math.Max(4, r.Width - 4), r.Y + Math.Max(LabelHeight + 4, r.Height - 4), NotMeasuredLabel));
                 break;
         }
+
+        return items;
     }
 
     /// <summary>Rows of upright stems, each with a leaf triangle on top, every <paramref name="step"/> across and down.</summary>
@@ -108,6 +117,28 @@ public static class FarmDrawList
                 field.X + (zigzag[i + 1].X * field.Width),
                 field.Y + (zigzag[i + 1].Y * field.Height),
                 Crack));
+        }
+    }
+
+    /// <summary>
+    /// The fallow texture of a not-measured plot (008 FR-025): parallel diagonal lines, so it differs from crops, weeds and
+    /// cracks, and from a plain slab, without color or text.
+    /// </summary>
+    private static void AddHatch(List<DrawItem> items, PlotRect field)
+    {
+        if (field.Width <= 0 || field.Height <= 0)
+        {
+            return;
+        }
+
+        for (var c = HatchStep; c < field.Width + field.Height; c += HatchStep)
+        {
+            // The part of the line x + y = c (from the field's corner) inside the field.
+            var (x1, x2) = (Math.Max(0, c - field.Height), Math.Min(field.Width, c));
+            if (x2 > x1)
+            {
+                items.Add(new DrawLine(field.X + x1, field.Y + c - x1, field.X + x2, field.Y + c - x2, Hatch));
+            }
         }
     }
 

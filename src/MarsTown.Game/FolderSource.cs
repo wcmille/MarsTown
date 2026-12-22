@@ -57,7 +57,8 @@ public sealed class FolderSource
             var colony = store is null
                 ? ColonyOpener.Open(folder, store: null, [desk])
                 : ColonyOpener.Open(folder, new StoreReader(store), [presence!, aliens!, workplaces!, desk]);
-            return new ColonySnapshot(ColonyJson.Write(colony), HistoryJson()) { Farm = Farm(colony.Features.Count) };
+            var json = ColonyJson.Write(colony);
+            return new ColonySnapshot(json, HistoryJson()) { Farm = Farm(Scene.SceneBuilder.FarmTiles(Scene.ColonyReader.Read(json))) };
         }
         catch (NoSpecsException)
         {
@@ -67,11 +68,11 @@ public sealed class FolderSource
 
     /// <summary>
     /// Feature 8's farm from the folder's CodeMetrics report, stale after a failed Start new day, laid out in the farm's area for
-    /// <paramref name="buildings"/> buildings (008 FR-020); it only reads.
+    /// <paramref name="tiles"/>, the farm's width and depth on the map (008 FR-020, FR-022); it only reads.
     /// </summary>
-    private Scene.FarmLayer Farm(int buildings)
+    private Scene.FarmLayer Farm((int Width, int Depth) tiles)
     {
-        var area = FarmNow.AreaFor(Scene.Layout.FarmWidth, Scene.Layout.FarmDepth(buildings));
+        var area = FarmNow.AreaFor(tiles.Width, tiles.Depth);
         var events = store is null ? null : new StoreGameEvents(store);
         try
         {

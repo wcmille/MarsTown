@@ -13,7 +13,11 @@ public enum FarmMarkKind
 }
 
 /// <summary>One mark of the farm (feature 8's draw list in unit coordinates): a pane, a line, a triangle or a label.</summary>
-public sealed record FarmMark(FarmMarkKind Kind, EquatableArray<UnitPoint> Points, Rgba Color, string? Text = null);
+public sealed record FarmMark(FarmMarkKind Kind, EquatableArray<UnitPoint> Points, Rgba Color, string? Text = null)
+{
+    /// <summary>The plot the mark belongs to (its report path), or null for a mark of the farm itself (008 FR-024).</summary>
+    public string? Plot { get; init; }
+}
 
 /// <summary>The farm drawn on the map (feature 8): its marks, and a state label such as "stale" or "no data".</summary>
 public sealed record FarmLayer(string? Label, EquatableArray<FarmMark> Marks)
