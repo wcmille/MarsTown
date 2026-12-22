@@ -215,12 +215,12 @@ public sealed class MapSession
     }
 
     /// <summary>The step of the rotate button under <paramref name="at"/>, 0 when there is none to press.</summary>
-    private int RotateStepAt(Point2 at) => ShowRotateButtons && !DeskOpen && !MenuOpen ? RotateButtons.At(at, Size) : 0;
+    private int RotateStepAt(Point2 at) => ShowRotateButtons && !Covered ? RotateButtons.At(at, Size) : 0;
 
     /// <summary>Turns the town by <paramref name="steps"/> of 45 degrees, clockwise when positive; nothing under the dialog or the desk.</summary>
     public void Rotate(int steps)
     {
-        if (!DeskOpen && !MenuOpen)
+        if (!Covered)
         {
             Heading = (Heading + steps) & 7;
             Rebuild();
@@ -231,7 +231,7 @@ public sealed class MapSession
     /// <summary>An arrow key pans one step, within the pan limit (FR-018); nothing under the dialog or the desk.</summary>
     public void Key(Direction direction)
     {
-        if (!DeskOpen && !MenuOpen)
+        if (!Covered)
         {
             Camera = Limited(Camera.Pan(direction));
         }
@@ -240,7 +240,7 @@ public sealed class MapSession
     /// <summary>Wheel steps about the screen center, as before the mouse position was known; the window uses <see cref="Wheel(int, Point2)"/>.</summary>
     public void Wheel(int steps)
     {
-        if (!DeskOpen && !MenuOpen)
+        if (!Covered)
         {
             Camera = Limited(Camera.Zoom(steps));
         }
@@ -296,12 +296,12 @@ public sealed class MapSession
 
     /// <summary>A button pressed on the map; only the middle button starts a drag (FR-017).</summary>
     public void BeginDrag(MouseButton button, Point2 at) =>
-        dragFrom = button == MouseButton.Middle && !DeskOpen && !MenuOpen ? at : null;
+        dragFrom = button == MouseButton.Middle && !Covered ? at : null;
 
     /// <summary>The mouse moved during a drag: the map follows it, within the pan limit.</summary>
     public void DragTo(Point2 at)
     {
-        if (dragFrom is Point2 from && !DeskOpen && !MenuOpen)
+        if (dragFrom is Point2 from && !Covered)
         {
             Camera = Limited(Camera.Drag(from, at));
             dragFrom = at;
@@ -316,7 +316,7 @@ public sealed class MapSession
     /// <summary>Wheel steps about the mouse (FR-019).</summary>
     public void Wheel(int steps, Point2 mouse)
     {
-        if (!DeskOpen && !MenuOpen)
+        if (!Covered)
         {
             Camera = Camera.ZoomAt(steps, mouse, Scene);
         }
@@ -330,12 +330,12 @@ public sealed class MapSession
     /// </summary>
     public Scene.Scene SceneAt(Point2 mouse)
     {
-        if (sound is not null && !IsDragging && !DeskOpen && !MenuOpen && SoundControl.Box(Size).Contains(mouse))
+        if (sound is not null && !IsDragging && !Covered && SoundControl.Box(Size).Contains(mouse))
         {
             return Scene with { Primitives = [.. Scene.Primitives, .. SoundControl.Draw(sound, Size, hover: true)] };
         }
 
-        if (IsDragging || DeskOpen || MenuOpen || !Scene.MapArea.Contains(mouse))
+        if (IsDragging || Covered || !Scene.MapArea.Contains(mouse))
         {
             return Scene;
         }
@@ -368,6 +368,9 @@ public sealed class MapSession
 
     /// <summary>True while the project dialog is open: the map ignores hover, drags and the wheel (016 FR-004).</summary>
     public bool MenuOpen => menu is { Mode: not MenuMode.Closed };
+
+    /// <summary>True while the desk (D3) or the project dialog (016 FR-004) covers the map: it ignores keys, the wheel, drags, hover and its buttons.</summary>
+    private bool Covered => DeskOpen || MenuOpen;
 
     /// <summary>Adds a line from Watney to the ticker, at the clock's time (016 FR-023), and redraws.</summary>
     public void AddNote(string text)
@@ -406,7 +409,7 @@ public sealed class MapSession
 
     /// <summary>The full name under a screen point, for the tooltip.</summary>
     public string? HoverAt(Point2 screen) =>
-        IsDragging || DeskOpen || MenuOpen || !Scene.MapArea.Contains(screen) || RotateStepAt(screen) != 0
+        IsDragging || Covered || !Scene.MapArea.Contains(screen) || RotateStepAt(screen) != 0
             ? null
             : Hover.At(Scene, View, Camera.ToWorld(screen));
 }
