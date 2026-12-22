@@ -26,6 +26,24 @@ public sealed class DrawOrderingTests
         }
     }
 
+    [Fact]
+    public void Ordering_n_objects_asks_whether_one_is_before_another_at_most_n_squared_times()
+    {
+        // The worst case of the first order: each object stands behind every object after it in the list.
+        const int n = 60;
+        var items = Enumerable.Range(0, n).Select(i => new Node(i)).ToList();
+        var asked = 0;
+
+        var ordered = DrawOrdering.FarthestFirst(items, (a, b) =>
+        {
+            asked++;
+            return a.Id > b.Id;
+        });
+
+        Assert.Equal(Enumerable.Range(0, n).Reverse(), ordered.Select(o => o.Id));
+        Assert.InRange(asked, 0, n * n);
+    }
+
     /// <summary>The draw order as SceneBuilder first wrote it (before S3), kept here as the reference.</summary>
     private static List<Node> FirstDrawOrder(List<Node> items, Func<Node, Node, bool> before)
     {
