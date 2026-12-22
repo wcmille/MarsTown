@@ -45,15 +45,27 @@ internal static class AgentDrawing
     /// A standing placeholder figure whose feet are at <paramref name="feet"/>; <paramref name="lift"/> raises the figure
     /// over its shadow, as a walking one is at some of its frames.
     /// </summary>
-    internal static void Standing(MapObject o, Point2 feet, Rgba color, string name, int lift = 0)
+    /// <remarks>With no <paramref name="name"/> (an anonymous agent, 017 FR-007) the chest carries a white chevron in place of the initial letter.</remarks>
+    internal static void Standing(MapObject o, Point2 feet, Rgba color, string? name, int lift = 0)
     {
         o.Body.Polygon("agent_shadow", Shapes.Ellipse(feet, 8, 3), Fill.Solid, Palette.Shadow, Palette.Shadow);
         feet = feet with { Y = feet.Y - lift };
         o.Body.Polygon("agent", Shapes.Rect(feet.X - 6, feet.Y - 15, 12, 13), Fill.Solid, color, Palette.Edge);
         o.Body.Polygon("agent_head", Shapes.Ellipse(new Point2(feet.X, feet.Y - 20), 6, 6), Fill.Solid, Palette.Helmet, Palette.Edge);
         o.Body.Polygon("agent_visor", Shapes.Ellipse(new Point2(feet.X + 1, feet.Y - 20), 4, 3), Fill.Solid, Palette.Visor, Palette.Visor);
+        if (name is null)
+        {
+            // The two strokes of the chevron (docs/mockups/2026-12-22/Anonymous.html), each a 2-pixel band.
+            o.Body.Polygon(AnonymousMark, [new(feet.X - 5, feet.Y - 5), new(feet.X, feet.Y - 10), new(feet.X, feet.Y - 8), new(feet.X - 4, feet.Y - 4)], Fill.Solid, Palette.LabelText, Palette.LabelText);
+            o.Body.Polygon(AnonymousMark, [new(feet.X, feet.Y - 10), new(feet.X + 5, feet.Y - 5), new(feet.X + 4, feet.Y - 4), new(feet.X, feet.Y - 8)], Fill.Solid, Palette.LabelText, Palette.LabelText);
+            return;
+        }
+
         o.Body.Text("agent_initial", name[..1].ToUpperInvariant(), new Point2(feet.X - 2, feet.Y - 12), 1, Palette.Visor);
     }
+
+    /// <summary>The part of an anonymous agent's chevron (017 FR-007).</summary>
+    internal const string AnonymousMark = "anonymous_mark";
 
     internal static IEnumerable<MapObject> Houses(MapFrame frame, List<AgentView> withHouse, bool stale, IReadOnlySet<string> unreadable, IReadOnlySet<int> sleepers)
     {

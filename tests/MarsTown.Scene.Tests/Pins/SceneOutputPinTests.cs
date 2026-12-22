@@ -66,7 +66,7 @@ public class SceneOutputPinTests
 
     internal static IEnumerable<(string Name, Scene Scene)> Scenes()
     {
-        string[] fixtures = ["agents", "contract-example", "cutaway", "empty", "height", "presence", "presence-none", "progress", "stages", "stale", "tentative", "three-specs"];
+        string[] fixtures = ["agents", "anonymous", "contract-example", "cutaway", "empty", "height", "presence", "presence-none", "progress", "stages", "stale", "tentative", "three-specs"];
         foreach (var f in fixtures)
         {
             var view = ColonyReader.Read(Fixture.Text(f + ".json"));

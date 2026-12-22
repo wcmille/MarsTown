@@ -23,6 +23,11 @@ internal static class FigureLabels
 
     private static string Text(string objectId, ColonyView view)
     {
+        if (AnonymousFigures.Row(view, objectId) is { } anonymous)
+        {
+            return AnonymousFigures.Text(anonymous);
+        }
+
         var agent = FigureId.Agent(view, objectId);
         if (agent is null)
         {

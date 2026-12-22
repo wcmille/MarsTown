@@ -24,6 +24,7 @@ internal static class PresenceDrawing
     internal static IEnumerable<int> Occupied(ColonyView view, Dictionary<string, int> features) =>
         view.Agents
             .SelectMany(a => a.Presence)
+            .Concat(view.Anonymous)
             .Where(row => row.InsideBuilding)
             .Select(row => MapPlaces.BuildingOf(row.Place, features))
             .OfType<int>();
@@ -50,9 +51,11 @@ internal static class PresenceDrawing
     internal static IEnumerable<MapObject> Figures(ColonyView view, MapFrame frame, List<AgentView> housed, AgentSpots spots, IReadOnlySet<string> unreadable, DateTimeOffset? drawAt)
     {
         var now = drawAt ?? (Time(view.PresenceAt, out var read) ? read : null);
-        for (var agentIndex = 0; agentIndex < view.Agents.Count; agentIndex++)
+        var agents = AnonymousFigures.WithAnonymous(view);
+        for (var agentIndex = 0; agentIndex < agents.Count; agentIndex++)
         {
-            var agent = view.Agents[agentIndex];
+            var agent = agents[agentIndex];
+            var anonymous = AnonymousFigures.IsAnonymous(view, agentIndex);
             if (MapPlaces.NoHouse.Contains(agent.Name))
             {
                 continue;
@@ -62,9 +65,12 @@ internal static class PresenceDrawing
             var sleeper = houseIndex >= 0 && !unreadable.Contains(agent.House!) ? DrawnSleeper(agent) : null;
             for (var row = 0; row < agent.Presence.Count; row++)
             {
-                var id = "agent:" + agent.Name.ToLowerInvariant() + (agent.Presence.Count > 1 ? ":" + row.ToString(CultureInfo.InvariantCulture) : "");
+                var id = anonymous
+                    ? agent.Name
+                    : "agent:" + agent.Name.ToLowerInvariant() + (agent.Presence.Count > 1 ? ":" + row.ToString(CultureInfo.InvariantCulture) : "");
                 var at = new Ends(frame, spots, now, houseIndex, agentIndex, row, sleeper == row);
-                var figure = PresenceFigure(at, agent, agentIndex, agent.Presence[row], id);
+                var look = anonymous ? new Look(Palette.Anonymous, null) : new Look(Palette.Agent(agent.Name, agentIndex), agent.Name);
+                var figure = PresenceFigure(at, look, agent.Presence[row], id);
                 if (figure is not null)
                 {
                     if (agent.Presence.Count > 1 && !at.SleepsInside && agent.Presence[row].Label is string label)
@@ -80,16 +86,19 @@ internal static class PresenceDrawing
 
     private sealed record Figure(MapObject Object, Point2 Feet);
 
+    /// <summary>A figure's body color and the name whose initial it carries; no name for an anonymous agent (017), which carries its mark.</summary>
+    private sealed record Look(Rgba Color, string? Name);
+
     /// <summary>What a figure's spot depends on, and whether it is the sleeper drawn inside its house (005 US7).</summary>
     private sealed record Ends(MapFrame Frame, AgentSpots Spots, DateTimeOffset? Now, int HouseIndex, int AgentIndex, int Row, bool SleepsInside);
 
-    private static Figure? PresenceFigure(Ends at, AgentView agent, int agentIndex, PresenceView row, string id)
+    private static Figure? PresenceFigure(Ends at, Look look, PresenceView row, string id)
     {
         var spot = row.Animation switch
         {
             SleepingAnimation => at.SleepsInside ? Inside(at) : null,
             "walking" => WalkSpot(at, row),
-            _ => At(at, row.Place),
+            _ => At(at, row.Place, row.File),
         };
         if (spot is not { } s)
         {
@@ -97,26 +106,26 @@ internal static class PresenceDrawing
         }
 
         var o = new MapObject(at.Frame, id, "agent", s.Tile, s.Size, rank: 1) { Front = s.Feet.Y };
-        var color = Palette.Agent(agent.Name, agentIndex);
+        var (color, name) = (look.Color, look.Name);
         switch (row.Animation)
         {
-            case SleepingAnimation:
-                Sleeping(o, s.Feet, color, agent.Name);
+            case SleepingAnimation when name is not null:
+                Sleeping(o, s.Feet, color, name);
                 break;
             case "walking":
-                Walker(o, s.Feet, color, agent.Name, Frame(at.Now, row.Walk));
+                Walker(o, s.Feet, color, name, Frame(at.Now, row.Walk));
                 Footprints(o, s.Feet, WalkDirection(at, row));
                 Tag(o, WalkingTag, s.Feet);
                 break;
             case "standing_with_question_mark":
                 o.Body.Polygon("wait_ring", Shapes.Ellipse(s.Feet, 11, 4), Fill.Outline, Palette.Cutaway, Palette.Cutaway, dashed: true);
-                AgentDrawing.Standing(o, s.Feet, color, agent.Name);
+                AgentDrawing.Standing(o, s.Feet, color, name);
                 var (width, height) = BitmapFont.Measure(WaitingTag, 1);
                 o.Body.Polygon("bubble", Shapes.Rect(s.Feet.X - (width / 2) - 3, s.Feet.Y - 40, width + 6, height + 6), Fill.Solid, Palette.LabelBox, Palette.LabelText);
                 Tag(o, WaitingTag, s.Feet);
                 break;
             default:
-                AgentDrawing.Standing(o, s.Feet, color, agent.Name);
+                AgentDrawing.Standing(o, s.Feet, color, name);
                 o.Body.Polygon("spark", Spark(s.Feet.X + 9, s.Feet.Y - 10), Fill.Solid, Palette.InProgress, Palette.InProgress);
                 o.Body.Polygon("spark", Spark(s.Feet.X + 13, s.Feet.Y - 14), Fill.Solid, Palette.InProgress, Palette.InProgress);
                 Tag(o, WeldingTag, s.Feet);
@@ -151,7 +160,7 @@ internal static class PresenceDrawing
     /// A walking figure in one of its 4 frames: the plain figure, a step on one foot with the body raised, both feet down,
     /// and a step on the other foot.
     /// </summary>
-    private static void Walker(MapObject o, Point2 feet, Rgba color, string name, int frame)
+    private static void Walker(MapObject o, Point2 feet, Rgba color, string? name, int frame)
     {
         AgentDrawing.Standing(o, feet, color, name, lift: frame % 2);
         if (frame is 1 or 2)
@@ -226,17 +235,17 @@ internal static class PresenceDrawing
         return new AgentSpot(tile, feet, 1);
     }
 
-    /// <summary>Where a figure stands at <paramref name="place"/>, or in front of its house for a place not on the map.</summary>
-    private static AgentSpot? At(Ends at, string? place) =>
-        at.Spots.AtPlace(at.AgentIndex, at.Row, place) ?? at.Spots.AtHouse(at.AgentIndex, at.Row);
+    /// <summary>Where a figure stands at <paramref name="place"/> (on the plot of <paramref name="file"/>), or in front of its house for a place not on the map.</summary>
+    private static AgentSpot? At(Ends at, string? place, string? file = null) =>
+        at.Spots.AtPlace(at.AgentIndex, at.Row, place, file) ?? at.Spots.AtHouse(at.AgentIndex, at.Row);
 
     /// <summary>The two ends of a walk; an unknown end is the agent's house.</summary>
     private static (AgentSpot From, AgentSpot To)? WalkEnds(Ends at, PresenceView row) =>
-        At(at, row.Walk?.From) is { } from && At(at, row.Walk?.To ?? row.Place) is { } to ? (from, to) : null;
+        At(at, row.Walk?.From, row.Walk?.FromFile) is { } from && At(at, row.Walk?.To ?? row.Place, row.Walk?.ToFile ?? row.File) is { } to ? (from, to) : null;
 
     /// <summary>True while a walking row of <paramref name="view"/> ends after <paramref name="time"/>.</summary>
     internal static bool WalksAfter(ColonyView view, DateTimeOffset time) =>
-        view.Agents.SelectMany(a => a.Presence).Any(r => r.Animation == "walking" && r.Walk is { } walk && Time(walk.EndsAt, out var end) && end > time);
+        view.Agents.SelectMany(a => a.Presence).Concat(view.Anonymous).Any(r => r.Animation == "walking" && r.Walk is { } walk && Time(walk.EndsAt, out var end) && end > time);
 
     /// <summary>How far along the walk the draw time is, 0 to 1; 0 when a time is missing or unreadable.</summary>
     private static double Fraction(DateTimeOffset? at, WalkView walk)

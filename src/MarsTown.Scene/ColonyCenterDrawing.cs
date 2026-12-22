@@ -35,7 +35,8 @@ internal static class ColonyCenterDrawing
 
         var high = frame.Diamond(tile, size, WallHeight);
         var occupants = Inside(view).ToList();
-        if (occupants.Count > 0)
+        var open = occupants.Count > 0 || view.Anonymous.Any(r => r.IsAtWorkAt(Place));
+        if (open)
         {
             // Seen from inside (012 FR-023): the interior panels, baseboard and trim of every cutaway.
             o.Body.BackWalls(floor, WallHeight);
@@ -54,7 +55,7 @@ internal static class ColonyCenterDrawing
         o.Body.Polygon("desk", [new(desk.X - 12, desk.Y), new(desk.X, desk.Y + 6), new(desk.X, desk.Y + 11), new(desk.X - 12, desk.Y + 5)], Fill.Solid, Palette.Shade(Palette.CoreLid, 60), Palette.Edge);
         o.Body.Polygon("desk", [new(desk.X, desk.Y + 6), new(desk.X + 12, desk.Y), new(desk.X + 12, desk.Y + 5), new(desk.X, desk.Y + 11)], Fill.Solid, Palette.Shade(Palette.CoreLid, 45), Palette.Edge);
 
-        if (occupants.Count > 0)
+        if (open)
         {
             o.Body.Polygon("cutaway", high, Fill.Outline, Palette.Cutaway, Palette.Cutaway, dashed: true);
         }

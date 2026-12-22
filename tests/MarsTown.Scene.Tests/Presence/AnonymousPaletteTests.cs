@@ -25,13 +25,24 @@ public sealed class AnonymousPaletteTests
     }
 
     [Fact]
-    public void No_existing_sample_scene_uses_it()
+    public void No_sample_scene_uses_it_except_on_anonymous_figures()
     {
         foreach (var (name, scene) in SceneOutputPinTests.Scenes())
         {
-            var uses = scene.Primitives.Concat(scene.Labels).Where(UsesAnonymousRed).Select(p => $"{p.ObjectId}/{p.Part}").ToList();
+            var uses = scene.Primitives.Concat(scene.Labels)
+                .Where(p => UsesAnonymousRed(p) && !p.ObjectId.StartsWith("anon:", StringComparison.Ordinal))
+                .Select(p => $"{p.ObjectId}/{p.Part}")
+                .ToList();
             Assert.True(uses.Count == 0, $"{name}: {string.Join(", ", uses.Take(5))}");
         }
+    }
+
+    [Fact]
+    public void The_anonymous_sample_scene_has_red_bodies_and_no_named_scene_has_any()
+    {
+        var scenes = SceneOutputPinTests.Scenes().ToList();
+        Assert.Contains(scenes, s => s.Name == "anonymous" && s.Scene.Primitives.Any(UsesAnonymousRed));
+        Assert.DoesNotContain(scenes, s => !s.Name.StartsWith("anonymous", StringComparison.Ordinal) && s.Scene.Primitives.Any(UsesAnonymousRed));
     }
 
     internal static bool UsesAnonymousRed(Primitive p) => p switch

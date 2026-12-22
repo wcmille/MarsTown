@@ -78,10 +78,15 @@ public static class Hover
 
     /// <summary>
     /// A figure at the farm (014 T039) or asleep in its house (005 FR-022): "Wright · branch · worktree"; a sleeper with no
-    /// worktree reads "Hodor · asleep"; null for any other figure.
+    /// worktree reads "Hodor · asleep"; an anonymous figure its hover text (017 FR-009); null for any other figure.
     /// </summary>
     private static string? Figure(ColonyView view, string objectId)
     {
+        if (AnonymousFigures.Row(view, objectId) is { } anonymous)
+        {
+            return AnonymousFigures.Text(anonymous);
+        }
+
         var agent = FigureId.Agent(view, objectId);
         var row = agent is null ? null : FigureId.Row(agent, objectId) ?? (agent.Presence.Count == 1 ? agent.Presence[0] : null);
         return row switch
