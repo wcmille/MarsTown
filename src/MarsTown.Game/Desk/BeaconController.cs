@@ -31,11 +31,9 @@ public sealed class BeaconController
 {
     public static readonly TimeSpan RefreshEvery = TimeSpan.FromSeconds(2);
 
-    /// <summary>The game's beacon kinds, whose declared actions the panel's buttons name and run.</summary>
-    private static readonly BeaconKinds Kinds = new(Registry());
-
     private readonly Func<JsonNode> read;
     private readonly DeskActions? actions;
+    private readonly BeaconKinds kinds;
     private readonly DeskPanelSession session = new();
     private BeaconPanelState state = new();
     private JsonNode current = new JsonObject();
@@ -45,11 +43,20 @@ public sealed class BeaconController
     private Func<string>? mapColony;
     private string? seenColony;
 
+    /// <summary>The controller over the game's beacon kinds (<see cref="Registry"/>).</summary>
     public BeaconController(Func<JsonNode> read, DeskActions? actions)
+        : this(read, actions, new BeaconKinds(Registry()))
+    {
+    }
+
+    /// <summary>The controller over <paramref name="kinds"/>, whose declared actions the panel's buttons name and run.</summary>
+    public BeaconController(Func<JsonNode> read, DeskActions? actions, BeaconKinds kinds)
     {
         ArgumentNullException.ThrowIfNull(read);
+        ArgumentNullException.ThrowIfNull(kinds);
         this.read = read;
         this.actions = actions;
+        this.kinds = kinds;
     }
 
     public bool IsOpen { get; private set; }
@@ -83,7 +90,8 @@ public sealed class BeaconController
 
         var store = repository is null ? null : new ColonyStore(repository, clock);
         var actions = store is null ? null : new DeskActions(folder, store, DeskPermissions.Register(PermissionTable.Default), clock);
-        return new BeaconController(() => DeskView.Section(Registry(), DeskContext.Open(folder, store)), actions);
+        var registry = Registry();
+        return new BeaconController(() => DeskView.Section(registry, DeskContext.Open(folder, store)), actions, new BeaconKinds(registry));
     }
 
     /// <summary>Takes the periodic refresh from the desk section of <paramref name="map"/>'s colony reads.</summary>
@@ -108,7 +116,7 @@ public sealed class BeaconController
         var state = State;
         if (panel is not { } built || !ReferenceEquals(built.Desk, current) || built.State != state || built.Size != size)
         {
-            panel = built = (current, state, size, BeaconPanel.Build(current, state, size, Kinds));
+            panel = built = (current, state, size, BeaconPanel.Build(current, state, size, kinds));
         }
 
         return built.Scene;
@@ -152,13 +160,13 @@ public sealed class BeaconController
                 Open(Focus);
                 break;
             case BeaconKey.Next or BeaconKey.Previous when !IsOpen:
-                var kinds = Beacons.Kinds(map);
-                if (kinds.Count > 0)
+                var shown = Beacons.Kinds(map);
+                if (shown.Count > 0)
                 {
-                    var at = Focus is null ? -1 : kinds.ToList().IndexOf(Focus);
+                    var at = Focus is null ? -1 : shown.ToList().IndexOf(Focus);
                     var step = key == BeaconKey.Next ? 1 : -1;
-                    var next = at < 0 ? (step > 0 ? 0 : kinds.Count - 1) : (((at + step) % kinds.Count) + kinds.Count) % kinds.Count;
-                    Focus = kinds[next];
+                    var next = at < 0 ? (step > 0 ? 0 : shown.Count - 1) : (((at + step) % shown.Count) + shown.Count) % shown.Count;
+                    Focus = shown[next];
                 }
 
                 break;
@@ -286,7 +294,7 @@ public sealed class BeaconController
     /// </summary>
     private void Run(PanelTarget.Button button)
     {
-        if (actions is null || Kinds.Action(BeaconPanel.OpenKind(current, state), button.Verb) is not { } action)
+        if (actions is null || kinds.Action(BeaconPanel.OpenKind(current, state), button.Verb) is not { } action)
         {
             return;
         }

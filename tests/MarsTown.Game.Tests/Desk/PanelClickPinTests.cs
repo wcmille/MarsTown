@@ -1,4 +1,6 @@
 using System.Text.Json.Nodes;
+using MarsTown.Desk;
+using MarsTown.Desk.Beacons;
 using MarsTown.Game.Desk;
 using MarsTown.Scene;
 using MarsTown.Store.Tests.Harness;
@@ -76,6 +78,20 @@ public sealed class PanelClickPinTests : IDisposable
     }
 
     [Fact]
+    public void The_buttons_are_the_actions_of_the_kinds_handed_to_the_controller()
+    {
+        var registry = new BeaconRegistry();
+        registry.Register(new PokeKind());
+        var controller = new BeaconController(() => JsonNode.Parse(BeaconPanelTests.Waiting)!, actions: null, new BeaconKinds(registry));
+        controller.Click(Map, Camera.Default, new Point2(30, 25), SceneSize.Default);
+        ClickOn(controller, Target(controller, "strip:question", "strip_beacon"));
+
+        ClickOn(controller, Target(controller, "item:7", "item_box"));
+
+        Assert.Equal(["action:poke:7"], controller.Panel(SceneSize.Default).Primitives.OfType<PolygonPrimitive>().Where(p => p.Part == "item_button_box").Select(p => p.ObjectId));
+    }
+
+    [Fact]
     public void A_click_on_a_button_without_desk_actions_does_nothing()
     {
         var controller = OpenOn(BeaconPanelTests.Waiting);
@@ -115,5 +131,17 @@ public sealed class PanelClickPinTests : IDisposable
         ClickOn(controller, Target(controller, "dialog:confirm", "dialog_button_box"));
         Assert.Equal(new BeaconPanelState(), controller.State);
         Assert.Contains("**Status**: Planned", File.ReadAllText(Path.Combine(spec, "spec.md")), StringComparison.Ordinal);
+    }
+
+    /// <summary>A kind whose only action is a poke, to show the panel asks the kinds it was given.</summary>
+    private sealed class PokeKind : IBeaconKind
+    {
+        public string Name => "question";
+
+        public string Label => "Pokes";
+
+        public IReadOnlyList<BeaconAction> Actions => [new("poke", "Poke", (_, _, _, _) => throw new InvalidOperationException())];
+
+        public IReadOnlyList<BeaconItem> List(DeskContext context) => [];
     }
 }
