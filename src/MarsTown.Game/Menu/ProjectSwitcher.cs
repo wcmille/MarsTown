@@ -21,24 +21,65 @@ public sealed record SwitchResult(bool Switched, IReadOnlyList<string> Lines);
 /// check, plan, apply when something is missing and the developer confirmed it (D2), the first status sync, the new
 /// session, the swap, then the settings and the log lines. Every step that can fail runs before the swap, so a
 /// failure leaves the open project and the settings as they were and logs one line in the open project's ticker.
+/// From the menu the steps up to the new session run on the runner; the swap, the settings and the lines on the game thread.
 /// </summary>
-public sealed class ProjectSwitcher(ProjectHost host, MenuSettings settings, SwitchSteps steps)
+public sealed class ProjectSwitcher(ProjectHost host, MenuSettings settings, SwitchSteps steps, IWorkRunner? work = null)
 {
     private readonly ProjectHost host = host ?? throw new ArgumentNullException(nameof(host));
     private readonly MenuSettings settings = settings ?? throw new ArgumentNullException(nameof(settings));
     private readonly SwitchSteps steps = steps ?? throw new ArgumentNullException(nameof(steps));
+    private readonly IWorkRunner work = work ?? InlineWork.Instance;
+    private Task<Prepared>? pending;
 
-    public SwitchResult Switch(string path, bool confirmed)
+    /// <summary>The steps' outcome, made off the game thread: the new session, or why the switch stays.</summary>
+    private sealed record Prepared(string Path, ProjectSession? Next, int Added = 0, string? Reason = null, ProvisioningReport? Setup = null);
+
+    /// <summary>The whole switch at once, on the calling thread.</summary>
+    public SwitchResult Switch(string path, bool confirmed) =>
+        MenuSettings.SamePath(path, host.Folder) ? Already() : Finish(Prepare(path, confirmed));
+
+    /// <summary>
+    /// Starts a switch whose steps run on the runner (performance G12): the open project stays on screen until
+    /// <see cref="Collect"/> swaps. Null while the steps run; a switch asked for while one runs starts nothing.
+    /// </summary>
+    public SwitchResult? Start(string path, bool confirmed)
     {
-        var name = MenuLogLines.NameOf(path);
-        if (MenuSettings.SamePath(path, host.Folder))
+        if (pending is not null)
         {
-            return Stay(MenuLogLines.Already(MenuLogLines.NameOf(host.Folder)));
+            return null;
         }
 
+        if (MenuSettings.SamePath(path, host.Folder))
+        {
+            return Already();
+        }
+
+        // The settings are read here, on the game thread, which also reads them for the menu's list.
+        _ = settings.Current;
+        pending = work.Run(() => Prepare(path, confirmed));
+        return Collect();
+    }
+
+    /// <summary>On the game thread: finishes the switch whose steps are done; null when there is none.</summary>
+    public SwitchResult? Collect()
+    {
+        if (pending is not { IsCompleted: true } done)
+        {
+            return null;
+        }
+
+        pending = null;
+        return Finish(done.GetAwaiter().GetResult());
+    }
+
+    private SwitchResult Already() => Stay(MenuLogLines.Already(MenuLogLines.NameOf(host.Folder)));
+
+    /// <summary>Check, plan, apply when confirmed, sync and open; touches neither the open project nor the settings.</summary>
+    private Prepared Prepare(string path, bool confirmed)
+    {
         if (steps.Check(path) is not { Setup: not ProjectSetup.NoSpecs })
         {
-            return Failed(name, "it is not a git project with specs directly under the projects folder");
+            return new Prepared(path, null, Reason: "it is not a git project with specs directly under the projects folder");
         }
 
         ProvisioningPlan plan;
@@ -48,7 +89,7 @@ public sealed class ProjectSwitcher(ProjectHost host, MenuSettings settings, Swi
         }
         catch (Exception e) when (e is ProjectNotUsableException or StoreException or IOException or UnauthorizedAccessException)
         {
-            return Failed(name, e.Message);
+            return new Prepared(path, null, Reason: e.Message);
         }
 
         var added = 0;
@@ -56,27 +97,42 @@ public sealed class ProjectSwitcher(ProjectHost host, MenuSettings settings, Swi
         {
             if (!confirmed)
             {
-                return Failed(name, "its setup was not confirmed");
+                return new Prepared(path, null, Reason: "its setup was not confirmed");
             }
 
             var report = steps.Apply(plan);
             if (!report.Ok)
             {
-                return SetupFailed(name, report);
+                return new Prepared(path, null, Setup: report);
             }
 
             added = report.FilesCreated;
         }
 
         steps.Sync(path);
-        ProjectSession next;
         try
         {
-            next = steps.Open(path);
+            return new Prepared(path, steps.Open(path), added);
         }
         catch (Exception e) when (e is StoreException or IOException or UnauthorizedAccessException)
         {
-            return Failed(name, e.Message);
+            return new Prepared(path, null, Reason: e.Message);
+        }
+    }
+
+    /// <summary>On the game thread: the swap, the settings and the log lines, or the line that says why it stays.</summary>
+    private SwitchResult Finish(Prepared prepared)
+    {
+        var (path, added) = (prepared.Path, prepared.Added);
+        var name = MenuLogLines.NameOf(path);
+        if (prepared.Setup is { } report)
+        {
+            return SetupFailed(name, report);
+        }
+
+        if (prepared.Next is not { } next)
+        {
+            return Failed(name, prepared.Reason ?? "unknown reason");
         }
 
         host.Swap(path, next);

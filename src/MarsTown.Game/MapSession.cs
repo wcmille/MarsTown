@@ -52,6 +52,8 @@ public sealed class MapSession
     private bool showRotateButtons;
     private bool resized;
     private DateTimeOffset drawnAt;
+    private Task<(ColonySnapshot Snapshot, PresenceSnapshot? Presence)>? pending;
+    private bool readWanted;
 
     public MapSession(Func<ColonySnapshot> source)
     {
@@ -87,7 +89,14 @@ public sealed class MapSession
     public static MapSession ForFolder(string folder) => ForFolder(folder, new Store.SystemClock());
 
     /// <summary>As <see cref="ForFolder(string)"/>, with the clock presence is measured by (feature 005).</summary>
-    public static MapSession ForFolder(string folder, Store.IClock clock)
+    public static MapSession ForFolder(string folder, Store.IClock clock) =>
+        ForFolder(folder, clock, locate: Store.RepositoryLocator.TryLocate);
+
+    /// <summary>As above with the folder's repository already located (null: none), so it is not located again (performance).</summary>
+    public static MapSession ForFolder(string folder, Store.IClock clock, Store.RepositoryInfo? repository) =>
+        ForFolder(folder, clock, locate: _ => repository);
+
+    private static MapSession ForFolder(string folder, Store.IClock clock, Func<string, Store.RepositoryInfo?> locate)
     {
         ArgumentNullException.ThrowIfNull(clock);
         var message = FolderCheck.Check(folder);
@@ -96,7 +105,7 @@ public sealed class MapSession
             return new MapSession(message) { clock = clock };
         }
 
-        var source = new FolderSource(folder, clock);
+        var source = new FolderSource(folder, clock, locate(folder), new Aliens.GitMainHistory(folder));
         var session = source.HasPresence ? new MapSession(source.Colony, source.Presence) : new MapSession(source.Colony);
         session.folder = folder;
         session.clock = clock;
@@ -107,23 +116,30 @@ public sealed class MapSession
     /// Reads the colony and rebuilds the scene when it is due or the window just gained focus; true when it did. Between
     /// reads the scene is redrawn while a figure is walking, so that it follows the clock (005 FR-024).
     /// </summary>
+    /// <remarks>
+    /// The read runs on <see cref="Work"/> (performance G1): an update starts it and a later one applies it, on the game
+    /// thread, so the scene needs no lock. One read at most is in flight; a focus meanwhile reads again once it is in.
+    /// </remarks>
     public bool Update(TimeSpan now, bool focused)
     {
-        if (lastBuilt is TimeSpan last && now - last < RefreshEvery && !focused)
+        var applied = TakeRead();
+        readWanted |= focused;
+        if (pending is not null || (lastBuilt is TimeSpan last && now - last < RefreshEvery && !readWanted))
         {
             // A new window size needs only a new scene, not a new read (git, SQLite).
-            if (resized || SceneBuilder.WalksAfter(View, drawnAt))
+            if (!applied && (resized || SceneBuilder.WalksAfter(View, drawnAt)))
             {
                 Rebuild();
             }
 
-            return false;
+            return applied;
         }
 
         lastBuilt = now;
-        Reads++;
+        readWanted = false;
         if (source is null)
         {
+            Reads++;
             View = ColonyView.Empty with { Refusal = notAProject };
             (lastTicker, lastFarm) = ([], null);
             Rebuild();
@@ -132,17 +148,49 @@ public sealed class MapSession
 
         if (folder is not null && !Directory.Exists(folder))
         {
+            Reads++;
             NoteGone();
+            return applied;
+        }
+
+        var read = source;
+        var readPresence = presence;
+        pending = Work.Run(() =>
+        {
+            var snapshot = read();
+            var next = readPresence?.Invoke();
+
+            // Parsed here, off the game thread; the snapshot keeps the parsed forms.
+            _ = snapshot.View;
+            _ = snapshot.History;
+            return (snapshot, next);
+        });
+        return TakeRead() || applied;
+    }
+
+    /// <summary>Applies the read in flight when it has finished; true when it did. A failed read throws here, on the game thread.</summary>
+    private bool TakeRead()
+    {
+        if (pending is not { IsCompleted: true } done)
+        {
             return false;
         }
 
-        var snapshot = source();
-        var presenceChanged = ReadPresence();
+        pending = null;
+        var (snapshot, next) = done.GetAwaiter().GetResult();
+        Apply(snapshot, next);
+        return true;
+    }
+
+    private void Apply(ColonySnapshot snapshot, PresenceSnapshot? next)
+    {
+        Reads++;
+        var presenceChanged = next is not null && ReadPresence(next);
         if (lastColony == snapshot.Colony && lastEvents == snapshot.Events && Equals(lastFarm, snapshot.Farm)
             && !presenceChanged && !resized && !SceneBuilder.WalksAfter(View, drawnAt))
         {
             // Nothing new since the last read: the scene stays as it is.
-            return true;
+            return;
         }
 
         (lastColony, lastEvents) = (snapshot.Colony, snapshot.Events);
@@ -150,7 +198,6 @@ public sealed class MapSession
         (View, LastHistory) = (snapshot.View, snapshot.History);
         (lastTicker, lastFarm) = (Ticker.Compose(View, LastHistory), snapshot.Farm);
         Rebuild();
-        return true;
     }
 
     /// <summary>The open folder is gone (016 US6 sc.5): the last picture stays and the ticker says so once.</summary>
@@ -175,14 +222,8 @@ public sealed class MapSession
     /// Diffs the new presence snapshot with the previous one and keeps the lines (FR-014). The previous snapshot is
     /// kept here, in the UI, not in the presence library (research R8).
     /// </summary>
-    private bool ReadPresence()
+    private bool ReadPresence(PresenceSnapshot next)
     {
-        if (presence is null)
-        {
-            return false;
-        }
-
-        var next = presence();
         var added = false;
         if (previousPresence is not null)
         {
@@ -411,6 +452,9 @@ public sealed class MapSession
 
         Rebuild();
     }
+
+    /// <summary>Runs the colony reads: at once by default; the window runs them in the background (performance).</summary>
+    public IWorkRunner Work { get; set; } = InlineWork.Instance;
 
     /// <summary>How many times the colony was read; the sound code decides once per read (015).</summary>
     public int Reads { get; private set; }

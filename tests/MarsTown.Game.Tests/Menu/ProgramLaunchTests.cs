@@ -67,6 +67,29 @@ public sealed class ProgramLaunchTests : IDisposable
         Assert.Contains("Remembered project Gone is not available; opened MarsTownHome instead.", Notes(game.Host.Session.Map));
     }
 
+    // Performance G1: the opened map reads on the environment's runner, off the game thread on this machine.
+    [Fact]
+    public void The_opened_map_reads_on_the_environments_runner()
+    {
+        var work = new HeldWork();
+
+        Program.Run([alpha], TextWriter.Null, Environment() with { Work = work });
+
+        Assert.Same(work, Assert.Single(started).Host.Session.Map.Work);
+    }
+
+    // Performance G12: a switch from the opened game's menu runs its steps on the environment's runner.
+    [Fact]
+    public void A_switch_from_the_opened_menu_runs_on_the_environments_runner()
+    {
+        var work = new HeldWork();
+        Program.Run([alpha], TextWriter.Null, Environment() with { Work = work });
+
+        Assert.Single(started).Do(new MenuAction.Switch(start, Confirmed: false));
+
+        Assert.Equal(1, work.Waiting);
+    }
+
     [Fact]
     public void With_no_settings_file_the_starting_folder_opens_and_nothing_is_written()
     {

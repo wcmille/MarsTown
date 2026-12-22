@@ -52,8 +52,7 @@ public sealed class LaunchSyncTests : IDisposable
         Assert.Equal("Planned", Assert.Single(Copies()).Status);
     }
 
-    // Performance: each locate starts git. The status sync and the beacons share one; the folder source still finds
-    // its own inside MapSession.ForFolder.
+    // Performance: each locate starts git. The status sync, the beacons and the map's folder source share one.
     [Fact]
     public void Launch_locates_the_repository_once_for_the_status_sync_and_the_beacons()
     {
@@ -69,6 +68,18 @@ public sealed class LaunchSyncTests : IDisposable
         Assert.Equal(1, calls);
         Assert.Equal("Planned", Assert.Single(Copies()).Status);
         Assert.NotNull(beacons);
+    }
+
+    // Performance (G13): when the one locate finds no repository, the map reads no store, so it did not locate again.
+    [Fact]
+    public void Launch_gives_the_map_the_located_repository_so_its_folder_source_locates_none_of_its_own()
+    {
+        CreateStore();
+
+        var (session, _) = Program.Launch(repo.MainPath, clock, _ => null);
+        session.Update(TimeSpan.Zero, focused: false);
+
+        Assert.Empty(session.LastHistory);
     }
 
     [Fact]

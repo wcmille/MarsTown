@@ -33,11 +33,17 @@ public sealed class FolderSource
 
     /// <summary>As above with the given main history (009 US6); null hides no body.</summary>
     public FolderSource(string folder, IClock clock, IMainHistory? main)
+        : this(folder, clock, RepositoryLocator.TryLocate(folder), main)
+    {
+    }
+
+    /// <summary>As above with the folder's repository already located (null: none), so it is not located again (performance).</summary>
+    public FolderSource(string folder, IClock clock, RepositoryInfo? repository, IMainHistory? main)
     {
         ArgumentNullException.ThrowIfNull(clock);
         this.folder = folder;
         this.clock = clock;
-        if (RepositoryLocator.TryLocate(folder) is { } repository)
+        if (repository is not null)
         {
             store = new ColonyStore(repository, clock);
             presence = new PresenceContributor(store, clock);

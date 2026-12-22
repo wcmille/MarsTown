@@ -134,6 +134,7 @@ public static class Program
 
         var settings = new Menu.MenuSettings(store, null, environment.CliPath);
         var (session, beacons) = Launch(decision.Folder, environment.Clock);
+        session.Work = environment.Work;
         if (decision.Note is { } note)
         {
             session.AddNote(note);
@@ -142,7 +143,7 @@ public static class Program
         var host = new Menu.ProjectHost(decision.Folder, new Menu.ProjectSession(session, beacons));
         var steps = Menu.ProjectMenu.Steps(settings, environment.FileSystem, environment.Clock);
         var controller = new Menu.ProjectMenuController(new Menu.GameMenuSource(settings, environment.FileSystem, host, steps.Plan));
-        var menu = new Menu.ProjectMenu(host, controller, new Menu.ProjectSwitcher(host, settings, steps));
+        var menu = new Menu.ProjectMenu(host, controller, new Menu.ProjectSwitcher(host, settings, steps, environment.Work));
         menu.Show();
         environment.RunWindow(menu);
         return 0;
@@ -173,7 +174,7 @@ public static class Program
     /// <summary>As above with the folder's repository already located (null: none).</summary>
     public static Menu.ProjectSession Parts(string folder, Store.IClock clock, Store.RepositoryInfo? repository)
     {
-        var map = MapSession.ForFolder(folder, clock);
+        var map = MapSession.ForFolder(folder, clock, repository);
         var beacons = Desk.BeaconController.ForFolder(folder, clock, repository);
         beacons?.Follow(map);
         return new Menu.ProjectSession(map, beacons);

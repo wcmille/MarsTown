@@ -21,6 +21,9 @@ public sealed record GameEnvironment(
     string? CliPath,
     Action<ProjectMenu> RunWindow)
 {
+    /// <summary>Runs the colony reads and the project switches; at once unless set, in the background on this machine (performance).</summary>
+    public IWorkRunner Work { get; init; } = InlineWork.Instance;
+
     /// <summary>This machine: %LOCALAPPDATA%\MarsTown, the disk, the current directory, the system clock and a real window.</summary>
     public static GameEnvironment ForMachine()
     {
@@ -35,7 +38,10 @@ public sealed record GameEnvironment(
             {
                 using var window = new MapWindow(menu);
                 window.Run();
-            });
+            })
+        {
+            Work = BackgroundWork.Instance,
+        };
     }
 }
 
@@ -148,7 +154,7 @@ public sealed class ProjectMenu(ProjectHost host, ProjectMenuController controll
                 Host.Session.Map.AddNote(line);
                 break;
             case MenuAction.Switch s:
-                Switcher.Switch(s.Path, s.Confirmed);
+                Switcher.Start(s.Path, s.Confirmed);
                 break;
         }
     }
@@ -180,4 +186,11 @@ public sealed class ProjectMenu(ProjectHost host, ProjectMenuController controll
 
     /// <summary>Gives the open session the controller's state to draw (the session redraws only when it changed).</summary>
     public void Show() => Host.Session.Map.Menu = Controller.State;
+
+    /// <summary>Once per frame: swaps in a project whose switch has finished, then shows the menu.</summary>
+    public void Update()
+    {
+        Switcher.Collect();
+        Show();
+    }
 }
