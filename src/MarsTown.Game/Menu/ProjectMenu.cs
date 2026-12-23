@@ -5,7 +5,6 @@ using MarsTown.Projects.Settings;
 using MarsTown.Scene;
 using MarsTown.Scene.Menu;
 using MarsTown.Store;
-using Microsoft.Xna.Framework.Input;
 
 namespace MarsTown.Game.Menu;
 
@@ -111,21 +110,6 @@ public sealed class ProjectMenu(ProjectHost host, ProjectMenuController controll
     public ProjectMenuController Controller { get; } = controller ?? throw new ArgumentNullException(nameof(controller));
 
     public ProjectSwitcher Switcher { get; } = switcher ?? throw new ArgumentNullException(nameof(switcher));
-
-    /// <summary>The menu key of a window key, or null (D11: F2 opens).</summary>
-    public static MenuKey? KeyFor(Keys key) => key switch
-    {
-        Keys.Up => MenuKey.Up,
-        Keys.Down => MenuKey.Down,
-        Keys.Home => MenuKey.Home,
-        Keys.End => MenuKey.End,
-        Keys.PageUp => MenuKey.PageUp,
-        Keys.PageDown => MenuKey.PageDown,
-        Keys.Enter => MenuKey.Enter,
-        Keys.Escape => MenuKey.Escape,
-        Keys.F2 => MenuKey.F2,
-        _ => null,
-    };
 
     /// <summary>The real switch steps for this machine: discovery's check, the slice-1 provisioner, 003's status sync and the window's parts.</summary>
     public static SwitchSteps Steps(MenuSettings settings, IProjectFileSystem fs, IClock clock)

@@ -3,7 +3,6 @@ using MarsTown.Game.Desk;
 using MarsTown.Scene;
 using MarsTown.Store;
 using MarsTown.Store.Tests.Harness;
-using Microsoft.Xna.Framework.Input;
 
 namespace MarsTown.Game.Tests.Desk;
 
@@ -199,22 +198,6 @@ public sealed class BeaconControllerTests : IDisposable
         Assert.Equal("beacon:draft-spec", Assert.Single(controller.Map(map).Primitives, p => p.Part == "beacon_focus").ObjectId);
         controller.Key(BeaconKey.Enter, map);
         Assert.DoesNotContain(controller.Map(map).Primitives, p => p.Part == "beacon_focus");
-    }
-
-    [Theory]
-    [InlineData(Keys.B, false, BeaconKey.Next)]
-    [InlineData(Keys.B, true, BeaconKey.Previous)]
-    [InlineData(Keys.Enter, false, BeaconKey.Enter)]
-    [InlineData(Keys.Escape, false, BeaconKey.Escape)]
-    public void The_keys_are_B_Shift_B_Enter_and_Escape(Keys key, bool shift, BeaconKey expected)
-    {
-        Assert.Equal(expected, BeaconController.KeyFor(key, shift));
-    }
-
-    [Fact]
-    public void There_is_no_D_key()
-    {
-        Assert.Null(BeaconController.KeyFor(Keys.D, shift: false));
     }
 
     [Fact]

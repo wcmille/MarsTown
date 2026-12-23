@@ -5,7 +5,6 @@ using MarsTown.Desk;
 using MarsTown.Desk.Beacons;
 using MarsTown.Scene;
 using MarsTown.Store;
-using Microsoft.Xna.Framework.Input;
 
 namespace MarsTown.Game.Desk;
 
@@ -94,15 +93,6 @@ public sealed class BeaconController
         ArgumentNullException.ThrowIfNull(map);
         mapColony = () => map.LastColony;
     }
-
-    /// <summary>The beacon key of a pressed key, or null; there is no D key (D2).</summary>
-    public static BeaconKey? KeyFor(Keys key, bool shift) => key switch
-    {
-        Keys.B => shift ? BeaconKey.Previous : BeaconKey.Next,
-        Keys.Enter => BeaconKey.Enter,
-        Keys.Escape => BeaconKey.Escape,
-        _ => null,
-    };
 
     /// <summary>The list panel at the window's size, drawn over the map with no camera; built again only when the desk, the state or the size changes.</summary>
     public Scene.Scene Panel(SceneSize size)

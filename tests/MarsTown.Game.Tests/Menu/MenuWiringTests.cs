@@ -6,7 +6,6 @@ using MarsTown.Projects.Tests.Harness;
 using MarsTown.Scene;
 using MarsTown.Scene.Menu;
 using MarsTown.Store;
-using Microsoft.Xna.Framework.Input;
 
 namespace MarsTown.Game.Tests.Menu;
 
@@ -101,22 +100,6 @@ public sealed class MenuWiringTests
         Assert.False(controller.State.OkEnabled);
         Assert.Equal(["MarsTown cannot set this folder up: 'Beta' has no specs folder"], controller.State.SetupItems);
         Assert.Equal(MenuAction.None, controller.Key(MenuKey.Enter));
-    }
-
-    [Theory]
-    [InlineData(Keys.Up, MenuKey.Up)]
-    [InlineData(Keys.Down, MenuKey.Down)]
-    [InlineData(Keys.Home, MenuKey.Home)]
-    [InlineData(Keys.End, MenuKey.End)]
-    [InlineData(Keys.PageUp, MenuKey.PageUp)]
-    [InlineData(Keys.PageDown, MenuKey.PageDown)]
-    [InlineData(Keys.Enter, MenuKey.Enter)]
-    [InlineData(Keys.Escape, MenuKey.Escape)]
-    [InlineData(Keys.F2, MenuKey.F2)]
-    public void The_window_keys_map_to_menu_keys(Keys key, MenuKey expected)
-    {
-        Assert.Equal(expected, ProjectMenu.KeyFor(key));
-        Assert.Null(ProjectMenu.KeyFor(Keys.B));
     }
 
     [Fact]
