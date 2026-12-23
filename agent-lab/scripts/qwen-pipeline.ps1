@@ -13,7 +13,7 @@
   lost). To resume: the same command with the same -Out; finished stages are not run again, and -Hours counts the
   stage time already recorded there.
   No stage starts while GPU tests hold the lock file -GpuLock (default dev_tools/.gpu.lock) in any worktree; that waiting is not in the stage times.
-  -Out defaults to <DataRoot>\pipeline-runs\<time>; -DataRoot defaults to <agent-lab>\data\<leaf name of -RepoRoot, lower case>,
+  -Out defaults to <DataRoot>\pipeline-runs\<time>; -DataRoot defaults to docs\agent-lab in the main checkout of -RepoRoot,
   and also holds Qwen_Findings*.md (parts already checked) and Qwen_Rules.md (what each file is meant to do).
   Expects of the project (a C# and xUnit layout): a git repository with sources in src/ and tests in tests/<Project>/<Project>.csproj,
   and a check script (-CheckScript, default tools/check.ps1, relative to the repository) that takes -Only <test project> and prints

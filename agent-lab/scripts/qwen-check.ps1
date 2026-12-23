@@ -4,7 +4,7 @@
 .DESCRIPTION
   qwen-check.ps1 -RepoRoot <project repository> -Harness claude [-Findings <file>] [-Out <file>] [-DataRoot <folder>] [-Numbers 98,99,...]
   -Findings defaults to the newest <DataRoot>\Qwen_Findings_*.md, -Out to <DataRoot>\Qwen_Check\qwen_<date of that file>.md.
-  -DataRoot defaults to <agent-lab>\data\<leaf name of -RepoRoot, lower case>. Expects of the project: a git repository (-Base).
+  -DataRoot defaults to docs\agent-lab in the main checkout of -RepoRoot. Expects of the project: a git repository (-Base).
   Each report is one fresh local-agent.ps1 run that tries to refute it and answers VERDICT: REAL or NOT REAL, with a reason
   and the caller that passes the input in. The model runs on a temporary commit of -Base without the files -HidePaths names
   (default: docs/Qwen_*, the orchestration and notes files), so it cannot read any earlier verdict. It changes nothing and commits nothing.

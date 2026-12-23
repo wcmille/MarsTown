@@ -4,7 +4,7 @@
 .DESCRIPTION
   qwen-triage.ps1 [-RepoRoot <project repository> | -DataRoot <folder>] reads the <DataRoot>\Qwen_Findings*.md files (or -ReportPath),
   which only qwen-hunt.ps1 writes, and adds a row to <DataRoot>\Qwen_Triage.md (or -IndexPath) for each report that has none.
-  -DataRoot defaults to <agent-lab>\data\<leaf name of -RepoRoot, lower case>; it is needed only for a default location.
+  -DataRoot defaults to docs\agent-lab in the main checkout of -RepoRoot; it is needed only for a default location.
   Rows already there are kept as written, so Status, Commit and Note are edited by hand (Picard only).
   Priority is 1 unless the source file matches -Priority2Pattern (then 2) or -Priority3Pattern (then 3), regexes on the path.
   Starcross used 2 for catalog and projects and 3 for screens and labels (see README.md). Report lines in a dated file are written date:first-last. Gist is the report's SUMMARY line, else the start of its ACTUAL line.

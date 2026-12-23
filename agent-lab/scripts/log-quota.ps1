@@ -9,7 +9,7 @@
   The comment says what was measured (for example 'before Wright survey'). It is quoted when it holds a comma or a quote,
   and a line break in it becomes a space. A file written before the comments column existed is upgraded in place.
   Numbers are written with the invariant culture. The default file is <DataRoot>\quota.csv; -DataRoot defaults to
-  <agent-lab>\data\<leaf name of -RepoRoot, lower case>. -Path names the file directly.
+  docs\agent-lab in the main checkout of -RepoRoot. -Path names the file directly.
   If the file is locked (Excel holds it exclusively), the script retries a few times (-RetryCount, -RetryDelayMilliseconds), then appends the row to quota.pending.csv beside it, warns once (Write-Warning) and exits 0; the next successful write moves the pending rows in, in time order, before the new row.
 
 .EXAMPLE

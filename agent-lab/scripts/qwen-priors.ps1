@@ -2,7 +2,7 @@
 .SYNOPSIS
   How often Qwen's reports turned out real, by source area and by triage priority.
 .DESCRIPTION
-  Reads -Triage (default <DataRoot>\Qwen_Triage.md; -DataRoot defaults to <agent-lab>\data\<leaf name of -RepoRoot, lower case>). A row with status fixed counts as real, false as not real;
+  Reads -Triage (default <DataRoot>\Qwen_Triage.md; -DataRoot defaults to docs\agent-lab in the main checkout of -RepoRoot). A row with status fixed counts as real, false as not real;
   duplicate, parked and unchecked rows are left out. Only rows from -From on are used, so the
   count can be limited to a batch that one checker labeled under one set of rules.
 #>

@@ -9,7 +9,7 @@
   them; if REAL, another fixes the bug. Records, patches, stop file, resume and the GPU-lock wait are those of
   qwen-pipeline.ps1, whose functions this script reads from it. Results are in <Out>\report.md. Nothing is committed to
   any branch. A later run with a larger -Count and the same -Out goes on with new seeds.
-  -Out defaults to <DataRoot>\bva-runs\<time>; -DataRoot defaults to <agent-lab>\data\<leaf name of -RepoRoot, lower case>.
+  -Out defaults to <DataRoot>\bva-runs\<time>; -DataRoot defaults to docs\agent-lab in the main checkout of -RepoRoot.
   Expects of the project what qwen-pipeline.ps1 does (a C# and xUnit layout: src/*.cs, tests/<Project>.Tests, a check script that
   takes -Only; -CheckScript, -CheckScriptSource, -CheckCommand, -GpuLock, -HidePaths are those of qwen-pipeline.ps1), and that
   its tests are in tests/*/*.cs with [Fact] and [Theory]. -ExcludeSource (like patterns on src paths) and -ExcludeTestProject

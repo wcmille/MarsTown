@@ -9,8 +9,7 @@
   changes again; a failed run is tried again next time.
   -Files takes these files, in this order, in place of the most changed ones.
   Without -LogPath the log is <DataRoot>\Qwen_Findings_<yyyy-mm-dd>.md, one for each day, and the files of earlier days
-  still count for what is checked and for the report numbers. -DataRoot defaults to <agent-lab>\data\<leaf name of -RepoRoot,
-  lower case>. Expects of the project: a git repository (-Base, default main) whose sources are src/*.cs.
+  still count for what is checked and for the report numbers. -DataRoot defaults to docs\agent-lab in the main checkout of -RepoRoot. Expects of the project: a git repository (-Base, default main) whose sources are src/*.cs.
   To stop: make the stop file (the current run is finished first), or press Ctrl+C (the current run is lost, and
   its worktree and branch local-agent/<time> stay). No file is started while GPU tests hold the lock file -GpuLock (default dev_tools/.gpu.lock, relative to each worktree).
   -Only takes files, or parts as "file lines 301-600", and checks only the parts that overlap them. Rules in
