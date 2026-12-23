@@ -20,6 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\MarsTown.App\MarsTown.App.csproj" />
     <ProjectReference Include="..\MarsTown.Scene\MarsTown.Scene.csproj" />
     <ProjectReference Include="..\MarsTown.Farm\MarsTown.Farm.csproj" />
     <ProjectReference Include="..\MarsTown.Colony\MarsTown.Colony.csproj" />

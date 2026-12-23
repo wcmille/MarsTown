@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>MarsTown.Game</RootNamespace>
+  </PropertyGroup>
+
+  <!--
+    The game without MonoGame: the session, the desk and the menu logic. The shell (MarsTown.Game, marstown-game)
+    holds the window, the renderers, the audio and the SDL events. The namespaces stay MarsTown.Game.* so the move
+    keeps the callers' using lines. Never MonoGame, Game or Cli (AssemblyReferenceTests).
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\MarsTown.Scene\MarsTown.Scene.csproj" />
+    <ProjectReference Include="..\MarsTown.Farm\MarsTown.Farm.csproj" />
+    <ProjectReference Include="..\MarsTown.Colony\MarsTown.Colony.csproj" />
+    <ProjectReference Include="..\MarsTown.Presence\MarsTown.Presence.csproj" />
+    <ProjectReference Include="..\MarsTown.Desk\MarsTown.Desk.csproj" />
+    <ProjectReference Include="..\MarsTown.Aliens\MarsTown.Aliens.csproj" />
+    <ProjectReference Include="..\MarsTown.Projects\MarsTown.Projects.csproj" />
+    <ProjectReference Include="..\MarsTown.Composition\MarsTown.Composition.csproj" />
+  </ItemGroup>
+
+</Project>
