@@ -21,7 +21,7 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
     private SdlPointerEvents? pointerEvents;
     private PrimitiveRenderer? renderer;
     private readonly WheelSteps wheelSteps = new();
-    private readonly GameSound sound = GameSound.ForMachine();
+    private readonly GameSound sound = MachineEnvironment.Sound();
     private bool wasActive;
 
     public MapWindow(ProjectMenu menu)

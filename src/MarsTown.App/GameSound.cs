@@ -30,10 +30,6 @@ public sealed class GameSound
         Settings = settings;
     }
 
-    /// <summary>The sound of this machine: the settings in %LOCALAPPDATA%\MarsTown (D7) and MonoGame's device (D2).</summary>
-    public static GameSound ForMachine() =>
-        new(new SoundSettingsFile(Projects.Settings.SettingsStore.DefaultFolder()), () => new MonoGameAudio(SoundBank.Create(SoundTable.Default)));
-
     public SoundSettings Settings { get; private set; }
 
     /// <summary>Decides and plays once per colony read of <paramref name="session"/>, at game time <paramref name="now"/>.</summary>
