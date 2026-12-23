@@ -19,17 +19,13 @@
     <PackageReference Include="MonoGame.Library.OpenAL" Version="1.24.3.4" />
   </ItemGroup>
 
+  <!-- The shell: the window, the renderers, the audio and the SDL events. The session, desk and menu logic is in MarsTown.App. -->
   <ItemGroup>
     <ProjectReference Include="..\MarsTown.App\MarsTown.App.csproj" />
     <ProjectReference Include="..\MarsTown.Scene\MarsTown.Scene.csproj" />
-    <ProjectReference Include="..\MarsTown.Farm\MarsTown.Farm.csproj" />
     <ProjectReference Include="..\MarsTown.Colony\MarsTown.Colony.csproj" />
-    <ProjectReference Include="..\MarsTown.Presence\MarsTown.Presence.csproj" />
-    <ProjectReference Include="..\MarsTown.Desk\MarsTown.Desk.csproj" />
-    <ProjectReference Include="..\MarsTown.Aliens\MarsTown.Aliens.csproj" />
     <ProjectReference Include="..\MarsTown.Projects\MarsTown.Projects.csproj" />
     <ProjectReference Include="..\MarsTown.Sound\MarsTown.Sound.csproj" />
-    <ProjectReference Include="..\MarsTown.Composition\MarsTown.Composition.csproj" />
     <!-- The marstown CLI beside the game, for the report shim's cli path (016 D5). -->
     <ProjectReference Include="..\MarsTown.Cli\MarsTown.Cli.csproj" />
   </ItemGroup>

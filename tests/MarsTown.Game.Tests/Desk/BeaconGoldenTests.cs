@@ -58,7 +58,7 @@ public class BeaconGoldenTests
     private static Scene.Scene Panel(string desk, BeaconPanelState state)
     {
         var map = Scene(Map(Scrooge, Xavier, Picard));
-        var panel = BeaconPanel.Build(JsonNode.Parse(desk)!, state, SceneSize.Default, BeaconPanelTests.Kinds);
+        var panel = BeaconPanel.Build(JsonNode.Parse(desk)!, state, SceneSize.Default, DeskSamples.Kinds);
         return map with { Primitives = [.. map.Primitives, .. panel.Primitives] };
     }
 
@@ -72,15 +72,15 @@ public class BeaconGoldenTests
         })),
         ["beacons-fallback"] = () => SceneImage.Png(Scene(Map(Picard))),
         ["beacons-focus"] = () => SceneImage.Png(Beacons.WithFocus(Scene(Map(Scrooge, Xavier, Picard)), "xavier-suggestion")),
-        ["panel-scrooge-list"] = () => SceneImage.Png(Panel(BeaconPanelTests.Waiting, new BeaconPanelState(OpenKind: "scrooge-finding"))),
-        ["panel-question-list"] = () => SceneImage.Png(Panel(BeaconPanelTests.Waiting, new BeaconPanelState(OpenKind: "question", SelectedRef: "7"))),
-        ["panel-xavier-list"] = () => SceneImage.Png(Panel(BeaconPanelTests.Waiting, new BeaconPanelState(OpenKind: "xavier-suggestion"))),
-        ["panel-selected"] = () => SceneImage.Png(Panel(BeaconPanelTests.Waiting, new BeaconPanelState(OpenKind: "merge", SelectedRef: "9"))),
-        ["panel-confirmation"] = () => SceneImage.Png(Panel(BeaconPanelTests.Waiting, new BeaconPanelState(
+        ["panel-scrooge-list"] = () => SceneImage.Png(Panel(DeskSamples.Waiting, new BeaconPanelState(OpenKind: "scrooge-finding"))),
+        ["panel-question-list"] = () => SceneImage.Png(Panel(DeskSamples.Waiting, new BeaconPanelState(OpenKind: "question", SelectedRef: "7"))),
+        ["panel-xavier-list"] = () => SceneImage.Png(Panel(DeskSamples.Waiting, new BeaconPanelState(OpenKind: "xavier-suggestion"))),
+        ["panel-selected"] = () => SceneImage.Png(Panel(DeskSamples.Waiting, new BeaconPanelState(OpenKind: "merge", SelectedRef: "9"))),
+        ["panel-confirmation"] = () => SceneImage.Png(Panel(DeskSamples.Waiting, new BeaconPanelState(
             OpenKind: "draft-spec",
             SelectedRef: "004-map-ui-shell",
             Confirmation: "mark 004-map-ui-shell Planned? Its status line changes to Planned; Picard commits it."))),
-        ["panel-empty"] = () => SceneImage.Png(Panel(BeaconPanelTests.Empty, new BeaconPanelState())),
+        ["panel-empty"] = () => SceneImage.Png(Panel(DeskSamples.Empty, new BeaconPanelState())),
     };
 
     private static void Compare(string name) => GoldenTests.CompareWithGolden(name, Images[name]());

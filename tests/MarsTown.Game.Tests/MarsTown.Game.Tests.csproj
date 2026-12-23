@@ -30,6 +30,7 @@
     <Compile Include="..\MarsTown.Projects.Tests\Harness\MemoryFileSystem.cs" Link="Harness\Linked\MemoryFileSystem.cs" />
     <Compile Include="..\MarsTown.Projects.Tests\Harness\CountingSettings.cs" Link="Harness\Linked\CountingSettings.cs" />
     <Compile Include="..\MarsTown.App.Tests\HeldWork.cs" Link="Harness\Linked\HeldWork.cs" />
+    <Compile Include="..\MarsTown.App.Tests\Desk\DeskSamples.cs" Link="Harness\Linked\DeskSamples.cs" />
   </ItemGroup>
 
   <ItemGroup>
