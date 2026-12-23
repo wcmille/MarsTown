@@ -30,18 +30,18 @@ public class BeaconPanelOutputPinTests
 
     private static readonly Dictionary<string, (string Desk, BeaconPanelState State, SceneSize? Size)> States = new()
     {
-        ["first"] = (BeaconPanelTests.Waiting, new BeaconPanelState(), null),
-        ["draft-spec"] = (BeaconPanelTests.Waiting, new BeaconPanelState(OpenKind: "draft-spec", SelectedRef: "004-map-ui-shell"), null),
-        ["first-selected"] = (BeaconPanelTests.Waiting, new BeaconPanelState(SelectedRef: "004-map-ui-shell"), null),
-        ["question"] = (BeaconPanelTests.Waiting, new BeaconPanelState(OpenKind: "question", SelectedRef: "7"), null),
-        ["merge"] = (BeaconPanelTests.Waiting, new BeaconPanelState(OpenKind: "merge", SelectedRef: "9"), null),
-        ["merge-deferred"] = (BeaconPanelTests.Waiting, new BeaconPanelState(OpenKind: "merge", SelectedRef: "11"), null),
-        ["xavier"] = (BeaconPanelTests.Waiting, new BeaconPanelState(OpenKind: "xavier-suggestion", SelectedRef: "S-1"), null),
-        ["scrooge"] = (BeaconPanelTests.Waiting, new BeaconPanelState(OpenKind: "scrooge-finding", SelectedRef: "F-12"), null),
-        ["unknown-kind"] = (BeaconPanelTests.Waiting, new BeaconPanelState(OpenKind: "carol-list", SelectedRef: "004-map-ui-shell"), null),
-        ["confirmation"] = (BeaconPanelTests.Waiting, new BeaconPanelState(OpenKind: "merge", SelectedRef: "9", Confirmation: "approve hodor/002-colony-store? Picard merges it."), null),
-        ["empty"] = (BeaconPanelTests.Empty, new BeaconPanelState(), null),
-        ["small"] = (BeaconPanelTests.Waiting, new BeaconPanelState(OpenKind: "merge", SelectedRef: "9"), new SceneSize(640, 480)),
+        ["first"] = (DeskSamples.Waiting, new BeaconPanelState(), null),
+        ["draft-spec"] = (DeskSamples.Waiting, new BeaconPanelState(OpenKind: "draft-spec", SelectedRef: "004-map-ui-shell"), null),
+        ["first-selected"] = (DeskSamples.Waiting, new BeaconPanelState(SelectedRef: "004-map-ui-shell"), null),
+        ["question"] = (DeskSamples.Waiting, new BeaconPanelState(OpenKind: "question", SelectedRef: "7"), null),
+        ["merge"] = (DeskSamples.Waiting, new BeaconPanelState(OpenKind: "merge", SelectedRef: "9"), null),
+        ["merge-deferred"] = (DeskSamples.Waiting, new BeaconPanelState(OpenKind: "merge", SelectedRef: "11"), null),
+        ["xavier"] = (DeskSamples.Waiting, new BeaconPanelState(OpenKind: "xavier-suggestion", SelectedRef: "S-1"), null),
+        ["scrooge"] = (DeskSamples.Waiting, new BeaconPanelState(OpenKind: "scrooge-finding", SelectedRef: "F-12"), null),
+        ["unknown-kind"] = (DeskSamples.Waiting, new BeaconPanelState(OpenKind: "carol-list", SelectedRef: "004-map-ui-shell"), null),
+        ["confirmation"] = (DeskSamples.Waiting, new BeaconPanelState(OpenKind: "merge", SelectedRef: "9", Confirmation: "approve hodor/002-colony-store? Picard merges it."), null),
+        ["empty"] = (DeskSamples.Empty, new BeaconPanelState(), null),
+        ["small"] = (DeskSamples.Waiting, new BeaconPanelState(OpenKind: "merge", SelectedRef: "9"), new SceneSize(640, 480)),
     };
 
     private static string Hash(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..16].ToLowerInvariant();

@@ -13,6 +13,7 @@ public sealed class AssemblyReferenceTests
     [InlineData("MarsTown.Scene")]
     [InlineData("MarsTown.Farm")]
     [InlineData("MarsTown.Game")]
+    [InlineData("MarsTown.App")]
     [InlineData("MarsTown.Cli")]
     [InlineData("MonoGame.Framework")]
     public void The_composition_does_not_reference(string project)

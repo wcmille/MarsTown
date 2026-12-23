@@ -10,7 +10,7 @@ public partial class ReadOnlyTests
     {
         var root = RepoRoot();
         var offenses = new List<string>();
-        foreach (var project in new[] { "MarsTown.Game", "MarsTown.Scene" })
+        foreach (var project in new[] { "MarsTown.Game", "MarsTown.App", "MarsTown.Scene" })
         {
             foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "src", project), "*.cs", SearchOption.AllDirectories)
                 .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)))

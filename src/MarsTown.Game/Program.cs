@@ -17,7 +17,7 @@ public static class Program
 
     public static int Main(string[] args) => Run(args, Console.Error);
 
-    public static int Run(string[] args, TextWriter error) => Run(args, error, Menu.GameEnvironment.ForMachine());
+    public static int Run(string[] args, TextWriter error) => Run(args, error, MachineEnvironment.Create());
 
     /// <summary>
     /// The command with the given environment. The folder is optional (016 FR-011, D1): with one it opens as in 004
@@ -133,7 +133,7 @@ public static class Program
         }
 
         var settings = new Menu.MenuSettings(store, null, environment.CliPath);
-        var (session, beacons) = Launch(decision.Folder, environment.Clock);
+        var (session, beacons) = ProjectParts.Launch(decision.Folder, environment.Clock);
         session.Work = environment.Work;
         if (decision.Note is { } note)
         {
@@ -147,38 +147,6 @@ public static class Program
         menu.Show();
         environment.RunWindow(menu);
         return 0;
-    }
-
-    /// <summary>
-    /// The window's parts for a folder. First runs 003's status sync once, before the first draw: the game's one write,
-    /// through the store port (004 FR-015, 003 FR-014). It does nothing, and shows no error, without a repository, a
-    /// store or a readable store; the render commands never call this.
-    /// </summary>
-    public static (MapSession Session, Desk.BeaconController? Beacons) Launch(string folder, Store.IClock clock) =>
-        Launch(folder, clock, Store.RepositoryLocator.TryLocate);
-
-    /// <summary>As above, finding the folder's repository through <paramref name="locate"/>.</summary>
-    public static (MapSession Session, Desk.BeaconController? Beacons) Launch(string folder, Store.IClock clock, Func<string, Store.RepositoryInfo?> locate)
-    {
-        ArgumentNullException.ThrowIfNull(locate);
-        var repository = FolderCheck.Check(folder, Colony.Sources.SpecLayout.HasSpecs) is null ? locate(folder) : null;
-        Colony.GameStatusSync.Run(folder, repository, clock);
-        var parts = Parts(folder, clock, repository);
-        return (parts.Map, parts.Beacons);
-    }
-
-    /// <summary>The map of a folder and its beacons, whose open panel refreshes from the map's reads (006 US6).</summary>
-    public static Menu.ProjectSession Parts(string folder, Store.IClock clock) =>
-        Parts(folder, clock, FolderCheck.Check(folder, Colony.Sources.SpecLayout.HasSpecs) is null ? Store.RepositoryLocator.TryLocate(folder) : null);
-
-    /// <summary>As above with the folder's repository already located (null: none). The folder is composed once: the map and the beacons share its store and beacon registry.</summary>
-    public static Menu.ProjectSession Parts(string folder, Store.IClock clock, Store.RepositoryInfo? repository)
-    {
-        var composed = Composition.ComposedFolder.Open(folder, clock, repository);
-        var map = MapSession.ForFolder(composed);
-        var beacons = Desk.BeaconController.ForFolder(composed);
-        beacons?.Follow(map);
-        return new Menu.ProjectSession(map, beacons);
     }
 
     private static bool TryWrite(string output, byte[] bytes, TextWriter error)

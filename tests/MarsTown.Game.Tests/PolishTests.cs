@@ -19,7 +19,7 @@ public partial class PolishTests
     {
         var root = RepoRoot();
         var offenses = new List<string>();
-        foreach (var project in new[] { "MarsTown.Game", "MarsTown.Scene" })
+        foreach (var project in new[] { "MarsTown.Game", "MarsTown.App", "MarsTown.Scene" })
         {
             foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "src", project), "*", SearchOption.AllDirectories).Where(f => !InBuildOutput(f)))
             {
@@ -44,7 +44,8 @@ public partial class PolishTests
         var root = RepoRoot();
         var spec = File.ReadAllText(Path.Combine(root, "specs", "004-map-ui-shell", "spec.md"));
         var files = Directory.EnumerateFiles(Path.Combine(root, "tests"), "*.cs", SearchOption.AllDirectories)
-            .Where(f => !InBuildOutput(f) && (f.Contains("MarsTown.Scene.Tests", StringComparison.Ordinal) || f.Contains("MarsTown.Game.Tests", StringComparison.Ordinal)))
+            .Where(f => !InBuildOutput(f) && (f.Contains("MarsTown.Scene.Tests", StringComparison.Ordinal) || f.Contains("MarsTown.Game.Tests", StringComparison.Ordinal)
+                || f.Contains("MarsTown.App.Tests", StringComparison.Ordinal)))
             .Select(File.ReadAllText)
             .ToList();
 

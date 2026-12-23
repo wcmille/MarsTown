@@ -21,7 +21,7 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
     private SdlPointerEvents? pointerEvents;
     private PrimitiveRenderer? renderer;
     private readonly WheelSteps wheelSteps = new();
-    private readonly GameSound sound = GameSound.ForMachine();
+    private readonly GameSound sound = MachineEnvironment.Sound();
     private bool wasActive;
 
     public MapWindow(ProjectMenu menu)
@@ -117,7 +117,7 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
 
         foreach (var key in new[] { Keys.Up, Keys.Down, Keys.Home, Keys.End, Keys.PageUp, Keys.PageDown, Keys.Enter, Keys.Escape })
         {
-            if (Pressed(keys, key) && ProjectMenu.KeyFor(key) is { } menuKey)
+            if (Pressed(keys, key) && WindowKeys.Menu(key) is { } menuKey)
             {
                 menu.Do(menu.Controller.Key(menuKey));
             }
@@ -195,7 +195,7 @@ public sealed class MapWindow : Microsoft.Xna.Framework.Game
         var shift = keys.IsKeyDown(Keys.LeftShift) || keys.IsKeyDown(Keys.RightShift);
         foreach (var key in new[] { Keys.B, Keys.Enter, Keys.Escape })
         {
-            if (Pressed(keys, key) && Desk.BeaconController.KeyFor(key, shift) is { } beaconKey)
+            if (Pressed(keys, key) && WindowKeys.Beacon(key, shift) is { } beaconKey)
             {
                 beacons.Key(beaconKey, Session.Scene);
             }

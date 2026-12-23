@@ -43,7 +43,7 @@ public sealed class PanelClickPinTests : IDisposable
     [Fact]
     public void A_click_on_an_item_selects_it_and_a_second_click_clears_the_selection()
     {
-        var controller = OpenOn(BeaconPanelTests.Waiting);
+        var controller = OpenOn(DeskSamples.Waiting);
 
         ClickOn(controller, Target(controller, "item:004-map-ui-shell", "item_box"));
         Assert.Equal("004-map-ui-shell", controller.State.SelectedRef);
@@ -56,7 +56,7 @@ public sealed class PanelClickPinTests : IDisposable
     [Fact]
     public void A_click_on_the_strip_opens_that_kind_and_clears_the_selection()
     {
-        var controller = OpenOn(BeaconPanelTests.Waiting);
+        var controller = OpenOn(DeskSamples.Waiting);
         ClickOn(controller, Target(controller, "item:004-map-ui-shell", "item_box"));
 
         ClickOn(controller, Target(controller, "strip:question", "strip_beacon"));
@@ -67,7 +67,7 @@ public sealed class PanelClickPinTests : IDisposable
     [Fact]
     public void A_click_inside_the_box_on_no_target_leaves_the_panel_as_it_was()
     {
-        var controller = OpenOn(BeaconPanelTests.Waiting);
+        var controller = OpenOn(DeskSamples.Waiting);
         ClickOn(controller, Target(controller, "item:004-map-ui-shell", "item_box"));
         var box = BeaconPanel.Box(SceneSize.Default);
 
@@ -82,7 +82,7 @@ public sealed class PanelClickPinTests : IDisposable
     {
         var registry = new BeaconRegistry();
         registry.Register(new PokeKind());
-        var controller = new BeaconController(() => JsonNode.Parse(BeaconPanelTests.Waiting)!, actions: null, new BeaconKinds(registry));
+        var controller = new BeaconController(() => JsonNode.Parse(DeskSamples.Waiting)!, actions: null, new BeaconKinds(registry));
         controller.Click(Map, Camera.Default, new Point2(30, 25), SceneSize.Default);
         ClickOn(controller, Target(controller, "strip:question", "strip_beacon"));
 
@@ -94,7 +94,7 @@ public sealed class PanelClickPinTests : IDisposable
     [Fact]
     public void A_click_on_a_button_without_desk_actions_does_nothing()
     {
-        var controller = OpenOn(BeaconPanelTests.Waiting);
+        var controller = OpenOn(DeskSamples.Waiting);
         ClickOn(controller, Target(controller, "strip:merge", "strip_beacon"));
         ClickOn(controller, Target(controller, "item:9", "item_box"));
 

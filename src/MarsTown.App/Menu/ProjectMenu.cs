@@ -5,11 +5,10 @@ using MarsTown.Projects.Settings;
 using MarsTown.Scene;
 using MarsTown.Scene.Menu;
 using MarsTown.Store;
-using Microsoft.Xna.Framework.Input;
 
 namespace MarsTown.Game.Menu;
 
-/// <summary>What the game reads and starts at launch; tests give fakes, <see cref="ForMachine"/> the real ones.</summary>
+/// <summary>What the game reads and starts at launch; tests give fakes, the shell's <c>MachineEnvironment</c> the real ones.</summary>
 /// <param name="Settings">Makes the settings store; the render commands never call it (FR-012).</param>
 /// <param name="CliPath">The path of the <c>marstown</c> CLI next to the game, for the report shim (D5); null when there is none.</param>
 /// <param name="RunWindow">Runs the window on the opened project.</param>
@@ -23,26 +22,6 @@ public sealed record GameEnvironment(
 {
     /// <summary>Runs the colony reads and the project switches; at once unless set, in the background on this machine (performance).</summary>
     public IWorkRunner Work { get; init; } = InlineWork.Instance;
-
-    /// <summary>This machine: %LOCALAPPDATA%\MarsTown, the disk, the current directory, the system clock and a real window.</summary>
-    public static GameEnvironment ForMachine()
-    {
-        var cli = Path.Combine(AppContext.BaseDirectory, "marstown.dll");
-        return new GameEnvironment(
-            () => SettingsStore.ForMachine(PhysicalProjectFileSystem.Instance),
-            PhysicalProjectFileSystem.Instance,
-            Environment.CurrentDirectory,
-            new SystemClock(),
-            File.Exists(cli) ? cli : null,
-            menu =>
-            {
-                using var window = new MapWindow(menu);
-                window.Run();
-            })
-        {
-            Work = BackgroundWork.Instance,
-        };
-    }
 }
 
 /// <summary>The lines of the setup confirmation (016 FR-021, D2, D18): one per item the plan would add, with its path.</summary>
@@ -112,21 +91,6 @@ public sealed class ProjectMenu(ProjectHost host, ProjectMenuController controll
 
     public ProjectSwitcher Switcher { get; } = switcher ?? throw new ArgumentNullException(nameof(switcher));
 
-    /// <summary>The menu key of a window key, or null (D11: F2 opens).</summary>
-    public static MenuKey? KeyFor(Keys key) => key switch
-    {
-        Keys.Up => MenuKey.Up,
-        Keys.Down => MenuKey.Down,
-        Keys.Home => MenuKey.Home,
-        Keys.End => MenuKey.End,
-        Keys.PageUp => MenuKey.PageUp,
-        Keys.PageDown => MenuKey.PageDown,
-        Keys.Enter => MenuKey.Enter,
-        Keys.Escape => MenuKey.Escape,
-        Keys.F2 => MenuKey.F2,
-        _ => null,
-    };
-
     /// <summary>The real switch steps for this machine: discovery's check, the slice-1 provisioner, 003's status sync and the window's parts.</summary>
     public static SwitchSteps Steps(MenuSettings settings, IProjectFileSystem fs, IClock clock)
     {
@@ -137,7 +101,7 @@ public sealed class ProjectMenu(ProjectHost host, ProjectMenuController controll
             path => provisioner.Plan(path, fs, new GitRepositoryProbe(), store),
             plan => provisioner.Apply(plan, fs, store),
             path => Colony.GameStatusSync.Run(path, clock),
-            path => Program.Parts(path, clock));
+            path => ProjectParts.For(path, clock));
     }
 
     public void Do(MenuAction action)

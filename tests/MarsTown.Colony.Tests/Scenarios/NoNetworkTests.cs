@@ -40,7 +40,8 @@ public sealed partial class NoNetworkTests
         // FR-001: headless, no UI assembly.
         Assert.DoesNotContain(references, r => r.StartsWith("MonoGame", StringComparison.Ordinal)
             || r.StartsWith("System.Windows", StringComparison.Ordinal) || r.StartsWith("PresentationFramework", StringComparison.Ordinal)
-            || r.StartsWith("MarsTown.Game", StringComparison.Ordinal) || r.StartsWith("MarsTown.Scene", StringComparison.Ordinal));
+            || r.StartsWith("MarsTown.Game", StringComparison.Ordinal) || r.StartsWith("MarsTown.App", StringComparison.Ordinal)
+            || r.StartsWith("MarsTown.Scene", StringComparison.Ordinal));
     }
 
     [Fact]
