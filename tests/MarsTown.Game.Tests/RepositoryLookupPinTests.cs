@@ -91,7 +91,7 @@ public sealed class RepositoryLookupPinTests : IDisposable
     {
         var actions = typeof(BeaconController).GetField("actions", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
 
-        Assert.NotNull(actions.GetValue(Program.Parts(repo.MainPath, clock).Beacons));
-        Assert.Null(Program.Parts(Directory.CreateDirectory(Path.Combine(repo.MainPath, "src")).FullName, clock).Beacons);
+        Assert.NotNull(actions.GetValue(ProjectParts.For(repo.MainPath, clock).Beacons));
+        Assert.Null(ProjectParts.For(Directory.CreateDirectory(Path.Combine(repo.MainPath, "src")).FullName, clock).Beacons);
     }
 }

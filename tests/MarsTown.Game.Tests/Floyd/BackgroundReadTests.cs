@@ -84,6 +84,6 @@ public sealed class BackgroundReadTests
     [Fact]
     public void The_machine_runs_the_reads_in_the_background()
     {
-        Assert.Same(BackgroundWork.Instance, GameEnvironment.ForMachine().Work);
+        Assert.Same(BackgroundWork.Instance, MachineEnvironment.Create().Work);
     }
 }

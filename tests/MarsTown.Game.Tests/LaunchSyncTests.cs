@@ -43,7 +43,7 @@ public sealed class LaunchSyncTests : IDisposable
     {
         CreateStore();
 
-        var (session, _) = Program.Launch(repo.MainPath, clock);
+        var (session, _) = ProjectParts.Launch(repo.MainPath, clock);
         session.Update(TimeSpan.Zero, focused: false);
 
         var feature = Assert.Single(session.View.Features);
@@ -59,7 +59,7 @@ public sealed class LaunchSyncTests : IDisposable
         CreateStore();
         var calls = 0;
 
-        var (_, beacons) = Program.Launch(repo.MainPath, clock, folder =>
+        var (_, beacons) = ProjectParts.Launch(repo.MainPath, clock, folder =>
         {
             calls++;
             return RepositoryLocator.TryLocate(folder);
@@ -76,7 +76,7 @@ public sealed class LaunchSyncTests : IDisposable
     {
         CreateStore();
 
-        var (session, _) = Program.Launch(repo.MainPath, clock, _ => null);
+        var (session, _) = ProjectParts.Launch(repo.MainPath, clock, _ => null);
         session.Update(TimeSpan.Zero, focused: false);
 
         Assert.Empty(session.LastHistory);
@@ -87,7 +87,7 @@ public sealed class LaunchSyncTests : IDisposable
     {
         var calls = 0;
 
-        Program.Launch(repo.OutsidePath, clock, _ =>
+        ProjectParts.Launch(repo.OutsidePath, clock, _ =>
         {
             calls++;
             return null;
@@ -103,7 +103,7 @@ public sealed class LaunchSyncTests : IDisposable
         Directory.CreateDirectory(Path.Combine(folder, "specs", Feature));
         File.WriteAllText(Path.Combine(folder, "specs", Feature, "spec.md"), "**Status**: Draft\n");
 
-        var (session, _) = Program.Launch(folder, clock);
+        var (session, _) = ProjectParts.Launch(folder, clock);
 
         Assert.True(session.Update(TimeSpan.Zero, focused: false));
         Assert.Contains(session.Scene.Primitives, p => p.Kind == "building");
@@ -115,7 +115,7 @@ public sealed class LaunchSyncTests : IDisposable
         Directory.CreateDirectory(Path.GetDirectoryName(repo.DatabasePath)!);
         File.WriteAllText(repo.DatabasePath, "not a database");
 
-        var (session, _) = Program.Launch(repo.MainPath, clock);
+        var (session, _) = ProjectParts.Launch(repo.MainPath, clock);
 
         Assert.True(session.Update(TimeSpan.Zero, focused: false));
         Assert.Contains(session.Scene.Primitives, p => p.Kind == "building");
@@ -125,7 +125,7 @@ public sealed class LaunchSyncTests : IDisposable
     [Fact]
     public void Launch_with_no_store_creates_none()
     {
-        var (session, _) = Program.Launch(repo.MainPath, clock);
+        var (session, _) = ProjectParts.Launch(repo.MainPath, clock);
         session.Update(TimeSpan.Zero, focused: false);
 
         Assert.False(File.Exists(repo.DatabasePath));
